@@ -8,7 +8,7 @@ Construir completa y funcional la aplicación descrita en `CLAUDE.md`: un explor
 
 ## Estado en una línea
 
-**La aplicación se puede usar entera con ratón, teclado y móvil**: interfaz de exploración y paneles de todos los modos montados. Faltan la versión sin WebGL, los créditos completos dentro de la aplicación, el `README.md` y el cierre.
+**La aplicación se puede usar entera con ratón, teclado y móvil**: interfaz de exploración y paneles de todos los modos montados. También hay versión en texto sin WebGL, créditos completos dentro de la aplicación y `README.md`. Solo falta el cierre.
 
 ## Comprobado
 
@@ -21,6 +21,8 @@ Construir completa y funcional la aplicación descrita en `CLAUDE.md`: un explor
 | Modos | Viaje (y cancelarlo), radar de Venus, recorrido (avance automático y manual), rayos X, comparador con tabla, peso, luz, alineaciones y cámara libre |
 | Móvil, 390×800 | Minimapa, panel inferior, laboratorio, comparador, cámara libre, recorrido, arrastre y pellizco táctiles |
 | Calidades | Baja, media, alta y ultra, y cambio entre ellas |
+| Versión en texto (1366×768 y 390×800) | Con WebGL desactivado: portada, historial y las fichas de todos los cuerpos en español e inglés, sin errores ni desbordes |
+| Versión compilada en una subcarpeta (`--base=./`) | Carga la vista 3D, Saturno y sus fotos sin peticiones fallidas |
 | **Sin probar** | Sonido (se activa sin errores, pero hay que oírlo), narración, botones táctiles de cámara libre, partículas de los anillos de cerca, uso prolongado de memoria, un móvil real |
 
 Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git status` si queda algo pendiente.
@@ -43,15 +45,17 @@ Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git
 - **Interfaz** (`src/ui/`): `Explore.tsx` decide qué se ve en cada modo; `TopBar`, `SideMenu`, `Bottom` (barra de planetas, tiempo, minimapa), `InfoPanel`, `XrayPanel`, `Lab`, `Labels`, `Dialogs` (ajustes, ayuda, fecha), `Modes` (viaje, recorrido, cámara libre, comparador, avisos) y `useKeys.ts` (atajos).
 - **Fallos corregidos en esta parte**: Tierra lavada, imagen congelada en calidad alta al quitar el desenfoque, planeta enfocado borroso en alta, y cierre inesperado al salir de los resultados del laboratorio.
 
+- **Versión en texto** (`src/ui/InfoView.tsx`): se abre sola sin WebGL, con `?info` o desde Configuración. Reutiliza las secciones de `InfoPanel.tsx` y navega con enlaces `#cuerpo`.
+- **Créditos en la aplicación** (`src/ui/Credits.tsx`): muestra `CREDITS.md` o `CREDITS.en.md` tal cual. **Si cambia uno, hay que cambiar el otro.**
+- **`README.md`** completo. La compilación genera además `dist/licenses.md` con las licencias de las bibliotecas.
+
 ## Errores sin resolver
 
-Ninguno conocido. La alternativa sin WebGL solo muestra un aviso: falta la versión informativa con las fichas.
+Ninguno conocido.
 
 ## Qué falta
 
-1. **Versión informativa sin WebGL** (ahora solo hay un aviso) y **créditos completos** visibles dentro de la aplicación (ahora hay un resumen en Ajustes).
-2. **`README.md`** completo (ahora es el original, de 15 bytes).
-3. **Cierre**: probar lo pendiente de la tabla, accesibilidad, rendimiento, memoria y repaso de `CLAUDE.md` punto por punto.
+1. **Cierre**: probar lo pendiente de la tabla, accesibilidad, rendimiento, memoria y repaso de `CLAUDE.md` punto por punto.
 
 ## Decisiones tomadas
 
@@ -60,7 +64,7 @@ Ninguno conocido. La alternativa sin WebGL solo muestra un aviso: falta la versi
 - **Capas separadas**: `astronomy` (cálculo puro, sin Three) → `data` → `engine` → `scene` / `ui`.
 - **Estado por fotograma fuera de React**, en doble precisión y con origen flotante, para que la escala real no tiemble.
 - **Ejes**: la eclíptica (x, y, z) pasa a la escena como (x, z, −y); +Y es el norte eclíptico.
-- **Texturas en WebP, no KTX2**. Hay que decirlo en el README: reduce la descarga, no la memoria de GPU.
+- **Texturas en WebP, no KTX2**. Reduce la descarga, no la memoria de GPU.
 - **Sonido sintetizado** con Web Audio, apagado por defecto.
 
 ### Escalas
@@ -98,4 +102,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión informativa sin WebGL, créditos dentro de la aplicación y `README.md`; después, el cierre.
+El cierre: probar lo pendiente de la tabla, medir memoria y rendimiento, revisar accesibilidad y repasar `CLAUDE.md` punto por punto.

@@ -1,1 +1,114 @@
-# sistema-solar
+# ORBITA
+
+Explorador interactivo del sistema solar en 3D para el navegador. Los planetas ocupan la posición que les corresponde en cada fecha, se puede viajar de uno a otro y cada cuerpo tiene su ficha científica. En español e inglés.
+
+## Instalación y ejecución
+
+Necesitas [Node.js](https://nodejs.org/) 24 (también valen la rama 22 desde la 22.12, y la 26 o posterior).
+
+```bash
+git clone https://github.com/Nesdael/sistema-solar.git
+cd sistema-solar
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y las texturas ya están incluidas.
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Comprueba los tipos y genera la versión final en `dist/` |
+| `npm run preview` | Sirve `dist/` en local |
+| `npm test` | Pruebas de los cálculos astronómicos |
+| `npm run typecheck` | Solo comprueba los tipos |
+
+`dist/` es un sitio estático: sirve cualquier alojamiento de archivos. Si no va a estar en la raíz del dominio, compila con `npx vite build --base=./`.
+
+**Requisitos del navegador:** una versión reciente con WebGL 2. Sin él, ORBITA abre sola la versión en texto.
+
+## Qué incluye
+
+- **Cuerpos:** el Sol, los ocho planetas, Plutón, Ceres, lunas principales, asteroides, cometas, los cinturones de asteroides y de Kuiper, la Estación Espacial Internacional y las Voyager.
+- **Escalas:** visual (comprimida), real y comparativa.
+- **Tiempo:** pausa, retroceso, de tiempo real a 10 años por segundo, fecha a elegir y momentos destacados.
+- **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
+- **Versión en texto:** todas las fichas sin 3D. Se abre con `?info` en la dirección o desde Configuración.
+- **Ajustes:** cinco calidades gráficas, sonido opcional, movimiento reducido e idioma.
+
+## Controles
+
+| Entrada | Acción |
+|---|---|
+| Arrastrar | Girar la cámara |
+| Rueda o pellizco | Acercar y alejar |
+| Botón derecho o dos dedos | Desplazarse |
+| Clic / doble clic | Viajar a un cuerpo / enfocarlo de cerca |
+| `Ctrl K` | Buscar |
+| `Espacio` | Pausar el tiempo |
+| `,` y `.` | Tiempo más lento o más rápido |
+| `1`–`8` / `0` | Planetas / vista general |
+| Flechas, `+`, `−`, `R` | Girar, acercar, alejar, restablecer |
+| `O` / `N` | Órbitas / nombres |
+| `F` | Cámara libre: `W A S D`, `Espacio`, `C`, `Mayús`, `Ctrl` |
+| `?` / `Esc` | Ayuda / cerrar o salir |
+
+En cámara libre, `Ctrl` + `W` es el atajo del navegador para cerrar la pestaña. No se puede bloquear, así que en ese caso se pide confirmación.
+
+## Precisión
+
+| Cuerpos | Modelo | Alcance |
+|---|---|---|
+| Planetas | Elementos keplerianos de Standish (JPL) | De 1800 a 2050, error de pocos minutos de arco (hasta unos 10′ en Saturno). Rango total: 3000 a. C.–3000 d. C., con menos precisión |
+| Luna | Serie abreviada de Meeus | Menos de 0,2° en las fechas de prueba |
+| Otras lunas | Elementos de JPL Horizons de 2026 | Menos de 5° en las fechas de prueba; orientativo lejos de 2026 |
+| Asteroides, cometas y sondas | Datos de JPL Horizons | Orientativo lejos de las fechas de los datos |
+
+Las pruebas comparan los resultados con JPL Horizons. ORBITA es una herramienta educativa: no sirve para navegación ni para planificar observaciones precisas.
+
+### Qué está simplificado
+
+- En escala visual, los tamaños y las distancias están comprimidos.
+- A velocidades altas, los giros y las lunas se muestran más lentos que el tiempo simulado. La interfaz lo avisa.
+- El relieve se deduce del brillo de los mapas. El grosor de las atmósferas, la densidad de los cinturones, las auroras y las nubes son aproximaciones.
+- Las zonas nunca fotografiadas (partes de Tritón, Plutón y las lunas de Urano) se rellenan con el color medio de su entorno.
+- Se han calibrado los colores de Marte, Neptuno, Titán, Tritón, Plutón y otras lunas.
+- El mapa de Ceres se usa como equirectangular, aunque su proyección original es Mercator.
+- Los interiores son esquemas basados en modelos científicos.
+- En el espacio no se oye nada: el sonido es una representación artística.
+
+## Rendimiento
+
+La calidad automática se elige según el equipo, y la resolución baja o sube para mantener la fluidez. Los asteroides usan instancias y las texturas se cargan por niveles, de 1k a 8k.
+
+Las texturas están en WebP, no en KTX2. WebP reduce la descarga, pero no la memoria de la tarjeta gráfica. Si el equipo va justo, usa la calidad baja o media.
+
+## Estructura
+
+```text
+src/
+  astronomy/  Cálculo de posiciones, sin dependencias gráficas, y sus pruebas
+  data/       Fichas de los cuerpos y textos del recorrido
+  engine/     Reloj, escalas, cámara, calidad y carga de texturas
+  scene/      Escena 3D y shaders
+  ui/         Interfaz y versión en texto
+  audio/      Sonido sintetizado
+  store/      Estado global
+  i18n/       Textos de la interfaz
+public/       Texturas, modelos, fotografías y catálogo de estrellas
+scripts/      Regeneración de los recursos
+```
+
+Los scripts solo hacen falta para volver a generar los recursos, y necesitan conexión:
+
+```bash
+node scripts/build-assets.mjs      # texturas, miniaturas y fotografías
+node scripts/build-extras.mjs      # asteroides, estrellas y decodificador Draco
+node scripts/fetch-ephemeris.mjs   # datos orbitales de JPL Horizons
+```
+
+## Créditos
+
+Las fuentes, licencias y cambios realizados están en [CREDITS.md](CREDITS.md) ([en inglés](CREDITS.en.md)) y dentro de la aplicación, en Configuración. Al compilar se genera también `dist/licenses.md`, con las licencias de las bibliotecas incluidas.
+
+ORBITA no está afiliada a la NASA, la ESA ni ninguna otra entidad citada.
