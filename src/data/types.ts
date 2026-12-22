@@ -1,0 +1,59 @@
+/** Texto bilingüe: [español, inglés]. */
+export type L = readonly [string, string]
+export type BodyKind = 'star' | 'planet' | 'dwarf' | 'moon' | 'asteroid' | 'comet' | 'probe' | 'station'
+
+export interface Mission { year: string; name: string; note: L }
+export interface Photo { id: string; caption: L; credit: string }
+export interface Component { name: L; pct: number }
+export interface Layer {
+  name: L
+  /** Radio exterior como fracción del radio del cuerpo. */
+  r: number
+  color: string
+  /** Emisión visual relativa (0–1). */
+  glow: number
+  temp: L
+  comp: L
+  note: L
+}
+
+export interface BodyData {
+  id: string
+  kind: BodyKind
+  parent?: string
+  name: L
+  subtitle: L
+  color: string
+  radiusKm: number
+  massKg?: number
+  /** Valores medidos; si faltan se derivan de masa y radio. */
+  gravity?: number
+  density?: number
+  escape?: number
+  tempC?: readonly [number, number]
+  tempNote?: L
+  composition?: readonly Component[]
+  compositionNote?: L
+  /** Distancia media al cuerpo central: UA para órbitas solares, km para satélites. */
+  distAu?: number
+  distKm?: number
+  /** Rotación sidérea en horas (negativa = retrógrada). */
+  rotationH?: number
+  tidallyLocked?: boolean
+  yearDays?: number
+  speedKms?: number
+  tilt?: number
+  moons?: number
+  ecc?: number
+  desc: L
+  origin?: L
+  features?: readonly L[]
+  discovery?: L
+  findings?: readonly L[]
+  missions?: readonly Mission[]
+  facts: readonly L[]
+  photos?: readonly Photo[]
+  layers?: readonly Layer[]
+  /** Aviso específico sobre la representación. */
+  caveat?: L
+}
