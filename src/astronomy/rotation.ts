@@ -1,0 +1,50 @@
+/**
+ * Orientación de los polos y rotación según el IAU Working Group on Cartographic
+ * Coordinates and Rotational Elements (Archinal et al. 2018), términos lineales.
+ */
+import { DEG, J2000, OBLIQUITY, type Vec3 } from './constants'
+
+export interface RotationModel {
+  /** Ascensión recta y declinación del polo norte (grados, ICRF). */
+  ra: number
+  dec: number
+  /** Meridiano principal en J2000 y su tasa (grados, grados/día). */
+  w0: number
+  w1: number
+}
+
+export const ROTATION: Record<string, RotationModel> = {
+  sun: { ra: 286.13, dec: 63.87, w0: 84.176, w1: 14.1844 },
+  mercury: { ra: 281.0103, dec: 61.4155, w0: 329.5988, w1: 6.1385108 },
+  venus: { ra: 272.76, dec: 67.16, w0: 160.2, w1: -1.4813688 },
+  earth: { ra: 0, dec: 90, w0: 190.147, w1: 360.9856235 },
+  mars: { ra: 317.68143, dec: 52.8865, w0: 176.63, w1: 350.89198226 },
+  jupiter: { ra: 268.056595, dec: 64.495303, w0: 284.95, w1: 870.536 },
+  saturn: { ra: 40.589, dec: 83.537, w0: 38.9, w1: 810.7939024 },
+  uranus: { ra: 257.311, dec: -15.175, w0: 203.81, w1: -501.1600928 },
+  neptune: { ra: 299.36, dec: 43.46, w0: 249.978, w1: 541.1397757 },
+  pluto: { ra: 132.993, dec: -6.163, w0: 302.695, w1: 56.3625225 },
+  ceres: { ra: 291.418, dec: 66.764, w0: 170.65, w1: 952.1532 },
+  vesta: { ra: 309.031, dec: 42.235, w0: 285.39, w1: 1617.3329428 },
+  eros: { ra: 11.35, dec: 17.22, w0: 326.07, w1: 1639.38864745 },
+  bennu: { ra: 85.65, dec: -60.17, w0: 140.63, w1: 2011.2 },
+  itokawa: { ra: 90.53, dec: -66.3, w0: 0, w1: 712.143 },
+}
+
+/** Vector del ecuador J2000 → eclíptica J2000. */
+export function equatorialToEcliptic([x, y, z]: Vec3): Vec3 {
+  const c = Math.cos(OBLIQUITY), s = Math.sin(OBLIQUITY)
+  return [x, c * y + s * z, -s * y + c * z]
+}
+
+export function radecToEcliptic(raDeg: number, decDeg: number): Vec3 {
+  const a = raDeg * DEG, d = decDeg * DEG
+  return equatorialToEcliptic([Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)])
+}
+
+/** Polo norte y nodo del ecuador del cuerpo, en eclíptica J2000. */
+export function poleFrame(m: RotationModel): { pole: Vec3; node: Vec3 } {
+  return { pole: radecToEcliptic(m.ra, m.dec), node: radecToEcliptic(m.ra + 90, 0) }
+}
+
+export const meridianAngle = (m: RotationModel, jd: number): number => (m.w0 + m.w1 * (jd - J2000)) * DEG

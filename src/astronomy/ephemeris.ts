@@ -1,0 +1,53 @@
+/** Fachada única del modelo astronómico. No depende de Three.js ni de React. */
+import { AU_KM, DEG, type Vec3 } from './constants'
+import moonsRaw from './data/moons.json'
+import smallRaw from './data/small-bodies.json'
+import { positionFromElements, propagate, type EpochElements } from './kepler'
+import { moonGeocentric } from './moon'
+import { isPlanetId, planetElements, planetPosition } from './planets'
+import { probePosition } from './probes'
+
+const MOONS = moonsRaw as Record<string, EpochElements>
+const SMALL = smallRaw as Record<string, EpochElements>
+
+/** Órbita media de la ISS: 51,64° e ≈ 92,9 min. La fase es ilustrativa (los TLE caducan en días). */
+const ISS: EpochElements = { epoch: 2461041.5, a: 6791, e: 0.0004, i: 51.64, node: 0, peri: 0, M: 0, n: 360 / (92.9 / 1440) }
+
+export const isMoon = (id: string): boolean => id === 'moon' || id === 'iss' || id in MOONS
+export const smallBodyElements = (id: string): EpochElements | undefined => SMALL[id]
+
+/** Posición relativa al cuerpo padre (Sol o planeta), en UA, eclíptica J2000. */
+export function relativePosition(id: string, jd: number): Vec3 | null {
+  if (id === 'sun') return [0, 0, 0]
+  if (isPlanetId(id)) return planetPosition(id, jd)
+  if (id === 'moon') return moonGeocentric(jd)
+  const m = id === 'iss' ? ISS : MOONS[id]
+  if (m) {
+    const p = positionFromElements(propagate(m, jd))
+    if (id === 'iss') {
+      // Órbita definida respecto al ecuador terrestre.
+      const c = Math.cos(23.43928 * DEG), s = Math.sin(23.43928 * DEG)
+      return [p[0] / AU_KM, (c * p[1] + s * p[2]) / AU_KM, (-s * p[1] + c * p[2]) / AU_KM]
+    }
+    return [p[0] / AU_KM, p[1] / AU_KM, p[2] / AU_KM]
+  }
+  const sb = SMALL[id]
+  if (sb) return positionFromElements(propagate(sb, jd))
+  return probePosition(id, jd)
+}
+
+/** Período orbital en días. */
+export function orbitalPeriod(id: string): number {
+  if (id === 'moon') return 27.321661
+  if (id === 'iss') return 360 / ISS.n
+  if (isPlanetId(id)) return 365.25636 * Math.pow(planetElements(id, 2451545).a, 1.5)
+  const el = MOONS[id] ?? SMALL[id]
+  return el ? 360 / Math.abs(el.n) : Infinity
+}
+
+export function semiMajorAxisAu(id: string, jd: number): number | undefined {
+  return isPlanetId(id) ? planetElements(id, jd).a : SMALL[id]?.a
+}
+
+export const length = (v: Vec3): number => Math.hypot(v[0], v[1], v[2])
+export const distance = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
