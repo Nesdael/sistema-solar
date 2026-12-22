@@ -1,0 +1,164 @@
+# Créditos y licencias
+
+ORBITA usa mapas, modelos, fotografías, datos y software de terceros. Aquí se indican su origen, su licencia y los cambios realizados. ORBITA no está afiliada a la NASA, la ESA ni ninguna otra entidad citada, ni cuenta con su respaldo.
+
+## 1. Texturas
+
+### Solar System Scope (CC BY 4.0)
+
+Texturas de [Solar System Scope](https://www.solarsystemscope.com/textures/) (INOVE), distribuidas con licencia [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+- **Sol, Mercurio, Venus** (superficie y atmósfera), **Marte, Júpiter, Saturno** (planeta y anillos), **Urano y Neptuno**.
+- **Tierra**: superficie, nubes, luces nocturnas, relieve y reflejos.
+- **Luna** y **Vía Láctea**.
+
+**Cambios realizados:** se redimensionaron a varios niveles; los mapas se convirtieron a WebP y los anillos se redujeron a un perfil radial en PNG. Se ajustó el color de Marte y Neptuno. Las miniaturas se generaron a partir de estos mapas.
+
+### NASA (sin copyright, según el repositorio)
+
+De [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources):
+
+- **Marte:** Fobos y Deimos.
+- **Júpiter:** Ío, Europa, Ganimedes y Calisto.
+- **Saturno:** Mimas, Tetis, Dione, Rea, Titán y Jápeto.
+- **Urano:** Miranda, Ariel, Umbriel, Titania y Oberón.
+- **Plutón:** Caronte.
+
+Mapas de NASA/JPL:
+
+| Cuerpo | Imagen | Crédito |
+|---|---|---|
+| Plutón | [PIA11707](https://photojournal.jpl.nasa.gov/catalog/PIA11707) | NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute |
+| Ceres | [PIA20354](https://photojournal.jpl.nasa.gov/catalog/PIA20354) | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
+| Tritón | [PIA18668](https://photojournal.jpl.nasa.gov/catalog/PIA18668) | NASA/JPL-Caltech/Lunar & Planetary Institute |
+| Encélado | [PIA18435](https://photojournal.jpl.nasa.gov/catalog/PIA18435), en la [versión modificada de Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Color_map_of_Enceladus_PIA18435_(modified).jpg) (dominio público) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute |
+
+**Cambios realizados:** se redimensionaron, se convirtieron a WebP y se ajustó el color de varios. En Ío, Tritón, Plutón y las lunas de Urano, las zonas sin imagen se rellenaron con el color medio del terreno vecino: **ese relleno no representa terreno observado**.
+
+## 2. Modelos 3D
+
+De [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources):
+
+- **Estación Espacial Internacional** y **Voyager**: sin modificar.
+- **Bennu, Itokawa, Eros y Vesta**: centrados, normalizados, simplificados y convertidos a un formato binario propio.
+
+## 3. Fotografías
+
+Obtenidas de la [NASA Image and Video Library](https://images.nasa.gov/). Se recortaron los bordes uniformes, se redujeron a un máximo de 1280 px y se convirtieron a WebP.
+
+| Tema | Identificador | Crédito |
+|---|---|---|
+| Sol | GSFC_20171208_Archive_e001953 | NASA/GSFC/SDO |
+| Sol | PIA22661 | NASA/GSFC/Solar Dynamics Observatory |
+| Mercurio | PIA11411 | NASA/JHUAPL/Carnegie Institution |
+| Mercurio | PIA10359 | NASA/JHUAPL/ASU/Carnegie Institution |
+| Venus | PIA23791 | NASA/JPL-Caltech |
+| Venus | S91-50688 | NASA/JPL |
+| Tierra | GSFC_20171208_Archive_e000676 | NASA |
+| Tierra (recreación) | GSFC_20171208_Archive_e001282 | NASA/GSFC |
+| Luna | 6900937, 6901250 | NASA |
+| Marte | PIA24542, PIA24543 | NASA/JPL-Caltech/MSSS |
+| Marte | PIA00003 | NASA/JPL/USGS |
+| Fobos | PIA10368 | NASA/JPL-Caltech/University of Arizona |
+| Deimos | PIA11826 | NASA/JPL-Caltech/University of Arizona |
+| Ceres | PIA21906, PIA21078 | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
+| Vesta | PIA14894 | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
+| Júpiter | PIA21775, PIA21641, PIA21985 | NASA/JPL-Caltech/SwRI/MSSS |
+| Ío | PIA02308 | NASA/JPL/University of Arizona |
+| Europa | PIA19048 | NASA/JPL-Caltech/SETI Institute |
+| Ganimedes | PIA00716 | NASA/JPL |
+| Calisto | PIA03456 | NASA/JPL/DLR |
+| Saturno | PIA17172, PIA14934 | NASA/JPL-Caltech/SSI |
+| Saturno | PIA11682 | NASA/JPL/SSI |
+| Encélado | PIA17198 | NASA/JPL-Caltech/SSI |
+| Titán | PIA06230 | NASA/JPL/SSI |
+| Titán | PIA07232 | ESA/NASA/JPL/University of Arizona |
+| Titán | PIA20016 | NASA/JPL/University of Arizona/University of Idaho |
+| Urano | PIA18182 | NASA/JPL-Caltech |
+| Urano | PIA02963 | NASA/JPL/STScI |
+| Urano | PIA00346 | NASA/JPL |
+| Neptuno | PIA01492, PIA00063 | NASA/JPL |
+| Tritón | PIA02246 | NASA/JPL |
+| Plutón | PIA20213, PIA19856 | NASA/JHUAPL/SwRI |
+| Caronte | PIA19968 | NASA/JHUAPL/SwRI |
+| Cometa Hartley 2 (incluida, aún sin usar) | PIA13578 | NASA/JPL-Caltech/UMD |
+| ISS | s132e013215, iss066e080651 | NASA |
+| Voyager 1 y 2 | PIA21741 | NASA/JPL-Caltech |
+
+El uso de este material sigue las [normas de imágenes y medios de la NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/). Para usos comerciales conviene revisarlas, sobre todo si aparecen personas identificables o material de otras entidades, como la ESA.
+
+## 4. Datos científicos
+
+- **Posiciones de los planetas:** elementos keplerianos aproximados de E. M. Standish, [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
+- **Lunas, asteroides, cometas y sondas:** [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). También aporta los valores de referencia de las pruebas.
+- **Posición de la Luna:** serie abreviada de Jean Meeus, *Astronomical Algorithms*.
+- **Fichas de los cuerpos:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) y ESA.
+- **Recuento de lunas de Júpiter y Saturno (2026):** [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), a partir del Minor Planet Center.
+
+### Catálogo de estrellas (BSD de 3 cláusulas)
+
+Datos de [d3-celestial](https://github.com/ofrohn/d3-celestial), convertidos a una lista compacta de posición, magnitud e índice de color.
+
+```text
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## 5. Sonido
+
+La música y los efectos se sintetizan en el navegador con código propio (Web Audio), sin grabaciones ni muestras de terceros. La narración usa las voces del navegador o del sistema. En el espacio no hay sonido audible: es una **representación artística**.
+
+## 6. Código y tipografías
+
+### Ruido simplex, webgl-noise (MIT)
+
+Adaptado de [webgl-noise](https://github.com/stegu/webgl-noise) en `src/scene/shaders/common.ts`.
+
+```text
+Copyright (C) 2011 by Ashima Arts (Simplex noise)
+Copyright (C) 2011-2016 by Stefan Gustavson (Classic noise and others)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+### Tipografías
+
+Space Grotesk e Inter, distribuidas por [Fontsource](https://fontsource.org/) con licencia [SIL Open Font License 1.1](https://openfontlicense.org/).
+
+### Bibliotecas principales
+
+| Biblioteca | Licencia |
+|---|---|
+| React, Three.js, React Three Fiber, Drei, React Three Postprocessing, Framer Motion, Zustand, Tailwind CSS | MIT |
+| postprocessing | Zlib |
+| Lucide | ISC |
+| GSAP | [Licencia estándar «sin cargo»](https://gsap.com/standard-license) |
+| Decodificador [Draco](https://github.com/google/draco) (Google), en `public/draco/` | Apache 2.0 |
+
+Los textos completos están en los paquetes o repositorios correspondientes.
