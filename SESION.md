@@ -8,22 +8,27 @@ Construir completa y funcional la aplicación descrita en `CLAUDE.md`: un explor
 
 ## Estado en una línea
 
-**La aplicación se puede usar entera con ratón, teclado y móvil**: interfaz de exploración y paneles de todos los modos montados. También hay versión en texto sin WebGL, créditos completos dentro de la aplicación y `README.md`. Solo falta el cierre.
+**La aplicación se puede usar entera con ratón, teclado y móvil**: interfaz de exploración y paneles de todos los modos montados. También hay versión en texto sin WebGL, créditos completos dentro de la aplicación y `README.md`. El cierre está hecho: solo quedan las comprobaciones que necesitan a una persona (oído y un móvil real).
 
 ## Comprobado
 
 | Comprobación | Resultado |
 |---|---|
-| `npx tsc -b`, `npx vite build`, `npx vitest run` | Sin errores; 44/44 pruebas |
+| `npx tsc -b`, `npx vite build`, `npx vitest run` | Sin errores; 48/48 pruebas |
 | Consola | Sin errores. Un aviso ajeno: `THREE.Clock` obsoleto, que usa React Three Fiber por dentro |
-| Rendimiento | 55–61 fps a 1366×768 (la resolución dinámica puede bajar la nitidez para lograrlo) |
+| Rendimiento (GPU integrada Intel, 1366×768) | Un fotograma cuesta unos 7–8,5 ms en calidad media y 9–17 ms en alta (60 fps = 16,7 ms); la CPU, 1–3 ms. Tras un rato de uso intenso, el equipo recorta la frecuencia de la GPU y cae a ~20 fps en cualquier escena hasta recuperarse |
+| Memoria | Montón JS estable en 51 MB. Texturas de GPU: 446 MB de pico en ultra, ~350 tras visitar todos los planetas dos veces, 306 en reposo; no crece |
+| Accesibilidad | Auditoría axe sin fallos en bienvenida, vista general, panel y pestañas, ajustes, laboratorio, recorrido, comparador, rayos X y versión en texto |
+| Sonido y narración | Señal real sin saturar, silencio total al apagar; narración en español frase a frase con avance automático |
+| Botones táctiles de cámara libre | Los seis mueven en la dirección correcta y se detienen al soltar (toque simulado) |
+| Pérdida de la GPU | Aparece el aviso con «Volver a cargar» y versión en texto |
 | Escritorio, 1366×680/768 y 960×720 | Buscador, menús, panel y pestañas, favoritos, tiempo, fecha y eventos, minimapa, ajustes, ayuda, español e inglés |
 | Modos | Viaje (y cancelarlo), radar de Venus, recorrido (avance automático y manual), rayos X, comparador con tabla, peso, luz, alineaciones y cámara libre |
 | Móvil, 390×800 | Minimapa, panel inferior, laboratorio, comparador, cámara libre, recorrido, arrastre y pellizco táctiles |
 | Calidades | Baja, media, alta y ultra, y cambio entre ellas |
 | Versión en texto (1366×768 y 390×800) | Con WebGL desactivado: portada, historial y las fichas de todos los cuerpos en español e inglés, sin errores ni desbordes |
 | Versión compilada en una subcarpeta (`--base=./`) | Carga la vista 3D, Saturno y sus fotos sin peticiones fallidas |
-| **Sin probar** | Sonido (se activa sin errores, pero hay que oírlo), narración, botones táctiles de cámara libre, partículas de los anillos de cerca, uso prolongado de memoria, un móvil real |
+| **Sin probar** | Cómo suena al oído, un móvil real y horas seguidas de uso |
 
 Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git status` si queda algo pendiente.
 
@@ -49,13 +54,15 @@ Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git
 - **Créditos en la aplicación** (`src/ui/Credits.tsx`): muestra `CREDITS.md` o `CREDITS.en.md` tal cual. **Si cambia uno, hay que cambiar el otro.**
 - **`README.md`** completo. La compilación genera además `dist/licenses.md` con las licencias de las bibliotecas.
 
+- **Cierre**: los fragmentos de los anillos no se veían (los eliminaba el plano cercano de la cámara) y ahora son rocas irregulares; las texturas de mundos ya visitados se liberan (`releaseUnused`); se descarta lo que queda fuera de cámara (`rig.frustum`); la calidad automática baja un nivel si el equipo no puede; en calidad baja los paneles no usan desenfoque; «Movimiento reducido» afecta a toda la interfaz; pestañas y escala se manejan con flechas; código dividido en partes; pruebas de los datos en `src/data/__tests__`.
+
 ## Errores sin resolver
 
 Ninguno conocido.
 
 ## Qué falta
 
-1. **Cierre**: probar lo pendiente de la tabla, accesibilidad, rendimiento, memoria y repaso de `CLAUDE.md` punto por punto.
+Nada obligatorio. Lo que el usuario encuentre al oír el sonido o probar en un móvil real.
 
 ## Decisiones tomadas
 
@@ -91,10 +98,10 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 ## Notas de trabajo
 
 - **Al terminar cada parte**: actualizar este archivo, avisar al usuario y esperar su respuesta antes de seguir (regla 17 de `CLAUDE.md`).
-- Archivos incluidos pero sin usar: `public/photos/PIA13578.webp` y `public/textures/pluto_4k.webp`.
 - En Windows, los comandos de Bash de más de unos 30 KB fallan: los archivos grandes se crean con la herramienta de escritura o por partes.
 - Un navegador sin interfaz puede usar render por software y elegir calidad baja; para las capturas conviene forzar la calidad en localStorage.
 - Para leer la consola en las pruebas hay que usar CDP (`Runtime.consoleAPICalled` y `Runtime.exceptionThrown`): `page.on('console')` no recibe nada con este navegador.
+- En esas pruebas `page.evaluate` corre en un mundo aislado, con otras copias de los módulos: para tocar el estado de la aplicación hay que usar CDP `Runtime.evaluate`.
 - `DepthOfField` debe quedar siempre montado; se apaga con `bokehScale`.
 - Ctrl+W cierra la pestaña y no se puede bloquear: en cámara libre con Ctrl pulsado el navegador pide confirmación.
 - Tras editar módulos del motor con el servidor de desarrollo abierto, reiniciarlo antes de probar con scripts: la recarga en caliente deja copias distintas del mismo módulo.
@@ -102,4 +109,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-El cierre: probar lo pendiente de la tabla, medir memoria y rendimiento, revisar accesibilidad y repasar `CLAUDE.md` punto por punto.
+Esperar los comentarios del usuario tras sus pruebas de sonido y móvil, y corregir lo que señale.
