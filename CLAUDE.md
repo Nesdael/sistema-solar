@@ -595,3 +595,11 @@ Quiero poder perderme explorando el universo, acercarme a los anillos de Saturno
 Cada detalle debe transmitir escala, profundidad, realismo y atención al diseño.
 
 Sorpréndeme con el resultado.
+
+# 17. FORMA DE TRABAJO
+
+Cuando termines una parte del trabajo:
+
+1. Actualiza `SESION.md`.
+2. Avísame de que has terminado esa parte.
+3. Espera mi respuesta antes de seguir, para que yo revise `/context` y decida si hago `/compact`.

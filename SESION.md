@@ -20,7 +20,7 @@ Están escritos la astronomía, los datos, los recursos, el motor y la escena 3D
 | `npm run build` | Sin ejecutar |
 | Render, shaders, consola, rendimiento | **Sin probar nunca**: la escena no se ha ejecutado ni una vez |
 
-No hay commits de este trabajo: todo está sin seguimiento en git, salvo el `README.md` original.
+El trabajo está en commits y subido a `origin/main`. Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git status` si queda algo pendiente.
 
 ## Qué hicimos
 
@@ -31,6 +31,7 @@ No hay commits de este trabajo: todo está sin seguimiento en git, salvo el `REA
 - **Datos** (`src/data/`): fichas bilingües de todos los cuerpos y recorrido guiado de 15 pasos.
 - **Motor** (`src/engine/`): reloj, escalas, mundo, cámara, calidad, carga de texturas y acciones (viajar, rayos X, recorrido, luz…).
 - **Estado y sonido**: `src/store/useApp.ts` (se guarda en localStorage, `orbita:v1`) y `src/audio/audio.ts`.
+- **Créditos**: `CREDITS.md`, con licencias y todas las fotos acreditadas.
 - **Escena** (`src/scene/`): planetas, Sol, cielo, cinturones, órbitas, cuerpos menores, rayos X, rayo de luz, efectos, puntero y `Universe.tsx`.
 
 ### Escrituras rechazadas
@@ -52,7 +53,7 @@ Al ejecutar la escena por primera vez pueden aparecer más, sobre todo en los sh
 4. **Interfaz base**: carga, bienvenida, logotipo, buscador (Ctrl+K), barra superior, menú lateral, panel de información, barra de planetas, control del tiempo, minimapa, etiquetas y tarjeta flotante.
 5. **Interfaz de los modos**: viaje, recorrido guiado, rayos X, comparador, peso, velocidad de la luz, alineaciones y cámara libre (con controles táctiles).
 6. **Ajustes, ayuda, avisos, atajos de teclado, móvil y accesibilidad.**
-7. **Documentación**: `README.md` completo (ahora es el original, de 15 bytes) y `CREDITS.md`.
+7. **Documentación**: `README.md` completo (ahora es el original, de 15 bytes). Los créditos deben verse también dentro de la aplicación.
 8. **Cierre**: `npm run build`, rendimiento, memoria y repaso de `CLAUDE.md` punto por punto.
 
 ## Decisiones tomadas
@@ -83,11 +84,13 @@ Al ejecutar la escena por primera vez pueden aparecer más, sobre todo en los sh
 - El mapa de Ceres (PIA20354) es nominalmente Mercator y se usa como equirectangular.
 - Lunas conocidas en los datos: Júpiter 115, Saturno 292, Urano 29, Neptuno 16.
 
-### Créditos que debe incluir `CREDITS.md`
+### Créditos incluidos en `CREDITS.md`
 Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y Standish, estrellas de d3-celestial (BSD-3, © Olaf Frohn), webgl-noise (MIT), Space Grotesk e Inter (OFL). Fuente del recuento de lunas de Júpiter y Saturno: [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/).
 
 ## Notas de trabajo
 
+- **Al terminar cada parte**: actualizar este archivo, avisar al usuario y esperar su respuesta antes de seguir (regla 17 de `CLAUDE.md`).
+- Archivos incluidos pero sin usar: `public/photos/PIA13578.webp` y `public/textures/pluto_4k.webp`.
 - En Windows, los comandos de Bash de más de unos 30 KB fallan: los archivos grandes se crean con la herramienta de escritura o por partes.
 - Un navegador sin interfaz puede usar render por software y elegir calidad baja; para las capturas conviene forzar la calidad en localStorage.
 - Los originales de las texturas están solo en la carpeta temporal de la sesión, que puede borrarse. Los archivos finales ya están en `public/`.
