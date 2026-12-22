@@ -8,19 +8,20 @@ Construir completa y funcional la aplicación descrita en `CLAUDE.md`: un explor
 
 ## Estado en una línea
 
-**La aplicación ya arranca**: carga con progreso real, bienvenida y escena 3D completa con ratón. Falta la interfaz de exploración (menús, buscador, paneles, controles de tiempo).
+**La aplicación se puede usar entera con ratón, teclado y móvil**: interfaz de exploración y paneles de todos los modos montados. Faltan la versión sin WebGL, los créditos completos dentro de la aplicación, el `README.md` y el cierre.
 
 ## Comprobado
 
 | Comprobación | Resultado |
 |---|---|
-| `npx tsc -b` y `npx vite build` | Sin errores |
-| `npx vitest run` | 44/44 pruebas pasan |
-| Consola del navegador | Sin errores ni avisos |
-| Rendimiento | 61 fps a 1280×720, calidad media, gráfica Intel integrada |
-| Revisado en capturas | Sol, planetas, Luna, Ío, Titán, Ceres, Plutón, Vesta, Halley, ISS, Voyager 1, luces nocturnas, aurora, rayos X de la Tierra, viaje, escalas visual, real y comparativa, bienvenida en móvil |
-| Ratón | Pasar por encima, clic, arrastrar y rueda funcionan |
-| **Sin probar** | Calidades alta y ultra, gestos táctiles, recorrido guiado, rayo de luz, sonido, radar de Venus, partículas de los anillos de cerca, uso prolongado de memoria |
+| `npx tsc -b`, `npx vite build`, `npx vitest run` | Sin errores; 44/44 pruebas |
+| Consola | Sin errores. Un aviso ajeno: `THREE.Clock` obsoleto, que usa React Three Fiber por dentro |
+| Rendimiento | 55–61 fps a 1366×768 (la resolución dinámica puede bajar la nitidez para lograrlo) |
+| Escritorio, 1366×680/768 y 960×720 | Buscador, menús, panel y pestañas, favoritos, tiempo, fecha y eventos, minimapa, ajustes, ayuda, español e inglés |
+| Modos | Viaje (y cancelarlo), radar de Venus, recorrido (avance automático y manual), rayos X, comparador con tabla, peso, luz, alineaciones y cámara libre |
+| Móvil, 390×800 | Minimapa, panel inferior, laboratorio, comparador, cámara libre, recorrido, arrastre y pellizco táctiles |
+| Calidades | Baja, media, alta y ultra, y cambio entre ellas |
+| **Sin probar** | Sonido (se activa sin errores, pero hay que oírlo), narración, botones táctiles de cámara libre, partículas de los anillos de cerca, uso prolongado de memoria, un móvil real |
 
 Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git status` si queda algo pendiente.
 
@@ -39,9 +40,8 @@ Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git
 - **Arranque**: `src/main.tsx`, `src/App.tsx`, `src/index.css`, `src/i18n/index.ts` (textos es/en) y, en `src/ui/`, `Intro.tsx` (carga y bienvenida), `common.tsx`, `format.ts` y `ErrorBoundary.tsx`.
 - **Ajustes tras el primer render**: grano, atmósferas, terminador, Venus, anillos, nubes de Neptuno, colas de cometas, Vía Láctea, Sol visible a escala real, órbitas atenuadas en primer plano y cámara que evita que una luna tape el planeta.
 
-### Borradores de la interfaz
-
-Hay borradores sin compilar de `TopBar`, `SideMenu`, `Lab`, `InfoPanel`, `XrayPanel`, `Bottom` y `Labels` en `C:\Users\Daniel Duran\AppData\Local\Temp\claude\s\381252504090\scratchpad\draft\` (nombres `src__ui__*.tsx`). Es una carpeta temporal: si se borra, están en el historial de la sesión.
+- **Interfaz** (`src/ui/`): `Explore.tsx` decide qué se ve en cada modo; `TopBar`, `SideMenu`, `Bottom` (barra de planetas, tiempo, minimapa), `InfoPanel`, `XrayPanel`, `Lab`, `Labels`, `Dialogs` (ajustes, ayuda, fecha), `Modes` (viaje, recorrido, cámara libre, comparador, avisos) y `useKeys.ts` (atajos).
+- **Fallos corregidos en esta parte**: Tierra lavada, imagen congelada en calidad alta al quitar el desenfoque, planeta enfocado borroso en alta, y cierre inesperado al salir de los resultados del laboratorio.
 
 ## Errores sin resolver
 
@@ -49,11 +49,9 @@ Ninguno conocido. La alternativa sin WebGL solo muestra un aviso: falta la versi
 
 ## Qué falta
 
-1. **Interfaz base**: logotipo, buscador (Ctrl+K), barra superior, menú lateral, panel de información, barra de planetas, control del tiempo, minimapa, etiquetas y tarjeta flotante.
-2. **Interfaz de los modos**: viaje, recorrido guiado, rayos X, comparador, peso, velocidad de la luz, alineaciones y cámara libre (con controles táctiles).
-3. **Ajustes, ayuda, avisos, atajos de teclado, móvil, accesibilidad y versión informativa sin WebGL.**
-4. **Documentación**: `README.md` completo (ahora es el original, de 15 bytes). Los créditos deben verse también dentro de la aplicación.
-5. **Cierre**: probar lo pendiente de la tabla, rendimiento, memoria y repaso de `CLAUDE.md` punto por punto.
+1. **Versión informativa sin WebGL** (ahora solo hay un aviso) y **créditos completos** visibles dentro de la aplicación (ahora hay un resumen en Ajustes).
+2. **`README.md`** completo (ahora es el original, de 15 bytes).
+3. **Cierre**: probar lo pendiente de la tabla, accesibilidad, rendimiento, memoria y repaso de `CLAUDE.md` punto por punto.
 
 ## Decisiones tomadas
 
@@ -92,9 +90,12 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 - Archivos incluidos pero sin usar: `public/photos/PIA13578.webp` y `public/textures/pluto_4k.webp`.
 - En Windows, los comandos de Bash de más de unos 30 KB fallan: los archivos grandes se crean con la herramienta de escritura o por partes.
 - Un navegador sin interfaz puede usar render por software y elegir calidad baja; para las capturas conviene forzar la calidad en localStorage.
+- Para leer la consola en las pruebas hay que usar CDP (`Runtime.consoleAPICalled` y `Runtime.exceptionThrown`): `page.on('console')` no recibe nada con este navegador.
+- `DepthOfField` debe quedar siempre montado; se apaga con `bokehScale`.
+- Ctrl+W cierra la pestaña y no se puede bloquear: en cámara libre con Ctrl pulsado el navegador pide confirmación.
 - Tras editar módulos del motor con el servidor de desarrollo abierto, reiniciarlo antes de probar con scripts: la recarga en caliente deja copias distintas del mismo módulo.
 - Los originales de las texturas están solo en la carpeta temporal de la sesión, que puede borrarse. Los archivos finales ya están en `public/`.
 
 ## Por dónde seguir
 
-Construir la **interfaz base** a partir de los borradores, montarla en `src/App.tsx` cuando `phase === 'explore'` y revisarla en capturas de escritorio y móvil.
+Versión informativa sin WebGL, créditos dentro de la aplicación y `README.md`; después, el cierre.
