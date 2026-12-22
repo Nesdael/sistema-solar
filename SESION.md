@@ -8,19 +8,21 @@ Construir completa y funcional la aplicación descrita en `CLAUDE.md`: un explor
 
 ## Estado en una línea
 
-Están escritos la astronomía, los datos, los recursos, el motor y la escena 3D. **Falta toda la interfaz y el punto de entrada, así que la aplicación todavía no arranca** (`index.html` carga `/src/main.tsx`, que no existe).
+**La aplicación ya arranca**: carga con progreso real, bienvenida y escena 3D completa con ratón. Falta la interfaz de exploración (menús, buscador, paneles, controles de tiempo).
 
-## Comprobado hoy
+## Comprobado
 
 | Comprobación | Resultado |
 |---|---|
+| `npx tsc -b` y `npx vite build` | Sin errores |
 | `npx vitest run` | 44/44 pruebas pasan |
-| `npx tsc -b` | 3 errores (ver abajo) |
-| Texturas, miniaturas y fotos | Revisadas a ojo en una hoja de contactos, bien |
-| `npm run build` | Sin ejecutar |
-| Render, shaders, consola, rendimiento | **Sin probar nunca**: la escena no se ha ejecutado ni una vez |
+| Consola del navegador | Sin errores ni avisos |
+| Rendimiento | 61 fps a 1280×720, calidad media, gráfica Intel integrada |
+| Revisado en capturas | Sol, planetas, Luna, Ío, Titán, Ceres, Plutón, Vesta, Halley, ISS, Voyager 1, luces nocturnas, aurora, rayos X de la Tierra, viaje, escalas visual, real y comparativa, bienvenida en móvil |
+| Ratón | Pasar por encima, clic, arrastrar y rueda funcionan |
+| **Sin probar** | Calidades alta y ultra, gestos táctiles, recorrido guiado, rayo de luz, sonido, radar de Venus, partículas de los anillos de cerca, uso prolongado de memoria |
 
-El trabajo está en commits y subido a `origin/main`. Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git status` si queda algo pendiente.
+Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git status` si queda algo pendiente.
 
 ## Qué hicimos
 
@@ -34,27 +36,24 @@ El trabajo está en commits y subido a `origin/main`. Los commits los hace el us
 - **Créditos**: `CREDITS.md`, con licencias y todas las fotos acreditadas.
 - **Escena** (`src/scene/`): planetas, Sol, cielo, cinturones, órbitas, cuerpos menores, rayos X, rayo de luz, efectos, puntero y `Universe.tsx`.
 
-### Escrituras rechazadas
+- **Arranque**: `src/main.tsx`, `src/App.tsx`, `src/index.css`, `src/i18n/index.ts` (textos es/en) y, en `src/ui/`, `Intro.tsx` (carga y bienvenida), `common.tsx`, `format.ts` y `ErrorBoundary.tsx`.
+- **Ajustes tras el primer render**: grano, atmósferas, terminador, Venus, anillos, nubes de Neptuno, colas de cometas, Vía Láctea, Sol visible a escala real, órbitas atenuadas en primer plano y cámara que evita que una luna tape el planeta.
 
-En el último paso intenté crear `src/i18n`, `src/index.css` y buena parte de `src/ui` (carga, bienvenida, barra superior, menú, laboratorio, panel de información, rayos X, barra inferior, minimapa y etiquetas). El usuario rechazó los tres comandos y **no se guardó nada**; el motivo no consta. `src/i18n/` y `src/ui/panels/` existen, pero sin archivos.
+### Borradores de la interfaz
+
+Hay borradores sin compilar de `TopBar`, `SideMenu`, `Lab`, `InfoPanel`, `XrayPanel`, `Bottom` y `Labels` en `C:\Users\Daniel Duran\AppData\Local\Temp\claude\s\381252504090\scratchpad\draft\` (nombres `src__ui__*.tsx`). Es una carpeta temporal: si se borra, están en el historial de la sesión.
 
 ## Errores sin resolver
 
-1. `src/engine/actions.ts:5` y `src/scene/Universe.tsx:6`: no encuentran `@/i18n`, que falta por crear.
-2. `src/scene/Belts.tsx:81`: TS2556, un argumento con spread necesita un tipo tupla.
-
-Al ejecutar la escena por primera vez pueden aparecer más, sobre todo en los shaders.
+Ninguno conocido. La alternativa sin WebGL solo muestra un aviso: falta la versión informativa con las fichas.
 
 ## Qué falta
 
-1. **`src/i18n/index.ts`**: `t(clave)` fuera de React (ya se usan `notYetLaunched` y `canvasLabel`), hook para componentes, textos es/en y formato numérico.
-2. **Arranque**: `src/main.tsx`, `src/App.tsx`, `src/index.css` (paleta, fuentes, efecto cristal), precarga con progreso real, detección de calidad, alternativa sin WebGL y captura de errores.
-3. **Primer render**: corregir tipos, abrir la escena en el navegador y revisar consola y capturas.
-4. **Interfaz base**: carga, bienvenida, logotipo, buscador (Ctrl+K), barra superior, menú lateral, panel de información, barra de planetas, control del tiempo, minimapa, etiquetas y tarjeta flotante.
-5. **Interfaz de los modos**: viaje, recorrido guiado, rayos X, comparador, peso, velocidad de la luz, alineaciones y cámara libre (con controles táctiles).
-6. **Ajustes, ayuda, avisos, atajos de teclado, móvil y accesibilidad.**
-7. **Documentación**: `README.md` completo (ahora es el original, de 15 bytes). Los créditos deben verse también dentro de la aplicación.
-8. **Cierre**: `npm run build`, rendimiento, memoria y repaso de `CLAUDE.md` punto por punto.
+1. **Interfaz base**: logotipo, buscador (Ctrl+K), barra superior, menú lateral, panel de información, barra de planetas, control del tiempo, minimapa, etiquetas y tarjeta flotante.
+2. **Interfaz de los modos**: viaje, recorrido guiado, rayos X, comparador, peso, velocidad de la luz, alineaciones y cámara libre (con controles táctiles).
+3. **Ajustes, ayuda, avisos, atajos de teclado, móvil, accesibilidad y versión informativa sin WebGL.**
+4. **Documentación**: `README.md` completo (ahora es el original, de 15 bytes). Los créditos deben verse también dentro de la aplicación.
+5. **Cierre**: probar lo pendiente de la tabla, rendimiento, memoria y repaso de `CLAUDE.md` punto por punto.
 
 ## Decisiones tomadas
 
@@ -93,8 +92,9 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 - Archivos incluidos pero sin usar: `public/photos/PIA13578.webp` y `public/textures/pluto_4k.webp`.
 - En Windows, los comandos de Bash de más de unos 30 KB fallan: los archivos grandes se crean con la herramienta de escritura o por partes.
 - Un navegador sin interfaz puede usar render por software y elegir calidad baja; para las capturas conviene forzar la calidad en localStorage.
+- Tras editar módulos del motor con el servidor de desarrollo abierto, reiniciarlo antes de probar con scripts: la recarga en caliente deja copias distintas del mismo módulo.
 - Los originales de las texturas están solo en la carpeta temporal de la sesión, que puede borrarse. Los archivos finales ya están en `public/`.
 
 ## Por dónde seguir
 
-Crear `src/i18n/index.ts`, corregir `Belts.tsx:81` y añadir un arranque mínimo para **ver la escena funcionando antes de construir la interfaz**.
+Construir la **interfaz base** a partir de los borradores, montarla en `src/App.tsx` cuando `phase === 'explore'` y revisarla en capturas de escritorio y móvil.
