@@ -8,7 +8,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 
 | Versión | Contenido | Estado |
 |---|---|---|
-| 1.1 | Estabilización visual | 🟡 En curso (parte 1 de 6 hecha) |
+| 1.1 | Estabilización visual | 🟡 En curso (partes 1 y 2 de 6 hechas) |
 | 1.2 | Realismo planetario | 🟡 Hay una base de la versión 1 |
 | 1.3 | Expansión del sistema solar | 🟡 Hay una base de la versión 1 |
 | 1.4 | Experiencia de usuario | 🟡 Hay una base de la versión 1 |
@@ -27,11 +27,11 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 - ✅ Revisión del código, 7 resoluciones, rendimiento, memoria y consola.
 - ✅ Documentos de seguimiento.
 
-### Parte 2. Sol (§3.1)
-- 🟡 Brillo: tapa los planetas interiores en la vista general (problema A1).
-- 🟡 Superficie, granulación, manchas, filamentos, protuberancias, corona y partículas: existen; mejorar de cerca.
-- 🟡 Destello con oclusión: existe; la franja horizontal cruza toda la pantalla (A6).
-- ⬜ Exposición dinámica, erupciones ocasionales y distorsión térmica.
+### Parte 2. Sol (§3.1) ✅
+- ✅ Resplandor y exposición que se adaptan al tamaño del Sol en pantalla. Los planetas interiores se ven (A1).
+- ✅ Superficie nueva: gránulos, filamentos, manchas con penumbra y fáculas. Corona con chorros.
+- ✅ Erupciones ocasionales y distorsión térmica. Se apagan con «Movimiento reducido»; la distorsión tampoco está en calidad baja.
+- ✅ Destello corto, sin cruzar la pantalla (A6) y sin reflejos sobre el Sol centrado.
 
 ### Parte 3. Órbitas (§3.3)
 - 🟡 Antialiasing: líneas de 1 px con escalones visibles en calidad media (A4).
@@ -61,12 +61,12 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 
 | Id | Problema | Dónde | Se corrige en |
 |---|---|---|---|
-| A1 | El resplandor cubre las órbitas de Mercurio a Marte y sus planetas casi no se ven | Vista general, todas las resoluciones | 1.1 parte 2 |
+| A1 | El resplandor cubre las órbitas de Mercurio a Marte y sus planetas casi no se ven | Vista general, todas las resoluciones | ✅ Corregido (parte 2) |
 | A2 | Urano y Neptuno quedan fuera de la pantalla | Vista general, las 7 resoluciones | 1.1 parte 5 |
 | A3 | Saturno queda tras el menú (1366×768 y 1280×720) o fuera de pantalla (1024 px o menos) | Vista general | 1.1 parte 5 |
 | A4 | Órbitas con escalones | Calidad media | 1.1 parte 3 |
 | A5 | Nombres bajo los paneles o cortados por el borde (Neptuno, Titán, ISS, Júpiter) | Escritorio y móvil | 1.1 parte 4 |
-| A6 | La franja del destello cruza toda la pantalla | Vista general | 1.1 parte 2 |
+| A6 | La franja del destello cruza toda la pantalla | Vista general | ✅ Corregido (parte 2) |
 | A7 | Las motas de polvo cercanas parecen manchas borrosas | General | 1.1 parte 5 |
 | A8 | Una tarea de ~2 s bloquea la página al arrancar | Carga | 1.1 parte 6 |
 | A9 | La barra de planetas se corta en Urano (se puede desplazar) y la pestaña «Curiosidades» roza el borde | 1024×768 | 1.1 parte 6 |

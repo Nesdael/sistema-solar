@@ -2,6 +2,13 @@
 
 ## 1.1.0: en desarrollo
 
+### Parte 2. Sol (2026-12-22)
+- El resplandor ya no tapa Mercurio, Venus, la Tierra ni Marte en la vista general.
+- La exposición baja cuando el Sol ocupa la imagen y se recupera al apartarse.
+- Superficie nueva con gránulos, filamentos, manchas y fáculas; de lejos, una estrella blanca y cálida.
+- Erupciones ocasionales con arcos y material expulsado. Distorsión térmica junto al borde.
+- Destello de lente más corto.
+
 ### Parte 1. Auditoría (2026-12-22)
 - Revisión en 7 resoluciones y mediciones de partida.
 - Nuevos documentos: `ROADMAP`, `ARCHITECTURE`, `PERFORMANCE`, `SCIENTIFIC_SOURCES`, `DEVELOPMENT_CONTEXT` y este registro.

@@ -78,24 +78,49 @@ export const SUN_VERT = /* glsl */ `
 varying vec3 vL;varying vec3 vN;varying vec3 vP;
 void main(){vL=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
 export const SUN_FRAG = /* glsl */ `
-precision highp float;uniform float uTime;uniform float uDetail;uniform float uGain;varying vec3 vL;varying vec3 vN;varying vec3 vP;
+precision highp float;uniform float uTime;uniform float uDetail;uniform float uGran;uniform float uGain;uniform float uStar;uniform vec4 uFlash;varying vec3 vL;varying vec3 vN;varying vec3 vP;
 ${NOISE}
 uniform float uCut;uniform vec3 uCutX;uniform vec3 uCutZ;uniform vec3 uCenter;
+vec3 hash3(vec3 p){return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453);}
+// Granos de convección: 1 en el centro del gránulo, 0 en los canales oscuros que lo rodean.
+float granules(vec3 p,float t){
+  vec3 i=floor(p-.5),f=p-i;float a=9.,b=9.;
+  for(int k=0;k<8;k++){
+    vec3 o=vec3(float(k&1),float((k>>1)&1),float((k>>2)&1));
+    vec3 r=o+.5+.29*sin(t+6.2831*hash3(i+o))-f;float d=dot(r,r);
+    if(d<a){b=a;a=d;}else if(d<b)b=d;
+  }
+  return smoothstep(-.08,.5,sqrt(b)-sqrt(a));
+}
 void main(){
   if(uCut>0.){vec3 d=vP-uCenter;if(abs(atan(dot(d,uCutZ),dot(d,uCutX)))<uCut*.5)discard;}
   vec3 p=normalize(vL);float t=uTime*.03;
-  vec3 w=vec3(fbm(p*2.2+t,OCT),fbm(p*2.2+7.-t,OCT),fbm(p*2.2+19.+t*.7,OCT));
+  vec3 w=vec3(fbm(p*2.2+t,3),fbm(p*2.2+7.-t,3),fbm(p*2.2+19.+t*.7,3));
   float big=fbm(p*3.+w*1.4+t*.4,OCT);
   float fil=1.-abs(snoise(p*6.+w*2.2-t*.6));
-  float gran=fbm(p*24.+w*3.+vec3(t*3.),OCT);
-  float fine=uDetail>.01?snoise(p*90.+w*6.+t*8.)*uDetail:0.;
-  float spots=smoothstep(.36,.62,fbm(p*vec3(2.4,4.,2.4)+31.+t*.08,3))*smoothstep(.75,.25,abs(p.y));
-  float h=.52+big*.42+pow(max(fil,0.),5.)*.28+gran*.2+fine*.09-spots*.62;
-  vec3 c=mix(vec3(.38,.035,.002),vec3(1.,.26,.025),smoothstep(.0,.45,h));
-  c=mix(c,vec3(1.,.58,.13),smoothstep(.38,.72,h));c=mix(c,vec3(1.,.9,.6),smoothstep(.7,1.15,h));
+  float mid=fbm(p*17.+w*2.5+vec3(t*2.),OCT);
+  // Regiones activas en dos franjas de latitud: penumbra, umbra y fáculas brillantes alrededor.
+  float act=fbm(p*vec3(2.6,4.4,2.6)+31.+t*.08,3)+mid*.07;
+  act*=smoothstep(.72,.45,abs(p.y))*smoothstep(.02,.14,abs(p.y));
+  float pen=smoothstep(.33,.4,act),umb=smoothstep(.42,.5,act),fac=smoothstep(.16,.33,act)*(1.-pen);
+  // Filamentos: plasma más frío suspendido sobre el disco.
+  float cold=pow(max(1.-abs(snoise(p*1.9+w*.8+50.)),0.),22.)*smoothstep(.0,.4,snoise(p*3.1+70.+t*.2));
+  float h=.5+big*.42+pow(max(fil,0.),5.)*.2+mid*.26+fac*(.12+mid*.35);
+  if(uGran>.01){
+    vec3 q=p+w*.012;
+    float g=granules(q*34.,t*9.);
+    if(uDetail>.01)g=mix(g,g*.55+.5*granules(q*105.+3.,t*16.),uDetail);
+    h+=(g-.62)*.27*uGran*(1.-umb*.8);
+  }
+  h=mix(h,h*.62-.02,pen);h=mix(h,h*.3-.12,umb);h-=cold*.34;
+  vec3 c=mix(vec3(.1,.012,.002),vec3(.72,.11,.008),smoothstep(-.05,.34,h));
+  c=mix(c,vec3(1.,.34,.04),smoothstep(.28,.56,h));c=mix(c,vec3(1.,.62,.2),smoothstep(.52,.86,h));c=mix(c,vec3(1.,.88,.58),smoothstep(.84,1.25,h));
+  // De lejos no se distinguen detalles: solo una estrella blanca y cálida.
+  c=mix(c,vec3(1.,.8,.5)*(.86+h*.24),uStar);
   vec3 V=normalize(cameraPosition-vP);float mu=max(dot(normalize(vN),V),0.);
   // Oscurecimiento del limbo y borde cromosférico.
-  c*=mix(.5,1.12,pow(mu,.55));c+=vec3(1.,.28,.05)*pow(1.-mu,3.5)*.7;
+  c*=mix(.42,1.1,pow(mu,.6));c+=vec3(1.,.26,.05)*pow(1.-mu,4.)*.6;
+  if(uFlash.w>.001){float k=1.-dot(p,uFlash.xyz);c+=vec3(1.,.66,.34)*uFlash.w*(exp(-k*900.)*3.+exp(-k*160.)*(.55+mid*.9));}
   gl_FragColor=vec4(c*uGain,1.);
 }`
 
@@ -103,7 +128,7 @@ export const CORONA_VERT = /* glsl */ `
 varying vec2 vQ;uniform float uSize;
 void main(){vQ=position.xy*uSize;vec4 c=viewMatrix*vec4(modelMatrix[3].xyz,1.);float s=length(modelMatrix[0].xyz);c.xy+=position.xy*uSize*s;gl_Position=projectionMatrix*c;}`
 export const CORONA_FRAG = /* glsl */ `
-precision highp float;uniform float uTime;uniform float uSize;uniform float uGain;varying vec2 vQ;
+precision highp float;uniform float uTime;uniform float uSize;uniform float uGain;uniform float uStar;varying vec2 vQ;
 ${NOISE}
 void main(){
   float r=length(vQ);if(r>uSize||r<.55)discard;
@@ -112,38 +137,56 @@ void main(){
   float heat=snoise(vec3(d*3.5,r*1.6-t*2.5))*.5+snoise(vec3(d*8.,r*3.-t*4.))*.25;
   float str=fbm(vec3(d*2.6,t*.35),4)*.5+.5;float rays=pow(max(snoise(vec3(d*7.,t*.5+r*.12))*.5+.5,0.),2.);
   float x=max(r-1.,0.);
-  float glow=exp(-x*3.4)*.95+exp(-x*1.1)*.22*(.55+str)+.035/(.2+x*x);
-  glow*=1.+heat*.24;glow+=rays*exp(-x*1.7)*.24*str;
+  float glow=exp(-x*mix(5.2,3.6,uStar))*.72+exp(-x*1.5)*.13*(.4+str*1.2)+.006/(.2+x*x);
+  // Chorros coronales: alargados y con huecos entre ellos.
+  glow*=1.+heat*.24;glow+=rays*exp(-x*1.25)*.3*str*(1.-uStar*.6);
   glow*=smoothstep(uSize,uSize*.4,r)*smoothstep(.9,1.02,r);
-  vec3 c=mix(vec3(1.,.36,.1),vec3(1.,.8,.52),exp(-x*2.2));
+  vec3 c=mix(vec3(1.,.44,.2),vec3(1.,.76,.46),exp(-x*2.2));
   gl_FragColor=vec4(c*glow*uGain,1.);
 }`
 
 export const PROM_VERT = /* glsl */ `
-varying vec2 vU;varying vec3 vL;uniform float uTime;uniform float uSeed;
-void main(){vU=uv;vL=position;float k=.5+.5*sin(uTime*.12+uSeed*7.);vec3 p=normalize(position)*(1.+(length(position)-1.)*mix(.7,1.12,k));gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`
+varying vec2 vU;varying vec3 vL;varying float vF;uniform float uTime;uniform float uSeed;uniform float uGrow;
+void main(){vU=uv;vL=position;float k=.5+.5*sin(uTime*.12+uSeed*7.);vec3 p=normalize(position)*(1.+(length(position)-1.)*mix(.7,1.12,k)*uGrow);vec4 v=modelViewMatrix*vec4(p,1.);vF=abs(dot(normalize(normalMatrix*normal),normalize(v.xyz)));gl_Position=projectionMatrix*v;}`
 export const PROM_FRAG = /* glsl */ `
-precision highp float;uniform float uTime;uniform float uSeed;varying vec2 vU;varying vec3 vL;
+precision highp float;uniform float uTime;uniform float uSeed;uniform float uPower;varying vec2 vU;varying vec3 vL;varying float vF;
 ${NOISE}
 void main(){
   float n=fbm(vec3(vU.x*9.-uTime*.22,vU.y*3.,uSeed*10.+uTime*.05)+vL*3.,4)*.5+.5;
   float life=.45+.55*smoothstep(-.3,.6,sin(uTime*.07+uSeed*20.));
   float a=smoothstep(.4,.78,n)*life*smoothstep(0.,.04,vU.x)*smoothstep(1.,.96,vU.x);
-  gl_FragColor=vec4(mix(vec3(1.,.16,.03),vec3(1.,.55,.2),n)*a*1.5,1.);
+  gl_FragColor=vec4(mix(vec3(1.,.16,.03),vec3(1.,.55,.2),n)*a*vF*vF*2.4*uPower,1.);
 }`
 
 export const SPARK_VERT = /* glsl */ `
-attribute float aSeed;uniform float uTime;uniform float uPx;varying float vA;
+attribute float aSeed;uniform float uTime;uniform float uPx;uniform float uFade;varying float vA;
 void main(){
   float t=fract(uTime*(.02+aSeed*.035)+aSeed*17.);vec3 d=normalize(position);
   vec3 sw=cross(d,vec3(0.,1.,0.))*sin(aSeed*40.+t*3.)*.12*t;
   vec4 v=modelViewMatrix*vec4(d*(1.01+t*(1.1+aSeed*1.6))+sw,1.);
-  vA=smoothstep(0.,.06,t)*pow(1.-t,2.2);gl_Position=projectionMatrix*v;
+  vA=smoothstep(0.,.06,t)*pow(1.-t,2.2)*uFade;gl_Position=projectionMatrix*v;
   gl_PointSize=clamp(uPx*(1.+aSeed*1.4)*(1.-t*.5),1.,5.);
 }`
 export const SPARK_FRAG = /* glsl */ `
 precision highp float;varying float vA;
 void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.6,.26)*vA*smoothstep(1.,0.,r)*.8,1.);}`
+
+/** Material expulsado en una erupción: parte escapa y parte vuelve a caer. */
+export const EJECTA_VERT = /* glsl */ `
+attribute vec4 aRnd;uniform float uAge;uniform float uPx;varying float vA;varying float vK;
+void main(){
+  float t=(uAge-aRnd.x*.3)/(1.-aRnd.x*.3);
+  float v=.16+pow(aRnd.y,2.2)*.62;float back=step(aRnd.y,.55);
+  float r=1.+max(v*t*1.6-back*v*t*t*1.75,-.05);
+  float an=aRnd.z*6.28318+t*1.4;float w=(.02+.3*sqrt(aRnd.w))*(.3+t)*(.75+.25*sin(aRnd.y*30.));
+  vec3 p=normalize(vec3(1.,cos(an)*w,sin(an)*w*.7))*r;
+  vec4 c=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*c;
+  vA=step(0.,t)*smoothstep(0.,.04,t)*pow(max(1.-t,0.),1.4)*step(1.,r);vK=t;
+  gl_PointSize=uPx*(1.3+aRnd.w*2.2);
+}`
+export const EJECTA_FRAG = /* glsl */ `
+precision highp float;varying float vA;varying float vK;
+void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(mix(vec3(1.,.68,.34),vec3(1.,.2,.05),smoothstep(0.,.6,vK))*vA*smoothstep(1.,0.,r)*.55,1.);}`
 
 /**
  * Cinturones: cada partícula resuelve su órbita kepleriana en la GPU

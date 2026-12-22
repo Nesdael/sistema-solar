@@ -5,11 +5,15 @@ import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
 import type { QualityConfig } from '@/engine/quality'
 import { world } from '@/engine/world'
+import { useApp } from '@/store/useApp'
 import { cutUniforms, updateCut } from './cut'
+import { Eruption } from './Eruption'
 import { sphereLod } from './geometry'
 import { CORONA_FRAG, CORONA_VERT, PROM_FRAG, PROM_VERT, SPARK_FRAG, SPARK_VERT, SUN_FRAG, SUN_VERT } from './shaders/space'
 
 const CORONA = 5.5
+const view = new THREE.Vector3(), inv = new THREE.Quaternion()
+const { smoothstep, lerp } = THREE.MathUtils
 
 /** Arco magnético con los pies anclados a la superficie. */
 function loopGeometry(k: number): THREE.TubeGeometry {
@@ -27,18 +31,19 @@ function loopGeometry(k: number): THREE.TubeGeometry {
 
 export function Sun({ q }: { q: QualityConfig }) {
   const v = useMemo(() => {
-    const time = { value: 0 }
+    const time = { value: 0 }, star = { value: 1 }, fade = { value: 0 }, one = { value: 1 }
+    const eruption = new Eruption(q, time)
     const root = new THREE.Group()
     const cut = cutUniforms()
     const defines = { OCT: String(q.noiseOctaves) }
-    const surface = new THREE.Mesh(sphereLod(Math.min(128, q.segments)), new THREE.ShaderMaterial({ vertexShader: SUN_VERT, fragmentShader: SUN_FRAG, defines, uniforms: { uTime: time, uDetail: { value: 0 }, uGain: { value: 1.9 }, ...cut } }))
-    const corona = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: CORONA_VERT, fragmentShader: CORONA_FRAG, uniforms: { uTime: time, uSize: { value: CORONA }, uGain: { value: 0.9 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
+    const surface = new THREE.Mesh(sphereLod(Math.min(128, q.segments)), new THREE.ShaderMaterial({ vertexShader: SUN_VERT, fragmentShader: SUN_FRAG, defines, uniforms: { uTime: time, uDetail: { value: 0 }, uGran: { value: 0 }, uStar: star, uFlash: eruption.flash, uGain: { value: 1.9 }, ...cut } }))
+    const corona = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: CORONA_VERT, fragmentShader: CORONA_FRAG, uniforms: { uTime: time, uSize: { value: CORONA }, uGain: { value: 0.9 }, uStar: star }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
     corona.renderOrder = -5
     root.add(surface, corona)
     const spin = new THREE.Group()
     const n = q.noiseOctaves > 3 ? 14 : 7
     for (let k = 0; k < n; k++) {
-      const m = new THREE.Mesh(loopGeometry(k + 1), new THREE.ShaderMaterial({ vertexShader: PROM_VERT, fragmentShader: PROM_FRAG, uniforms: { uTime: time, uSeed: { value: (k * 0.618) % 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }))
+      const m = new THREE.Mesh(loopGeometry(k + 1), new THREE.ShaderMaterial({ vertexShader: PROM_VERT, fragmentShader: PROM_FRAG, uniforms: { uTime: time, uSeed: { value: (k * 0.618) % 1 }, uGrow: one, uPower: one }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }))
       m.renderOrder = -4
       spin.add(m)
     }
@@ -49,12 +54,12 @@ export function Sun({ q }: { q: QualityConfig }) {
     for (let i = 0; i < count; i++) p.randomDirection().toArray(pos, i * 3)
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
     g.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(count).map(() => Math.random()), 1))
-    const sparks = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: SPARK_VERT, fragmentShader: SPARK_FRAG, uniforms: { uTime: time, uPx: { value: 1.6 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
+    const sparks = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: SPARK_VERT, fragmentShader: SPARK_FRAG, uniforms: { uTime: time, uPx: { value: 1.6 }, uFade: fade }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
     sparks.renderOrder = -3
-    spin.add(sparks)
+    spin.add(sparks, eruption.group)
     root.add(spin)
     root.traverse((o) => { o.frustumCulled = false })
-    return { root, surface, corona, spin, time, cut }
+    return { root, surface, corona, spin, time, star, fade, eruption, cut }
   }, [q])
 
   useEffect(() => () => v.root.traverse((o) => {
@@ -72,12 +77,18 @@ export function Sun({ q }: { q: QualityConfig }) {
     v.surface.quaternion.copy(s.quat)
     v.spin.quaternion.copy(s.quat)
     v.time.value = clock.elapsed
-    v.surface.material.uniforms.uDetail!.value = THREE.MathUtils.smoothstep(s.px, rig.height * 0.3, rig.height)
-    v.spin.visible = s.px > 30
-    // De lejos el disco es un punto muy brillante; de cerca se atenúa para ver el plasma.
-    const near = THREE.MathUtils.smoothstep(s.px, 40, rig.height * 0.5)
-    v.surface.material.uniforms.uGain!.value = THREE.MathUtils.lerp(3.4, 1.55, near)
-    v.corona.material.uniforms.uGain!.value = world.mode === 'compare' ? 0.35 : THREE.MathUtils.lerp(1.25, 0.8, near)
+    // El aspecto depende del tamaño aparente: estrella de lejos, plasma y gránulos de cerca.
+    const h = Math.min(rig.height, rig.width * 1.2)
+    const u = v.surface.material.uniforms
+    v.star.value = 1 - smoothstep(s.px, h * 0.09, h * 0.3)
+    u.uGran!.value = smoothstep(s.px, h * 0.25, h * 0.6)
+    u.uDetail!.value = smoothstep(s.px, h * 0.8, h * 2)
+    u.uGain!.value = lerp(1.05, 2.1, v.star.value)
+    v.corona.material.uniforms.uGain!.value = world.mode === 'compare' ? 0.35 : lerp(0.72, 0.85, v.star.value)
+    v.spin.visible = s.px > 60
+    v.fade.value = smoothstep(s.px, 60, h * 0.4)
+    view.copy(rig.camera.position).sub(v.root.position).normalize().applyQuaternion(inv.copy(s.quat).invert())
+    v.eruption.update(clock.elapsed, s.px > h * 0.22 && !useApp.getState().reducedMotion && !useApp.getState().xray, s.px / h, view)
     updateCut(v.cut, s, null)
   })
   return <primitive object={v.root} />

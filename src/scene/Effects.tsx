@@ -1,9 +1,10 @@
 import { useFrame } from '@react-three/fiber'
 import { Bloom, DepthOfField, EffectComposer, Noise, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
-import { BlendFunction, DepthOfFieldEffect, ToneMappingMode } from 'postprocessing'
+import { BlendFunction, type BloomEffect, DepthOfFieldEffect, ToneMappingMode } from 'postprocessing'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { project, rig } from '@/engine/camera'
+import { clock } from '@/engine/clock'
 import type { QualityConfig } from '@/engine/quality'
 import { world } from '@/engine/world'
 import { useApp } from '@/store/useApp'
@@ -38,22 +39,37 @@ export function Effects({ q }: { q: QualityConfig }) {
   const flare = useMemo(() => new SunFlareEffect(q.maxTexture >= 4096 ? 36 : 20), [q.maxTexture])
   useEffect(() => () => flare.dispose(), [flare])
   const dof = useRef<DepthOfFieldEffect>(null)
+  const bloom = useRef<BloomEffect>(null)
   const close = useApp((s) => q.dof && !s.free && !s.xray && s.scale === 'visual' && s.selected !== null && s.selected !== 'sun' && !s.travel)
 
-  useFrame((_, dt) => {
+  useFrame(({ gl }, dt) => {
     project('sun', sun)
     const u = flare.uniforms
     const x = sun.x / rig.width, y = 1 - sun.y / rig.height
     const inside = sun.z > 0 ? 1 - THREE.MathUtils.smoothstep(Math.max(Math.abs(x - 0.5), Math.abs(y - 0.5)), 0.5, 0.85) : 0
-    const px = world.get('sun').px / rig.height
+    const s = world.get('sun')
+    const px = s.px / Math.min(rig.height, rig.width * 1.2)
     // Dentro de la corona el destello estorba: se apaga al acercarse.
     const near = 1 - THREE.MathUtils.smoothstep(px, 0.18, 0.5)
-    const vis = world.mode === 'compare' ? 0 : inside * sunVisibility() * near
+    const open = world.mode === 'compare' ? 0 : inside * sunVisibility()
+    const vis = open * near
     const k = Math.min(1, dt * 7)
+    // Exposición adaptativa: cuanto más Sol entra en cuadro, más se cierra el diafragma.
+    const glare = open * THREE.MathUtils.smoothstep(px, 0.05, 0.6)
+    gl.toneMappingExposure += (THREE.MathUtils.lerp(1, 0.74, glare) - gl.toneMappingExposure) * Math.min(1, dt * 2.2)
+    if (bloom.current) {
+      // El resplandor se encoge cuando el disco ya se aprecia, para no tapar los planetas interiores.
+      const disc = open * THREE.MathUtils.smoothstep(px, 0.015, 0.07)
+      bloom.current.intensity += (THREE.MathUtils.lerp(0.62, 0.26, disc) - bloom.current.intensity) * k
+    }
+    const d2 = s.camDist * s.camDist - s.radius * s.radius
+    u.get('uRad')!.value = d2 > 0 ? (0.5 * s.radius) / Math.sqrt(d2) / Math.tan((rig.camera.fov * Math.PI) / 360) : 1
+    u.get('uHeat')!.value = rig.reduced ? 0 : open * THREE.MathUtils.smoothstep(px, 0.2, 0.5)
+    u.get('uClock')!.value = clock.elapsed % 1000
     ;(u.get('uSun')!.value as THREE.Vector2).set(x, y)
     u.get('uVis')!.value += (vis - (u.get('uVis')!.value as number)) * k
     u.get('uFar')!.value = 1 - THREE.MathUtils.smoothstep(px, 0.004, 0.035)
-    u.get('uShafts')!.value += (THREE.MathUtils.smoothstep(px, 0.012, 0.045) * inside * near * (world.mode === 'compare' ? 0 : 1) - (u.get('uShafts')!.value as number)) * k
+    u.get('uShafts')!.value += (THREE.MathUtils.smoothstep(px, 0.05, 0.15) * inside * near * (world.mode === 'compare' ? 0 : 1) - (u.get('uShafts')!.value as number)) * k
     if (dof.current) {
       const t = world.get(rig.target === 'center' ? 'sun' : rig.target)
       dof.current.target = world.relative(t.pos, dof.current.target ?? new THREE.Vector3())
@@ -69,7 +85,7 @@ export function Effects({ q }: { q: QualityConfig }) {
     <EffectComposer key={`${q.msaa}-${q.dof}`} multisampling={q.msaa} frameBufferType={THREE.HalfFloatType} enableNormalPass={false}>
       {q.dof ? <DepthOfField ref={dof} target={ORIGIN} focusRange={100} bokehScale={0} height={720} /> : <></>}
       {q.flare ? <primitive object={flare} /> : <></>}
-      {q.bloom ? <Bloom mipmapBlur intensity={0.62} luminanceThreshold={0.92} luminanceSmoothing={0.35} radius={0.72} /> : <></>}
+      {q.bloom ? <Bloom ref={bloom} mipmapBlur intensity={0.62} luminanceThreshold={0.92} luminanceSmoothing={0.35} radius={0.72} /> : <></>}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Vignette eskil={false} offset={0.22} darkness={0.62} />
       <Noise blendFunction={BlendFunction.OVERLAY} opacity={0.045} />

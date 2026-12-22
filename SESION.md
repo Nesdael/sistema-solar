@@ -8,7 +8,11 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
 
 ## Estado de la versión 2
 
-- **Versión 1.1, parte 1 de 6 (auditoría y documentos): terminada.** No se ha cambiado código de la aplicación.
+- **Versión 1.1, parte 1 de 6 (auditoría y documentos): terminada.**
+- **Parte 2 de 6 (Sol, §3.1): terminada.** Corrige A1 y A6. Archivos: `Sun.tsx`, `Eruption.ts` (nuevo), `Effects.tsx`, `SunFlareEffect.ts` y `shaders/space.ts`. Coste por fotograma similar al anterior (`PERFORMANCE.md`).
+  - El aspecto del Sol depende de su diámetro en pantalla (`uStar`, `uGran`, `uDetail`), limitado por el ancho para que el móvil vertical también muestre detalle.
+  - La exposición es `gl.toneMappingExposure`, de 1 a 0,74, y se ajusta en `Effects.tsx`.
+  - Las erupciones salen cada 31–61 s con el Sol cerca. Son aleatorias, no reales.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
 - Revisado en 7 resoluciones: 10 problemas (A1–A10) en `ROADMAP.md`. Sin errores de consola.
@@ -66,7 +70,7 @@ Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git
 
 ## Errores sin resolver
 
-Los problemas visuales A1–A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
+Los problemas visuales A2–A5 y A7–A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
 
 ## Decisiones tomadas
 
@@ -115,4 +119,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión 1.1, **parte 2: el Sol** (`CLAUDE2.md` §3.1). Empezar por el resplandor que tapa los planetas interiores (A1) y la franja del destello (A6). Después: exposición dinámica, erupciones ocasionales y distorsión térmica. Archivos: `src/scene/Sun.tsx`, `src/scene/shaders/space.ts`, `src/scene/Effects.tsx` y `src/scene/SunFlareEffect.ts`.
+Versión 1.1, **parte 3: las órbitas** (`CLAUDE2.md` §3.3). Empezar por los escalones de las líneas (A4). Después: dirección, inclinación, perihelio y afelio, trayectoria futura discontinua y recorrido anterior. Archivos: `src/scene/Orbits.tsx` y `ORBIT_VERT`/`ORBIT_FRAG` en `src/scene/shaders/space.ts`.

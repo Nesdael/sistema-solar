@@ -39,6 +39,18 @@ Los fps están limitados a 60 por el navegador. Montón de JavaScript: 14 MB. La
 
 Para 60 fps el límite es 16,7 ms. En la Tierra, los efectos de pantalla son casi todo el coste (~4,3 de 4,9 ms). La medida varía: repetida, la Tierra dio 6,5 ms.
 
+### Sol antes y después de la parte 2 de la 1.1
+
+Mismo equipo y método, dos rondas alternadas. Milisegundos por fotograma.
+
+| Vista | Media, antes | Media, ahora | Alta, antes | Alta, ahora |
+|---|---|---|---|---|
+| General | 7,6–8,6 | 5,7–7,8 | 11,8–12,2 | 11,1 |
+| Sol enfocado | 6,1–7,2 | 5,4–6,3 | 11,5–11,9 | 10,8–11,8 |
+| Sol muy cerca | 6,7–6,9 | 6,7–11,5 | 11,0–11,6 | 11,5–13,0 |
+
+Sin diferencia clara salvo muy cerca del Sol, donde una de las dos rondas subió.
+
 ### Memoria con uso prolongado (medida al cerrar la versión 1)
 
 En ultra, 446 MB de texturas de pico y 306 MB en reposo. No creció tras visitar dos veces todos los planetas. Prueba de minutos, no de horas.

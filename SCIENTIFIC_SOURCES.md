@@ -35,6 +35,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - Las zonas nunca fotografiadas se rellenan con el color medio.
 - Los colores de Marte, Neptuno, Titán, Tritón, Plutón y varias lunas están calibrados.
 - El mapa de Ceres se usa como equirectangular, aunque es Mercator.
+- La actividad del Sol (manchas, filamentos, protuberancias y erupciones) es generada: no corresponde a la fecha simulada. Su color naranja es artístico; el Sol real es blanco.
 - Los fragmentos de los anillos de Saturno están ampliados.
 - Las sondas se extrapolan en línea recta después de 2030.
 

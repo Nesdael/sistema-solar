@@ -75,6 +75,7 @@ Las pruebas comparan los resultados con JPL Horizons. ORBITA es una herramienta 
 - Se han calibrado los colores de Marte, Neptuno, Titán, Tritón, Plutón y otras lunas.
 - El mapa de Ceres se usa como equirectangular, aunque su proyección original es Mercator.
 - Los interiores son esquemas basados en modelos científicos.
+- Las manchas y erupciones del Sol son generadas, no las reales de cada fecha. Su color naranja es artístico: el Sol es blanco.
 - En el espacio no se oye nada: el sonido es una representación artística.
 
 ## Rendimiento
