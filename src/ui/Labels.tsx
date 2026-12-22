@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react'
 import { AU_KM } from '@/astronomy/constants'
 import { BODIES, getBody } from '@/data'
 import { selectBody } from '@/engine/actions'
-import { project, rig } from '@/engine/camera'
+import { project, projectPoint, rig } from '@/engine/camera'
+import { orbitMarks, type MarkKind } from '@/engine/orbitMarks'
 import { world } from '@/engine/world'
 import { useT } from '@/i18n'
 import { pointer } from '@/scene/Pointer'
 import { useApp } from '@/store/useApp'
 import { au, km } from './format'
+import { OrbitMarks } from './OrbitMarks'
 
 const PRIORITY = { star: 0, planet: 1, dwarf: 2, moon: 3, station: 4, probe: 4, comet: 5, asteroid: 6 } as const
 const ORDER = [...BODIES].sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind])
@@ -23,6 +25,8 @@ export function Labels() {
     const els = new Map([...root.current!.querySelectorAll<HTMLElement>('[data-id]')].map((e) => [e.dataset.id!, e]))
     const widths = new Map([...els].map(([id, e]) => [id, e.offsetWidth]))
     const o = { x: 0, y: 0, z: 0 }, f = { x: 0, y: 0, z: 0 }
+    // Colección viva: sigue a los rótulos que React pone y quita.
+    const marks = root.current!.getElementsByClassName('orbit-mark') as HTMLCollectionOf<HTMLElement>
     let raf = 0
     const frame = (): void => {
       raf = requestAnimationFrame(frame)
@@ -68,6 +72,23 @@ export function Labels() {
         el.style.opacity = show ? '1' : '0'
         el.style.pointerEvents = show ? 'auto' : 'none'
       }
+      // Rótulos de la órbita: ceden el sitio a los nombres.
+      for (const el of marks) {
+        const k = el.dataset.mark as MarkKind
+        let show = on && orbitMarks.show[k] && orbitMarks.id === el.dataset.body
+        if (show) {
+          projectPoint(orbitMarks.pos[k], o)
+          const wd = el.offsetWidth
+          const x = o.x + 14 + wd > rig.width ? o.x - 14 - wd : o.x + 14, y = o.y - 9
+          show = o.z > 0 && o.x > 0 && o.x < rig.width && o.y > 0 && o.y < rig.height && !boxes.some((q) => Math.abs(q[1] - y) < 18 && x < q[0] + q[2] && q[0] < x + wd)
+          if (show && front && o.z > f.z && Math.hypot(o.x - f.x, o.y - f.y) < front.px / 2) show = false
+          if (show) {
+            boxes.push([x, y, wd])
+            el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`
+          }
+        }
+        el.style.opacity = show ? '1' : '0'
+      }
       // Durante un vuelo el cuerpo ya no está bajo el puntero: la tarjeta quedaría suelta.
       if (s.hovered && (rig.flying || s.free || s.travel)) useApp.setState({ hovered: null })
       const h = s.hovered === s.selected ? null : s.hovered
@@ -95,6 +116,7 @@ export function Labels() {
           <i style={{ color: x.color }} />{l(x.name)}
         </button>
       ))}
+      <OrbitMarks />
       <div ref={halo} className="halo" />
       {b && (
         <div ref={card} className="glass absolute top-0 left-0 w-56 rounded-xl px-3.5 py-3">

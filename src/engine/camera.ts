@@ -411,8 +411,10 @@ export const rig = new CameraRig()
 const pv = V()
 export interface Projected { x: number; y: number; z: number }
 /** Proyecta un cuerpo a píxeles CSS. `z` > 0 si está delante de la cámara. */
-export function project(id: string, out: Projected): Projected {
-  world.relative(world.get(id).pos, pv)
+export const project = (id: string, out: Projected): Projected => projectPoint(world.get(id).pos, out)
+/** Igual, para un punto cualquiera de la escena. */
+export function projectPoint(p: Vec3, out: Projected): Projected {
+  world.relative(p, pv)
   const cam = rig.camera
   pv.applyMatrix4(cam.matrixWorldInverse)
   const z = -pv.z

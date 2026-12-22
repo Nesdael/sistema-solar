@@ -41,4 +41,12 @@ export function simDate(d: Date, l: Lang): string {
   const md = new Intl.DateTimeFormat(loc(l), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d)
   return `${md} ${y > 0 ? y : `${1 - y} ${l === 'es' ? 'a. C.' : 'BC'}`}`
 }
+/** Fecha con el detalle que permite el modelo; vacía si no es fiable. */
+export function approxDate(d: Date, precision: 'day' | 'month' | 'year' | 'none', l: Lang): string {
+  if (precision === 'day') return simDate(d, l)
+  if (precision === 'none') return ''
+  const y = d.getUTCFullYear()
+  const year = y > 0 ? String(y) : `${1 - y} ${l === 'es' ? 'a. C.' : 'BC'}`
+  return `≈ ${precision === 'month' ? `${new Intl.DateTimeFormat(loc(l), { month: 'short', timeZone: 'UTC' }).format(d)} ` : ''}${year}`
+}
 export const simTime = (d: Date): string => `${d.toISOString().slice(-13, -5)} UTC`

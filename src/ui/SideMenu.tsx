@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { FlaskConical, Globe, Home, Menu, Moon, Navigation, Rocket, Route, Scale, Sparkles, Star, X, type LucideIcon } from 'lucide-react'
+import { FlaskConical, Globe, Home, Menu, Moon, Navigation, Orbit, Rocket, Route, Scale, Sparkles, Star, X, type LucideIcon } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { sfx } from '@/audio/audio'
 import { BODIES, byKind, getBody } from '@/data'
@@ -8,6 +8,7 @@ import { useT, type Key } from '@/i18n'
 import { useApp, type Drawer } from '@/store/useApp'
 import { BodyIcon, IconButton } from './common'
 import { LabPanel } from './Lab'
+import { OrbitPanel } from './OrbitPanel'
 
 const DRAWERS: [Exclude<Drawer, null>, Key, LucideIcon][] = [['planets', 'planets', Globe], ['moons', 'moons', Moon], ['asteroids', 'asteroids', Sparkles], ['missions', 'missions', Rocket]]
 
@@ -28,6 +29,7 @@ export function SideMenu() {
               <IconButton icon={Scale} label={t('compare')} side="right" on={scale === 'compare'} onClick={() => (scale === 'compare' ? leaveCompare() : changeScale('compare'))} />
               <IconButton icon={Route} label={t('tour')} side="right" onClick={startTour} />
               <IconButton icon={Navigation} label={t('free')} side="right" onClick={enterFree} />
+              {item('orbits', 'orbitView', Orbit)}
               {item('lab', 'lab', FlaskConical)}
               {item('favorites', 'favorites', Star)}
             </motion.div>
@@ -36,7 +38,7 @@ export function SideMenu() {
       </nav>
       <AnimatePresence mode="wait">
         {drawer && (
-          <motion.aside key={drawer} className={`glass flex max-h-[min(62dvh,560px)] flex-col rounded-2xl ${drawer === 'lab' ? 'w-[min(330px,calc(100vw-84px))]' : 'w-[min(270px,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
+          <motion.aside key={drawer} className={`glass flex flex-col rounded-2xl ${drawer === 'orbits' ? 'max-h-[max(62dvh,min(100dvh-265px,620px))] max-[899px]:max-h-[calc(100dvh-325px)]' : 'max-h-[min(62dvh,560px)]'} ${drawer === 'lab' || drawer === 'orbits' ? 'w-[min(330px,calc(100vw-84px))]' : 'w-[min(270px,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
             <DrawerBody drawer={drawer} />
           </motion.aside>
         )}
@@ -49,6 +51,7 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   const { t, l } = useT()
   const favorites = useApp((s) => s.favorites)
   if (drawer === 'lab') return <LabPanel />
+  if (drawer === 'orbits') return <OrbitPanel />
   const groups: [string | null, string[]][] =
     drawer === 'planets' ? [[null, byKind('star', 'planet', 'dwarf').map((b) => b.id)]]
     : drawer === 'moons' ? BODIES.filter((p) => BODIES.some((m) => m.kind === 'moon' && m.parent === p.id)).map((p) => [l(p.name), BODIES.filter((m) => m.kind === 'moon' && m.parent === p.id).map((m) => m.id)])

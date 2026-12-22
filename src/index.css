@@ -97,6 +97,7 @@
 }
 .label i { width: 7px; height: 7px; border-radius: 9px; border: 1.5px solid currentColor; flex: none; }
 .label.minor { font-size: 11px; color: #a9b7ca; font-weight: 450; }
+.label.orbit-mark { color: #cbd6e6; background: rgb(3 7 18 / .62); border-radius: 6px; padding: 4px 6px; }
 .halo {
   position: absolute;
   left: 0;

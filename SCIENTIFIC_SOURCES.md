@@ -37,6 +37,8 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - El mapa de Ceres se usa como equirectangular, aunque es Mercator.
 - La actividad del Sol (manchas, filamentos, protuberancias y erupciones) es generada: no corresponde a la fecha simulada. Su color naranja es artístico; el Sol real es blanco.
 - Los fragmentos de los anillos de Saturno están ampliados.
+- La trayectoria futura es una predicción con la órbita del momento, sin perturbaciones de otros planetas.
+- Fechas de perihelio y afelio: día en los planetas interiores y la Luna; «≈ mes» en Júpiter y los cuerpos menores; «≈ año» en Saturno y en fechas lejanas. Urano, Neptuno y las demás lunas no llevan fecha porque el modelo no la da con fiabilidad.
 - Las sondas se extrapolan en línea recta después de 2030.
 
 ## Fuentes candidatas para la versión 2

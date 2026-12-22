@@ -2,6 +2,13 @@
 
 ## 1.1.0: en desarrollo
 
+### Parte 3. Órbitas (2026-12-22)
+- Líneas suaves, sin escalones, en todas las calidades.
+- Las órbitas secundarias son más tenues, y la seleccionada o señalada, más gruesa y brillante.
+- Flechas que indican el sentido del movimiento.
+- Menú «Órbitas»: perihelio y afelio, inclinación sobre la eclíptica, recorrido anterior y trayectoria futura discontinua, de 30 días a una órbita.
+- Perihelio, afelio e inclinación orbital en la ficha de cada cuerpo.
+
 ### Parte 2. Sol (2026-12-22)
 - El resplandor ya no tapa Mercurio, Venus, la Tierra ni Marte en la vista general.
 - La exposición baja cuando el Sol ocupa la imagen y se recupera al apartarse.

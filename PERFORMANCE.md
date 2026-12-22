@@ -51,6 +51,18 @@ Mismo equipo y método, dos rondas alternadas. Milisegundos por fotograma.
 
 Sin diferencia clara salvo muy cerca del Sol, donde una de las dos rondas subió.
 
+### Órbitas nuevas de la parte 3 de la 1.1
+
+Calidad alta, vista general, cinco rondas alternadas en la misma sesión. Milisegundos por fotograma.
+
+| Estado | Mediana | Rango |
+|---|---|---|
+| Sin órbitas | 10,2 | 8,8–11,4 |
+| Órbitas con flechas (por defecto) | 9,7 | 9,3–10,9 |
+| Todas las opciones activadas | 9,6 | 9,2–10,5 |
+
+El coste queda por debajo de la variación de la medida. No se comparó con las líneas anteriores.
+
 ### Memoria con uso prolongado (medida al cerrar la versión 1)
 
 En ultra, 446 MB de texturas de pico y 306 MB en reposo. No creció tras visitar dos veces todos los planetas. Prueba de minutos, no de horas.

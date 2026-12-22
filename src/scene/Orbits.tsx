@@ -1,116 +1,357 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import type { Vec3 } from '@/astronomy/constants'
-import { relativePosition, smallBodyElements } from '@/astronomy/ephemeris'
-import { positionFromEccentric, propagate, solveKepler, type OrbitalElements } from '@/astronomy/kepler'
-import { isPlanetId, planetElements } from '@/astronomy/planets'
+import { apsides, helioElements } from '@/astronomy/apsides'
+import { DEG, type Vec3 } from '@/astronomy/constants'
+import { relativePosition } from '@/astronomy/ephemeris'
+import { positionFromEccentric, solveKepler } from '@/astronomy/kepler'
 import { probeSamples } from '@/astronomy/probes'
-import { DEG } from '@/astronomy/constants'
 import { BODIES } from '@/data'
 import { rig } from '@/engine/camera'
-import { clock } from '@/engine/clock'
+import { orbitMarks } from '@/engine/orbitMarks'
 import { heliocentricToScene, satelliteToScene } from '@/engine/scale'
 import { world, type BodyState } from '@/engine/world'
-import { useApp } from '@/store/useApp'
-import { ORBIT_FRAG, ORBIT_VERT } from './shaders/space'
+import { useApp, type OrbitView } from '@/store/useApp'
+import { APSIS_FRAG, APSIS_VERT, ECLIPTIC_FRAG, ECLIPTIC_VERT, INCLINE_FRAG, INCLINE_VERT, ORBIT_FRAG, ORBIT_VERT } from './shaders/orbits'
 
 const TAU = Math.PI * 2
+const { smoothstep, lerp } = THREE.MathUtils
+const turn = (x: number): number => ((x % 1) + 1) % 1
+/** Las sondas no cierran una órbita: ese tramo equivale a diez años. */
+const PROBE_ORBIT = 3652.5
+const PROBE_POW = 1.6
+/** Días que puede avanzar la fecha antes de recalcular la curva de una sonda. */
+const PROBE_STALE = 40
 
-/** Línea orbital de un cuerpo; se recalcula al cambiar de escala o al derivar los elementos. */
+interface Frame { dt: number; show: boolean; focus: string | null; hovered: string | null; view: OrbitView; pix: number; res: THREE.Vector2 }
+
+/** Órbita de un cuerpo; se recalcula al cambiar de escala o al derivar los elementos. */
 class OrbitLine {
-  readonly line: THREE.Line<THREE.BufferGeometry, THREE.ShaderMaterial>
+  readonly group = new THREE.Group()
+  readonly id: string
+  readonly color: THREE.Color
+  /** Relativos al centro de la órbita, en unidades de escena. */
+  peri: Vec3 = [0, 0, 0]
+  aph: Vec3 = [0, 0, 0]
+  top: Vec3 = [0, 0, 0]
+  hasApsides = false
+  opacity = 0
+  nearFade = 0
+  readonly hasIncline: boolean
+  private readonly line: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>
+  private band: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null
+  private bandOpacity = 0
+  private bandBuilt = -1
+  private readonly pts: Float32Array
+  private readonly buffer: THREE.InterleavedBuffer
   private builtMode = ''
   private builtJd = Infinity
+  private builds = 0
+  private span = 0
+  private first = 0
+  private end = 0
+  private size = 1
   private readonly n: number
   private readonly kind: 'helio' | 'moon' | 'probe'
-  private el: OrbitalElements | null = null
-  private opacity = 0
 
   constructor(private readonly s: BodyState) {
     const { data } = s
+    this.id = data.id
+    this.color = new THREE.Color(data.color)
     this.kind = data.kind === 'probe' ? 'probe' : data.parent === 'sun' ? 'helio' : 'moon'
-    this.n = this.kind === 'probe' ? 700 : this.kind === 'moon' ? 160 : data.kind === 'comet' ? 900 : 512
+    this.hasIncline = this.kind === 'helio' || data.id === 'moon'
+    this.n = this.kind === 'probe' ? 700 : this.kind === 'moon' ? 256 : data.kind === 'comet' ? 900 : 512
+    const count = this.n + 1
+    this.pts = new Float32Array(count * 3)
+    // Un solo búfer sirve de punto anterior, actual y siguiente, leído con distinto desfase.
+    this.buffer = new THREE.InterleavedBuffer(new Float32Array((count + 2) * 6), 3)
     const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((this.n + 1) * 3), 3))
-    g.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(this.n + 1).map((_, i) => i / this.n), 1))
-    this.line = new THREE.Line(g, new THREE.ShaderMaterial({
-      vertexShader: ORBIT_VERT, fragmentShader: ORBIT_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uColor: { value: new THREE.Color(data.color) }, uHead: { value: 0 }, uOpacity: { value: 0 }, uNearFade: { value: 0 } },
+    g.setAttribute('aPrev', new THREE.InterleavedBufferAttribute(this.buffer, 3, 0))
+    g.setAttribute('position', new THREE.InterleavedBufferAttribute(this.buffer, 3, 6))
+    g.setAttribute('aNext', new THREE.InterleavedBufferAttribute(this.buffer, 3, 12))
+    // El desfase haría leer fuera del búfer al calcularla, y aquí no se usa para descartar.
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity)
+    const t = new Float32Array(count * 2), side = new Float32Array(count * 2), index = new Uint16Array(this.n * 6)
+    for (let i = 0; i < count; i++) {
+      t[i * 2] = t[i * 2 + 1] = i / this.n
+      side[i * 2] = -1
+      side[i * 2 + 1] = 1
+      if (i < this.n) index.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3], i * 6)
+    }
+    g.setAttribute('aT', new THREE.BufferAttribute(t, 1))
+    g.setAttribute('aSide', new THREE.BufferAttribute(side, 1))
+    g.setIndex(new THREE.BufferAttribute(index, 1))
+    this.line = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      vertexShader: ORBIT_VERT, fragmentShader: ORBIT_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      uniforms: {
+        uColor: { value: this.color }, uHead: { value: 0 }, uOpacity: { value: 0 }, uNearFade: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uHalf: { value: 2 }, uWidth: { value: 0.6 }, uPix: { value: 1 },
+        uBase: { value: 1 }, uPast: { value: 0 }, uFuture: { value: 0 }, uArrow: { value: 0 }, uArrows: { value: 4 }, uOpen: { value: this.kind === 'probe' ? 1 : 0 },
+      },
     }))
     this.line.frustumCulled = false
     this.line.renderOrder = -2
+    this.group.add(this.line)
+    this.group.visible = false
   }
 
-  private elements(jd: number): OrbitalElements | null {
-    const id = this.s.data.id
-    if (isPlanetId(id)) return planetElements(id, jd)
-    const sb = smallBodyElements(id)
-    return sb ? propagate(sb, jd) : null
+  /** Fracción de la curva dibujada en la que está el cuerpo en una fecha. */
+  private param(jd: number): number {
+    if (this.kind === 'moon') return 0.5 + (jd - this.builtJd) / this.s.period
+    if (this.kind === 'probe') return THREE.MathUtils.clamp((jd - this.first) / (this.end - this.first), 0, 1) ** (1 / PROBE_POW)
+    const el = helioElements(this.id, jd)!
+    return turn(solveKepler(el.M * DEG, el.e) / TAU)
   }
 
-  private rebuild(): void {
+  private rebuild(jd: number, span: number): void {
+    const { pts, n } = this
     const { data } = this.s
-    const pos = this.line.geometry.getAttribute('position') as THREE.BufferAttribute
-    const jd = this.kind === 'moon' ? this.s.orbitJd : clock.jd
-    const put = (i: number, p: Vec3): void => { pos.setXYZ(i, p[0], p[1], p[2]) }
+    const mode = world.mode
+    const put = (i: number, p: Vec3): void => { pts[i * 3] = p[0]; pts[i * 3 + 1] = p[1]; pts[i * 3 + 2] = p[2] }
     if (this.kind === 'helio') {
-      this.el = this.elements(jd)
-      for (let i = 0; i <= this.n; i++) put(i, heliocentricToScene(positionFromEccentric(this.el!, (i / this.n) * TAU), world.mode))
+      const el = helioElements(this.id, jd)!
+      const at = (E: number): Vec3 => heliocentricToScene(positionFromEccentric(el, E), mode)
+      for (let i = 0; i <= n; i++) put(i, at((i / n) * TAU))
+      this.hasApsides = true
+      this.peri = at(0)
+      this.aph = at(Math.PI)
+      this.size = Math.hypot(...heliocentricToScene([el.a, 0, 0], mode))
     } else if (this.kind === 'moon') {
-      const P = Math.abs(this.s.period)
-      for (let i = 0; i <= this.n; i++) put(i, satelliteToScene(relativePosition(data.id, jd + (i / this.n - 0.5) * P)!, data, world.mode))
+      const at = (t: number): Vec3 => satelliteToScene(relativePosition(data.id, t)!, data, mode)
+      for (let i = 0; i <= n; i++) put(i, at(jd + (i / n - 0.5) * this.s.period))
+      const a = apsides(data.id, jd)
+      this.hasApsides = a !== null
+      if (a) {
+        this.peri = at(a.peri.jd)
+        this.aph = at(a.aph.jd)
+      }
+      this.size = Math.hypot(pts[0]!, pts[1]!, pts[2]!)
     } else {
-      const first = probeSamples(data.id)[0]?.[0] ?? jd
-      const end = Math.max(jd, first + 1)
-      for (let i = 0; i <= this.n; i++) put(i, heliocentricToScene(relativePosition(data.id, first + (end - first) * (i / this.n) ** 1.6)!, world.mode))
+      this.first = probeSamples(data.id)[0]?.[0] ?? jd
+      this.end = Math.max(jd, this.first) + PROBE_STALE * 2 + span
+      for (let i = 0; i <= n; i++) put(i, heliocentricToScene(relativePosition(data.id, this.first + (this.end - this.first) * (i / n) ** PROBE_POW)!, mode))
+      this.size = Infinity
     }
-    pos.needsUpdate = true
-    this.builtMode = world.mode
+    let k = 0
+    for (let i = 1; i <= n; i++) if (pts[i * 3 + 1]! > pts[k * 3 + 1]!) k = i
+    this.top = [pts[k * 3]!, pts[k * 3 + 1]!, pts[k * 3 + 2]!]
+
+    const out = this.buffer.array as Float32Array
+    const closed = this.kind === 'helio'
+    for (let i = -1; i <= n + 1; i++) {
+      const j = i < 0 ? (closed ? n - 1 : 0) : i > n ? (closed ? 1 : n) : i
+      const o = (i + 1) * 6
+      for (let c = 0; c < 3; c++) out[o + c] = out[o + 3 + c] = pts[j * 3 + c]!
+    }
+    this.buffer.needsUpdate = true
+    this.builtMode = mode
     this.builtJd = jd
+    this.span = span
+    this.builds++
   }
 
-  update(dt: number, show: boolean, focus: string | null): void {
+  /** Banda hasta la eclíptica; se crea la primera vez que hace falta. */
+  private updateBand(dt: number, want: number): void {
+    this.bandOpacity += (want - this.bandOpacity) * Math.min(1, dt * 4)
+    const on = this.bandOpacity > 0.004
+    if (this.band) this.band.visible = on
+    if (!on) return
+    if (!this.band) {
+      const g = new THREE.BufferGeometry()
+      const count = (this.n + 1) * 2
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3))
+      g.setAttribute('aT', this.line.geometry.getAttribute('aT'))
+      g.setAttribute('aFoot', new THREE.BufferAttribute(new Float32Array(count).map((_, i) => i % 2), 1))
+      g.setIndex(this.line.geometry.getIndex())
+      this.band = new THREE.Mesh(g, new THREE.ShaderMaterial({
+        vertexShader: INCLINE_VERT, fragmentShader: INCLINE_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+        uniforms: { uColor: { value: this.color }, uOpacity: { value: 0 }, uNearFade: { value: 1 } },
+      }))
+      this.band.frustumCulled = false
+      this.band.renderOrder = -3
+      this.group.add(this.band)
+    }
+    if (this.bandBuilt !== this.builds) {
+      const p = this.band.geometry.getAttribute('position') as THREE.BufferAttribute
+      const a = p.array as Float32Array
+      for (let i = 0; i <= this.n; i++) for (let c = 0; c < 3; c++) a[i * 6 + c] = a[i * 6 + 3 + c] = this.pts[i * 3 + c]!
+      p.needsUpdate = true
+      this.bandBuilt = this.builds
+    }
+    this.band.material.uniforms.uOpacity!.value = this.bandOpacity * (1 - rig.warp)
+    this.band.material.uniforms.uNearFade!.value = Math.max(this.nearFade, 1e-6)
+  }
+
+  update(f: Frame): void {
     const { data } = this.s
-    const u = this.line.material.uniforms
+    const { focus, view } = f
     const target = focus === data.id
-    let want = show && this.s.visible && world.mode !== 'compare' ? (data.kind === 'planet' ? 0.62 : data.kind === 'dwarf' ? 0.34 : 0.26) : 0
-    if (this.kind === 'moon') {
-      const p = world.get(data.parent!)
-      want *= data.kind === 'station' ? THREE.MathUtils.smoothstep(p.px, 150, 400) * 1.4 : THREE.MathUtils.smoothstep(p.px, 8, 60)
-    } else if (data.kind !== 'planet' && data.kind !== 'dwarf' && !target) want *= data.kind === 'probe' ? 0.8 : 0.45
-    // En primer plano, las órbitas ajenas ceden el protagonismo al cuerpo enfocado.
-    if (focus && this.kind !== 'moon') want *= target ? 0.6 : data.kind === 'planet' ? 0.22 : 0
-    if (rig.mode === 'intro') want = 0
-    this.opacity += (want - this.opacity) * Math.min(1, dt * 4)
-    this.line.visible = this.opacity > 0.004
-    if (!this.line.visible) return
+    const strong = target || f.hovered === data.id
+    const parent = world.get(this.kind === 'moon' ? data.parent! : 'sun')
+    // Tamaño aparente de la órbita: las que se ven diminutas se retiran para no amontonarse.
+    const focal = rig.height / 2 / Math.tan((rig.camera.fov * Math.PI) / 360)
+    const px = (this.size / Math.max(parent.camDist, 1e-9)) * focal
+    // 0 junto al cuerpo enfocado, 1 al apartarse.
+    const far = focus ? smoothstep(rig.cur.dist / rig.targetRadius(), 8, 45) : 1
+    let want = 0
+    if (f.show && this.s.visible && world.mode !== 'compare' && rig.mode !== 'intro') {
+      if (this.kind === 'moon') {
+        want = data.kind === 'station' ? smoothstep(parent.px, 150, 400) * 0.36 : smoothstep(parent.px, 8, 60) * 0.2
+        if (strong) want = 0.75
+      } else {
+        const planet = data.kind === 'planet'
+        if (target) want = lerp(0.55, 1, far)
+        else if (focus) want = planet ? lerp(0.18, 0.32, far) : 0
+        else want = planet ? 0.6 : data.kind === 'dwarf' ? 0.2 : data.kind === 'probe' ? 0.17 : 0.09
+        if (f.hovered === data.id) want = Math.max(want, 0.95)
+        want *= smoothstep(px, 4, 20)
+      }
+    }
+    this.opacity += (want - this.opacity) * Math.min(1, f.dt * 4)
+    this.group.visible = this.opacity > 0.004
+    if (!this.group.visible) return
 
-    const jd = this.kind === 'moon' ? this.s.orbitJd : clock.jd
-    const stale = this.kind === 'moon' ? Math.abs(this.s.period) * 0.2 : this.kind === 'probe' ? 40 : 3650
-    if (this.builtMode !== world.mode || Math.abs(jd - this.builtJd) > stale) this.rebuild()
-    if (this.kind === 'moon') u.uHead!.value = 0.5 + (jd - this.builtJd) / Math.abs(this.s.period)
-    else if (this.kind === 'helio') {
-      const el = this.elements(jd)!
-      u.uHead!.value = (((solveKepler(el.M * DEG, el.e) / TAU) % 1) + 1) % 1
-    } else u.uHead!.value = 0.9999
+    const jd = this.s.orbitJd
+    const P = this.kind === 'probe' ? PROBE_ORBIT : this.s.period
+    // Con pasado y futuro a la vez, cada tramo ocupa como mucho media órbita.
+    const days = Math.min(view.span || Infinity, P * (view.past && view.future && this.kind !== 'probe' ? 0.5 : 0.999))
+    const probeSpan = this.kind === 'probe' && view.future ? days : 0
+    const stale = this.kind === 'moon' ? P * 0.2 : this.kind === 'probe' ? PROBE_STALE : 3650
+    if (this.builtMode !== world.mode || this.span !== probeSpan || Math.abs(jd - this.builtJd) > stale) this.rebuild(jd, probeSpan)
+
+    const head = this.param(jd)
+    const arc = (dir: 1 | -1): number => {
+      const d = dir * (this.param(jd + dir * days) - head)
+      return this.kind === 'helio' ? turn(d) : d
+    }
+    const u = this.line.material.uniforms
+    u.uHead!.value = head
+    u.uPast!.value = view.past ? arc(-1) : 0
+    u.uFuture!.value = view.future ? arc(1) : 0
+    u.uBase!.value = view.past || view.future ? 0.4 : 1
+    // Las órbitas secundarias solo llevan flechas al señalarlas: juntas serían ruido.
+    const arrows = view.direction && (strong || data.kind === 'planet' || (data.kind === 'moon' && focus === data.parent))
+    u.uArrow!.value = arrows ? smoothstep(px, 60, 150) * 0.95 : 0
+    u.uArrows!.value = strong ? 8 : 4
     u.uOpacity!.value = this.opacity * (1 - rig.warp)
+    const width = Math.max(0.55, f.pix * (strong ? 0.95 : 0.6))
+    u.uWidth!.value = width
+    u.uPix!.value = f.pix
+    u.uHalf!.value = arrows ? 5.2 * f.pix : width + f.pix
+    ;(u.uRes!.value as THREE.Vector2).copy(f.res)
     // Cerca del cuerpo la línea se desvanece para no cruzar la imagen.
-    u.uNearFade!.value = this.kind === 'moon' ? 0 : Math.max(this.s.radius * 9, rig.targetRadius() * 9)
-    world.relative(this.kind === 'moon' ? world.get(data.parent!).pos : [0, 0, 0], this.line.position)
+    this.nearFade = this.kind === 'moon' ? 0 : Math.max(this.s.radius * 9, rig.targetRadius() * 9)
+    u.uNearFade!.value = this.nearFade
+    world.relative(this.kind === 'moon' ? parent.pos : [0, 0, 0], this.group.position)
+
+    const main = data.kind === 'planet' || data.kind === 'dwarf'
+    const band = view.incline && this.hasIncline && (strong || (!focus && main))
+    this.updateBand(f.dt, band ? (strong ? 1 : 0.55) * smoothstep(px, 30, 90) : 0)
   }
+
   dispose(): void {
     this.line.geometry.dispose()
     this.line.material.dispose()
+    this.band?.geometry.dispose()
+    this.band?.material.dispose()
   }
 }
 
+/** Marcas de perihelio y afelio de todas las órbitas, en una sola llamada de dibujo. */
+class ApsisMarks {
+  readonly points: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>
+  private readonly v = new THREE.Vector3()
+
+  constructor(private readonly lines: readonly OrbitLine[]) {
+    const n = lines.length * 2
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage))
+    g.setAttribute('aA', new THREE.BufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage))
+    g.setAttribute('aKind', new THREE.BufferAttribute(new Float32Array(n).map((_, i) => i % 2), 1))
+    g.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(lines.flatMap((l) => [...l.color.toArray(), ...l.color.toArray()])), 3))
+    this.points = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: APSIS_VERT, fragmentShader: APSIS_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uPix: { value: 1 } } }))
+    this.points.frustumCulled = false
+    this.points.renderOrder = -1
+  }
+
+  update(f: Frame): void {
+    this.points.visible = f.view.apsides && f.show && world.mode !== 'compare'
+    if (!this.points.visible) return
+    this.points.material.uniforms.uPix!.value = f.pix
+    const pos = this.points.geometry.getAttribute('position') as THREE.BufferAttribute
+    const alpha = this.points.geometry.getAttribute('aA') as THREE.BufferAttribute
+    this.lines.forEach((l, i) => {
+      const strong = l.id === f.focus || l.id === f.hovered
+      const on = l.group.visible && l.hasApsides && (strong || (!f.focus && world.get(l.id).data.kind === 'planet'))
+      for (const [k, p] of [l.peri, l.aph].entries()) {
+        this.v.set(p[0], p[1], p[2]).add(l.group.position)
+        pos.setXYZ(i * 2 + k, this.v.x, this.v.y, this.v.z)
+        const near = l.nearFade > 0 ? smoothstep(this.v.distanceTo(rig.camera.position), l.nearFade * 0.12, l.nearFade) : 1
+        alpha.setX(i * 2 + k, on ? Math.min(1, l.opacity * 1.2) * near * (1 - rig.warp) : 0)
+      }
+    })
+    pos.needsUpdate = true
+    alpha.needsUpdate = true
+  }
+
+  dispose(): void {
+    this.points.geometry.dispose()
+    this.points.material.dispose()
+  }
+}
+
+/** Plano de la eclíptica: el de la órbita terrestre, referencia de las inclinaciones. */
+function makeEcliptic(): THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1).rotateX(-Math.PI / 2) as THREE.PlaneGeometry, new THREE.ShaderMaterial({
+    vertexShader: ECLIPTIC_VERT, fragmentShader: ECLIPTIC_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uOpacity: { value: 0 } },
+  }))
+  m.frustumCulled = false
+  m.renderOrder = -4
+  m.visible = false
+  return m
+}
+
+/** Deja a la interfaz las posiciones que tiene que rotular. */
+function publish(lines: readonly OrbitLine[], f: Frame): void {
+  const id = f.hovered ?? f.focus
+  const l = id && f.show && world.mode !== 'compare' ? lines.find((x) => x.id === id) : undefined
+  const on = l !== undefined && l.group.visible && l.opacity > 0.1
+  orbitMarks.id = on ? l.id : null
+  orbitMarks.show.peri = orbitMarks.show.aph = on && f.view.apsides && l.hasApsides
+  orbitMarks.show.incline = on && f.view.incline && l.hasIncline
+  if (!on) return
+  const g = l.group.position, o = world.origin
+  const at = (p: Vec3): Vec3 => [p[0] + g.x + o[0], p[1] + g.y + o[1], p[2] + g.z + o[2]]
+  orbitMarks.pos.peri = at(l.peri)
+  orbitMarks.pos.aph = at(l.aph)
+  orbitMarks.pos.incline = at(l.top)
+}
+
 export function Orbits() {
-  const lines = useMemo(() => BODIES.filter((b) => b.id !== 'sun').map((b) => ({ id: b.id, o: new OrbitLine(world.get(b.id)) })), [])
-  useEffect(() => () => lines.forEach((l) => l.o.dispose()), [lines])
-  useFrame((_, dt) => {
+  const lines = useMemo(() => BODIES.filter((b) => b.id !== 'sun').map((b) => new OrbitLine(world.get(b.id))), [])
+  const marks = useMemo(() => new ApsisMarks(lines), [lines])
+  const plane = useMemo(makeEcliptic, [])
+  const res = useMemo(() => new THREE.Vector2(), [])
+  useEffect(() => () => {
+    lines.forEach((l) => l.dispose())
+    marks.dispose()
+    plane.geometry.dispose()
+    plane.material.dispose()
+  }, [lines, marks, plane])
+  useFrame(({ gl }, dt) => {
     const s = useApp.getState()
-    for (const l of lines) l.o.update(dt, s.showOrbits, s.selected)
+    const f: Frame = { dt, show: s.showOrbits, focus: s.selected, hovered: s.hovered, view: s.orbitView, pix: gl.getPixelRatio(), res: gl.getDrawingBufferSize(res) }
+    for (const l of lines) l.update(f)
+    marks.update(f)
+    publish(lines, f)
+
+    const u = plane.material.uniforms.uOpacity!
+    const want = f.show && f.view.incline && world.mode !== 'compare' && rig.mode !== 'intro' ? 1 - rig.warp : 0
+    u.value += (want - u.value) * Math.min(1, dt * 4)
+    plane.visible = u.value > 0.004
+    if (plane.visible) {
+      world.relative([0, 0, 0], plane.position)
+      plane.scale.setScalar(Math.hypot(...heliocentricToScene([31, 0, 0], world.mode)))
+    }
   })
-  return <>{lines.map((l) => <primitive key={l.id} object={l.o.line} />)}</>
+  return <>{lines.map((l) => <primitive key={l.id} object={l.group} />)}<primitive object={marks.points} /><primitive object={plane} /></>
 }

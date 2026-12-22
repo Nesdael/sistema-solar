@@ -1,8 +1,10 @@
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import { ChevronDown, ChevronLeft, ChevronRight, Radar, Rocket, Scale, ScanLine, Star, X } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import { apsides } from '@/astronomy/apsides'
 import { AU_KM } from '@/astronomy/constants'
+import { dateFromJd } from '@/astronomy/time'
 import { sfx } from '@/audio/audio'
 import { childrenOf, getBody, meanSpeed, physical, type BodyData } from '@/data'
 import { changeScale, goOverview, selectBody, toggleXray, travelTo } from '@/engine/actions'
@@ -10,7 +12,8 @@ import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
-import { au, duration, km, num, sci } from './format'
+import { approxDate, au, duration, km, num, sci } from './format'
+import { apsisNames, inclinationOf } from './OrbitMarks'
 import { XrayPanel } from './XrayPanel'
 
 type Tab = 'tabGeneral' | 'tabPhysical' | 'tabOrbit' | 'tabExplore' | 'tabFacts'
@@ -196,6 +199,10 @@ export function OrbitTab({ b }: { b: BodyData }) {
   const r = Math.hypot(...s.au)
   const v = meanSpeed(b)
   const sat = b.parent && b.parent !== 'sun'
+  const day = useApp((s) => Math.floor(s.jd))
+  const aps = useMemo(() => apsides(b.id, day), [b.id, day])
+  const incl = inclinationOf(b.id, day)
+  const [near, away] = apsisNames(b)
   return (
     <>
       {b.id !== 'sun' && b.ecc !== undefined && !sat && <OrbitDiagram ecc={b.ecc} color={b.color} />}
@@ -203,6 +210,8 @@ export function OrbitTab({ b }: { b: BodyData }) {
         {b.distAu && <Stat k={t('distSun')} sub={km(b.distAu * AU_KM, lang)}>{au(b.distAu, lang)}</Stat>}
         {b.distKm && sat && <Stat k={`${t('distParent')} ${l(getBody(b.parent!).name)}`}>{km(b.distKm, lang)}</Stat>}
         {b.id !== 'sun' && <Stat k={t('distSunNow')} sub={km(r * AU_KM, lang)}>{au(r, lang)}</Stat>}
+        {aps && ([[near, aps.peri], [away, aps.aph]] as const).map(([k, p]) => <Stat key={k} k={t(k)} sub={approxDate(dateFromJd(p.jd), p.precision, lang) || undefined}>{sat ? km(p.au * AU_KM, lang) : au(p.au, lang)}</Stat>)}
+        {incl !== undefined && <Stat k={t('inclination')}>{num(incl, lang)}°</Stat>}
         {b.id !== 'earth' && <Stat k={t('distEarthNow')}>{km(world.distanceKm('earth', b.id), lang)}</Stat>}
         {b.rotationH !== undefined && <Stat k={t('dayLen')} sub={b.rotationH < 0 ? t('retro') : undefined}>{duration(Math.abs(b.rotationH) / 24, lang)}</Stat>}
         {b.yearDays && <Stat k={t('yearLen')}>{duration(b.yearDays, lang)}</Stat>}

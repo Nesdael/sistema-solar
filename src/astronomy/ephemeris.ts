@@ -2,7 +2,7 @@
 import { AU_KM, DEG, type Vec3 } from './constants'
 import moonsRaw from './data/moons.json'
 import smallRaw from './data/small-bodies.json'
-import { positionFromElements, propagate, type EpochElements } from './kepler'
+import { positionFromElements, propagate, type EpochElements, type OrbitalElements } from './kepler'
 import { moonGeocentric } from './moon'
 import { isPlanetId, planetElements, planetPosition } from './planets'
 import { probePosition } from './probes'
@@ -15,6 +15,12 @@ const ISS: EpochElements = { epoch: 2461041.5, a: 6791, e: 0.0004, i: 51.64, nod
 
 export const isMoon = (id: string): boolean => id === 'moon' || id === 'iss' || id in MOONS
 export const smallBodyElements = (id: string): EpochElements | undefined => SMALL[id]
+
+/** Elementos de un satélite (km); la Luna no tiene: usa una serie propia. */
+export function moonElements(id: string, jd: number): OrbitalElements | null {
+  const m = id === 'iss' ? ISS : MOONS[id]
+  return m ? propagate(m, jd) : null
+}
 
 /** Posición relativa al cuerpo padre (Sol o planeta), en UA, eclíptica J2000. */
 export function relativePosition(id: string, jd: number): Vec3 | null {

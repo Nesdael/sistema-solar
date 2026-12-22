@@ -13,6 +13,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - El aspecto del Sol depende de su diámetro en pantalla (`uStar`, `uGran`, `uDetail`), limitado por el ancho para que el móvil vertical también muestre detalle.
   - La exposición es `gl.toneMappingExposure`, de 1 a 0,74, y se ajusta en `Effects.tsx`.
   - Las erupciones salen cada 31–61 s con el Sol cerca. Son aleatorias, no reales.
+- **Parte 3 de 6 (órbitas, §3.3): terminada.** Corrige A4. Archivos: `Orbits.tsx`, `shaders/orbits.ts` (nuevo; los shaders salieron de `space.ts`), `astronomy/apsides.ts` (nuevo, con pruebas), `engine/orbitMarks.ts`, `ui/OrbitPanel.tsx` y `ui/OrbitMarks.tsx` (nuevos), y pequeños cambios en `Labels`, `InfoPanel`, `SideMenu`, `format`, `useApp`, `camera` e `i18n`.
+  - Cada órbita es una cinta en píxeles; el borde, los trazos y las flechas se calculan en el shader, sin llamadas de dibujo extra.
+  - Opciones en `orbitView` del estado (se guardan). Por defecto solo está activa la dirección.
+  - Tramos: 30 días, 1 año, 10 años o una órbita. Con pasado y futuro a la vez, media órbita cada uno como máximo.
+  - Las fechas solo se dan con el detalle que el modelo permite (`precisionOf`).
+  - 66/66 pruebas. Revisado en 5 tamaños de pantalla y en calidad baja, media y alta. Sin probar en un móvil real.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
 - Revisado en 7 resoluciones: 10 problemas (A1–A10) en `ROADMAP.md`. Sin errores de consola.
@@ -70,7 +76,7 @@ Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git
 
 ## Errores sin resolver
 
-Los problemas visuales A2–A5 y A7–A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
+Los problemas visuales A2, A3, A5 y A7–A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
 
 ## Decisiones tomadas
 
@@ -112,6 +118,7 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 - En esas pruebas `page.evaluate` corre en un mundo aislado, con otras copias de los módulos: para tocar el estado de la aplicación hay que usar CDP `Runtime.evaluate`.
 - `DepthOfField` debe quedar siempre montado; se apaga con `bokehScale`.
 - Ctrl+W cierra la pestaña y no se puede bloquear: en cámara libre con Ctrl pulsado el navegador pide confirmación.
+- Si no se puede reiniciar el servidor, el script debe importar la URL que cargó la página (con `?t=`), sacada de `performance.getEntriesByType('resource')`.
 - Tras editar módulos del motor con el servidor de desarrollo abierto, reiniciarlo antes de probar con scripts: la recarga en caliente deja copias distintas del mismo módulo.
 - Los originales de las texturas están solo en la carpeta temporal de la sesión, que puede borrarse. Los archivos finales ya están en `public/`.
 
@@ -119,4 +126,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión 1.1, **parte 3: las órbitas** (`CLAUDE2.md` §3.3). Empezar por los escalones de las líneas (A4). Después: dirección, inclinación, perihelio y afelio, trayectoria futura discontinua y recorrido anterior. Archivos: `src/scene/Orbits.tsx` y `ORBIT_VERT`/`ORBIT_FRAG` en `src/scene/shaders/space.ts`.
+Versión 1.1, **parte 4: las etiquetas** (`CLAUDE2.md` §3.4). Empezar por A5: los nombres quedan bajo los paneles o cortados por el borde. Después: fondo discreto, contraste, tamaño según distancia y configurable, y ocultar una a una o por categoría. Archivo principal: `src/ui/Labels.tsx`; los rótulos de órbita (`OrbitMarks.tsx`) deben seguir las mismas reglas.

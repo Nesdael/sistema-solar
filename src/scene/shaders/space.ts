@@ -282,13 +282,6 @@ precision highp float;uniform vec3 uColor;uniform float uAct;uniform float uSize
 void main(){float r=length(vQ)/uSize;float g=exp(-r*7.)*1.1+.02/(r*r+.03)*smoothstep(1.,.3,r);gl_FragColor=vec4(uColor*g*uAct*smoothstep(1.,.5,r),1.);}`
 
 /** Línea orbital con estela: más brillante justo detrás del cuerpo. */
-export const ORBIT_VERT = /* glsl */ `
-attribute float aT;varying float vT;varying float vD;uniform float uNearFade;
-void main(){vT=aT;vec4 v=modelViewMatrix*vec4(position,1.);vD=uNearFade>0.?smoothstep(uNearFade*.12,uNearFade,length(v.xyz)):1.;gl_Position=projectionMatrix*v;}`
-export const ORBIT_FRAG = /* glsl */ `
-precision highp float;uniform vec3 uColor;uniform float uHead;uniform float uOpacity;varying float vT;varying float vD;
-void main(){float d=fract(uHead-vT);gl_FragColor=vec4(uColor*(.17+.83*pow(1.-d,3.5))*uOpacity*vD,1.);}`
-
 /** Caras del corte de rayos X. */
 export const LAYER_VERT = /* glsl */ `varying vec2 vQ;varying vec3 vP;void main(){vQ=position.xy;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
 export const LAYER_FRAG = /* glsl */ `

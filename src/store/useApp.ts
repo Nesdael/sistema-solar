@@ -5,20 +5,22 @@ import type { QualityName, QualitySetting } from '@/engine/quality'
 import type { ScaleMode } from '@/engine/scale'
 
 export type Lang = 'es' | 'en'
-export type Drawer = 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | null
+export type Drawer = 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | null
 export type Modal = 'settings' | 'help' | 'date' | 'credits' | null
 export type Lab = 'weight' | 'light' | 'align'
 
+/** Qué se dibuja sobre las órbitas. `span`: días de los tramos anterior y futuro; 0 es una órbita completa. */
+export interface OrbitView { direction: boolean; incline: boolean; apsides: boolean; past: boolean; future: boolean; span: number }
 export interface Travel { from: string; to: string; km: number; progress: number }
 export interface LightRun { target: string; speed: number; startedAt: number; seconds: number; total: number }
 export interface AudioPrefs { enabled: boolean; music: number; fx: number; voice: number }
 
 interface Persisted {
-  lang: Lang; quality: QualitySetting; favorites: string[]; showOrbits: boolean; showLabels: boolean; reducedMotion: boolean; audioLevels: Omit<AudioPrefs, 'enabled'>; weight: number
+  lang: Lang; quality: QualitySetting; favorites: string[]; showOrbits: boolean; orbitView: OrbitView; showLabels: boolean; reducedMotion: boolean; audioLevels: Omit<AudioPrefs, 'enabled'>; weight: number
 }
 const KEY = 'orbita:v1'
 const defaults: Persisted = {
-  lang: 'es', quality: 'auto', favorites: [], showOrbits: true, showLabels: true, audioLevels: { music: 0.6, fx: 0.5, voice: 1 }, weight: 70,
+  lang: 'es', quality: 'auto', favorites: [], showOrbits: true, orbitView: { direction: true, incline: false, apsides: false, past: false, future: false, span: 365.25 }, showLabels: true, audioLevels: { music: 0.6, fx: 0.5, voice: 1 }, weight: 70,
   reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
 }
 function readPersisted(): Persisted {

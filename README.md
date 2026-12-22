@@ -32,6 +32,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Cuerpos:** el Sol, los ocho planetas, Plutón, Ceres, lunas principales, asteroides, cometas, los cinturones de asteroides y de Kuiper, la Estación Espacial Internacional y las Voyager.
 - **Escalas:** visual (comprimida), real y comparativa.
 - **Tiempo:** pausa, retroceso, de tiempo real a 10 años por segundo, fecha a elegir y momentos destacados.
+- **Órbitas:** sentido del movimiento, perihelio y afelio, inclinación, recorrido anterior y trayectoria futura, en el menú «Órbitas».
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Versión en texto:** todas las fichas sin 3D. Se abre con `?info` en la dirección o desde Configuración.
 - **Ajustes:** cinco calidades gráficas, sonido opcional, movimiento reducido e idioma.
@@ -71,6 +72,7 @@ Las pruebas comparan los resultados con JPL Horizons. ORBITA es una herramienta 
 - En escala visual, los tamaños y las distancias están comprimidos.
 - A velocidades altas, los giros y las lunas se muestran más lentos que el tiempo simulado. La interfaz lo avisa.
 - El relieve se deduce del brillo de los mapas. El grosor de las atmósferas, la densidad de los cinturones, las auroras y las nubes son aproximaciones.
+- La trayectoria futura es una predicción sin los tirones de otros planetas. Las fechas aproximadas llevan «≈».
 - Las zonas nunca fotografiadas (partes de Tritón, Plutón y las lunas de Urano) se rellenan con el color medio de su entorno.
 - Se han calibrado los colores de Marte, Neptuno, Titán, Tritón, Plutón y otras lunas.
 - El mapa de Ceres se usa como equirectangular, aunque su proyección original es Mercator.
