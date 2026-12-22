@@ -603,3 +603,12 @@ Cuando termines una parte del trabajo:
 1. Actualiza `SESION.md`.
 2. Avísame de que has terminado esa parte.
 3. Espera mi respuesta antes de seguir, para que yo revise `/context` y decida si hago `/compact`.
+
+
+# 18. VERSIÓN 2 Y REGLAS DE GIT
+
+- `CLAUDE2.md` contiene los requisitos de la versión 2. Si algo choca con este archivo, manda `CLAUDE2.md`.
+- Nunca hagas `git add`, `git commit` ni `git push`: eso lo hago yo. Cuando haya algo que guardar, dame los comandos y espera a que te confirme.
+- Sí puedes crear ramas. Si hay cambios sin commit, dame primero los comandos y espera mi confirmación antes de crear la rama.
+- La rama `v1` conserva la versión 1. Se crea sin cambiarse a ella; la versión 2 se hace en `main`.
+- Muéstrame el plan de la versión 2 y espera mi aprobación antes de cambiar código.
