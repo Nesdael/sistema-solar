@@ -1,0 +1,42 @@
+import type { Lang } from '@/store/useApp'
+
+const loc = (l: Lang): string => (l === 'es' ? 'es-ES' : 'en-US')
+export function num(v: number, l: Lang, digits = 3): string {
+  const a = Math.abs(v)
+  const max = a >= 1000 ? 0 : a >= 100 ? Math.min(1, digits) : a >= 1 ? 2 : digits
+  return new Intl.NumberFormat(loc(l), { maximumFractionDigits: max, maximumSignificantDigits: a < 1 && a > 0 ? 3 : undefined, useGrouping: true }).format(v)
+}
+export function km(v: number, l: Lang): string {
+  const a = Math.abs(v)
+  if (a < 1) return `${num(v * 1000, l)} m`
+  if (a >= 1e9) return `${num(v / 1e6, l)} ${l === 'es' ? 'millones de km' : 'million km'}`
+  if (a >= 1e6) return `${num(v / 1e6, l)} ${l === 'es' ? (a < 2e6 ? 'millón de km' : 'millones de km') : 'million km'}`
+  return `${num(v, l)} km`
+}
+export const au = (v: number, l: Lang): string => `${num(v, l)} ${l === 'es' ? 'UA' : 'AU'}`
+
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+export function sci(v: number, l: Lang): string {
+  const e = Math.floor(Math.log10(v))
+  return `${num(v / 10 ** e, l)} × 10${String(e).replace(/\d/g, (c) => SUP[+c]!)}`
+}
+export function duration(days: number, l: Lang): string {
+  const es = l === 'es'
+  const h = days * 24
+  if (h < 1) return `${num(h * 60, l)} min`
+  if (h < 48) return `${num(h, l)} ${es ? 'horas' : 'hours'}`
+  if (days < 730) return `${num(days, l)} ${es ? 'días' : 'days'}`
+  return `${num(days / 365.25, l)} ${es ? 'años' : 'years'}`
+}
+export function clockTime(sec: number): string {
+  const s = Math.floor(sec)
+  const p = (n: number): string => String(n).padStart(2, '0')
+  return `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}:` : ''}${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`
+}
+/** Fecha civil con años a. C. legibles (los años astronómicos ≤ 0 son a. C.). */
+export function simDate(d: Date, l: Lang): string {
+  const y = d.getUTCFullYear()
+  const md = new Intl.DateTimeFormat(loc(l), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d)
+  return `${md} ${y > 0 ? y : `${1 - y} ${l === 'es' ? 'a. C.' : 'BC'}`}`
+}
+export const simTime = (d: Date): string => `${d.toISOString().slice(-13, -5)} UTC`
