@@ -1,0 +1,110 @@
+import { useThree } from '@react-three/fiber'
+import { useEffect } from 'react'
+import { exitFree, selectBody } from '@/engine/actions'
+import { pick, rig } from '@/engine/camera'
+import { useApp } from '@/store/useApp'
+
+/** Posición del puntero para la tarjeta flotante (sin pasar por React). */
+export const pointer = { x: 0, y: 0 }
+
+/** Ratón, rueda y gestos táctiles sobre el lienzo. */
+export function Pointer() {
+  const el = useThree((s) => s.gl.domElement)
+  useEffect(() => {
+    const active = new Map<number, { x: number; y: number }>()
+    let moved = 0
+    let pinch = 0
+    let lastTap = { t: 0, id: null as string | null }
+    const at = (e: { clientX: number; clientY: number }): { x: number; y: number } => {
+      const r = el.getBoundingClientRect()
+      return { x: e.clientX - r.left, y: e.clientY - r.top }
+    }
+    const idle = (): boolean => { const s = useApp.getState(); return s.phase === 'explore' && !s.free && !s.travel }
+    const hover = (id: string | null): void => {
+      if (useApp.getState().hovered !== id) useApp.setState({ hovered: id })
+      el.style.cursor = id ? 'pointer' : active.size ? 'grabbing' : 'grab'
+    }
+    const down = (e: PointerEvent): void => {
+      if (useApp.getState().phase !== 'explore') return
+      try { el.setPointerCapture(e.pointerId) } catch { /* puntero ya liberado */ }
+      active.set(e.pointerId, at(e))
+      if (active.size === 1) moved = 0
+      pinch = 0
+    }
+    const move = (e: PointerEvent): void => {
+      const s = useApp.getState()
+      const p = at(e)
+      pointer.x = p.x
+      pointer.y = p.y
+      if (s.free && document.pointerLockElement === el) {
+        rig.rotate(e.movementX * 0.0022, e.movementY * 0.0022)
+        return
+      }
+      const prev = active.get(e.pointerId)
+      if (!prev) {
+        if (idle() && e.pointerType === 'mouse') hover(pick(p.x, p.y, 16))
+        return
+      }
+      const dx = p.x - prev.x, dy = p.y - prev.y
+      active.set(e.pointerId, p)
+      moved += Math.abs(dx) + Math.abs(dy)
+      if (active.size === 2) {
+        const [a, b] = [...active.values()] as [{ x: number; y: number }, { x: number; y: number }]
+        const d = Math.hypot(a.x - b.x, a.y - b.y)
+        if (pinch > 0) rig.zoom(pinch / Math.max(d, 1))
+        pinch = d
+        rig.panBy(dx / rig.height / 2, dy / rig.height / 2)
+      } else if (e.buttons & 6 || e.shiftKey) rig.panBy(dx / rig.height, dy / rig.height)
+      else rig.rotate((dx / rig.height) * 3.4 * (s.free ? 0.5 : 1), (dy / rig.height) * 3.4 * (s.free ? 0.5 : 1))
+      if (moved > 6) { rig.drift = 0; hover(null) }
+    }
+    const up = (e: PointerEvent): void => {
+      const tap = active.size === 1 && moved < 6 && e.type === 'pointerup' && e.button === 0
+      active.delete(e.pointerId)
+      pinch = 0
+      if (!tap || !idle()) return
+      const p = at(e)
+      const now = performance.now()
+      // Durante el vuelo del primer clic el cuerpo se mueve: el doble clic recuerda el último.
+      const double = now - lastTap.t < 380
+      const id = double && lastTap.id ? lastTap.id : pick(p.x, p.y, e.pointerType === 'mouse' ? 16 : 28)
+      lastTap = { t: now, id }
+      if (!id || useApp.getState().xray) return
+      selectBody(id, double ? { zoom: 0.62 } : {})
+    }
+    const wheel = (e: WheelEvent): void => {
+      e.preventDefault()
+      if (useApp.getState().phase !== 'explore') return
+      const d = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY
+      rig.zoom(Math.exp(Math.max(-140, Math.min(140, d)) * 0.0021))
+    }
+    const leave = (): void => { if (!active.size) hover(null) }
+    const menu = (e: Event): void => e.preventDefault()
+    let wasLocked = false
+    const lock = (): void => {
+      const locked = document.pointerLockElement === el
+      if (wasLocked && !locked && useApp.getState().free) exitFree()
+      wasLocked = locked
+    }
+    el.style.touchAction = 'none'
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', up)
+    el.addEventListener('pointerleave', leave)
+    el.addEventListener('wheel', wheel, { passive: false })
+    el.addEventListener('contextmenu', menu)
+    document.addEventListener('pointerlockchange', lock)
+    return () => {
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', up)
+      el.removeEventListener('pointercancel', up)
+      el.removeEventListener('pointerleave', leave)
+      el.removeEventListener('wheel', wheel)
+      el.removeEventListener('contextmenu', menu)
+      document.removeEventListener('pointerlockchange', lock)
+    }
+  }, [el])
+  return null
+}

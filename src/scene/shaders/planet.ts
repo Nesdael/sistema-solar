@@ -1,0 +1,295 @@
+import { CUT, ECLIPSE, NOISE } from './common'
+
+/**
+ * Superficie planetaria. Variantes por `defines`:
+ * ROCKY, EARTH, MARS, VENUS, GAS, STORMS (Neptuno), RINGS (sombra de anillos).
+ */
+export const PLANET_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D uMap;uniform float uTexel;uniform vec3 uSun;uniform float uTime;uniform float uDetail;uniform float uBump;uniform float uAmbient;uniform float uGain;
+varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec3 vEast;varying vec3 vNorth;
+#ifdef EARTH
+uniform sampler2D uNight;uniform sampler2D uNormal;uniform sampler2D uSpec;uniform sampler2D uClouds;uniform float uCloudShift;
+#endif
+#ifdef VENUS
+uniform sampler2D uSurface;uniform float uRadar;
+#endif
+#ifdef RINGS
+uniform sampler2D uRing;uniform vec3 uSunLocal;uniform vec2 uRingR;
+#endif
+${NOISE}
+${ECLIPSE}
+${CUT}
+float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
+
+void main(){
+  if(inCut(vP))discard;
+  vec3 N=normalize(vN);vec3 V=normalize(cameraPosition-vP);vec3 L=uSun;
+  vec2 uv=vUv;vec3 col;float extra=1.;
+
+#ifdef GAS
+  // Flujo zonal: dos fases mezcladas para cizallar las bandas sin deformarlas nunca del todo.
+  float lat=(uv.y-.5)*3.14159;
+  float wind=sin(lat*17.)*.6+sin(lat*31.+1.7)*.4;
+  float edge=smoothstep(1.5,1.1,abs(lat));
+  float t=uTime*.035;float f1=fract(t),f2=fract(t+.5);float w=abs(f1-.5)*2.;
+  vec3 q=vLocal*vec3(5.,16.,5.);
+  vec2 curl=vec2(snoise(q+vec3(0.,0.,uTime*.02)),snoise(q*1.7+vec3(9.,uTime*.015,3.)))*vec2(.0035,.0011)*edge;
+  vec2 a=uv+vec2(wind*(f1-.5)*.02*edge,0.)+curl;vec2 b=uv+vec2(wind*(f2-.5)*.02*edge,0.)+curl*1.1;
+  // Derivadas explícitas: evita la costura en el meridiano 180.
+  vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x=abs(dx.x)>.5?0.:dx.x;dy.x=abs(dy.x)>.5?0.:dy.x;
+  col=mix(textureGrad(uMap,a,dx,dy).rgb,textureGrad(uMap,b,dx,dy).rgb,w);
+  if(uDetail>.01){
+    float n=fbm(vLocal*vec3(26.,90.,26.)+vec3(wind*uTime*.05,0.,0.),4);
+    float n2=snoise(vLocal*vec3(60.,170.,60.)+n*1.5);
+    col*=1.+uDetail*(n*.16+n2*.05)*edge;
+  }
+  #ifdef STORMS
+  {
+    float lon=atan(vLocal.z,vLocal.x);
+    vec2 s1=vec2(mod(lon-uTime*.012+3.14159,6.28318)-3.14159,(lat+.36)*1.9);
+    float spot=smoothstep(.2,.05,length(s1+.012*snoise(vLocal*18.+uTime*.05)));
+    col*=mix(vec3(1.),vec3(.52,.6,.74),spot*.8);
+    float c=fbm(vec3(vLocal.x*5.-uTime*.01,vLocal.y*34.,vLocal.z*5.),5);
+    float band=smoothstep(.75,.3,abs(lat));
+    col=mix(col,vec3(.86,.92,1.),smoothstep(.34,.85,c)*band*.5);
+    col=mix(col,vec3(.9,.95,1.),smoothstep(.26,.2,length(s1-vec2(.02,-.17)))*smoothstep(.05,.45,c+.25)*.45);
+  }
+  #endif
+#elif defined(VENUS)
+  vec2 u1=uv+vec2(uTime*.0016,0.);vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x=abs(dx.x)>.5?0.:dx.x;dy.x=abs(dy.x)>.5?0.:dy.x;
+  float sw=snoise(vLocal*vec3(2.,5.,2.)+uTime*.012)*.008;
+  col=textureGrad(uMap,u1+vec2(sw,sw*.4),dx,dy).rgb;
+  col=mix(vec3(lum(col)),col,.8)*vec3(1.05,1.,.92);
+  vec3 radar=textureGrad(uSurface,uv,dx,dy).rgb;
+  col=mix(col,radar*1.05,uRadar);
+#else
+  col=texture2D(uMap,uv).rgb;
+#endif
+
+#if defined(ROCKY)||defined(MARS)
+  // Relieve aproximado a partir del brillo del mapa.
+  if(uBump>0.){
+    vec2 px=vec2(uTexel,uTexel*2.);
+    float hx=lum(texture2D(uMap,uv+vec2(px.x,0.)).rgb)-lum(texture2D(uMap,uv-vec2(px.x,0.)).rgb);
+    float hy=lum(texture2D(uMap,uv+vec2(0.,px.y)).rgb)-lum(texture2D(uMap,uv-vec2(0.,px.y)).rgb);
+    N=normalize(N-uBump*(hx*vEast+hy*vNorth));
+  }
+  if(uDetail>.01){
+    float n=fbm(vLocal*140.,4);
+    col*=1.+n*.22*uDetail;
+  }
+#endif
+#ifdef EARTH
+  vec3 nt=texture2D(uNormal,uv).xyz*2.-1.;
+  float water=texture2D(uSpec,uv).r;
+  N=normalize(N*max(nt.z,.2)+(nt.x*vEast+nt.y*vNorth)*1.6*(1.-water));
+  if(water>.5){
+    // Oleaje fino visible solo en el reflejo.
+    vec3 wv=vec3(snoise(vLocal*420.+uTime*.15),snoise(vLocal*420.+31.-uTime*.13),0.)*uDetail*.035;
+    N=normalize(N+wv.x*vEast+wv.y*vNorth);
+  }
+#endif
+
+  float g=dot(normalize(vN),L);float nl=dot(N,L);float nv=max(dot(N,V),0.);
+  float sh=eclipse(vP,L);
+#ifdef RINGS
+  // Sombra de los anillos: interseca el rayo solar con el plano ecuatorial.
+  {
+    vec3 p=vLocal;float ty=-p.y/(abs(uSunLocal.y)<1e-3?1e-3*sign(uSunLocal.y+1e-9):uSunLocal.y);
+    if(ty>0.){
+      float r=length((p+uSunLocal*ty).xz);float k=(r-uRingR.x)/(uRingR.y-uRingR.x);
+      if(k>0.&&k<1.)sh*=1.-texture2D(uRing,vec2(k,.5)).a*.86;
+    }
+  }
+#endif
+
+#if defined(ROCKY)
+  // Lommel–Seeliger mezclado con Lambert: disco plano típico de cuerpos sin aire.
+  float m0=max(nl,0.)*smoothstep(-.02,.05,g);
+  float d=mix(m0,m0/(m0+nv+.05)*1.5,.45);
+  vec3 lit=col*d*sh;
+#elif defined(EARTH)
+  float day=smoothstep(-.08,.2,g);
+  float d=max(nl,0.)*smoothstep(-.06,.08,g);
+  vec3 warm=mix(vec3(1.,.5,.26),vec3(1.),smoothstep(.0,.32,g));
+  // Sombra que las nubes proyectan sobre el suelo.
+  vec2 cs=uv+vec2(uCloudShift,0.)+vec2(dot(L,vEast),dot(L,vNorth))*.0016;
+  float cl=texture2D(uClouds,cs).r;
+  col=mix(vec3(lum(col)),col,.86);
+  col=mix(col,col*vec3(.72,.86,1.)*.85,water);
+  vec3 lit=col*d*warm*(1.-cl*.42)*sh;
+  vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);
+  float fres=pow(1.-max(dot(H,V),0.),5.);
+  float spec=(pow(nh,160.)*1.4+pow(nh,28.)*.22)*(.35+fres)*water*(1.-cl*.8);
+  lit+=spec*warm*day*sh*1.5;
+  vec3 night=texture2D(uNight,uv).rgb;
+  float city=smoothstep(.07,.55,lum(night));
+  vec3 lights=night*vec3(1.35,1.,.62)*city*3.4;
+  lit+=(lights*(1.-cl*.7)+col*vec3(.05,.08,.16)*.05)*(1.-smoothstep(-.16,.05,g));
+#elif defined(MARS)
+  float d=max(nl,0.)*smoothstep(-.05,.12,g);
+  // Tormentas de polvo sutiles que derivan con el viento.
+  float du=fbm(vLocal*2.2+vec3(uTime*.012,0.,uTime*.008),5);
+  float dust=smoothstep(.12,.62,du)*.34*(1.-smoothstep(.72,.95,abs(vLocal.y)));
+  col=mix(col,vec3(.72,.43,.26),dust);
+  vec3 lit=col*d*sh;
+#else
+  float d=pow(max(nl*.92+.08,0.),.9)*smoothstep(-.12,.16,g);
+  // Oscurecimiento del limbo de una atmósfera profunda.
+  d*=mix(.55,1.,pow(nv,.45));
+  vec3 lit=col*d*sh;
+#endif
+  lit+=col*uAmbient;
+  gl_FragColor=vec4(lit*uGain,1.);
+}`
+
+export const CLOUDS_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D uMap;uniform vec3 uSun;uniform float uShift;uniform float uTime;uniform float uDetail;
+varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec3 vEast;varying vec3 vNorth;
+${NOISE}
+${ECLIPSE}
+${CUT}
+void main(){
+  if(inCut(vP))discard;
+  vec2 uv=vUv+vec2(uShift,0.);
+  float a=texture2D(uMap,uv).r;
+  if(uDetail>.01)a*=1.+uDetail*.35*fbm(vLocal*90.+uTime*.01,3);
+  vec3 N=normalize(vN);
+  vec2 e=vec2(.0012,0.);
+  float hx=texture2D(uMap,uv+e.xy).r-texture2D(uMap,uv-e.xy).r;float hy=texture2D(uMap,uv+e.yx).r-texture2D(uMap,uv-e.yx).r;
+  N=normalize(N-.7*(hx*vEast+hy*vNorth));
+  float g=dot(normalize(vN),uSun);float d=max(dot(N,uSun),0.)*smoothstep(-.1,.12,g);
+  vec3 warm=mix(vec3(1.,.42,.2),vec3(1.),smoothstep(.0,.3,g));
+  vec3 c=vec3(.96,.98,1.)*d*warm*eclipse(vP,uSun)*1.12+vec3(.012,.016,.028);
+  gl_FragColor=vec4(c,clamp(pow(a,.85)*1.08,0.,.97));
+}`
+
+/** Segunda capa de nubes de Venus: rota a otra velocidad. */
+export const VENUS_HAZE_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D uMap;uniform vec3 uSun;uniform float uTime;uniform float uOpacity;
+varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec3 vEast;varying vec3 vNorth;
+${NOISE}
+${CUT}
+void main(){
+  if(inCut(vP))discard;
+  float lat=abs(vLocal.y);
+  vec2 uv=vUv*vec2(1.,1.)+vec2(uTime*.0034-lat*.05,0.);
+  vec2 dx=dFdx(vUv),dy=dFdy(vUv);dx.x=abs(dx.x)>.5?0.:dx.x;dy.x=abs(dy.x)>.5?0.:dy.x;
+  float a=textureGrad(uMap,uv,dx,dy).r;
+  float n=fbm(vLocal*vec3(3.,9.,3.)+vec3(uTime*.02,0.,0.),4);
+  float d=smoothstep(-.12,.9,dot(normalize(vN),uSun));
+  gl_FragColor=vec4(vec3(1.,.93,.76)*d,smoothstep(.62,.95,a+n*.22)*.42*uOpacity);
+}`
+
+/** Aurora: cortinas alrededor de los óvalos magnéticos, visibles de noche. */
+export const AURORA_FRAG = /* glsl */ `
+precision highp float;
+uniform vec3 uSun;uniform float uTime;uniform float uOpacity;
+varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec3 vEast;varying vec3 vNorth;
+${NOISE}
+void main(){
+  // Polo geomagnético: ~80,7° N, 72,7° O.
+  vec3 pole=normalize(vec3(.0482,.9868,.1545));
+  float c=dot(vLocal,pole);float th=acos(clamp(abs(c),0.,1.))*57.2958;
+  vec3 e=normalize(vLocal-pole*c);
+  float n=snoise(e*3.+vec3(0.,uTime*.03,sign(c)*4.));
+  float ring=th-(21.+n*2.6);
+  float curtain=smoothstep(-.8,.0,ring)*smoothstep(4.2,.0,ring);
+  float rays=.45+.55*snoise(vec3(e.xz*34.,uTime*.12+e.y*20.));
+  rays=max(rays,0.)*(.6+.4*snoise(e*7.+uTime*.05));
+  float night=1.-smoothstep(-.28,.02,dot(normalize(vN),uSun));
+  vec3 V=normalize(cameraPosition-vP);float rim=1.-abs(dot(normalize(vN),V));
+  float k=curtain*max(rays,0.)*night*(.45+rim*1.6);
+  vec3 col=mix(vec3(.1,1.,.45),vec3(.55,.2,.9),smoothstep(1.,4.,ring));
+  gl_FragColor=vec4(col*k*uOpacity,1.);
+}`
+
+/**
+ * Dispersión atmosférica de un solo rebote integrada en espacio local, donde el
+ * planeta es la esfera unidad.
+ */
+export const ATMO_VERT = /* glsl */ `
+varying vec3 vPos;varying vec3 vW;
+void main(){vPos=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
+export const ATMO_FRAG = /* glsl */ `
+precision highp float;
+uniform vec3 uCam;uniform vec3 uSunLocal;uniform vec3 uBeta;uniform float uMie;uniform float uTop;uniform float uInner;uniform float uH;uniform float uGain;uniform vec3 uSun;
+varying vec3 vPos;varying vec3 vW;
+${CUT}
+vec2 hit(vec3 o,vec3 d,float r){float b=dot(o,d),c=dot(o,o)-r*r,h=b*b-c;if(h<0.)return vec2(1e9,-1e9);h=sqrt(h);return vec2(-b-h,-b+h);}
+void main(){
+  if(inCut(vW))discard;
+  vec3 p0=vPos*uInner;
+  vec3 d=normalize(p0-uCam);vec2 a=hit(uCam,d,uTop);
+  if(a.y<0.||a.x>1e8)discard;
+  float t0=max(a.x,0.),t1=a.y;vec2 g=hit(uCam,d,1.);
+  if(g.x>0.&&g.x<1e8)t1=min(t1,g.x);
+  float ds=(t1-t0)/float(STEPS);vec3 sum=vec3(0.),sumM=vec3(0.);float od=0.;
+  for(int i=0;i<STEPS;i++){
+    vec3 x=uCam+d*(t0+(float(i)+.5)*ds);float r=length(x);
+    float rho=exp(-max(r-1.,0.)/uH);od+=rho*ds;
+    float mu=dot(x/r,uSunLocal);
+    // Aproximación del camino óptico solar y sombra del planeta.
+    float sun=rho*uH/(max(mu,0.)+.12+.25*uH);
+    float perp=length(x-uSunLocal*dot(x,uSunLocal));
+    float lit=mu>0.?1.:smoothstep(.985,1.03,perp);
+    vec3 T=exp(-uBeta*(od+sun)-uMie*.6*(od+sun));
+    sum+=T*rho*ds*lit;sumM+=T*rho*ds*lit;
+  }
+  float mu=dot(d,uSunLocal);
+  float pr=.75*(1.+mu*mu);float gm=.76;
+  float pm=.25*(1.-gm*gm)/pow(1.+gm*gm-2.*gm*mu,1.5);
+  vec3 c=sum*uBeta*pr+sumM*uMie*pm*vec3(1.,.95,.88);
+  float al=1.-exp(-(dot(uBeta,vec3(.333))+uMie)*od);
+  gl_FragColor=vec4(c*uGain,clamp(al,0.,1.)*.85);
+}`
+
+export const RING_VERT = /* glsl */ `
+varying vec3 vL;varying vec3 vP;
+void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
+
+/** Anillos de Saturno con sombra del planeta, retrodispersión y grano cercano. */
+export const RING_FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D uRing;uniform vec2 uR;uniform vec3 uSunLocal;uniform vec3 uCam;uniform vec3 uSquash;uniform float uNear;
+varying vec3 vL;varying vec3 vP;
+${NOISE}
+${ECLIPSE}
+uniform vec3 uSun;
+void main(){
+  float r=length(vL.xz);float k=(r-uR.x)/(uR.y-uR.x);
+  if(k<0.||k>1.)discard;
+  vec4 t=texture2D(uRing,vec2(k,.5));
+  float fine=snoise(vec3(k*900.,0.,1.))*.5+snoise(vec3(k*2600.,3.,0.))*.35;
+  t.a*=1.+fine*.14;
+  // Sombra del planeta (elipsoide).
+  vec3 p=vL/uSquash,L=normalize(uSunLocal/uSquash);
+  float b=dot(p,L);float m=length(p-L*b);
+  float sh=b<0.?smoothstep(.97,1.02,m):1.;
+  vec3 V=normalize(uCam-vL);
+  float same=sign(V.y)*sign(uSunLocal.y);
+  float lit=same>0.?1.:mix(.55,.12,t.a);
+  float fwd=pow(max(dot(-V,uSunLocal),0.),6.);
+  float back=pow(max(dot(V,uSunLocal),0.),8.);
+  float gain=lit*(1.45+back*.55)+fwd*(1.-t.a)*1.6;
+  vec3 c=mix(vec3(dot(t.rgb,vec3(.333))),t.rgb,1.5)*vec3(1.12,1.02,.88)*2.1;
+  gl_FragColor=vec4(c*gain*sh*eclipse(vP,uSun)+t.rgb*.004,clamp(t.a*(1.-uNear*.45),0.,1.));
+}`
+
+/** Anillos estrechos (Urano, Neptuno, Júpiter) a partir de radios medidos. */
+export const NARROW_RING_FRAG = /* glsl */ `
+precision highp float;
+uniform float uRad[10];uniform float uWid[10];uniform float uAl[10];uniform int uN;uniform vec3 uColor;uniform vec3 uSunLocal;uniform float uPx;
+varying vec3 vL;varying vec3 vP;
+void main(){
+  float r=length(vL.xz);float a=0.;
+  float fw=max(fwidth(r),1e-5);
+  for(int i=0;i<10;i++){if(i>=uN)break;float w=max(uWid[i],fw*.7);a+=uAl[i]*min(1.,uWid[i]/w*1.6)*exp(-pow((r-uRad[i])/w,2.));}
+  if(a<.003)discard;
+  float b=dot(vL,uSunLocal);float m=length(vL-uSunLocal*b);
+  float sh=b<0.?smoothstep(.97,1.02,m):1.;
+  gl_FragColor=vec4(uColor*sh,min(a,1.));
+}`

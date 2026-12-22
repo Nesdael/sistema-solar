@@ -1,0 +1,47 @@
+import { Canvas } from '@react-three/fiber'
+import * as THREE from 'three'
+import { rig } from '@/engine/camera'
+import { QUALITY } from '@/engine/quality'
+import { useApp } from '@/store/useApp'
+import { t } from '@/i18n'
+import { Belts } from './Belts'
+import { Bodies } from './Bodies'
+import { Effects } from './Effects'
+import { Engine } from './Engine'
+import { LightRay } from './LightRay'
+import { Orbits } from './Orbits'
+import { Pointer } from './Pointer'
+import { Sky } from './Sky'
+import { SmallBodies } from './SmallBodies'
+import { Sun } from './Sun'
+import { XRay } from './XRay'
+
+export default function Universe() {
+  const q = QUALITY[useApp((s) => s.resolved)]
+  useApp((s) => s.lang)
+  return (
+    <Canvas
+      camera={rig.camera as THREE.PerspectiveCamera & { manual?: boolean }}
+      dpr={Math.min(devicePixelRatio, q.dpr)}
+      gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.NoToneMapping
+        gl.setClearColor('#000000', 1)
+      }}
+      role="img"
+      aria-label={t('canvasLabel')}
+    >
+      <Engine q={q} />
+      <Pointer />
+      <Sky q={q} />
+      <Sun q={q} />
+      <Bodies q={q} />
+      <Belts q={q} />
+      <SmallBodies />
+      <Orbits />
+      <LightRay />
+      <XRay />
+      <Effects q={q} />
+    </Canvas>
+  )
+}
