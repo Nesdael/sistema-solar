@@ -125,6 +125,13 @@ class CameraRig {
       const an = anglesOf(end)
       const pitch = id === 'saturn' ? THREE.MathUtils.clamp(an.pitch, 0.2, 0.42) : THREE.MathUtils.clamp(an.pitch, -0.2, 0.32)
       dirOf(an.yaw, pitch, end)
+      if (id === 'saturn') {
+        // Muestra la cara iluminada de los anillos con una apertura favorable.
+        const pole = V(0, 1, 0).applyQuaternion(world.get(id).quat)
+        const side = pole.dot(sun) < 0 ? -1 : 1
+        end.addScaledVector(pole, -pole.dot(end)).normalize().multiplyScalar(Math.cos(0.36)).addScaledVector(pole, side * Math.sin(0.36))
+      }
+      this.clearView(id, end, this.focusDist(id) * (opts.zoom ?? 1))
     }
     const to = { ...anglesOf(end), dist: Math.max(this.focusDist(id) * (opts.zoom ?? 1), this.targetRadius(id) * 1.4) }
     this.mode = 'flight'
@@ -137,6 +144,32 @@ class CameraRig {
     const f: Flight = { s: 0, fromDir, fromDist, fromQuat: this.camera.quaternion.clone(), to, travel: !!opts.travel && !this.reduced, done: opts.done, tween: null }
     this.flight = f
     f.tween = gsap.to(f, { s: 1, duration, ease: opts.travel ? 'power2.inOut' : 'power3.inOut', onComplete: () => this.land(f) })
+  }
+
+  /** Gira la dirección de llegada lo mínimo para que ningún satélite tape el objetivo. */
+  private clearView(id: string, dir: THREE.Vector3, dist: number): void {
+    const R = this.targetRadius(id)
+    const tp = this.targetPos(id)
+    const moons = world.bodies.filter((b) => b.data.parent === id && b.visible && b.radius > R * 0.03)
+    if (!moons.length) return
+    const base = dir.clone()
+    let best = Infinity
+    for (const off of [0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.85, -0.85, 1.1, -1.1]) {
+      const d = base.clone().applyAxisAngle(Y, off)
+      let cost = Math.abs(off) * 0.25
+      for (const m of moons) {
+        const p = V(m.pos[0] - tp[0], m.pos[1] - tp[1], m.pos[2] - tp[2])
+        const t = p.dot(d)
+        if (t < 0 || t > dist) continue
+        const k = dist / Math.max(dist - t, 1e-6)
+        const gap = p.addScaledVector(d, -t).length() * k - (m.radius * k + R * 1.15)
+        if (gap < 0) cost += 1 + (m.radius * k) / R
+      }
+      if (cost < best) {
+        best = cost
+        dir.copy(d)
+      }
+    }
   }
 
   private land(f: Flight): void {
@@ -322,14 +355,14 @@ class CameraRig {
     const limb = Math.asin(1 / 2.55)
     // Amanecer orbital: el Sol asoma lentamente tras el limbo.
     const t = this.reduced ? 1 : smooth(0, 14, this.introTime)
-    const ang = limb - 0.12 + t * 0.2 + Math.sin(this.introTime * 0.05) * 0.012
+    const ang = limb - 0.13 + t * 0.09 + Math.sin(this.introTime * 0.05) * 0.012
     const s = e.sunDir
     const axis = V(0.42, 0.9, 0.1).cross(s).normalize()
     const c = s.clone().negate().applyAxisAngle(axis, -ang)
     this.camera.position.copy(c).multiplyScalar(d)
     // Encuadre: la Tierra abajo y el limbo iluminado hacia el tercio superior.
     const up = c.clone().add(s).normalize()
-    const at = up.clone().multiplyScalar(R * (this.camera.aspect < 1 ? 0.95 : 1.12))
+    const at = up.clone().multiplyScalar(R * (this.camera.aspect < 1 ? 0.95 : 0.94))
     this.look(at, this.camera.quaternion, up)
     this.cur = { ...anglesOf(c), dist: d }
     this.goal = { ...this.cur }

@@ -51,7 +51,8 @@ export function Effects({ q }: { q: QualityConfig }) {
     const k = Math.min(1, dt * 7)
     ;(u.get('uSun')!.value as THREE.Vector2).set(x, y)
     u.get('uVis')!.value += (vis - (u.get('uVis')!.value as number)) * k
-    u.get('uShafts')!.value += (inside * near * (world.mode === 'compare' ? 0 : 1) - (u.get('uShafts')!.value as number)) * k
+    u.get('uFar')!.value = 1 - THREE.MathUtils.smoothstep(px, 0.004, 0.035)
+    u.get('uShafts')!.value += (THREE.MathUtils.smoothstep(px, 0.012, 0.045) * inside * near * (world.mode === 'compare' ? 0 : 1) - (u.get('uShafts')!.value as number)) * k
     if (dof.current) {
       const t = world.get(rig.target === 'center' ? 'sun' : rig.target)
       dof.current.target = world.relative(t.pos, dof.current.target ?? new THREE.Vector3())
@@ -65,7 +66,7 @@ export function Effects({ q }: { q: QualityConfig }) {
       {q.bloom ? <Bloom mipmapBlur intensity={0.62} luminanceThreshold={0.92} luminanceSmoothing={0.35} radius={0.72} /> : <></>}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Vignette eskil={false} offset={0.22} darkness={0.62} />
-      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.22} />
+      <Noise blendFunction={BlendFunction.OVERLAY} opacity={0.045} />
       {q.msaa === 0 && q.bloom ? <SMAA /> : <></>}
     </EffectComposer>
   )

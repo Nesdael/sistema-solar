@@ -15,15 +15,15 @@ import { RING_ROCK_FRAG, RING_ROCK_VERT } from './shaders/space'
 interface Atmo { beta: [number, number, number]; mie: number; top: number; h: number; gain: number }
 /** Colores de dispersión ajustados a imágenes reales; el grosor está exagerado. */
 const ATMO: Record<string, Atmo> = {
-  earth: { beta: [2.1, 5.2, 12.5], mie: 0.9, top: 1.055, h: 0.011, gain: 3.4 },
-  venus: { beta: [6.2, 5.2, 3.2], mie: 2.6, top: 1.045, h: 0.01, gain: 2.1 },
-  mars: { beta: [2.6, 1.7, 1.15], mie: 0.9, top: 1.04, h: 0.009, gain: 1.7 },
-  jupiter: { beta: [2.4, 2.2, 2.1], mie: 0.6, top: 1.022, h: 0.006, gain: 1.7 },
-  saturn: { beta: [2.8, 2.4, 1.7], mie: 0.6, top: 1.022, h: 0.006, gain: 1.7 },
-  uranus: { beta: [1.8, 4.6, 5.2], mie: 0.7, top: 1.035, h: 0.009, gain: 1.9 },
-  neptune: { beta: [1.4, 3.4, 7.4], mie: 0.7, top: 1.035, h: 0.009, gain: 2.1 },
-  titan: { beta: [6.4, 4.2, 1.9], mie: 2.2, top: 1.09, h: 0.022, gain: 1.7 },
-  pluto: { beta: [0.5, 0.9, 1.7], mie: 0.15, top: 1.06, h: 0.014, gain: 1.5 },
+  earth: { beta: [2.1, 5.2, 12.5], mie: 0.9, top: 1.055, h: 0.011, gain: 1.25 },
+  venus: { beta: [6.2, 5.2, 3.2], mie: 2.6, top: 1.045, h: 0.01, gain: 0.7 },
+  mars: { beta: [2.6, 1.7, 1.15], mie: 0.9, top: 1.04, h: 0.009, gain: 0.75 },
+  jupiter: { beta: [2.4, 2.2, 2.1], mie: 0.6, top: 1.022, h: 0.006, gain: 0.8 },
+  saturn: { beta: [2.8, 2.4, 1.7], mie: 0.6, top: 1.022, h: 0.006, gain: 0.8 },
+  uranus: { beta: [1.8, 4.6, 5.2], mie: 0.7, top: 1.035, h: 0.009, gain: 0.9 },
+  neptune: { beta: [1.4, 3.4, 7.4], mie: 0.7, top: 1.035, h: 0.009, gain: 0.9 },
+  titan: { beta: [6.4, 4.2, 1.9], mie: 2.2, top: 1.09, h: 0.022, gain: 1 },
+  pluto: { beta: [0.5, 0.9, 1.7], mie: 0.15, top: 1.06, h: 0.014, gain: 0.45 },
   triton: { beta: [0.3, 0.45, 0.7], mie: 0.05, top: 1.03, h: 0.008, gain: 1 },
 }
 /** Achatamiento: factores ecuatorial y polar respecto al radio medio. */
@@ -31,8 +31,8 @@ const OBLATE: Record<string, [number, number]> = { jupiter: [1.0226, 0.9563], sa
 
 /** Anillos estrechos: [radio km, anchura km, opacidad]. Fuente: NSSDCA. */
 const NARROW: Record<string, { color: [number, number, number]; rings: [number, number, number][] }> = {
-  uranus: { color: [0.46, 0.5, 0.52], rings: [[41837, 60, 0.3], [42234, 60, 0.3], [42570, 60, 0.3], [44718, 90, 0.42], [45661, 90, 0.42], [47175, 60, 0.28], [47627, 60, 0.36], [48300, 70, 0.42], [51149, 160, 0.75]] },
-  neptune: { color: [0.4, 0.44, 0.52], rings: [[41900, 900, 0.05], [53200, 130, 0.2], [57200, 1500, 0.03], [62932, 130, 0.26]] },
+  uranus: { color: [0.2, 0.22, 0.23], rings: [[41837, 60, 0.3], [42234, 60, 0.3], [42570, 60, 0.3], [44718, 90, 0.42], [45661, 90, 0.42], [47175, 60, 0.28], [47627, 60, 0.36], [48300, 70, 0.42], [51149, 160, 0.75]] },
+  neptune: { color: [0.2, 0.22, 0.26], rings: [[41900, 900, 0.05], [53200, 130, 0.2], [57200, 1500, 0.03], [62932, 130, 0.26]] },
   jupiter: { color: [0.42, 0.33, 0.25], rings: [[126000, 2600, 0.05]] },
 }
 /** Bordes del mapa radial de los anillos de Saturno, en radios medios. */
@@ -79,7 +79,7 @@ export class BodyView {
     const defines: Record<string, string> = {}
     const uniforms: Record<string, THREE.IUniform> = {
       ...this.lighting(), uMap: this.map.uniform, uTexel: { value: 1 / 1024 }, uBump: { value: BUMP[id] ?? 1.1 },
-      uAmbient: { value: 0.006 }, uGain: { value: GAS.has(id) ? 1.18 : id === 'earth' ? 1.32 : 1.3 },
+      uAmbient: { value: 0.006 }, uGain: { value: GAS.has(id) || id === 'venus' ? 1.05 : id === 'earth' ? 1.32 : 1.3 },
     }
     if (id === 'earth') {
       defines.EARTH = ''

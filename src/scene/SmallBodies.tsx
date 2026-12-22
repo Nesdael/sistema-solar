@@ -61,7 +61,7 @@ function Comet({ id, color }: { id: string; color: string }) {
       const g = new THREE.BufferGeometry()
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
       g.setAttribute('aRnd', new THREE.BufferAttribute(new Float32Array(n * 4).map(() => Math.random()), 4))
-      const m = new THREE.ShaderMaterial({ vertexShader: TAIL_VERT, fragmentShader: TAIL_FRAG, uniforms: { uAnti: anti, uBack: back, uLen: { value: 60 }, uDust: { value: dust }, uTime: time, uPx: { value: 1.5 }, uAct: act, uColor: { value: new THREE.Color(dust ? '#ffe2b8' : '#7fb8ff') } }, ...add })
+      const m = new THREE.ShaderMaterial({ vertexShader: TAIL_VERT, fragmentShader: TAIL_FRAG, uniforms: { uAnti: anti, uBack: back, uLen: { value: 60 }, uFade: { value: 0.1 }, uDust: { value: dust }, uTime: time, uPx: { value: 1.5 }, uAct: act, uColor: { value: new THREE.Color(dust ? '#ffe2b8' : '#7fb8ff') } }, ...add })
       return new THREE.Points(g, m)
     })
     root.add(nucleus, coma, ...tails)
@@ -99,6 +99,8 @@ function Comet({ id, color }: { id: string; color: string }) {
     for (const t of v.tails) {
       t.visible = v.act.value > 0.005
       t.material.uniforms.uLen!.value = len
+      // De lejos los granos se solapan: se atenúan para que la cola siga siendo un velo.
+      t.material.uniforms.uFade!.value = 0.16 * THREE.MathUtils.clamp((len * s.radius) / s.camDist, 0.12, 1)
       t.material.uniforms.uPx!.value = st.viewport.dpr
     }
   })

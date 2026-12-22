@@ -79,7 +79,8 @@ class OrbitLine {
       const p = world.get(data.parent!)
       want *= data.kind === 'station' ? THREE.MathUtils.smoothstep(p.px, 150, 400) * 1.4 : THREE.MathUtils.smoothstep(p.px, 8, 60)
     } else if (data.kind !== 'planet' && data.kind !== 'dwarf' && !target) want *= data.kind === 'probe' ? 0.8 : 0.45
-    if (target) want *= 1.35
+    // En primer plano, las órbitas ajenas ceden el protagonismo al cuerpo enfocado.
+    if (focus && this.kind !== 'moon') want *= target ? 0.6 : data.kind === 'planet' ? 0.22 : 0
     if (rig.mode === 'intro') want = 0
     this.opacity += (want - this.opacity) * Math.min(1, dt * 4)
     this.line.visible = this.opacity > 0.004

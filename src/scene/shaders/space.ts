@@ -14,7 +14,7 @@ void main(){
   float l=atan(g.y,g.x),b=asin(clamp(g.z,-1.,1.));
   // Vista desde dentro: la longitud galáctica crece hacia la izquierda.
   vec3 c=textureLod(uMap,vec2(.5-l/6.283185,.5+b/3.141593),0.).rgb;
-  c=pow(c,vec3(1.12))*1.15;
+  c=pow(c,vec3(1.1))*3.4;
   float band=exp(-pow(b*3.2,2.));
   vec3 q=g*2.1;q+=vec3(fbm(q+3.,OCT),fbm(q+11.,OCT),fbm(q+23.,OCT))*.7;
   float n=fbm(q,OCT)*.5+.5;float f=fbm(g*5.+n*2.,OCT)*.5+.5;
@@ -226,8 +226,8 @@ void main(){
   vA=pow(1.-t,1.7)*smoothstep(0.,.02,t)*uAct*(1.-aRnd.z*.55);
 }`
 export const TAIL_FRAG = /* glsl */ `
-precision highp float;uniform vec3 uColor;varying float vA;
-void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(uColor*vA*exp(-r*r*3.)*.16,1.);}`
+precision highp float;uniform vec3 uColor;uniform float uFade;varying float vA;
+void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(uColor*vA*exp(-r*r*3.)*uFade,1.);}`
 export const COMA_FRAG = /* glsl */ `
 precision highp float;uniform vec3 uColor;uniform float uAct;uniform float uSize;varying vec2 vQ;
 void main(){float r=length(vQ)/uSize;float g=exp(-r*7.)*1.1+.02/(r*r+.03)*smoothstep(1.,.3,r);gl_FragColor=vec4(uColor*g*uAct*smoothstep(1.,.5,r),1.);}`

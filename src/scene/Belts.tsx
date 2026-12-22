@@ -78,9 +78,10 @@ export function Belts({ q }: { q: QualityConfig }) {
     v.time.value = clock.elapsed
     v.orbit.uDays.value = clock.jd - J2000
     const real = world.mode === 'real'
-    v.orbit.uScale.value.set(...BELT_SCALE[real ? 'real' : 'visual'])
+    const belt = BELT_SCALE[real ? 'real' : 'visual']
+    v.orbit.uScale.value.set(belt[0], belt[1])
     world.relative([0, 0, 0], v.orbit.uSunRel.value)
-    v.rock.value = real ? 0.6 : 0.075
+    v.rock.value = real ? 0.6 : 0.04
     const dpr = st.viewport.dpr
     // Al enfocar un mundo pequeño dentro del cinturón, el polvo se atenúa.
     const far = THREE.MathUtils.smoothstep(rig.cur.dist, real ? 200 : 2, real ? 20000 : 60)

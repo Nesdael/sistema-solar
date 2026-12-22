@@ -52,8 +52,8 @@ void main(){
     col*=mix(vec3(1.),vec3(.52,.6,.74),spot*.8);
     float c=fbm(vec3(vLocal.x*5.-uTime*.01,vLocal.y*34.,vLocal.z*5.),5);
     float band=smoothstep(.75,.3,abs(lat));
-    col=mix(col,vec3(.86,.92,1.),smoothstep(.34,.85,c)*band*.5);
-    col=mix(col,vec3(.9,.95,1.),smoothstep(.26,.2,length(s1-vec2(.02,-.17)))*smoothstep(.05,.45,c+.25)*.45);
+    col=mix(col,vec3(.86,.92,1.),smoothstep(.2,1.,c)*band*.3);
+    col=mix(col,vec3(.9,.95,1.),smoothstep(.26,.2,length(s1-vec2(.02,-.17)))*smoothstep(-.4,.6,c)*.3);
   }
   #endif
 #elif defined(VENUS)
@@ -61,6 +61,7 @@ void main(){
   float sw=snoise(vLocal*vec3(2.,5.,2.)+uTime*.012)*.008;
   col=textureGrad(uMap,u1+vec2(sw,sw*.4),dx,dy).rgb;
   col=mix(vec3(lum(col)),col,.8)*vec3(1.05,1.,.92);
+  col=pow(col,vec3(1.55))*.98;
   vec3 radar=textureGrad(uSurface,uv,dx,dy).rgb;
   col=mix(col,radar*1.05,uRadar);
 #else
@@ -124,7 +125,7 @@ void main(){
   float spec=(pow(nh,160.)*1.4+pow(nh,28.)*.22)*(.35+fres)*water*(1.-cl*.8);
   lit+=spec*warm*day*sh*1.5;
   vec3 night=texture2D(uNight,uv).rgb;
-  float city=smoothstep(.07,.55,lum(night));
+  float city=smoothstep(.03,.38,lum(night));
   vec3 lights=night*vec3(1.35,1.,.62)*city*3.4;
   lit+=(lights*(1.-cl*.7)+col*vec3(.05,.08,.16)*.05)*(1.-smoothstep(-.16,.05,g));
 #elif defined(MARS)
@@ -234,8 +235,7 @@ void main(){
     float mu=dot(x/r,uSunLocal);
     // Aproximación del camino óptico solar y sombra del planeta.
     float sun=rho*uH/(max(mu,0.)+.12+.25*uH);
-    float perp=length(x-uSunLocal*dot(x,uSunLocal));
-    float lit=mu>0.?1.:smoothstep(.985,1.03,perp);
+    float lit=smoothstep(-.18,.04,mu);
     vec3 T=exp(-uBeta*(od+sun)-uMie*.6*(od+sun));
     sum+=T*rho*ds*lit;sumM+=T*rho*ds*lit;
   }
@@ -244,6 +244,8 @@ void main(){
   float pm=.25*(1.-gm*gm)/pow(1.+gm*gm-2.*gm*mu,1.5);
   vec3 c=sum*uBeta*pr+sumM*uMie*pm*vec3(1.,.95,.88);
   float al=1.-exp(-(dot(uBeta,vec3(.333))+uMie)*od);
+  // A contraluz el limbo se enciende.
+  c*=1.+3.2*pow(max(mu,0.),5.);
   gl_FragColor=vec4(c*uGain,clamp(al,0.,1.)*.85);
 }`
 
@@ -275,7 +277,7 @@ void main(){
   float fwd=pow(max(dot(-V,uSunLocal),0.),6.);
   float back=pow(max(dot(V,uSunLocal),0.),8.);
   float gain=lit*(1.45+back*.55)+fwd*(1.-t.a)*1.6;
-  vec3 c=mix(vec3(dot(t.rgb,vec3(.333))),t.rgb,1.5)*vec3(1.12,1.02,.88)*2.1;
+  vec3 c=mix(vec3(dot(t.rgb,vec3(.333))),t.rgb,1.15)*vec3(1.1,1.,.86)*1.9;
   gl_FragColor=vec4(c*gain*sh*eclipse(vP,uSun)+t.rgb*.004,clamp(t.a*(1.-uNear*.45),0.,1.));
 }`
 
