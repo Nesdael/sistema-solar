@@ -40,10 +40,13 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 - ✅ Recorrido anterior (línea continua) y trayectoria futura (discontinua), con tramo elegible.
 - La inclinación se dibuja para los cuerpos que giran en torno al Sol y para la Luna, no para las demás lunas.
 
-### Parte 4. Etiquetas (§3.4)
-- 🟡 Colisiones, oclusión y prioridad por tipo: existen. No tienen en cuenta los paneles ni los bordes de la pantalla (A5).
-- ⬜ Fondo discreto, más contraste, tamaño según distancia y configurable, ocultar una a una o por categoría.
-- 🟡 Transiciones: solo opacidad.
+### Parte 4. Etiquetas (§3.4) ✅
+- ✅ Los nombres no se pisan, no quedan bajo los paneles y no se salen de la pantalla (A5). Buscan sitio a los cuatro lados del cuerpo.
+- ✅ Se oculta el nombre de lo que queda detrás de cualquier cuerpo, no solo del enfocado.
+- ✅ Fondo discreto opcional, más contraste y tamaño según la distancia, con cuatro tamaños a elegir.
+- ✅ Prioridad para el cuerpo seleccionado (en cian) y el señalado.
+- ✅ Menú «Nombres»: ocultar por categorías o uno a uno.
+- ✅ Aparecen y desaparecen con opacidad y escala; al cambiar de lado se deslizan.
 
 ### Parte 5. Fondo y vista general (§3.2 y §3.5)
 - 🟡 Vía Láctea 8K, catálogo real de estrellas con color por temperatura y polvo con parallax: existen.
@@ -67,7 +70,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | A2 | Urano y Neptuno quedan fuera de la pantalla | Vista general, las 7 resoluciones | 1.1 parte 5 |
 | A3 | Saturno queda tras el menú (1366×768 y 1280×720) o fuera de pantalla (1024 px o menos) | Vista general | 1.1 parte 5 |
 | A4 | Órbitas con escalones | Calidad media | ✅ Corregido (parte 3) |
-| A5 | Nombres bajo los paneles o cortados por el borde (Neptuno, Titán, ISS, Júpiter) | Escritorio y móvil | 1.1 parte 4 |
+| A5 | Nombres bajo los paneles o cortados por el borde (Neptuno, Titán, ISS, Júpiter) | Escritorio y móvil | ✅ Corregido (parte 4) |
 | A6 | La franja del destello cruza toda la pantalla | Vista general | ✅ Corregido (parte 2) |
 | A7 | Las motas de polvo cercanas parecen manchas borrosas | General | 1.1 parte 5 |
 | A8 | Una tarea de ~2 s bloquea la página al arrancar | Carga | 1.1 parte 6 |

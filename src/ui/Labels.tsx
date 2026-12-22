@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { AU_KM } from '@/astronomy/constants'
-import { BODIES, getBody } from '@/data'
+import { BODIES, getBody, type BodyData } from '@/data'
 import { selectBody } from '@/engine/actions'
 import { project, projectPoint, rig } from '@/engine/camera'
+import { clock } from '@/engine/clock'
+import { depthScale, GROUP_OF, inside, overlaps, placeLabel, SLOT, type Anchor, type Box, type Disc, type Slot, type Spot } from '@/engine/labelLayout'
 import { orbitMarks, type MarkKind } from '@/engine/orbitMarks'
 import { world } from '@/engine/world'
 import { useT } from '@/i18n'
@@ -12,7 +14,16 @@ import { au, km } from './format'
 import { OrbitMarks } from './OrbitMarks'
 
 const PRIORITY = { star: 0, planet: 1, dwarf: 2, moon: 3, station: 4, probe: 4, comet: 5, asteroid: 6 } as const
-const ORDER = [...BODIES].sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind])
+// Dentro de cada tipo, los más grandes eligen sitio antes.
+const ORDER = [...BODIES].sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind] || b.radiusKm - a.radiusKm)
+
+const SIDE: Slot[] = [SLOT.right, SLOT.left, SLOT.below, SLOT.above]
+const UNDER: Slot[] = [SLOT.below, SLOT.above, SLOT.right, SLOT.left]
+const OVER: Slot[] = [SLOT.above, SLOT.below]
+/** Lo que un nombre no puede pisar. Los diálogos no cuentan: ya oscurecen toda la escena. */
+const COVERS = '.glass:not([role=dialog]):not([data-card]), [data-cover]'
+
+interface Tag { text: HTMLElement; key: string; w: number; h: number; slot: Slot | null; on: boolean; dx: number; dy: number; box: Box }
 
 /** Nombres y marcadores en DOM, colocados sin pasar por React en cada fotograma. */
 export function Labels() {
@@ -20,75 +31,157 @@ export function Labels() {
   const root = useRef<HTMLDivElement>(null)
   const halo = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
+  const backdrop = useApp((s) => s.labelView.backdrop)
   const hovered = useApp((s) => (s.hovered === s.selected ? null : s.hovered))
   useEffect(() => {
     const els = new Map([...root.current!.querySelectorAll<HTMLElement>('[data-id]')].map((e) => [e.dataset.id!, e]))
-    const widths = new Map([...els].map(([id, e]) => [id, e.offsetWidth]))
-    const o = { x: 0, y: 0, z: 0 }, f = { x: 0, y: 0, z: 0 }
+    const tags = new WeakMap<HTMLElement, Tag>()
+    /** Textos visibles ahora mismo, donde están dibujados. */
+    const drawn = new Set<Tag>()
+    const o = { x: 0, y: 0, z: 0 }
     // Colección viva: sigue a los rótulos que React pone y quita.
     const marks = root.current!.getElementsByClassName('orbit-mark') as HTMLCollectionOf<HTMLElement>
-    let raf = 0
-    const frame = (): void => {
+    let raf = 0, last = 0, scanned = -Infinity, fonts = 0
+    let panels: Box[] = []
+    let fast = false
+    void document.fonts?.ready.then(() => { fonts++ })
+
+    /** Ajusta el tamaño de letra y mide el texto solo cuando algo cambia. */
+    const size = (el: HTMLElement, px: number): Tag => {
+      let g = tags.get(el)
+      if (!g) tags.set(el, g = { text: el.querySelector<HTMLElement>('.tag')!, key: '', w: 0, h: 0, slot: null, on: false, dx: 0, dy: 0, box: { x: 0, y: 0, w: 0, h: 0 } })
+      const fs = Math.max(10.5, Math.round(px * 2) / 2)
+      const key = `${fs}|${fonts}|${g.text.textContent}`
+      if (g.key !== key) {
+        el.style.fontSize = `${fs}px`
+        g.key = key
+        g.w = g.text.offsetWidth
+        g.h = g.text.offsetHeight
+      }
+      return g
+    }
+    const put = (el: HTMLElement, g: Tag, a: Disc, spot: Spot, k: number): void => {
+      const dx = spot.box.x - a.x, dy = spot.box.y - a.y
+      // Al cambiar de lado se desliza. No al aparecer ni con el tiempo acelerado: iría por detrás de su cuerpo.
+      const near = !g.on || fast || (g.slot === spot.slot && Math.hypot(dx - g.dx, dy - g.dy) < 3)
+      g.dx = near ? dx : g.dx + (dx - g.dx) * k
+      g.dy = near ? dy : g.dy + (dy - g.dy) * k
+      g.box = { ...spot.box, x: a.x + g.dx, y: a.y + g.dy }
+      // Si al deslizarse pisara otro nombre, salta directo a su sitio.
+      if (!near) for (const q of drawn) if (q !== g && overlaps(g.box, q.box)) {
+        g.dx = dx
+        g.dy = dy
+        g.box = spot.box
+        break
+      }
+      g.slot = spot.slot
+      el.style.transform = `translate(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px)`
+      g.text.style.translate = `${g.dx.toFixed(1)}px ${g.dy.toFixed(1)}px`
+    }
+    const toggle = (el: HTMLElement, on: boolean): void => {
+      const g = tags.get(el)
+      if (!g || g.on === on) return
+      g.on = on
+      if (on) drawn.add(g)
+      else {
+        drawn.delete(g)
+        g.slot = null
+      }
+      el.classList.toggle('on', on)
+    }
+
+    const frame = (now: number): void => {
       raf = requestAnimationFrame(frame)
       const s = useApp.getState()
-      const boxes: [number, number, number][] = []
+      const k = 1 - Math.exp(-Math.min(0.1, (now - last) / 1000) * 14)
+      last = now
+      const view = s.labelView
+      fast = !clock.paused && Math.abs(clock.rate) >= 86400
       const on = s.showLabels && s.phase === 'explore' && !s.travel && !s.xray
+      if (on && now - scanned > 150) {
+        scanned = now
+        panels = [...document.querySelectorAll(COVERS)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => ({ x: r.left - 3, y: r.top - 3, w: r.width + 6, h: r.height + 6 }))
+      }
+      const W = rig.width, H = rig.height
       const focus = s.selected ?? (s.tour && rig.target !== 'center' ? rig.target : null)
       const front = focus ? world.get(focus) : null
-      if (front) project(front.data.id, f)
+      const ref = rig.mode === 'free' ? rig.clearance * 6 : rig.camera.position.length()
+
+      // 1. Discos que pueden tapar a otros, con su profundidad.
+      const solid: (Disc & { z: number; id: string })[] = []
+      if (on) for (const w of world.bodies) {
+        if (!w.visible || w.px < 10) continue
+        project(w.data.id, o)
+        if (o.z > 0) solid.push({ x: o.x, y: o.y, z: o.z, r: w.px / 2, id: w.data.id })
+      }
+      const blocked = (id: string): boolean => solid.some((d) => d.id !== id && o.z > d.z && Math.hypot(o.x - d.x, o.y - d.y) < d.r * 0.98)
+
+      // 2. Qué cuerpos pueden llevar nombre.
+      const list: { b: BodyData; a: Anchor; px: number; dist: number }[] = []
       for (const b of ORDER) {
-        const el = els.get(b.id)!
         const w = world.get(b.id)
-        let show = on && w.visible && b.id !== focus
+        let show = on && w.visible && !view.off.includes(GROUP_OF[b.kind]) && !view.hidden.includes(b.id)
         const sat = b.parent !== undefined && b.parent !== 'sun'
-        if (show && sat) {
+        if (show && b.id === focus) show = w.px < H * 0.3
+        else if (show && sat) {
           const p = world.get(b.parent!)
-          show = p.px > (b.id === 'moon' ? 34 : 70) && w.camDist < p.camDist * 3 && w.px < rig.height * 0.4
+          show = p.px > (b.id === 'moon' ? 34 : 70) && w.camDist < p.camDist * 3 && w.px < H * 0.4
         } else if (show && (b.kind === 'asteroid' || b.kind === 'comet')) show = s.drawer === 'asteroids' || w.px > 4 || w.camDist < rig.cur.dist * 0.6
-        if (show && !sat && front && world.mode === 'visual' && rig.mode === 'orbit' && rig.cur.dist < front.radius * 14 && b.kind !== 'planet' && b.kind !== 'star') show = false
+        if (show && b.id !== focus && !sat && front && world.mode === 'visual' && rig.mode === 'orbit' && rig.cur.dist < front.radius * 14 && b.kind !== 'planet' && b.kind !== 'star') show = false
         if (show) {
           project(b.id, o)
-          show = o.z > 0 && o.x > -20 && o.x < rig.width + 20 && o.y > 0 && o.y < rig.height && w.px < rig.height * 0.7
-          // Oculto tras el cuerpo enfocado.
-          if (show && front && o.z > f.z && Math.hypot(o.x - f.x, o.y - f.y) < front.px / 2) show = false
+          show = o.z > 0 && o.x > 0 && o.x < W && o.y > 0 && o.y < H && w.px < H * 0.7 && !blocked(b.id) && !(w.px < 26 && panels.some((q) => inside(q, o.x, o.y)))
         }
         if (show) {
-          const r = Math.max(4, w.px / 2)
-          const row = world.mode === 'compare'
-          const below = row || w.px > 26
-          // En la fila comparativa se alternan arriba y abajo para que los mundos pequeños no se pisen.
-          const above = row && w.px < 90 && s.compareIds.indexOf(b.id) % 2 === 1
-          const dot = !below && w.px <= 7
-          const x = below ? o.x - widths.get(b.id)! / 2 : dot ? o.x - 8 : o.x + r * (b.id === 'saturn' ? 2.2 : 1) - 10
-          const y = above ? o.y - r - 26 : below ? o.y + r + 6 : o.y - 9
-          const wd = widths.get(b.id)!
-          if (boxes.some((q) => Math.abs(q[1] - y) < 16 && x < q[0] + q[2] && q[0] < x + wd)) show = false
-          else {
-            boxes.push([x, y, wd])
-            el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`
-            ;(el.firstElementChild as HTMLElement).style.visibility = dot ? 'visible' : 'hidden'
-          }
-        }
-        el.style.opacity = show ? '1' : '0'
-        el.style.pointerEvents = show ? 'auto' : 'none'
+          const r = Math.max(5, w.px / 2)
+          list.push({ b, a: { x: o.x, y: o.y, r, rx: r * (b.id === 'saturn' && w.px > 7 ? 2.2 : 1) }, px: w.px, dist: w.camDist })
+        } else toggle(els.get(b.id)!, false)
       }
-      // Rótulos de la órbita: ceden el sitio a los nombres.
+
+      // 3. Sitio para cada uno: primero el seleccionado y el señalado.
+      const rank = (id: string): number => (id === focus ? 0 : id === s.hovered ? 1 : 2)
+      if (focus || s.hovered) list.sort((p, q) => rank(p.b.id) - rank(q.b.id))
+      const taken = [...panels]
+      const discs = list.map((x) => x.a)
+      const area = { w: W, h: H, taken, discs }
+      const row = world.mode === 'compare'
+      for (const { b, a, px, dist } of list) {
+        const el = els.get(b.id)!
+        const major = b.kind === 'planet' || b.kind === 'star'
+        const g = size(el, (b.id === focus ? 13.5 : major ? 13 : 11.5) * (row ? 1 : depthScale(dist, ref)) * view.size)
+        // En la fila comparativa se alternan arriba y abajo para que los mundos pequeños no se pisen.
+        const order = row ? (px < 90 && s.compareIds.indexOf(b.id) % 2 === 1 ? OVER : UNDER) : px > 26 ? UNDER : SIDE
+        const spot = placeLabel(a, g.w, g.h, order, g.slot, area)
+        if (spot) {
+          taken.push(spot.box)
+          put(el, g, a, spot, k)
+          el.classList.toggle('dot', px <= 7)
+          el.classList.toggle('chosen', b.id === focus)
+        }
+        toggle(el, spot !== null)
+      }
+
+      // 4. Rótulos de la órbita: mismas reglas, pero ceden el sitio a los nombres.
       for (const el of marks) {
-        const k = el.dataset.mark as MarkKind
-        let show = on && orbitMarks.show[k] && orbitMarks.id === el.dataset.body
+        const m = el.dataset.mark as MarkKind
+        let show = on && orbitMarks.show[m] && orbitMarks.id === el.dataset.body
         if (show) {
-          projectPoint(orbitMarks.pos[k], o)
-          const wd = el.offsetWidth
-          const x = o.x + 14 + wd > rig.width ? o.x - 14 - wd : o.x + 14, y = o.y - 9
-          show = o.z > 0 && o.x > 0 && o.x < rig.width && o.y > 0 && o.y < rig.height && !boxes.some((q) => Math.abs(q[1] - y) < 18 && x < q[0] + q[2] && q[0] < x + wd)
-          if (show && front && o.z > f.z && Math.hypot(o.x - f.x, o.y - f.y) < front.px / 2) show = false
-          if (show) {
-            boxes.push([x, y, wd])
-            el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`
+          projectPoint(orbitMarks.pos[m], o)
+          show = o.z > 0 && o.x > 0 && o.x < W && o.y > 0 && o.y < H && !blocked('') && !panels.some((q) => inside(q, o.x, o.y))
+        }
+        if (show) {
+          const a = { x: o.x, y: o.y, r: 9, rx: 9 }
+          const g = size(el, 11.5 * view.size)
+          const spot = placeLabel(a, g.w, g.h, SIDE, g.slot, area)
+          show = spot !== null
+          if (spot) {
+            taken.push(spot.box)
+            put(el, g, a, spot, k)
           }
         }
-        el.style.opacity = show ? '1' : '0'
+        toggle(el, show)
       }
+
       // Durante un vuelo el cuerpo ya no está bajo el puntero: la tarjeta quedaría suelta.
       if (s.hovered && (rig.flying || s.free || s.travel)) useApp.setState({ hovered: null })
       const h = s.hovered === s.selected ? null : s.hovered
@@ -97,29 +190,29 @@ export function Labels() {
         const d = Math.max(26, world.get(h).px + 14)
         halo.current.style.width = halo.current.style.height = `${d}px`
         halo.current.style.transform = `translate(${o.x - d / 2}px,${o.y - d / 2}px)`
-        halo.current.style.opacity = d < rig.height * 1.1 ? '1' : '0'
+        halo.current.style.opacity = d < H * 1.1 ? '1' : '0'
       } else if (halo.current) halo.current.style.opacity = '0'
       if (card.current) {
         const cw = card.current.offsetWidth, ch = card.current.offsetHeight
-        card.current.style.transform = `translate(${Math.min(pointer.x + 20, rig.width - cw - 12)}px,${Math.min(pointer.y + 20, rig.height - ch - 12)}px)`
+        card.current.style.transform = `translate(${Math.min(pointer.x + 20, W - cw - 12)}px,${Math.min(pointer.y + 20, H - ch - 12)}px)`
       }
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [lang])
+  }, [])
 
   const b = hovered ? getBody(hovered) : null
   return (
-    <div ref={root} className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
+    <div ref={root} className={`pointer-events-none fixed inset-0 z-10 overflow-hidden ${backdrop ? 'backed' : ''}`}>
       {ORDER.map((x) => (
-        <button key={x.id} type="button" tabIndex={-1} onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021))} data-id={x.id} className={`label ${x.kind === 'planet' || x.kind === 'star' ? '' : 'minor'}`} onClick={() => selectBody(x.id)} onPointerEnter={(e) => { pointer.x = e.clientX; pointer.y = e.clientY; useApp.setState({ hovered: x.id }) }} onPointerLeave={() => useApp.setState({ hovered: null })}>
-          <i style={{ color: x.color }} />{l(x.name)}
+        <button key={x.id} type="button" tabIndex={-1} onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021))} data-id={x.id} className={`label ${x.kind === 'planet' || x.kind === 'star' ? '' : 'minor'}`} onClick={() => selectBody(x.id)} onPointerMove={(e) => { pointer.x = e.clientX; pointer.y = e.clientY; if (useApp.getState().hovered !== x.id && !rig.flying) useApp.setState({ hovered: x.id }) }} onPointerLeave={() => useApp.setState({ hovered: null })}>
+          <i style={{ color: x.color }} /><span className="tag">{l(x.name)}</span>
         </button>
       ))}
       <OrbitMarks />
       <div ref={halo} className="halo" />
       {b && (
-        <div ref={card} className="glass absolute top-0 left-0 w-56 rounded-xl px-3.5 py-3">
+        <div ref={card} data-card className="glass absolute top-0 left-0 w-56 rounded-xl px-3.5 py-3">
           <div className="font-display text-base font-medium">{l(b.name)}</div>
           <div className="text-xs text-mist">{l(b.subtitle)}</div>
           {b.id !== 'sun' && <div className="mt-2 border-t border-white/10 pt-2 text-[13px]"><span className="text-mist">{t('distSunNow')}</span><div className="tnum">{au(Math.hypot(...world.get(b.id).au), lang)}<span className="block text-xs text-mist">{km(Math.hypot(...world.get(b.id).au) * AU_KM, lang)}</span></div></div>}

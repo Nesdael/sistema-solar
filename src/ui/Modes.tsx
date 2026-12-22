@@ -97,7 +97,7 @@ export function FreeHud() {
     <>
       <div className="pointer-events-none absolute inset-0 grid place-items-center" aria-hidden><span className="h-1 w-1 rounded-full bg-snow/70 shadow-[0_0_6px_#000]" /></div>
       <div className="absolute inset-x-0 top-18 flex flex-col items-center gap-2.5 px-4 text-center">
-        <p className="max-w-2xl text-balance [text-shadow:0_1px_6px_#000]">{t(fine ? 'freeHint' : 'freeTouch')}</p>
+        <p data-cover className="max-w-2xl text-balance [text-shadow:0_1px_6px_#000]">{t(fine ? 'freeHint' : 'freeTouch')}</p>
         <button type="button" className="chip glass pointer-events-auto" onClick={() => exitFree()}><X size={15} />{t('exit')}</button>
       </div>
       {touch && (

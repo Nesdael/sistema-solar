@@ -2,6 +2,14 @@
 
 ## 1.1.0: en desarrollo
 
+### Parte 4. Etiquetas (2026-12-22)
+- Los nombres ya no quedan bajo los paneles, cortados por el borde ni unos sobre otros.
+- Fondo discreto, más contraste y tamaño según la distancia.
+- El cuerpo seleccionado muestra su nombre, destacado, cuando se ve pequeño.
+- Menú «Nombres»: cuatro tamaños, fondo opcional y ocultar por categorías o uno a uno.
+- Corregido: al señalar un nombre con el ratón no aparecía la tarjeta informativa.
+- En pantallas bajas, los botones del menú lateral se encogen para no tapar la barra de tiempo.
+
 ### Parte 3. Órbitas (2026-12-22)
 - Líneas suaves, sin escalones, en todas las calidades.
 - Las órbitas secundarias son más tenues, y la seleccionada o señalada, más gruesa y brillante.

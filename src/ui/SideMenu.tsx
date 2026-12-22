@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { FlaskConical, Globe, Home, Menu, Moon, Navigation, Orbit, Rocket, Route, Scale, Sparkles, Star, X, type LucideIcon } from 'lucide-react'
+import { FlaskConical, Globe, Home, Menu, Moon, Navigation, Orbit, Rocket, Route, Scale, Sparkles, Star, Tag, X, type LucideIcon } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { sfx } from '@/audio/audio'
 import { BODIES, byKind, getBody } from '@/data'
@@ -7,6 +7,7 @@ import { changeScale, enterFree, goOverview, leaveCompare, selectBody, startTour
 import { useT, type Key } from '@/i18n'
 import { useApp, type Drawer } from '@/store/useApp'
 import { BodyIcon, IconButton } from './common'
+import { LabelPanel } from './LabelPanel'
 import { LabPanel } from './Lab'
 import { OrbitPanel } from './OrbitPanel'
 
@@ -19,7 +20,7 @@ export function SideMenu() {
   const item = (d: Exclude<Drawer, null>, k: Key, I: LucideIcon) => <IconButton key={d} icon={I} label={t(k)} side="right" on={drawer === d} onClick={() => toggle(d)} />
   return (
     <div className="pointer-events-auto flex items-start gap-3">
-      <nav className="glass flex flex-col rounded-xl p-0.5 max-[899px]:max-h-[calc(100dvh-250px)] max-[899px]:overflow-y-auto max-[899px]:[scrollbar-width:none]" aria-label={t('menu')}>
+      <nav className="side-nav glass flex flex-col rounded-xl p-0.5 max-[899px]:max-h-[calc(100dvh-250px)] max-[899px]:overflow-y-auto max-[899px]:[scrollbar-width:none]" aria-label={t('menu')}>
         <IconButton icon={menuOpen ? X : Menu} label={menuOpen ? t('close') : t('menu')} side="right" expanded={menuOpen} onClick={() => set({ menuOpen: !menuOpen, ...(menuOpen ? { drawer: null } : {}) })} />
         <AnimatePresence initial={false}>
           {menuOpen && (
@@ -30,6 +31,7 @@ export function SideMenu() {
               <IconButton icon={Route} label={t('tour')} side="right" onClick={startTour} />
               <IconButton icon={Navigation} label={t('free')} side="right" onClick={enterFree} />
               {item('orbits', 'orbitView', Orbit)}
+              {item('labels', 'labels', Tag)}
               {item('lab', 'lab', FlaskConical)}
               {item('favorites', 'favorites', Star)}
             </motion.div>
@@ -38,7 +40,7 @@ export function SideMenu() {
       </nav>
       <AnimatePresence mode="wait">
         {drawer && (
-          <motion.aside key={drawer} className={`glass flex flex-col rounded-2xl ${drawer === 'orbits' ? 'max-h-[max(62dvh,min(100dvh-265px,620px))] max-[899px]:max-h-[calc(100dvh-325px)]' : 'max-h-[min(62dvh,560px)]'} ${drawer === 'lab' || drawer === 'orbits' ? 'w-[min(330px,calc(100vw-84px))]' : 'w-[min(270px,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
+          <motion.aside key={drawer} className={`glass flex flex-col rounded-2xl ${drawer === 'orbits' || drawer === 'labels' ? 'max-h-[max(62dvh,min(100dvh-265px,620px))] max-[899px]:max-h-[calc(100dvh-325px)]' : 'max-h-[min(62dvh,560px)]'} ${drawer === 'lab' || drawer === 'orbits' || drawer === 'labels' ? 'w-[min(330px,calc(100vw-84px))]' : 'w-[min(270px,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
             <DrawerBody drawer={drawer} />
           </motion.aside>
         )}
@@ -52,6 +54,7 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   const favorites = useApp((s) => s.favorites)
   if (drawer === 'lab') return <LabPanel />
   if (drawer === 'orbits') return <OrbitPanel />
+  if (drawer === 'labels') return <LabelPanel />
   const groups: [string | null, string[]][] =
     drawer === 'planets' ? [[null, byKind('star', 'planet', 'dwarf').map((b) => b.id)]]
     : drawer === 'moons' ? BODIES.filter((p) => BODIES.some((m) => m.kind === 'moon' && m.parent === p.id)).map((p) => [l(p.name), BODIES.filter((m) => m.kind === 'moon' && m.parent === p.id).map((m) => m.id)])

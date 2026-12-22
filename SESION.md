@@ -19,6 +19,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Tramos: 30 días, 1 año, 10 años o una órbita. Con pasado y futuro a la vez, media órbita cada uno como máximo.
   - Las fechas solo se dan con el detalle que el modelo permite (`precisionOf`).
   - 66/66 pruebas. Revisado en 5 tamaños de pantalla y en calidad baja, media y alta. Sin probar en un móvil real.
+- **Parte 4 de 6 (etiquetas, §3.4): terminada.** Corrige A5. Archivos: `ui/Labels.tsx` (reescrito), `engine/labelLayout.ts` (nuevo, con pruebas), `ui/LabelPanel.tsx` (nuevo) y pequeños cambios en `OrbitMarks`, `SideMenu`, `TopBar`, `Modes`, `Pointer`, `useApp`, `i18n` e `index.css`.
+  - Cada nombre prueba cuatro lados. Para cambiar exige 8 px de holgura, y así no parpadea.
+  - Los paneles se miden cada 150 ms (`.glass` y `[data-cover]`). Un panel nuevo sin `.glass` debe llevar `data-cover`.
+  - Opciones en `labelView` del estado (se guardan): tamaño, fondo, categorías y cuerpos ocultos.
+  - Con el tiempo a 1 día/s o más, los nombres saltan de lado sin deslizarse.
+  - 75/75 pruebas. Revisado en 6 tamaños de pantalla y en baja, media, alta y ultra. Sin probar en un móvil real.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
 - Revisado en 7 resoluciones: 10 problemas (A1–A10) en `ROADMAP.md`. Sin errores de consola.
@@ -76,7 +82,7 @@ Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git
 
 ## Errores sin resolver
 
-Los problemas visuales A2, A3, A5 y A7–A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
+Los problemas visuales A2, A3 y A7–A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
 
 ## Decisiones tomadas
 
@@ -126,4 +132,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión 1.1, **parte 4: las etiquetas** (`CLAUDE2.md` §3.4). Empezar por A5: los nombres quedan bajo los paneles o cortados por el borde. Después: fondo discreto, contraste, tamaño según distancia y configurable, y ocultar una a una o por categoría. Archivo principal: `src/ui/Labels.tsx`; los rótulos de órbita (`OrbitMarks.tsx`) deben seguir las mismas reglas.
+Versión 1.1, **parte 5: fondo y vista general** (`CLAUDE2.md` §3.2 y §3.5). Empezar por el encuadre (A2, A3): Urano y Neptuno quedan siempre fuera, y Saturno queda fuera o tras el menú. Después: polvo cercano (A7), nebulosas con más profundidad e identificar mejor los planetas pequeños. Archivos principales: `src/engine/camera.ts` (`overviewDist`) y el cielo en `src/scene/`.

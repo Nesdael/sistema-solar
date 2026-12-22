@@ -23,7 +23,7 @@ astronomy → data → engine → scene
 
 - **El estado por fotograma vive fuera de React**, en `clock`, `world` y `rig`.
 - El estado global recibe una copia cada 0,12 s para que la interfaz muestre fecha y distancias.
-- Las etiquetas se mueven directamente en el DOM.
+- Las etiquetas se mueven directamente en el DOM. `engine/labelLayout.ts` elige el sitio. No pisan los elementos `.glass` ni `[data-cover]`: un panel nuevo sin fondo `.glass` debe llevar `data-cover`.
 
 ## Coordenadas
 

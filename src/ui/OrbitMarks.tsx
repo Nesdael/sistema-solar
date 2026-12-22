@@ -39,5 +39,5 @@ function Texts({ id }: { id: string }) {
     rows.push([k, [t(name), b.parent === 'sun' ? au(p.au, lang) : km(p.au * AU_KM, lang), approxDate(dateFromJd(p.jd), p.precision, lang)].filter(Boolean).join(' · ')])
   }
   if (i !== undefined) rows.push(['incline', `${t('inclination')} ${num(i, lang)}°`])
-  return <>{rows.map(([k, text]) => <span key={k} data-mark={k} data-body={id} className="label minor orbit-mark">{text}</span>)}</>
+  return <>{rows.map(([k, text]) => <span key={k} data-mark={k} data-body={id} className="label minor orbit-mark"><span className="tag">{text}</span></span>)}</>
 }

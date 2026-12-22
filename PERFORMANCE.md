@@ -63,6 +63,10 @@ Calidad alta, vista general, cinco rondas alternadas en la misma sesión. Milise
 
 El coste queda por debajo de la variación de la medida. No se comparó con las líneas anteriores.
 
+### Etiquetas de la parte 4 de la 1.1
+
+Tiempo de JavaScript por fotograma, calidad media, 1280×720, vista general, 4 rondas alternadas: los nombres añaden entre 0 y 0,5 ms. No se comparó con las etiquetas anteriores.
+
 ### Memoria con uso prolongado (medida al cerrar la versión 1)
 
 En ultra, 446 MB de texturas de pico y 306 MB en reposo. No creció tras visitar dos veces todos los planetas. Prueba de minutos, no de horas.

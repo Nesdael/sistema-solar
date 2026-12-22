@@ -79,7 +79,8 @@ export function Pointer() {
       const d = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY
       rig.zoom(Math.exp(Math.max(-140, Math.min(140, d)) * 0.0021))
     }
-    const leave = (): void => { if (!active.size) hover(null) }
+    // Al pasar del lienzo a un nombre, ese nombre ya ha marcado su cuerpo: no se borra.
+    const leave = (e: PointerEvent): void => { if (!active.size && !(e.relatedTarget instanceof Element && e.relatedTarget.closest('.label'))) hover(null) }
     const menu = (e: Event): void => e.preventDefault()
     let wasLocked = false
     const lock = (): void => {

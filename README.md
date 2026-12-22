@@ -33,6 +33,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Escalas:** visual (comprimida), real y comparativa.
 - **Tiempo:** pausa, retroceso, de tiempo real a 10 años por segundo, fecha a elegir y momentos destacados.
 - **Órbitas:** sentido del movimiento, perihelio y afelio, inclinación, recorrido anterior y trayectoria futura, en el menú «Órbitas».
+- **Nombres:** tamaño, fondo y visibilidad por categorías o uno a uno, en el menú «Nombres».
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Versión en texto:** todas las fichas sin 3D. Se abre con `?info` en la dirección o desde Configuración.
 - **Ajustes:** cinco calidades gráficas, sonido opcional, movimiento reducido e idioma.

@@ -54,6 +54,8 @@
     color: #c3cede;
     transition: background .18s, color .18s, transform .18s;
   }
+  /* En pantallas bajas los botones del menú se encogen para no tapar la barra de tiempo. */
+  @media (min-width: 900px) { .side-nav .icon-btn { height: clamp(24px, (100dvh - 270px) / 13, 36px); } }
   .icon-btn:hover { background: rgb(148 163 184 / .13); color: var(--color-snow); }
   .icon-btn:active { transform: scale(.93); }
   .icon-btn[aria-pressed='true'], .icon-btn[data-on='true'] { color: var(--color-cyan); background: rgb(34 211 238 / .1); }
@@ -78,26 +80,40 @@
   input[type='range'] { accent-color: var(--color-cyan); height: 20px; }
 }
 
+/* El botón es un punto sobre el cuerpo; el marcador y el texto se colocan alrededor. */
 .label {
   position: absolute;
   left: 0;
   top: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 3px 4px;
-  font: 500 12px/1 var(--font-display);
+  width: 0;
+  height: 0;
+  font: 500 13px/1 var(--font-display);
   letter-spacing: .02em;
-  color: #dfe7f2;
-  text-shadow: 0 0 8px #000, 0 1px 2px #000;
+  color: #eef3fa;
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity .25s;
+  pointer-events: none;
   will-change: transform;
 }
-.label i { width: 7px; height: 7px; border-radius: 9px; border: 1.5px solid currentColor; flex: none; }
-.label.minor { font-size: 11px; color: #a9b7ca; font-weight: 450; }
-.label.orbit-mark { color: #cbd6e6; background: rgb(3 7 18 / .62); border-radius: 6px; padding: 4px 6px; }
+.label .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: .32em .5em;
+  border-radius: .5em;
+  text-shadow: 0 0 .5em #000, 0 0 .2em #000, 0 1px 2px #000;
+  opacity: 0;
+  scale: .9;
+  transition: opacity .25s, scale .25s cubic-bezier(.2, .8, .2, 1), background .18s;
+}
+.backed .label .tag { background: rgb(3 7 18 / .56); }
+.label i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 9px; border: 1.5px solid currentColor; opacity: 0; transition: opacity .25s; }
+.label.on { pointer-events: auto; }
+.label.on .tag { opacity: 1; scale: 1; }
+.label.on.dot i { opacity: 1; }
+.label:hover .tag { background: rgb(13 27 52 / .88); }
+.label.minor { color: #c6d2e2; font-weight: 450; }
+.label.chosen { color: #a5f0fc; }
+.label.orbit-mark { pointer-events: none; }
 .halo {
   position: absolute;
   left: 0;

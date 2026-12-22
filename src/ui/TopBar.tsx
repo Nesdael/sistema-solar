@@ -15,7 +15,7 @@ const SCALES: [ScaleMode, Key, Key][] = [['visual', 'scaleVisual', 'noteVisual']
 export function Brand() {
   const { t } = useT()
   return (
-    <div className="flex items-center gap-3">
+    <div data-cover className="flex items-center gap-3">
       <Logo size={34} />
       <div className="leading-tight">
         <div className="font-display text-lg font-medium tracking-[.22em]">ORBITA</div>
@@ -47,7 +47,7 @@ export function ScaleNote() {
   const scale = useApp((s) => s.scale)
   const limited = useApp((s) => s.limited)
   return (
-    <p className="mt-2 px-1 text-center text-xs leading-snug text-balance text-[#c3cede] [text-shadow:0_0_6px_#000,0_1px_3px_#000]">
+    <p data-cover className="mx-auto mt-2 w-fit px-1 text-center text-xs leading-snug text-balance text-[#c3cede] [text-shadow:0_0_6px_#000,0_1px_3px_#000]">
       {t(SCALES.find((s) => s[0] === scale)![2])}{limited && scale !== 'compare' && <span className="block text-[#fcd9a0]">{t('limited')}</span>}
     </p>
   )
