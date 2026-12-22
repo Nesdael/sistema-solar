@@ -1,0 +1,231 @@
+/**
+ * Estado del universo en doble precisión, fuera de React.
+ * Los componentes 3D solo leen de aquí y restan `world.origin` (origen flotante),
+ * lo que evita temblores de precisión a distancias astronómicas.
+ */
+import * as THREE from 'three'
+import { AU_KM, J2000, type Vec3 } from '@/astronomy/constants'
+import { orbitalPeriod, relativePosition } from '@/astronomy/ephemeris'
+import { meridianAngle, poleFrame, ROTATION } from '@/astronomy/rotation'
+import { BODIES, childrenOf, type BodyData } from '@/data'
+import { clock } from './clock'
+import { bodyRadius, compareLayout, heliocentricToScene, satelliteToScene, toScene, type ScaleMode } from './scale'
+
+export interface Occluder { center: THREE.Vector3; radius: number; penumbra: number }
+
+export interface BodyState {
+  data: BodyData
+  /** Posición heliocéntrica real en UA (eclíptica J2000). */
+  au: Vec3
+  /** Relativa al padre, UA. */
+  rel: Vec3
+  /** Posición de escena en doble precisión. */
+  pos: Vec3
+  radius: number
+  exists: boolean
+  visible: boolean
+  quat: THREE.Quaternion
+  sunDir: THREE.Vector3
+  occluders: Occluder[]
+  /** Diámetro aparente en píxeles y distancia a la cámara (los calcula el motor). */
+  px: number
+  camDist: number
+  /** Día juliano «visual»: se retrasa cuando el giro sería demasiado rápido para verse. */
+  spinJd: number
+  orbitJd: number
+  period: number
+}
+
+/** Rapidez angular máxima mostrada (rad por segundo real). */
+const MAX_SPIN = 0.9
+const MAX_ORBIT = 1.6
+const TAU = Math.PI * 2
+
+const frames = new Map(Object.entries(ROTATION).map(([id, m]) => {
+  const f = poleFrame(m)
+  const pole = new THREE.Vector3(...toScene(f.pole)), node = new THREE.Vector3(...toScene(f.node))
+  return [id, { m, pole, node, side: new THREE.Vector3().crossVectors(pole, node) }] as const
+}))
+
+const vx = new THREE.Vector3(), vy = new THREE.Vector3(), vz = new THREE.Vector3(), va = new THREE.Vector3()
+const mat = new THREE.Matrix4()
+const Y = new THREE.Vector3(0, 1, 0)
+
+class World {
+  readonly bodies: BodyState[]
+  readonly index = new Map<string, BodyState>()
+  mode: ScaleMode = 'visual'
+  compareIds: readonly string[] = []
+  compareWidth = 10
+  origin: Vec3 = [0, 0, 0]
+  /** Verdadero cuando algún giro u órbita se muestra ralentizado. */
+  limited = false
+  private lastJump = -1
+
+  constructor() {
+    this.bodies = BODIES.map((data) => ({
+      data, au: [0, 0, 0], rel: [0, 0, 0], pos: [0, 0, 0], radius: bodyRadius(data, 'visual'), exists: true, visible: true,
+      quat: new THREE.Quaternion(), sunDir: new THREE.Vector3(1, 0, 0), occluders: [], px: 0, camDist: 1, spinJd: clock.jd, orbitJd: clock.jd, period: orbitalPeriod(data.id),
+    }))
+    for (const b of this.bodies) this.index.set(b.data.id, b)
+    this.update(0)
+  }
+
+  get(id: string): BodyState {
+    const s = this.index.get(id)
+    if (!s) throw new Error(`Cuerpo desconocido: ${id}`)
+    return s
+  }
+
+  /** Vector de escena relativo al origen flotante. */
+  relative(p: Vec3, out: THREE.Vector3): THREE.Vector3 {
+    return out.set(p[0] - this.origin[0], p[1] - this.origin[1], p[2] - this.origin[2])
+  }
+
+  /** Avanza un reloj visual limitado para que el movimiento sea legible. */
+  private follow(current: number, daysPerTurn: number, max: number, dt: number, jumped: boolean): number {
+    const target = clock.jd
+    if (jumped || dt <= 0) return target
+    const rate = clock.paused ? 0 : clock.rate / 86400
+    const limit = (max / TAU) * daysPerTurn
+    if (Math.abs(rate) > limit) {
+      this.limited = true
+      return current + Math.sign(rate) * limit * dt
+    }
+    // Reengancha con la fase real por el camino más corto.
+    let diff = (target - current) % daysPerTurn
+    if (diff > daysPerTurn / 2) diff -= daysPerTurn
+    if (diff < -daysPerTurn / 2) diff += daysPerTurn
+    return Math.abs(diff) < limit * dt * 1.5 ? target : target - diff + Math.sign(diff) * limit * dt * 1.5
+  }
+
+  update(dt: number): void {
+    const jumped = clock.jumps !== this.lastJump
+    this.lastJump = clock.jumps
+    this.limited = false
+    const jd = clock.jd
+    for (const s of this.bodies) {
+      const { data } = s
+      const sat = data.parent !== undefined && data.parent !== 'sun'
+      if (sat) s.orbitJd = this.follow(s.orbitJd, s.period, MAX_ORBIT, dt, jumped)
+      else s.orbitJd = jd
+      const rel = relativePosition(data.id, s.orbitJd)
+      s.exists = rel !== null && !(data.id === 'iss' && jd < 2451138)
+      if (!rel) continue
+      s.rel = rel
+      s.radius = bodyRadius(data, this.mode)
+      if (sat) {
+        const p = this.get(data.parent!)
+        s.au = [p.au[0] + rel[0], p.au[1] + rel[1], p.au[2] + rel[2]]
+        const o = satelliteToScene(rel, data, this.mode)
+        s.pos = [p.pos[0] + o[0], p.pos[1] + o[1], p.pos[2] + o[2]]
+      } else {
+        s.au = rel
+        s.pos = heliocentricToScene(rel, this.mode)
+      }
+      s.visible = s.exists
+      const sd = toScene(s.au)
+      if (data.id !== 'sun') s.sunDir.set(-sd[0], -sd[1], -sd[2]).normalize()
+      this.orient(s, dt, jumped)
+    }
+    if (this.mode === 'compare') this.applyCompare()
+    else for (const s of this.bodies) this.computeOccluders(s)
+  }
+
+  private orient(s: BodyState, dt: number, jumped: boolean): void {
+    const f = frames.get(s.data.id)
+    if (f) {
+      const daysPerTurn = 360 / Math.abs(f.m.w1)
+      s.spinJd = this.follow(s.spinJd, daysPerTurn, MAX_SPIN, dt, jumped)
+      const w = meridianAngle(f.m, s.spinJd) % TAU
+      vx.copy(f.node).multiplyScalar(Math.cos(w)).addScaledVector(f.side, Math.sin(w))
+      vy.copy(f.pole)
+    } else if (s.data.tidallyLocked) {
+      const r = toScene(s.rel)
+      vx.set(-r[0], -r[1], -r[2]).normalize()
+      const next = relativePosition(s.data.id, s.orbitJd + s.period * 0.05)
+      const n = toScene(next ?? [0, 1, 0])
+      vy.set(r[0], r[1], r[2]).cross(va.set(n[0], n[1], n[2])).normalize()
+      if (s.period < 0) vy.negate()
+    } else {
+      const spin = s.data.rotationH ? (clock.elapsed * 0.08) : s.data.id === 'iss' ? 0 : 0.4
+      if (s.data.id === 'iss') {
+        // Actitud LVLH: siempre con la misma cara hacia la Tierra.
+        const r = toScene(s.rel), n = toScene(relativePosition('iss', s.orbitJd + s.period * 0.05) ?? [0, 1, 0])
+        vy.set(r[0], r[1], r[2]).normalize()
+        vz.set(n[0], n[1], n[2]).normalize()
+        vx.crossVectors(vz, vy).normalize()
+      } else {
+        vx.set(Math.cos(spin), 0, -Math.sin(spin))
+        vy.set(0.25, 0.95, 0.15).normalize()
+        if (s.data.kind === 'probe') vy.copy(s.sunDir) // antena hacia el Sol/Tierra
+        vx.addScaledVector(vy, -vx.dot(vy)).normalize()
+      }
+    }
+    vz.crossVectors(vx, vy)
+    s.quat.setFromRotationMatrix(mat.makeBasis(vx, vy, vz))
+  }
+
+  /**
+   * Eclipses: solo se proyecta sombra si la geometría REAL la produce, aunque
+   * las distancias mostradas estén comprimidas.
+   */
+  private computeOccluders(s: BodyState): void {
+    s.occluders.length = 0
+    if (s.data.id === 'sun' || !s.exists) return
+    const candidates = s.data.parent && s.data.parent !== 'sun' ? [this.get(s.data.parent)] : childrenOf(s.data.id).filter((c) => c.kind === 'moon').map((c) => this.get(c.id))
+    const sunDist = Math.hypot(...s.au)
+    for (const o of candidates) {
+      const dx = (o.au[0] - s.au[0]) * AU_KM, dy = (o.au[1] - s.au[1]) * AU_KM, dz = (o.au[2] - s.au[2]) * AU_KM
+      const L: Vec3 = [-s.au[0] / sunDist, -s.au[1] / sunDist, -s.au[2] / sunDist]
+      const t = dx * L[0] + dy * L[1] + dz * L[2]
+      if (t <= 0) continue
+      const miss = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - t * t))
+      const penumbraKm = (t * 0.00465) / sunDist
+      if (miss > o.data.radiusKm + s.data.radiusKm + penumbraKm) continue
+      // Reproduce la distancia de paso real en radios del cuerpo sombreado.
+      const c = this.relative(o.pos, new THREE.Vector3())
+      const mine = this.relative(s.pos, va)
+      const d = c.clone().sub(mine)
+      const along = d.dot(s.sunDir)
+      const perp = d.addScaledVector(s.sunDir, -along)
+      const want = (miss / s.data.radiusKm) * s.radius
+      if (perp.lengthSq() > 1e-14) perp.setLength(want)
+      const ratio = s.radius / s.data.radiusKm
+      s.occluders.push({ center: mine.clone().addScaledVector(s.sunDir, Math.max(along, s.radius * 1.5)).add(perp), radius: o.data.radiusKm * ratio, penumbra: Math.max(penumbraKm * ratio, s.radius * 0.004) })
+      if (s.occluders.length === 4) break
+    }
+  }
+
+  private applyCompare(): void {
+    const { slots, width } = compareLayout(this.compareIds)
+    this.compareWidth = width
+    for (const s of this.bodies) {
+      const slot = slots.find((c) => c.id === s.data.id)
+      s.visible = slot !== undefined
+      s.occluders.length = 0
+      if (!slot) continue
+      s.pos = [slot.x, 0, 0]
+      s.radius = bodyRadius(s.data, 'compare')
+      s.sunDir.set(-0.45, 0.35, 0.82).normalize()
+      // Presenta los planetas erguidos con su inclinación real en el plano de la vista.
+      const tilt = ((s.data.tilt ?? 0) * Math.PI) / 180
+      vy.set(Math.sin(tilt), Math.cos(tilt), 0.12).normalize()
+      const spin = clock.elapsed * 0.12
+      vx.set(Math.cos(spin), 0, -Math.sin(spin))
+      vx.addScaledVector(vy, -vx.dot(vy)).normalize()
+      vz.crossVectors(vx, vy)
+      s.quat.setFromRotationMatrix(mat.makeBasis(vx, vy, vz))
+    }
+  }
+
+  /** Distancia real entre dos cuerpos en km. */
+  distanceKm(a: string, b: string): number {
+    const p = this.get(a).au, q = this.get(b).au
+    return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * AU_KM
+  }
+}
+
+export const world = new World()
+export const yearsSinceJ2000 = (): number => (clock.jd - J2000) / 365.25
+export { Y as WORLD_UP }

@@ -1,0 +1,113 @@
+import { create } from 'zustand'
+import type { PlanetId } from '@/astronomy/planets'
+import { clock, RATES } from '@/engine/clock'
+import type { QualityName, QualitySetting } from '@/engine/quality'
+import type { ScaleMode } from '@/engine/scale'
+
+export type Lang = 'es' | 'en'
+export type Drawer = 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | null
+export type Modal = 'settings' | 'help' | 'date' | null
+export type Lab = 'weight' | 'light' | 'align'
+
+export interface Travel { from: string; to: string; km: number; progress: number }
+export interface LightRun { target: string; speed: number; startedAt: number; seconds: number; total: number }
+export interface AudioPrefs { enabled: boolean; music: number; fx: number; voice: number }
+
+interface Persisted {
+  lang: Lang; quality: QualitySetting; favorites: string[]; showOrbits: boolean; showLabels: boolean; reducedMotion: boolean; audioLevels: Omit<AudioPrefs, 'enabled'>; weight: number
+}
+const KEY = 'orbita:v1'
+const defaults: Persisted = {
+  lang: 'es', quality: 'auto', favorites: [], showOrbits: true, showLabels: true, audioLevels: { music: 0.6, fx: 0.5, voice: 1 }, weight: 70,
+  reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+}
+function readPersisted(): Persisted {
+  try {
+    return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Persisted>) }
+  } catch {
+    return defaults
+  }
+}
+
+export interface AppState extends Persisted {
+  phase: 'loading' | 'welcome' | 'explore'
+  progress: number
+  resolved: QualityName
+  scale: ScaleMode
+  compareIds: string[]
+  selected: string | null
+  hovered: string | null
+  panelOpen: boolean
+  drawer: Drawer
+  lab: Lab
+  menuOpen: boolean
+  modal: Modal
+  searchOpen: boolean
+  free: boolean
+  veil: boolean
+  travel: Travel | null
+  tour: { step: number; playing: boolean } | null
+  narration: boolean
+  xray: { body: string; layer: number | null; angle: number } | null
+  venusRadar: boolean
+  light: LightRun | null
+  rateIndex: number
+  reverse: boolean
+  paused: boolean
+  /** Copia de baja frecuencia del reloj para la interfaz. */
+  jd: number
+  live: boolean
+  limited: boolean
+  camDistKm: number | null
+  audio: boolean
+  toast: { id: number; text: string } | null
+  alignIds: PlanetId[]
+
+  set: (p: Partial<AppState>) => void
+  setRate: (i: number, reverse?: boolean) => void
+  togglePause: () => void
+  toggleFavorite: (id: string) => void
+  toggleCompare: (id: string) => void
+  notify: (text: string) => void
+}
+
+let toastId = 0
+
+export const useApp = create<AppState>()((set, get) => ({
+  ...readPersisted(),
+  phase: 'loading', progress: 0, resolved: 'medium', scale: 'visual',
+  compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
+  selected: null, hovered: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
+  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, light: null,
+  rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, audio: false, toast: null,
+  alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
+
+  set: (p) => set(p),
+  setRate: (i, reverse = get().reverse) => {
+    const k = Math.max(0, Math.min(RATES.length - 1, i))
+    clock.rate = RATES[k]! * (reverse ? -1 : 1)
+    if (clock.rate !== 1) clock.live = false
+    clock.paused = false
+    set({ rateIndex: k, reverse, paused: false })
+  },
+  togglePause: () => {
+    clock.paused = !clock.paused
+    if (clock.paused) clock.live = false
+    set({ paused: clock.paused })
+  },
+  toggleFavorite: (id) => set((s) => ({ favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [...s.favorites, id] })),
+  toggleCompare: (id) => set((s) => {
+    const on = s.compareIds.includes(id)
+    if (on && s.compareIds.length <= 2) return s
+    return { compareIds: on ? s.compareIds.filter((c) => c !== id) : [...s.compareIds, id] }
+  }),
+  notify: (text) => set({ toast: { id: ++toastId, text } }),
+}))
+
+useApp.subscribe((s, p) => {
+  const keys = Object.keys(defaults) as (keyof Persisted)[]
+  if (keys.every((k) => s[k] === p[k])) return
+  try {
+    localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(keys.map((k) => [k, s[k]]))))
+  } catch { /* almacenamiento no disponible */ }
+})

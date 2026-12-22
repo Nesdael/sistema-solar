@@ -1,0 +1,401 @@
+/**
+ * Cámara: órbita con inercia, vuelos cinematográficos (GSAP), primera persona y
+ * plano de bienvenida. Trabaja relativa al origen flotante del mundo.
+ */
+import gsap from 'gsap'
+import * as THREE from 'three'
+import type { Vec3 } from '@/astronomy/constants'
+import { world } from './world'
+
+export type RigMode = 'intro' | 'orbit' | 'flight' | 'free'
+interface Spherical { yaw: number; pitch: number; dist: number }
+interface Flight {
+  s: number
+  fromDir: THREE.Vector3
+  fromDist: number
+  fromQuat: THREE.Quaternion
+  to: Spherical
+  travel: boolean
+  tween: gsap.core.Tween | null
+  done?: () => void
+}
+interface FlyOptions { travel?: boolean; duration?: number; zoom?: number; phase?: number; done?: () => void }
+
+const V = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z)
+const Y = V(0, 1, 0)
+const smooth = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+const dirOf = (yaw: number, pitch: number, out: THREE.Vector3): THREE.Vector3 =>
+  out.set(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), -Math.cos(pitch) * Math.sin(yaw))
+const anglesOf = (d: THREE.Vector3): { yaw: number; pitch: number } => ({ yaw: Math.atan2(-d.z, d.x), pitch: Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) })
+
+export const MOVE_KEYS = { forward: false, back: false, left: false, right: false, up: false, down: false, fast: false, slow: false }
+export const CENTER = 'center'
+const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, moon: 3.9, asteroid: 4.2, comet: 26, probe: 5, station: 5 } as const
+
+class CameraRig {
+  camera = new THREE.PerspectiveCamera(45, 1, 0.05, 6000)
+  mode: RigMode = 'intro'
+  target = 'earth'
+  cur: Spherical = { yaw: 0, pitch: 0.4, dist: 300 }
+  goal: Spherical = { yaw: 0, pitch: 0.4, dist: 300 }
+  pan = V()
+  panGoal = V()
+  /** Intensidad del efecto de viaje (0–1). */
+  warp = 0
+  /** Desplazamiento de la vista para dejar sitio al panel (fracción de pantalla). */
+  shift = { x: 0, y: 0, gx: 0, gy: 0 }
+  width = 1
+  height = 1
+  reduced = false
+  /** Giro automático lento, usado por el recorrido guiado. */
+  drift = 0
+  /** Distancia a la superficie más próxima: define plano cercano y velocidad libre. */
+  clearance = 1
+  private introTime = 0
+  private flight: Flight | null = null
+  private freePos: Vec3 = [0, 0, 0]
+  private freeVel = V()
+  private freeYaw = 0
+  private freePitch = 0
+  private a = V()
+  private b = V()
+  private m = new THREE.Matrix4()
+  private q = new THREE.Quaternion()
+  private e = new THREE.Euler(0, 0, 0, 'YXZ')
+
+  targetPos(id = this.target): Vec3 {
+    return id === CENTER ? [0, 0, 0] : world.get(id).pos
+  }
+  targetRadius(id = this.target): number {
+    if (id !== CENTER) return world.get(id).radius
+    return world.mode === 'compare' ? 1 : world.get('sun').radius
+  }
+  private get aspectFit(): number {
+    return Math.max(1, 1.15 / this.camera.aspect)
+  }
+  overviewDist(): number {
+    if (world.mode === 'compare') {
+      const t = Math.tan((45 * Math.PI) / 360)
+      return Math.max((world.compareWidth / (2 * t * this.camera.aspect)) * 1.25, 14 * this.aspectFit)
+    }
+    return (world.mode === 'real' ? 120_000 : 330) * this.aspectFit
+  }
+  minDist(): number {
+    if (this.target === CENTER) return world.mode === 'compare' ? 2 : world.get('sun').radius * 1.35
+    const s = world.get(this.target)
+    return s.radius * (s.data.kind === 'star' ? 1.35 : 1.18)
+  }
+  maxDist(): number {
+    return world.mode === 'real' ? 6e6 : world.mode === 'compare' ? 1500 : 4000
+  }
+  focusDist(id: string): number {
+    if (id === CENTER) return this.overviewDist()
+    const s = world.get(id)
+    const k = id === 'saturn' ? 6.4 : id === 'uranus' ? 5.2 : FOCUS_K[s.data.kind]
+    return s.radius * k * this.aspectFit
+  }
+
+  /** Vuela a un cuerpo eligiendo un ángulo bien iluminado y con el mínimo rodeo. */
+  flyTo(id: string, opts: FlyOptions = {}): void {
+    this.flight?.tween?.kill()
+    const tp = this.targetPos(id)
+    const cam = this.camera.position
+    const rel = V(cam.x + world.origin[0] - tp[0], cam.y + world.origin[1] - tp[1], cam.z + world.origin[2] - tp[2])
+    const fromDist = Math.max(rel.length(), 1e-6)
+    const fromDir = rel.clone().divideScalar(fromDist)
+    const end = fromDir.clone()
+    if (id === CENTER || id === 'sun') {
+      end.y = 0
+      if (end.lengthSq() < 1e-6) end.set(1, 0, 0)
+      const { yaw } = anglesOf(end.normalize())
+      if (id === CENTER && world.mode === 'compare') dirOf(-Math.PI / 2, 0.06, end)
+      else dirOf(yaw, id === 'sun' ? 0.12 : 0.42, end)
+    } else {
+      const sun = world.get(id).sunDir
+      const maxPhase = opts.phase ?? 0.95
+      const ang = end.angleTo(sun)
+      if (ang > maxPhase) {
+        const axis = V().crossVectors(sun, end)
+        if (axis.lengthSq() < 1e-8) axis.copy(Y)
+        end.copy(sun).applyAxisAngle(axis.normalize(), maxPhase)
+      } else if (ang < 0.45) end.applyAxisAngle(Y, 0.6)
+      const an = anglesOf(end)
+      const pitch = id === 'saturn' ? THREE.MathUtils.clamp(an.pitch, 0.2, 0.42) : THREE.MathUtils.clamp(an.pitch, -0.2, 0.32)
+      dirOf(an.yaw, pitch, end)
+    }
+    const to = { ...anglesOf(end), dist: Math.max(this.focusDist(id) * (opts.zoom ?? 1), this.targetRadius(id) * 1.4) }
+    this.mode = 'flight'
+    this.target = id
+    this.pan.set(0, 0, 0)
+    this.panGoal.set(0, 0, 0)
+    this.drift = 0
+    const span = Math.abs(Math.log(fromDist / to.dist))
+    const duration = this.reduced ? 0.01 : (opts.duration ?? (opts.travel ? 8.5 : THREE.MathUtils.clamp(1.8 + span * 0.35, 2, 4.2)))
+    const f: Flight = { s: 0, fromDir, fromDist, fromQuat: this.camera.quaternion.clone(), to, travel: !!opts.travel && !this.reduced, done: opts.done, tween: null }
+    this.flight = f
+    f.tween = gsap.to(f, { s: 1, duration, ease: opts.travel ? 'power2.inOut' : 'power3.inOut', onComplete: () => this.land(f) })
+  }
+
+  private land(f: Flight): void {
+    if (this.flight !== f) return
+    this.flight = null
+    this.cur = { ...f.to }
+    this.goal = { ...f.to }
+    this.mode = 'orbit'
+    f.done?.()
+  }
+  get travelProgress(): number {
+    return this.flight?.travel ? this.flight.s : 0
+  }
+  get flying(): boolean {
+    return this.flight !== null
+  }
+
+  /** Colocación instantánea (cambio de escala). */
+  jumpTo(id: string, yaw = this.cur.yaw, pitch = this.cur.pitch): void {
+    this.flight?.tween?.kill()
+    this.flight = null
+    this.target = id
+    this.pan.set(0, 0, 0)
+    this.panGoal.set(0, 0, 0)
+    this.drift = 0
+    this.cur = { yaw, pitch, dist: this.focusDist(id) }
+    this.goal = { ...this.cur }
+    this.mode = 'orbit'
+  }
+
+  rotate(dx: number, dy: number): void {
+    if (this.mode === 'free') {
+      this.freeYaw -= dx
+      this.freePitch = THREE.MathUtils.clamp(this.freePitch - dy, -1.5, 1.5)
+      return
+    }
+    if (this.mode !== 'orbit') return
+    const near = THREE.MathUtils.clamp((this.cur.dist - this.targetRadius()) / this.cur.dist + 0.12, 0.08, 1)
+    this.goal.yaw -= dx * near
+    this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + dy * near, -1.52, 1.52)
+  }
+  zoom(f: number): void {
+    if (this.mode !== 'orbit') return
+    const min = this.minDist()
+    this.goal.dist = THREE.MathUtils.clamp(min + (this.goal.dist - min) * f + (f > 1 ? min * 0.02 : 0), min, this.maxDist())
+  }
+  panBy(dx: number, dy: number): void {
+    if (this.mode !== 'orbit') return
+    const k = this.cur.dist * 0.9
+    this.a.set(1, 0, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(-dx * k)
+    this.b.set(0, 1, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(dy * k)
+    this.panGoal.add(this.a).add(this.b)
+    const lim = this.target === CENTER ? this.maxDist() * 0.4 : this.targetRadius() * 12
+    if (this.panGoal.length() > lim) this.panGoal.setLength(lim)
+  }
+  resetView(): void {
+    this.drift = 0
+    this.panGoal.set(0, 0, 0)
+    this.goal.dist = this.focusDist(this.target)
+    this.goal.pitch = this.target === CENTER ? (world.mode === 'compare' ? 0.06 : 0.42) : 0.18
+  }
+
+  enterFree(): void {
+    this.flight?.tween?.kill()
+    this.flight = null
+    const p = this.camera.position
+    this.freePos = [world.origin[0] + p.x, world.origin[1] + p.y, world.origin[2] + p.z]
+    this.a.set(0, 0, -1).applyQuaternion(this.camera.quaternion)
+    this.freeYaw = Math.atan2(-this.a.x, -this.a.z)
+    this.freePitch = Math.asin(THREE.MathUtils.clamp(this.a.y, -1, 1))
+    this.freeVel.set(0, 0, 0)
+    this.mode = 'free'
+  }
+
+  resize(w: number, h: number): void {
+    this.width = w
+    this.height = h
+    this.camera.aspect = w / Math.max(1, h)
+  }
+
+  update(dt: number): void {
+    const cam = this.camera
+    if (this.mode === 'intro') this.updateIntro(dt)
+    else if (this.mode === 'free') this.updateFree(dt)
+    else if (this.mode === 'flight' && this.flight) this.updateFlight(this.flight)
+    else this.updateOrbit(dt)
+
+    const bell = this.flight?.travel ? Math.sin(Math.PI * smooth(0.04, 0.96, this.flight.s)) ** 1.6 : 0
+    this.warp += (bell - this.warp) * Math.min(1, dt * 6)
+    cam.fov = 45 + this.warp * 26
+
+    const k = Math.min(1, dt * 3.2)
+    this.shift.x += (this.shift.gx - this.shift.x) * k
+    this.shift.y += (this.shift.gy - this.shift.y) * k
+    if (Math.abs(this.shift.x) + Math.abs(this.shift.y) > 1e-4) cam.setViewOffset(this.width, this.height, this.shift.x * this.width, this.shift.y * this.height, this.width, this.height)
+    else cam.clearViewOffset()
+
+    this.measure()
+    cam.near = THREE.MathUtils.clamp(this.clearance * 0.25, 5e-5, world.mode === 'real' ? 50 : 1)
+    cam.far = world.mode === 'real' ? 1.2e7 : 9000
+    cam.updateProjectionMatrix()
+    cam.updateMatrixWorld()
+  }
+
+  /** Distancias, tamaños aparentes y holgura respecto a las superficies. */
+  private measure(): void {
+    const p = this.camera.position
+    const k = this.height / Math.tan((this.camera.fov * Math.PI) / 360)
+    let clear = Infinity
+    for (const s of world.bodies) {
+      if (!s.visible) {
+        s.px = 0
+        continue
+      }
+      const d = world.relative(s.pos, this.a).distanceTo(p)
+      s.camDist = d
+      s.px = (s.radius / Math.max(d, 1e-9)) * k
+      clear = Math.min(clear, Math.max(d - s.radius * 1.03, s.radius * 0.02))
+    }
+    this.clearance = clear
+  }
+
+  private updateOrbit(dt: number): void {
+    if (this.drift) this.goal.yaw += this.drift * dt
+    const k = 1 - Math.exp(-dt * 7)
+    this.goal.dist = Math.max(this.goal.dist, this.minDist())
+    this.cur.yaw += (this.goal.yaw - this.cur.yaw) * k
+    this.cur.pitch += (this.goal.pitch - this.cur.pitch) * k
+    this.cur.dist *= Math.pow(this.goal.dist / this.cur.dist, k)
+    this.pan.lerp(this.panGoal, k)
+    world.origin = [...this.targetPos()]
+    dirOf(this.cur.yaw, this.cur.pitch, this.a).multiplyScalar(this.cur.dist).add(this.pan)
+    this.camera.position.copy(this.a)
+    this.avoid(this.camera.position, this.target)
+    this.look(this.pan, this.camera.quaternion)
+  }
+
+  private updateFlight(f: Flight): void {
+    world.origin = [...this.targetPos()]
+    const s = f.s
+    const end = dirOf(f.to.yaw, f.to.pitch, this.a)
+    // Interpolación esférica de la dirección y logarítmica de la distancia.
+    const ang = f.fromDir.angleTo(end)
+    const dir = this.b.copy(f.fromDir)
+    if (ang > 1e-4) {
+      const sn = Math.sin(ang)
+      if (sn > 1e-3) dir.multiplyScalar(Math.sin((1 - s) * ang) / sn).addScaledVector(end, Math.sin(s * ang) / sn)
+      else dir.applyAxisAngle(Y, s * ang)
+    }
+    dir.normalize()
+    const dist = Math.exp(THREE.MathUtils.lerp(Math.log(f.fromDist), Math.log(f.to.dist), s))
+    this.camera.position.copy(dir).multiplyScalar(dist)
+    this.avoid(this.camera.position, this.target)
+    this.look(this.a.set(0, 0, 0), this.q)
+    this.camera.quaternion.copy(f.fromQuat).slerp(this.q, smooth(0, 0.5, s))
+  }
+
+  private updateFree(dt: number): void {
+    const K = MOVE_KEYS
+    this.e.set(this.freePitch, this.freeYaw, 0)
+    const q = this.camera.quaternion.setFromEuler(this.e)
+    this.a.set(+K.right - +K.left, 0, +K.back - +K.forward).applyQuaternion(q)
+    this.a.y += +K.up - +K.down
+    const max = world.mode === 'real' ? 60_000 : 90
+    const speed = Math.min(max, Math.max(this.clearance * 0.7, world.get('phobos').radius * 0.5)) * (K.fast ? 4 : 1) * (K.slow ? 0.2 : 1)
+    if (this.a.lengthSq() > 0) this.a.normalize().multiplyScalar(speed)
+    this.freeVel.lerp(this.a, 1 - Math.exp(-dt * 3.5))
+    const rel = this.b.copy(this.freeVel).multiplyScalar(dt)
+    world.origin = [...this.freePos]
+    this.avoid(rel, '')
+    this.freePos = [this.freePos[0] + rel.x, this.freePos[1] + rel.y, this.freePos[2] + rel.z]
+    world.origin = [...this.freePos]
+    this.camera.position.set(0, 0, 0)
+  }
+
+  private updateIntro(dt: number): void {
+    this.introTime += dt
+    this.target = 'earth'
+    const e = world.get('earth')
+    world.origin = [...e.pos]
+    const R = e.radius
+    const d = R * 2.55
+    const limb = Math.asin(1 / 2.55)
+    // Amanecer orbital: el Sol asoma lentamente tras el limbo.
+    const t = this.reduced ? 1 : smooth(0, 14, this.introTime)
+    const ang = limb - 0.12 + t * 0.2 + Math.sin(this.introTime * 0.05) * 0.012
+    const s = e.sunDir
+    const axis = V(0.42, 0.9, 0.1).cross(s).normalize()
+    const c = s.clone().negate().applyAxisAngle(axis, -ang)
+    this.camera.position.copy(c).multiplyScalar(d)
+    // Encuadre: la Tierra abajo y el limbo iluminado hacia el tercio superior.
+    const up = c.clone().add(s).normalize()
+    const at = up.clone().multiplyScalar(R * (this.camera.aspect < 1 ? 0.95 : 1.12))
+    this.look(at, this.camera.quaternion, up)
+    this.cur = { ...anglesOf(c), dist: d }
+    this.goal = { ...this.cur }
+  }
+
+  private look(at: THREE.Vector3, out: THREE.Quaternion, up: THREE.Vector3 = Y): void {
+    this.m.lookAt(this.camera.position, at, up)
+    out.setFromRotationMatrix(this.m)
+  }
+
+  /** Empuja la cámara fuera de cualquier cuerpo que se interponga. */
+  private avoid(p: THREE.Vector3, except: string): void {
+    const c = V()
+    for (const s of world.bodies) {
+      if (!s.visible) continue
+      world.relative(s.pos, c)
+      const own = s.data.id === except
+      const lim = s.radius * (own ? 1.12 : s.data.kind === 'star' ? 1.7 : 1.45)
+      const d2 = c.distanceToSquared(p)
+      if (d2 >= lim * lim) continue
+      const d = Math.sqrt(d2)
+      const soft = own ? lim : lim * (0.85 + 0.15 * (d / lim))
+      if (d < 1e-9) p.set(c.x, c.y + soft, c.z)
+      else p.sub(c).multiplyScalar(soft / d).add(c)
+    }
+  }
+}
+
+export const rig = new CameraRig()
+
+const pv = V()
+export interface Projected { x: number; y: number; z: number }
+/** Proyecta un cuerpo a píxeles CSS. `z` > 0 si está delante de la cámara. */
+export function project(id: string, out: Projected): Projected {
+  world.relative(world.get(id).pos, pv)
+  const cam = rig.camera
+  pv.applyMatrix4(cam.matrixWorldInverse)
+  const z = -pv.z
+  pv.applyMatrix4(cam.projectionMatrix)
+  out.x = (pv.x * 0.5 + 0.5) * rig.width
+  out.y = (-pv.y * 0.5 + 0.5) * rig.height
+  out.z = z
+  return out
+}
+
+/** Cuerpo bajo el puntero, con un radio mínimo cómodo para ratón o dedo. */
+export function pick(x: number, y: number, slack: number): string | null {
+  let best: string | null = null
+  let score = Infinity
+  const o = { x: 0, y: 0, z: 0 }
+  for (const s of world.bodies) {
+    if (!s.visible) continue
+    // Lunas y naves solo cuando su planeta se ve de cerca.
+    const parent = s.data.parent && s.data.parent !== 'sun' ? world.get(s.data.parent) : null
+    if (parent && parent.px < 26 && s.px < 4) continue
+    project(s.data.id, o)
+    if (o.z <= 0) continue
+    const r = s.px / 2
+    const d = Math.hypot(o.x - x, o.y - y)
+    if (d > Math.max(r, slack)) continue
+    // Prioriza el disco realmente tocado y más cercano; luego el centro más próximo.
+    const sc = d <= r ? s.camDist * 1e-9 : 1 + d
+    if (sc < score) {
+      score = sc
+      best = s.data.id
+    }
+  }
+  return best
+}

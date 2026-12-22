@@ -1,0 +1,68 @@
+/**
+ * Modos de escala. La lógica astronómica trabaja en UA/km; aquí se traduce a
+ * unidades de escena. Marco de escena: +Y = norte de la eclíptica.
+ */
+import { AU_KM, type Vec3 } from '@/astronomy/constants'
+import { getBody, type BodyData } from '@/data'
+
+export type ScaleMode = 'visual' | 'real' | 'compare'
+
+const EARTH_R = 6371
+/** Unidades de escena por UA en modo realista. */
+export const REAL_AU = 10_000
+export const KM_TO_REAL = REAL_AU / AU_KM
+const VISUAL_K = 60
+const VISUAL_P = 0.55
+const MIN_REAL = 0.0007
+
+export const visualDistance = (au: number): number => VISUAL_K * Math.pow(au, VISUAL_P)
+/** Exponente y factor usados también por los shaders de los cinturones. */
+export const BELT_SCALE = { visual: [VISUAL_K, VISUAL_P], real: [REAL_AU, 1] } as const
+
+export function bodyRadius(b: BodyData, mode: ScaleMode): number {
+  if (mode === 'compare') return b.radiusKm / EARTH_R
+  if (mode === 'real') return Math.max(MIN_REAL, b.radiusKm * KM_TO_REAL)
+  if (b.kind === 'star') return 11
+  if (b.kind === 'station') return 0.035
+  if (b.kind === 'probe') return 0.16
+  if (b.kind === 'comet') return 0.12
+  return Math.max(0.07, Math.pow(b.radiusKm / EARTH_R, 0.6))
+}
+
+/** Eclíptica (x, y, z) → escena (x, z, −y). */
+export const toScene = (v: Vec3): Vec3 => [v[0], v[2], -v[1]]
+
+export function heliocentricToScene(au: Vec3, mode: ScaleMode): Vec3 {
+  const r = Math.hypot(au[0], au[1], au[2])
+  if (r === 0) return [0, 0, 0]
+  const k = mode === 'visual' ? visualDistance(r) / r : REAL_AU
+  return toScene([au[0] * k, au[1] * k, au[2] * k])
+}
+
+/** Vector relativo de un satélite (UA) a unidades de escena. */
+export function satelliteToScene(rel: Vec3, b: BodyData, mode: ScaleMode): Vec3 {
+  if (mode !== 'visual') return toScene([rel[0] * REAL_AU, rel[1] * REAL_AU, rel[2] * REAL_AU])
+  const parent = getBody(b.parent!)
+  const d = Math.hypot(rel[0], rel[1], rel[2])
+  const x = (d * AU_KM) / parent.radiusKm
+  const g = b.id === 'iss' ? 1.16 : 1.7 * Math.pow(x, 0.35)
+  const k = (bodyRadius(parent, mode) * g) / d
+  return toScene([rel[0] * k, rel[1] * k, rel[2] * k])
+}
+
+export interface CompareSlot { id: string; x: number }
+/** Fila del modo comparativo: radios proporcionales y separación común. */
+export function compareLayout(ids: readonly string[]): { slots: CompareSlot[]; width: number; maxR: number } {
+  const radii = ids.map((id) => bodyRadius(getBody(id), 'compare') * (id === 'saturn' ? 2.35 : 1))
+  const maxR = Math.max(1, ...radii)
+  const gap = Math.max(0.35, maxR * 0.16)
+  let x = 0
+  const slots = ids.map((id, i) => {
+    x += radii[i]!
+    const s = { id, x }
+    x += radii[i]! + gap
+    return s
+  })
+  const width = Math.max(0, x - gap)
+  return { slots: slots.map((s) => ({ ...s, x: s.x - width / 2 })), width, maxR }
+}
