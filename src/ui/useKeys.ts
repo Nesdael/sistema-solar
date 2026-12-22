@@ -1,0 +1,79 @@
+import { useEffect } from 'react'
+import { MAJOR_IDS } from '@/data'
+import { cancelTravel, enterFree, exitFree, goOverview, selectBody, toggleXray } from '@/engine/actions'
+import { MOVE_KEYS, rig } from '@/engine/camera'
+import { useApp } from '@/store/useApp'
+
+const MOVES: Record<string, keyof typeof MOVE_KEYS> = {
+  KeyW: 'forward', KeyS: 'back', KeyA: 'left', KeyD: 'right', Space: 'up', KeyC: 'down',
+  ShiftLeft: 'fast', ShiftRight: 'fast', ControlLeft: 'slow', ControlRight: 'slow',
+}
+
+/** Esc cierra siempre lo último que se abrió. */
+function escape(): void {
+  const s = useApp.getState()
+  if (s.modal) s.set({ modal: null })
+  else if (s.searchOpen) s.set({ searchOpen: false })
+  else if (s.free) exitFree()
+  else if (s.travel) cancelTravel()
+  else if (s.xray) toggleXray(s.xray.body)
+  else if (s.drawer) s.set({ drawer: null })
+  else if (s.tour || s.selected) goOverview()
+}
+
+export function useKeys(): void {
+  useEffect(() => {
+    const down = (e: KeyboardEvent): void => {
+      const s = useApp.getState()
+      if (s.phase !== 'explore') return
+      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
+        e.preventDefault()
+        if (!s.free && !s.travel && !s.tour && !s.modal) s.set({ searchOpen: !s.searchOpen })
+        return
+      }
+      if (e.key === 'Escape') { escape(); return }
+      if (s.modal || s.searchOpen) return
+      if (s.free) {
+        const m = MOVES[e.code]
+        if (m) { MOVE_KEYS[m] = true; e.preventDefault() }
+        return
+      }
+      const el = e.target as HTMLElement
+      if (e.ctrlKey || e.metaKey || e.altKey || el.closest('input,select,textarea')) return
+      // Con el foco del teclado en un botón, espacio debe accionarlo.
+      if (e.code === 'Space') {
+        if (el.closest('button') && el.matches(':focus-visible')) return
+        e.preventDefault()
+        s.togglePause()
+        return
+      }
+      if (e.key === '?') { s.set({ modal: 'help' }); return }
+      if (s.travel) return
+      const turn = 0.12
+      const act: Record<string, () => void> = {
+        ArrowLeft: () => rig.rotate(turn, 0), ArrowRight: () => rig.rotate(-turn, 0), ArrowUp: () => rig.rotate(0, turn), ArrowDown: () => rig.rotate(0, -turn),
+        '+': () => rig.zoom(0.85), '=': () => rig.zoom(0.85), '-': () => rig.zoom(1.18),
+        r: () => rig.resetView(), ',': () => s.setRate(s.rateIndex - 1), '.': () => s.setRate(s.rateIndex + 1),
+        o: () => s.set({ showOrbits: !s.showOrbits }), n: () => s.set({ showLabels: !s.showLabels }), f: enterFree, 0: goOverview,
+      }
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
+      const planet = /^[1-8]$/.test(k) ? MAJOR_IDS[+k - 1] : undefined
+      if (planet) selectBody(planet)
+      else if (act[k]) { act[k](); e.preventDefault() }
+    }
+    const up = (e: KeyboardEvent): void => { const m = MOVES[e.code]; if (m) MOVE_KEYS[m] = false }
+    const blur = (): void => { for (const k of Object.keys(MOVE_KEYS) as (keyof typeof MOVE_KEYS)[]) MOVE_KEYS[k] = false }
+    // Ctrl reduce la velocidad y W avanza: juntos cerrarían la pestaña sin este aviso.
+    const guard = (e: BeforeUnloadEvent): void => { if (useApp.getState().free && MOVE_KEYS.slow) e.preventDefault() }
+    addEventListener('keydown', down)
+    addEventListener('keyup', up)
+    addEventListener('blur', blur)
+    addEventListener('beforeunload', guard)
+    return () => {
+      removeEventListener('keydown', down)
+      removeEventListener('keyup', up)
+      removeEventListener('blur', blur)
+      removeEventListener('beforeunload', guard)
+    }
+  }, [])
+}

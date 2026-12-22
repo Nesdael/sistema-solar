@@ -4,7 +4,9 @@ const loc = (l: Lang): string => (l === 'es' ? 'es-ES' : 'en-US')
 export function num(v: number, l: Lang, digits = 3): string {
   const a = Math.abs(v)
   const max = a >= 1000 ? 0 : a >= 100 ? Math.min(1, digits) : a >= 1 ? 2 : digits
-  return new Intl.NumberFormat(loc(l), { maximumFractionDigits: max, maximumSignificantDigits: a < 1 && a > 0 ? 3 : undefined, useGrouping: true }).format(v)
+  // En español los millares se separan con un espacio fino, como en los textos.
+  const s = new Intl.NumberFormat(loc(l), { maximumFractionDigits: max, maximumSignificantDigits: a < 1 && a > 0 ? 3 : undefined, useGrouping: l === 'es' ? 'min2' : true }).format(v)
+  return l === 'es' ? s.replace(/\./g, '\u202f') : s
 }
 export function km(v: number, l: Lang): string {
   const a = Math.abs(v)

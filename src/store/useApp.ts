@@ -35,6 +35,7 @@ export interface AppState extends Persisted {
   resolved: QualityName
   scale: ScaleMode
   compareIds: string[]
+  compareData: boolean
   selected: string | null
   hovered: string | null
   panelOpen: boolean
@@ -77,6 +78,7 @@ export const useApp = create<AppState>()((set, get) => ({
   ...readPersisted(),
   phase: 'loading', progress: 0, resolved: 'medium', scale: 'visual',
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
+  compareData: false,
   selected: null, hovered: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
   free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, light: null,
   rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, audio: false, toast: null,

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Crosshair, Orbit, Rocket, Satellite, Sparkles, Star, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { getBody, thumbOf, type BodyKind } from '@/data'
 import { useT } from '@/i18n'
 
@@ -15,10 +15,10 @@ export function BodyIcon({ id, size = 28 }: { id: string; size?: number }) {
   return <span className="grid shrink-0 place-items-center" style={{ width: size, height: size, color: b.color }}><I size={size * 0.6} strokeWidth={1.6} /></span>
 }
 
-export function IconButton({ icon: I, label, on, onClick, side = 'bottom', className = '' }: { icon: LucideIcon; label: string; on?: boolean; onClick: () => void; side?: 'bottom' | 'right' | 'top'; className?: string }) {
+export function IconButton({ icon: I, label, on, onClick, disabled, side = 'bottom', className = '' }: { icon: LucideIcon; label: string; on?: boolean; disabled?: boolean; onClick: () => void; side?: 'bottom' | 'right' | 'top'; className?: string }) {
   const pos = side === 'right' ? 'left-full top-1/2 ml-3 -translate-y-1/2' : side === 'top' ? 'bottom-full left-1/2 mb-2 -translate-x-1/2' : 'top-full left-1/2 mt-2 -translate-x-1/2'
   return (
-    <button type="button" className={`icon-btn group relative ${className}`} aria-label={label} aria-pressed={on} onClick={onClick}>
+    <button type="button" className={`icon-btn group relative ${className}`} aria-label={label} aria-pressed={on} disabled={disabled} onClick={onClick}>
       <I size={18} strokeWidth={1.7} />
       <span aria-hidden className={`pointer-events-none absolute z-50 hidden rounded-lg bg-deep/95 px-2 py-1 text-xs whitespace-nowrap text-snow opacity-0 transition-opacity delay-200 group-hover:opacity-100 [@media(hover:hover)]:block ${pos}`}>{label}</span>
     </button>
@@ -109,5 +109,16 @@ export function useMedia(query: string): boolean {
     return () => q.removeEventListener('change', f)
   }, [query])
   return m
+}
+/** Cierra menús al pulsar fuera de ellos. */
+export function useOutside(ref: RefObject<HTMLElement | null>, active: boolean, close: () => void): void {
+  const cb = useRef(close)
+  cb.current = close
+  useEffect(() => {
+    if (!active) return
+    const f = (e: PointerEvent): void => { if (!ref.current?.contains(e.target as Node)) cb.current() }
+    addEventListener('pointerdown', f, true)
+    return () => removeEventListener('pointerdown', f, true)
+  }, [active, ref])
 }
 export const useCompact = (): boolean => useMedia('(max-width: 899px)')

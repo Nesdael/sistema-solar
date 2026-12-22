@@ -1,0 +1,245 @@
+import { AnimatePresence, motion, useDragControls } from 'framer-motion'
+import { ChevronDown, ChevronLeft, ChevronRight, Radar, Rocket, Scale, ScanLine, Star, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useShallow } from 'zustand/react/shallow'
+import { AU_KM } from '@/astronomy/constants'
+import { sfx } from '@/audio/audio'
+import { childrenOf, getBody, meanSpeed, physical, type BodyData } from '@/data'
+import { changeScale, goOverview, selectBody, toggleXray, travelTo } from '@/engine/actions'
+import { world } from '@/engine/world'
+import { useT, type Key } from '@/i18n'
+import { useApp } from '@/store/useApp'
+import { Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
+import { au, duration, km, num, sci } from './format'
+import { XrayPanel } from './XrayPanel'
+
+type Tab = 'tabGeneral' | 'tabPhysical' | 'tabOrbit' | 'tabExplore' | 'tabFacts'
+const TABS: Tab[] = ['tabGeneral', 'tabPhysical', 'tabOrbit', 'tabExplore', 'tabFacts']
+
+export function InfoPanel() {
+  const { t } = useT()
+  const selected = useApp((s) => s.selected)
+  const open = useApp((s) => s.panelOpen)
+  const xray = useApp((s) => s.xray)
+  const set = useApp((s) => s.set)
+  const compact = useCompact()
+  const [tall, setTall] = useState(false)
+  const drag = useDragControls()
+  useEffect(() => setTall(false), [selected])
+  const show = selected !== null && open
+  return (
+    <>
+      <AnimatePresence>
+        {show && (
+          <motion.aside
+            key={compact ? 'sheet' : 'side'}
+            aria-label={t('tabGeneral')}
+            className={compact
+              ? 'glass pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-3xl pb-[env(safe-area-inset-bottom)]'
+              : 'glass pointer-events-auto fixed top-20 right-4 bottom-46 z-20 flex w-[clamp(320px,25vw,430px)] flex-col rounded-2xl'}
+            initial={compact ? { y: '100%' } : { x: 40, opacity: 0 }}
+            animate={compact ? { y: 0, height: tall ? '84dvh' : '46dvh' } : { x: 0, opacity: 1 }}
+            exit={compact ? { y: '100%' } : { x: 40, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 32 }}
+            {...(compact ? { drag: 'y' as const, dragControls: drag, dragListener: false, dragConstraints: { top: 0, bottom: 0 }, dragElastic: 0.35, onDragEnd: (_: unknown, i: { offset: { y: number }; velocity: { y: number } }) => {
+              const d = i.offset.y + i.velocity.y * 0.15
+              if (d < -50) setTall(true)
+              else if (d > 60) { if (tall) setTall(false); else set({ panelOpen: false }) }
+            } } : {})}
+          >
+            {compact && <button type="button" className="mx-auto w-full touch-none py-3" aria-label={tall ? t('hidePanel') : t('showPanel')} onPointerDown={(e) => drag.start(e)} onClick={() => setTall(!tall)}><span className="mx-auto block h-1 w-10 rounded-full bg-white/30" /></button>}
+            {xray ? <XrayPanel /> : <Content key={selected} b={getBody(selected)} />}
+          </motion.aside>
+        )}
+      </AnimatePresence>
+      {selected && !open && (
+        <motion.button type="button" className="glass pointer-events-auto fixed top-20 right-4 z-20 flex items-center gap-2.5 rounded-xl px-3 py-2 max-[899px]:top-auto max-[899px]:right-3 max-[899px]:bottom-42" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => { sfx('open'); set({ panelOpen: true }) }} aria-label={t('showPanel')}>
+          <ChevronLeft size={16} className="text-mist" /><BodyIcon id={selected} size={24} /><PanelName id={selected} />
+        </motion.button>
+      )}
+    </>
+  )
+}
+function PanelName({ id }: { id: string }) {
+  const { l } = useT()
+  return <span className="font-display">{l(getBody(id).name)}</span>
+}
+
+function Content({ b }: { b: BodyData }) {
+  const { t, l } = useT()
+  const [tab, setTab] = useState<Tab>('tabGeneral')
+  const { favorites, compareIds, venusRadar, scale, set, toggleFavorite, toggleCompare } = useApp(useShallow((s) => ({ favorites: s.favorites, compareIds: s.compareIds, venusRadar: s.venusRadar, scale: s.scale, set: s.set, toggleFavorite: s.toggleFavorite, toggleCompare: s.toggleCompare })))
+  const fav = favorites.includes(b.id)
+  const comparable = b.kind === 'planet' || b.kind === 'dwarf' || b.kind === 'moon' || b.kind === 'star'
+  return (
+    <>
+      <header className="flex items-start gap-3 px-5 pt-5 pb-3 max-[899px]:pt-0">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-[28px] leading-tight font-medium break-words">{l(b.name)}</h2>
+          <p className="mt-0.5 text-mist">{l(b.subtitle)}{b.parent && b.parent !== 'sun' && <> · <button type="button" className="text-cyan hover:underline" onClick={() => selectBody(b.parent!)}>{l(getBody(b.parent).name)}</button></>}</p>
+        </div>
+        <button type="button" className="icon-btn" aria-pressed={fav} aria-label={t('favorite')} onClick={() => { sfx('click'); toggleFavorite(b.id) }}><Star size={18} fill={fav ? 'currentColor' : 'none'} /></button>
+        <button type="button" className="icon-btn max-[899px]:hidden" aria-label={t('hidePanel')} onClick={() => set({ panelOpen: false })}><ChevronRight size={18} /></button>
+        <button type="button" className="icon-btn -mr-1.5 min-[900px]:hidden" aria-label={t('close')} onClick={goOverview}><X size={18} /></button>
+      </header>
+      {scale !== 'compare' && (
+        <div className="flex flex-wrap gap-1.5 px-5 pb-3">
+          <TravelMenu id={b.id} />
+          {b.layers && <button type="button" className="chip" onClick={() => toggleXray(b.id)}><ScanLine size={15} />{t('xray')}</button>}
+          {comparable && <button type="button" className="chip" onClick={() => { if (!compareIds.includes(b.id)) toggleCompare(b.id); changeScale('compare') }}><Scale size={15} />{t('addCompare')}</button>}
+          {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => set({ venusRadar: !venusRadar })}><Radar size={15} />{t('radar')}</button>}
+        </div>
+      )}
+      <div role="tablist" className="flex justify-between gap-2.5 overflow-x-auto border-b border-white/10 px-5 [scrollbar-width:none]">
+        {TABS.map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { sfx('click'); setTab(k) }} className={`relative shrink-0 pt-1 pb-2.5 text-[12.5px] tracking-tight transition-colors ${tab === k ? 'text-snow' : 'text-mist hover:text-snow'}`}>
+            {t(k)}{tab === k && <motion.span layoutId="tab" className="absolute inset-x-0 -bottom-px h-0.5 rounded bg-cyan" />}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 select-text">
+        <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+          {tab === 'tabGeneral' && <General b={b} />}
+          {tab === 'tabPhysical' && <Physical b={b} />}
+          {tab === 'tabOrbit' && <OrbitTab b={b} />}
+          {tab === 'tabExplore' && <Explore b={b} />}
+          {tab === 'tabFacts' && <ol className="space-y-3.5">{b.facts.map((f, i) => <li key={i} className="flex gap-3.5 leading-relaxed"><span className="tnum w-4 shrink-0 font-display text-lg leading-snug text-cyan">{i + 1}</span>{l(f)}</li>)}</ol>}
+        </motion.div>
+      </div>
+    </>
+  )
+}
+
+/** Viaje espacial hacia otro mundo desde el cuerpo actual. */
+function TravelMenu({ id }: { id: string }) {
+  const { t, l } = useT()
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useOutside(box, open, () => setOpen(false))
+  const dest = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'titan', 'uranus', 'neptune', 'pluto'].filter((x) => x !== id)
+  return (
+    <div ref={box} className="relative">
+      <button type="button" className="chip chip-primary" aria-expanded={open} onClick={() => setOpen(!open)}><Rocket size={15} />{t('travelFrom')}<ChevronDown size={14} /></button>
+      {open && (
+          <div className="absolute top-10 left-0 z-20 grid max-h-64 w-60 grid-cols-2 gap-0.5 overflow-y-auto rounded-xl border border-white/15 bg-deep p-1.5 shadow-2xl">
+            {dest.map((d) => <button key={d} type="button" className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-white/10" onClick={() => travelTo(d)}><BodyIcon id={d} size={22} /><span className="truncate">{l(getBody(d).name)}</span></button>)}
+          </div>
+      )}
+    </div>
+  )
+}
+
+const H = ({ children }: { children: ReactNode }) => <h3 className="mt-5 mb-2 font-display font-medium first:mt-0">{children}</h3>
+const Note = ({ children }: { children: ReactNode }) => <p className="mt-3 text-xs leading-relaxed text-mist">{children}</p>
+function Stat({ k, children, sub }: { k: string; children: ReactNode; sub?: string }) {
+  return <div className="flex items-baseline justify-between gap-4 border-b border-white/7 py-2.5"><dt className="text-mist">{k}</dt><dd className="text-right font-medium">{children}{sub && <span className="block text-xs font-normal text-mist">{sub}</span>}</dd></div>
+}
+
+function General({ b }: { b: BodyData }) {
+  const { t, l } = useT()
+  const moons = childrenOf(b.id)
+  return (
+    <>
+      <p className="text-[15px] leading-relaxed text-pretty">{l(b.desc)}</p>
+      {b.origin && <><H>{t('origin')}</H><p className="leading-relaxed text-snow/85">{l(b.origin)}</p></>}
+      {b.features && <><H>{t('features')}</H><ul className="space-y-1.5">{b.features.map((f, i) => <li key={i} className="flex gap-2.5 text-snow/85"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-cyan" />{l(f)}</li>)}</ul></>}
+      {moons.length > 0 && <><H>{t('satellites')}</H><div className="flex flex-wrap gap-1.5">{moons.map((m) => <button key={m.id} type="button" className="chip px-2" onClick={() => selectBody(m.id)}><BodyIcon id={m.id} size={20} />{l(m.name)}</button>)}</div></>}
+      {b.caveat && <Note>{l(b.caveat)}</Note>}
+    </>
+  )
+}
+
+function Physical({ b }: { b: BodyData }) {
+  const { t, l, lang } = useT()
+  const p = physical(b)
+  const craft = b.kind === 'probe' || b.kind === 'station'
+  const e = getBody('earth')
+  // Escala logarítmica: la Tierra queda en el centro de la barra.
+  const rel: [Key, number][] = craft || b.id === 'earth' ? [] : ([['diameter', b.radiusKm / e.radiusKm], ['mass', (b.massKg ?? 0) / e.massKg!], ['gravity', (p.gravity ?? 0) / 9.81]] as [Key, number][]).filter((r) => r[1] > 0)
+  const times = (v: number): string => (v >= 1 ? `${num(v, lang)}×` : v >= 0.001 ? `${num(v * 100, lang)} %` : `${sci(v, lang)}×`)
+  return (
+    <>
+      <dl>
+        {!craft && <Stat k={t('diameter')}><Counter value={b.radiusKm * 2} format={(v) => km(v, lang)} /></Stat>}
+        {!craft && <Stat k={t('radius')}>{km(b.radiusKm, lang)}</Stat>}
+        {b.massKg && <Stat k={t('mass')}>{b.massKg < 1e6 ? `${num(b.massKg, lang)} kg` : `${sci(b.massKg, lang)} kg`}</Stat>}
+        {p.gravity !== undefined && <Stat k={t('gravity')}><Counter value={p.gravity} format={(v) => `${num(v, lang)} m/s²`} /></Stat>}
+        {p.density !== undefined && <Stat k={t('density')}>{num(p.density, lang)} kg/m³</Stat>}
+        {b.tempC && <Stat k={t('temperature')} sub={b.tempNote && l(b.tempNote)}>{b.tempC[0] === b.tempC[1] ? `${num(b.tempC[0], lang)} °C` : `${num(b.tempC[0], lang)} / ${num(b.tempC[1], lang)} °C`}</Stat>}
+        {p.escape !== undefined && <Stat k={t('escape')}>{p.escape < 0.1 ? `${num(p.escape * 1000, lang)} m/s` : `${num(p.escape, lang)} km/s`}</Stat>}
+      </dl>
+      {b.composition && (
+        <>
+          <H>{t('composition')}</H>
+          <ul className="space-y-2.5">{b.composition.map((c, i) => <li key={i}><div className="mb-1 flex justify-between"><span>{l(c.name)}</span><span className="tnum text-mist">{num(c.pct, lang)} %</span></div><Bar value={c.pct / 100} color={['var(--color-electric)', 'var(--color-cyan)', 'var(--color-violet)', 'var(--color-mist)'][i % 4]} delay={i * 0.08} /></li>)}</ul>
+          {b.compositionNote && <Note>{l(b.compositionNote)}</Note>}
+        </>
+      )}
+      {rel.length > 0 && (
+        <>
+          <H>{t('vsEarth')}</H>
+          <ul className="space-y-3">{rel.map(([k, v]) => {
+            const x = Math.max(-1, Math.min(1, Math.log10(v) / 3))
+            return <li key={k}><div className="mb-1.5 flex justify-between"><span>{t(k)}</span><span className="tnum text-mist">{times(v)}</span></div><div className="relative h-1.5 rounded-full bg-white/8"><motion.span className="absolute h-full rounded-full bg-electric" initial={{ width: 0 }} animate={{ width: `${Math.abs(x) * 50}%` }} style={x >= 0 ? { left: '50%' } : { right: '50%' }} transition={{ duration: 0.8 }} /><span className="absolute -top-1 left-1/2 h-3.5 w-px bg-cyan" /></div></li>
+          })}</ul>
+          <Note>{lang === 'es' ? 'Escala logarítmica; la marca central es la Tierra.' : 'Logarithmic scale; the center mark is Earth.'}</Note>
+        </>
+      )}
+    </>
+  )
+}
+
+function OrbitTab({ b }: { b: BodyData }) {
+  const { t, l, lang } = useT()
+  useApp((s) => Math.floor(s.jd * 1440))
+  const s = world.get(b.id)
+  const r = Math.hypot(...s.au)
+  const v = meanSpeed(b)
+  const sat = b.parent && b.parent !== 'sun'
+  return (
+    <>
+      {b.id !== 'sun' && b.ecc !== undefined && !sat && <OrbitDiagram ecc={b.ecc} color={b.color} />}
+      <dl>
+        {b.distAu && <Stat k={t('distSun')} sub={km(b.distAu * AU_KM, lang)}>{au(b.distAu, lang)}</Stat>}
+        {b.distKm && sat && <Stat k={`${t('distParent')} ${l(getBody(b.parent!).name)}`}>{km(b.distKm, lang)}</Stat>}
+        {b.id !== 'sun' && <Stat k={t('distSunNow')} sub={km(r * AU_KM, lang)}>{au(r, lang)}</Stat>}
+        {b.id !== 'earth' && <Stat k={t('distEarthNow')}>{km(world.distanceKm('earth', b.id), lang)}</Stat>}
+        {b.rotationH !== undefined && <Stat k={t('dayLen')} sub={b.rotationH < 0 ? t('retro') : undefined}>{duration(Math.abs(b.rotationH) / 24, lang)}</Stat>}
+        {b.yearDays && <Stat k={t('yearLen')}>{duration(b.yearDays, lang)}</Stat>}
+        {v !== undefined && <Stat k={t('speed')}><Counter value={v} format={(x) => `${num(x, lang)} km/s`} /></Stat>}
+        {b.tilt !== undefined && <Stat k={t('tilt')}><span className="inline-flex items-center gap-2.5"><Tilt deg={b.tilt} color={b.color} />{num(b.tilt, lang)}°</span></Stat>}
+        {b.moons !== undefined && <Stat k={t('moonCount')}><Counter value={b.moons} format={(x) => String(Math.round(x))} /></Stat>}
+        {b.ecc !== undefined && <Stat k={t('ecc')}>{num(b.ecc, lang, 5)}</Stat>}
+      </dl>
+    </>
+  )
+}
+function Tilt({ deg, color }: { deg: number; color: string }) {
+  return <svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden><g transform={`rotate(${deg})`}><circle r="6.5" fill={color} opacity=".85" /><path d="M0-12V12" stroke="#f8fafc" strokeWidth="1.2" /><path d="M-6.5 0h13" stroke="#030712" strokeOpacity=".5" /></g></svg>
+}
+/** Forma real de la elipse con el Sol en su foco. */
+function OrbitDiagram({ ecc, color }: { ecc: number; color: string }) {
+  const a = 88, bb = a * Math.sqrt(1 - ecc * ecc), c = a * ecc
+  const h = Math.max(bb, 14)
+  return (
+    <svg viewBox={`-100 ${-h - 10} 200 ${h * 2 + 20}`} className="mb-2 max-h-30 w-full" aria-hidden>
+      <motion.ellipse rx={a} ry={bb} fill="none" stroke={color} strokeOpacity=".7" strokeWidth="1.2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
+      <circle cx={c} r="5" fill="#ffcf7a" />
+      <circle r="4" fill={color}><animateMotion dur="9s" repeatCount="indefinite" path={`M${a} 0A${a} ${bb} 0 1 0 ${-a} 0A${a} ${bb} 0 1 0 ${a} 0`} keyPoints="0;0.5;1" keyTimes={`0;${ecc > 0.4 ? 0.5 : 0.5};1`} calcMode={ecc > 0.4 ? 'spline' : 'linear'} {...(ecc > 0.4 ? { keySplines: '.15 .7 .75 1;.25 0 .85 .3' } : {})} /></circle>
+    </svg>
+  )
+}
+
+function Explore({ b }: { b: BodyData }) {
+  const { t, l } = useT()
+  const [broken, setBroken] = useState<string[]>([])
+  const photos = b.photos?.filter((p) => !broken.includes(p.id)) ?? []
+  return (
+    <>
+      {b.discovery && <><H>{t('discovery')}</H><p>{l(b.discovery)}</p></>}
+      {photos.length > 0 && <><H>{t('photos')}</H><div className="space-y-4">{photos.map((p) => <figure key={p.id}><img src={`${import.meta.env.BASE_URL}photos/${p.id}.webp`} alt={l(p.caption)} loading="lazy" onError={() => setBroken((x) => [...x, p.id])} className="max-h-72 w-full rounded-xl bg-black object-contain" /><figcaption className="mt-1.5 text-[13px]">{l(p.caption)}<span className="block text-xs text-mist">{p.credit}</span></figcaption></figure>)}</div></>}
+      {b.missions && <><H>{t('timeline')}</H><ol className="relative ml-1 border-l border-white/15">{b.missions.map((m) => <li key={m.name} className="relative pb-4 pl-5 last:pb-0"><span className="absolute top-1.5 -left-[4.5px] h-2 w-2 rounded-full bg-cyan" /><span className="tnum text-xs text-cyan">{m.year}</span><div className="font-medium">{m.name}</div><div className="text-mist">{l(m.note)}</div></li>)}</ol></>}
+      {b.findings && <><H>{t('findings')}</H><ul className="space-y-2">{b.findings.map((f, i) => <li key={i} className="text-snow/85">{l(f)}</li>)}</ul></>}
+    </>
+  )
+}

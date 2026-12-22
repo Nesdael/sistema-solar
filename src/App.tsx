@@ -5,7 +5,9 @@ import { detectQuality, hasWebGL } from '@/engine/quality'
 import { onTextureError, preload } from '@/engine/textures'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
+import { Explore } from '@/ui/Explore'
 import { Loading, Welcome } from '@/ui/Intro'
+import { Toast } from '@/ui/Modes'
 
 const loadUniverse = () => import('@/scene/Universe')
 const Universe = lazy(loadUniverse)
@@ -43,6 +45,8 @@ export function App() {
   return (
     <>
       {phase !== 'loading' && <div className="fixed inset-0"><Suspense fallback={null}><Universe /></Suspense></div>}
+      {phase === 'explore' && <Explore />}
+      <Toast />
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-40 bg-void transition-opacity duration-300 ${veil ? 'opacity-100' : 'opacity-0'}`} />
       <AnimatePresence>
         {phase === 'loading' && <Loading key="loading" />}

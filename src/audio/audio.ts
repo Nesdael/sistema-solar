@@ -183,8 +183,8 @@ export function sfx(name: Sfx): void {
 export function setAudio(on: boolean): void {
   if (on && !g) g = build()
   if (on) void g?.ctx.resume()
-  useApp.setState({ audio: on })
-  if (!on && typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
+  // Silenciar detiene también la narración del recorrido.
+  useApp.setState(on ? { audio: true } : { audio: false, narration: false })
 }
 
 useApp.subscribe((s, p) => {
