@@ -1,0 +1,57 @@
+# Arquitectura de ORBITA
+
+## Capas
+
+```text
+astronomy → data → engine → scene
+                          ↘ ui
+```
+
+| Carpeta | Responsabilidad | Regla |
+|---|---|---|
+| `src/astronomy` | Posiciones, rotaciones y tiempo | Cálculo puro: sin Three ni React |
+| `src/data` | Fichas bilingües y recorrido | Única fuente de datos de los cuerpos |
+| `src/engine` | Reloj, escalas, mundo, cámara, calidad, texturas y acciones | Sin componentes de React |
+| `src/scene` | Objetos 3D, shaders y efectos | Lee de `world` y `rig`; no calcula astronomía |
+| `src/ui` | Interfaz, paneles, etiquetas y versión en texto | Cambia el estado mediante `engine/actions` |
+| `src/store` | Estado global (Zustand) | Lo guardado va en localStorage, clave `orbita:v1` |
+| `src/audio`, `src/i18n` | Sonido sintetizado y textos es/en | |
+
+## Orden de cada fotograma
+
+`scene/Engine.tsx` se ejecuta primero (prioridad −100): reloj → universo → cámara → objetos → efectos.
+
+- **El estado por fotograma vive fuera de React**, en `clock`, `world` y `rig`.
+- El estado global recibe una copia cada 0,12 s para que la interfaz muestre fecha y distancias.
+- Las etiquetas se mueven directamente en el DOM.
+
+## Coordenadas
+
+- Cálculo en UA, eclíptica J2000 y doble precisión.
+- Eclíptica (x, y, z) → escena (x, z, −y). +Y es el norte de la eclíptica.
+- **Origen flotante:** cada objeto resta `world.origin` antes de pasar a la GPU.
+- Escalas en `engine/scale.ts`: visual (60·r^0,55), real (1 UA = 10 000 unidades) y comparativa (Tierra = 1).
+
+## Recursos
+
+- Texturas por niveles de 1k a 8k según el tamaño en pantalla (`engine/textures.ts`). Se liberan a los 25 s de no verse.
+- La escena 3D se descarga aparte (`Universe`), igual que los créditos y la versión en texto.
+- La resolución interna se adapta a los fps. En automático, si no basta, baja la calidad.
+- Si se pierde el contexto WebGL, `ErrorBoundary` ofrece volver a cargar.
+
+## Decisiones para la versión 2
+
+| Decisión | Motivo |
+|---|---|
+| **No migrar en bloque** a la estructura `core/features` de `CLAUDE2.md` | Las capas actuales funcionan y casi no hay código duplicado. `CLAUDE2.md` pide evitar migraciones masivas |
+| Cada función nueva grande va en `src/features/<nombre>` y se carga bajo demanda | No aumenta la carga inicial ni toca el núcleo |
+| `BodyData` crecerá con fuentes, fecha de actualización y nivel de certeza | Lo exige §34. Se hará en la 1.3, antes de añadir cuerpos |
+| Las rutas (1.4) necesitan `base` absoluta y reescrituras en Vercel | Hoy `--base=./` permite subcarpetas; hay que resolver ese choque |
+| La 1.5 añadirá sistemas de referencia por encima de `world` | El sistema solar conserva su motor actual |
+
+## Límites conocidos
+
+- `world` recorre todos los cuerpos en cada fotograma y `Labels` crea un botón por cuerpo. Vale para las decenas actuales; no para catálogos.
+- `BodyKind`, `PRIORITY` y `NO_THUMB` son listas manuales: cada tipo o cuerpo nuevo obliga a revisarlas.
+- WebP reduce la descarga, no la memoria de GPU. KTX2 (§35) queda pendiente de medir.
+- `THREE.Clock` avisa en consola de que está obsoleto. Lo usa React Three Fiber, no ORBITA.

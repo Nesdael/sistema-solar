@@ -1,0 +1,60 @@
+# Fuentes científicas
+
+Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos legales están en `CREDITS.md`.
+
+## Categorías
+
+`CLAUDE2.md` (§36) pide etiquetar el contenido así. La interfaz aún no muestra estas etiquetas.
+
+| Categoría | Ejemplo actual |
+|---|---|
+| Datos observacionales | Fotografías, mapas de superficie, catálogo de estrellas |
+| Datos calculados | Posiciones de los planetas en cada fecha |
+| Estimación científica | Capas internas, temperaturas de los núcleos |
+| Reconstrucción artística | Auroras, grosor de las atmósferas, sonido |
+| Generación procedural | Superficie del Sol, asteroides de los cinturones, estrellas tenues de relleno |
+| Hipótesis | Aún no hay contenido |
+| Ciencia ficción | Efecto visual del viaje espacial |
+
+## Fuentes en uso
+
+| Dato | Fuente | Alcance |
+|---|---|---|
+| Órbitas de los planetas | [Elementos de Standish, JPL](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | 1800–2050 con más precisión; 3000 a. C.–3000 d. C. en total |
+| Luna | Meeus, *Astronomical Algorithms*, serie abreviada | Menos de 0,2° en las fechas de prueba |
+| Otras lunas, asteroides, cometas y sondas | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Orientativo lejos de las fechas de los datos |
+| Datos físicos | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL, [NASA Science](https://science.nasa.gov/solar-system/), ESA | |
+| Lunas conocidas de Júpiter y Saturno | [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), a partir del Minor Planet Center | 2026 |
+| Estrellas | [d3-celestial](https://github.com/ofrohn/d3-celestial) | Posición, magnitud y color; **sin distancias** |
+| Color de las estrellas | Fórmula de Ballesteros (2012) | Aproximado |
+| Texturas | [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA, USGS | Detalle en `CREDITS.md` |
+
+## Aproximaciones que deben seguir avisándose
+
+- El relieve sale del brillo del mapa, no de altimetría, salvo en la Tierra.
+- Las zonas nunca fotografiadas se rellenan con el color medio.
+- Los colores de Marte, Neptuno, Titán, Tritón, Plutón y varias lunas están calibrados.
+- El mapa de Ceres se usa como equirectangular, aunque es Mercator.
+- Los fragmentos de los anillos de Saturno están ampliados.
+- Las sondas se extrapolan en línea recta después de 2030.
+
+## Fuentes candidatas para la versión 2
+
+Pendientes de comprobar: licencia, formato y tamaño, antes de usar cada una.
+
+| Para | Candidata | Versión |
+|---|---|---|
+| Relieve de Luna, Marte y Mercurio | USGS Astrogeology | 1.2 |
+| Planetas enanos, asteroides, objetos interestelares y sondas | JPL Horizons, Minor Planet Center | 1.3 |
+| Satélites artificiales | CelesTrak | 1.2 |
+| Estrellas con distancias | Hipparcos, Gaia | 1.5 |
+| Exoplanetas | NASA Exoplanet Archive | 2.0 |
+| Datos de estrellas y galaxias | SIMBAD | 2.0 |
+| Imágenes de nebulosas y galaxias | ESA/Hubble, James Webb | 2.0 |
+
+## Reglas
+
+1. Ningún dato sin fuente. Si no hay valor fiable, se indica «desconocido».
+2. Las incertidumbres se muestran como intervalos.
+3. Lo generado por procedimientos nunca se presenta como un objeto real.
+4. Toda fuente nueva se añade aquí, y su licencia en `CREDITS.md` y `CREDITS.en.md`.

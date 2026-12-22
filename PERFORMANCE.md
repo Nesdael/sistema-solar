@@ -1,0 +1,75 @@
+# Rendimiento
+
+Solo se anotan mediciones hechas de verdad, con su equipo y su método.
+
+## Línea base antes de la versión 1.1 (2026-12-22)
+
+**Equipo:** portátil del proyecto, GPU Intel integrada. Chromium sin ventana, 1366×768, servidor local.
+
+### Carga (versión compilada, calidad media, caché vacía)
+
+| Medida | Valor |
+|---|---|
+| Primer contenido visible | 0,08 s |
+| Botón «Comenzar exploración» | 0,3 s |
+| Descarga medida al aparecer el botón | ~3,6 MB sin comprimir (JS 1,95 MB, texturas 1,36 MB) |
+| Tarea más larga del hilo principal | **1,97 s**, justo tras la carga |
+
+Los tiempos son en local, sin red: en internet serán mayores. La tarea larga coincide con la creación de la escena; la causa exacta está por medir.
+
+### Fluidez (versión compilada, calidad media)
+
+| Vista | fps | Percentil 95 | Llamadas de dibujo | Triángulos | Texturas de GPU |
+|---|---|---|---|---|---|
+| General | 60 | 18,0 ms | 110 | 231 000 | 158 MB |
+| Tierra | 60 | 18,8 ms | 123 | 415 000 | 160 MB |
+| Júpiter | 60 | 18,8 ms | 84 | 234 000 | 168 MB |
+| Saturno | 60 | 18,2 ms | 89 | 246 000 | 187 MB |
+
+Los fps están limitados a 60 por el navegador. Montón de JavaScript: 14 MB. Las llamadas de dibujo incluyen los pases de efectos. La memoria de texturas es una estimación según tamaño y formato.
+
+### Coste real por fotograma (servidor de desarrollo, densidad de píxeles 1)
+
+| Vista | Media | Alta | CPU |
+|---|---|---|---|
+| General | 7,1 ms | 9,5 ms | 0,5–1,0 ms |
+| Tierra | 4,9 ms | 10,4 ms | 0,5–0,6 ms |
+| Júpiter | 4,1 ms | 8,9 ms | 0,4–0,6 ms |
+| Saturno | 4,3 ms | 9,0 ms | 0,3–0,5 ms |
+
+Para 60 fps el límite es 16,7 ms. En la Tierra, los efectos de pantalla son casi todo el coste (~4,3 de 4,9 ms). La medida varía: repetida, la Tierra dio 6,5 ms.
+
+### Memoria con uso prolongado (medida al cerrar la versión 1)
+
+En ultra, 446 MB de texturas de pico y 306 MB en reposo. No creció tras visitar dos veces todos los planetas. Prueba de minutos, no de horas.
+
+### Tamaño
+
+| Parte | Tamaño | Comprimido |
+|---|---|---|
+| three | 743 kB | 187 kB |
+| index | 427 kB | 148 kB |
+| Universe | 373 kB | 149 kB |
+| react | 221 kB | 69 kB |
+| motion | 221 kB | 79 kB |
+
+Recursos publicados: texturas 29 MB (11,7 MB son de 8K), fotografías 3,5 MB y modelos 3 MB. Se cargan bajo demanda.
+
+## Presupuestos para la versión 2
+
+Son objetivos, no resultados:
+
+- Media: menos de 12 ms por fotograma en este equipo.
+- Texturas de GPU: menos de 250 MB en media y de 500 MB en ultra.
+- Carga inicial: sin aumentar más de un 10 %. Lo nuevo se descarga al usarlo.
+- Ninguna tarea de más de 0,5 s al arrancar.
+
+## Cómo medir
+
+- **Fluidez:** 4 s de `requestAnimationFrame`, tras 8 s de estabilización en cada vista.
+- **Coste por fotograma:** bucle parado, 12 fotogramas seguidos y lectura de un píxel para esperar a la GPU. Mediana de 5 tandas.
+- **Precaución:** tras un rato de uso intenso, este equipo baja a ~20 fps en cualquier escena. Hay que dejarlo reposar antes de medir.
+
+## Sin medir
+
+Móvil real, otras GPU, Firefox, Safari y sesiones de horas.

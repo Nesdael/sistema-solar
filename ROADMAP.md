@@ -1,0 +1,132 @@
+# Hoja de ruta de ORBITA 2
+
+Requisitos completos: `CLAUDE2.md`. Los números entre paréntesis (§) son sus secciones.
+
+**Estados:** ✅ hecho y comprobado · 🟡 existe, pero incompleto o por mejorar · ⬜ pendiente
+
+La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
+
+| Versión | Contenido | Estado |
+|---|---|---|
+| 1.1 | Estabilización visual | 🟡 En curso (parte 1 de 6 hecha) |
+| 1.2 | Realismo planetario | 🟡 Hay una base de la versión 1 |
+| 1.3 | Expansión del sistema solar | 🟡 Hay una base de la versión 1 |
+| 1.4 | Experiencia de usuario | 🟡 Hay una base de la versión 1 |
+| 1.5 | Motor del universo | ⬜ |
+| 2.0 | Exploración interestelar | ⬜ |
+| 2.1 | Fenómenos extremos | ⬜ |
+| 2.2 | Laboratorio | ⬜ |
+| 2.3 | Exploración inmersiva | ⬜ |
+| 2.4 | Educación | 🟡 Solo peso, luz y comparador de planetas |
+| 2.5 | Asistente ORION | ⬜ |
+| 3.0 | Multijugador, VR, AR, mandos y PWA | ⬜ |
+
+## 1.1 Estabilización
+
+### Parte 1. Auditoría ✅
+- ✅ Revisión del código, 7 resoluciones, rendimiento, memoria y consola.
+- ✅ Documentos de seguimiento.
+
+### Parte 2. Sol (§3.1)
+- 🟡 Brillo: tapa los planetas interiores en la vista general (problema A1).
+- 🟡 Superficie, granulación, manchas, filamentos, protuberancias, corona y partículas: existen; mejorar de cerca.
+- 🟡 Destello con oclusión: existe; la franja horizontal cruza toda la pantalla (A6).
+- ⬜ Exposición dinámica, erupciones ocasionales y distorsión térmica.
+
+### Parte 3. Órbitas (§3.3)
+- 🟡 Antialiasing: líneas de 1 px con escalones visibles en calidad media (A4).
+- 🟡 Transparencia adaptativa y resalte de la seleccionada: existen; revisar intensidades.
+- ⬜ Dirección, inclinación, perihelio y afelio, trayectoria futura (discontinua) y recorrido anterior.
+
+### Parte 4. Etiquetas (§3.4)
+- 🟡 Colisiones, oclusión y prioridad por tipo: existen. No tienen en cuenta los paneles ni los bordes de la pantalla (A5).
+- ⬜ Fondo discreto, más contraste, tamaño según distancia y configurable, ocultar una a una o por categoría.
+- 🟡 Transiciones: solo opacidad.
+
+### Parte 5. Fondo y vista general (§3.2 y §3.5)
+- 🟡 Vía Láctea 8K, catálogo real de estrellas con color por temperatura y polvo con parallax: existen.
+- ⬜ Nebulosas y regiones oscuras con más profundidad. Polvo cercano menos grande y borroso (A7).
+- ⬜ Encuadre según pantalla: Urano y Neptuno quedan siempre fuera, y Saturno queda fuera o tras el menú (A2, A3).
+- ⬜ Identificar mejor los planetas pequeños.
+
+### Parte 6. Rendimiento y cierre (§35, §37)
+- ⬜ Panel de diagnóstico F3 con medidas reales.
+- 🟡 Niveles: hay baja, media, alta, ultra y automática. Faltan muy baja y cinematográfica.
+- 🟡 Automático: baja de nivel, pero no vuelve a subir.
+- ⬜ Trabajo reducido en pestañas inactivas (hoy solo lo hace el navegador).
+- ⬜ Bloqueo inicial de ~2 s (A8). Barra de planetas cortada a 1024 px (A9). Reflejo del Sol en el océano demasiado grande (A10).
+- ⬜ Comparar con la línea base de `PERFORMANCE.md`.
+
+## Problemas encontrados en la auditoría
+
+| Id | Problema | Dónde | Se corrige en |
+|---|---|---|---|
+| A1 | El resplandor cubre las órbitas de Mercurio a Marte y sus planetas casi no se ven | Vista general, todas las resoluciones | 1.1 parte 2 |
+| A2 | Urano y Neptuno quedan fuera de la pantalla | Vista general, las 7 resoluciones | 1.1 parte 5 |
+| A3 | Saturno queda tras el menú (1366×768 y 1280×720) o fuera de pantalla (1024 px o menos) | Vista general | 1.1 parte 5 |
+| A4 | Órbitas con escalones | Calidad media | 1.1 parte 3 |
+| A5 | Nombres bajo los paneles o cortados por el borde (Neptuno, Titán, ISS, Júpiter) | Escritorio y móvil | 1.1 parte 4 |
+| A6 | La franja del destello cruza toda la pantalla | Vista general | 1.1 parte 2 |
+| A7 | Las motas de polvo cercanas parecen manchas borrosas | General | 1.1 parte 5 |
+| A8 | Una tarea de ~2 s bloquea la página al arrancar | Carga | 1.1 parte 6 |
+| A9 | La barra de planetas se corta en Urano (se puede desplazar) y la pestaña «Curiosidades» roza el borde | 1024×768 | 1.1 parte 6 |
+| A10 | El reflejo solar del océano es un disco blanco enorme | Tierra de día | 1.1 parte 6; dispersión atmosférica en 1.2 |
+
+No hubo errores de consola, peticiones fallidas ni desbordes horizontales en ninguna resolución.
+
+## 1.2 Realismo planetario (§4)
+- 🟡 Mapas de hasta 8K, atmósferas, nubes, luces nocturnas, sombras de anillos y eclipses, auroras, bandas y tormentas: existen.
+- ⬜ Relieve con mapas de elevación reales (hoy se deduce del brillo, salvo en la Tierra).
+- ⬜ Tierra: sombras de nubes, dispersión Rayleigh y Mie, tormentas, huracanes, estaciones, fronteras, ciudades, coordenadas, buscador de lugares y satélites.
+- ⬜ Zoom urbano: necesita un servicio externo. **Consultar al usuario.**
+- ⬜ Luna: fases, luz cenicienta y lugares de alunizaje. Marte: rovers y aterrizajes.
+- ⬜ Venus sin atmósfera (hay radar), relámpagos hipotéticos. Anillos de Júpiter y Neptuno, hexágono de Saturno, géiseres de Encélado, vulcanismo de Ío.
+
+## 1.3 Expansión del sistema solar (§5, §22)
+- 🟡 Existen: Plutón, Ceres, Vesta, Eros, Bennu, Itokawa, Halley, Encke, 67P, Hale-Bopp, los dos cinturones, la ISS y las Voyager.
+- ⬜ Planetas enanos: Eris, Haumea (no esférico) y Makemake, con sus lunas. Sedna.
+- ⬜ Asteroides: Apofis, Pallas, Ryugu, Psyche, Didymos y Dimorphos.
+- ⬜ NEOWISE y objetos interestelares confirmados.
+- ⬜ Regiones: troyanos, disco disperso, nube de Oort, heliosfera, puntos de Lagrange, magnetosferas y Van Allen. Planeta Nueve, solo como hipótesis.
+- ⬜ Las 20 misiones de §22, con trayectoria y cronología.
+
+## 1.4 Experiencia de usuario (§29, §31–33)
+- 🟡 Buscador Ctrl K, favoritos y menú: existen; faltan búsqueda aproximada, grupos, recientes y acciones.
+- ⬜ Menú por categorías, migas, historial, tutorial y notificaciones.
+- ⬜ Rutas compartibles (`/explorar/saturno`) y su configuración en Vercel.
+- ⬜ Modo foto y cinematográfico, recorridos propios, capturas y grabación.
+- ⬜ Tamaño de letra configurable (§37).
+
+## 1.5 Motor del universo (§6, §34)
+- 🟡 Origen flotante y doble precisión: existen dentro del sistema solar.
+- ⬜ Coordenadas jerárquicas, 16 niveles de escala, indicador de escala, carga por proximidad, generación por semilla y catálogo de estrellas con distancias.
+
+## 2.0 Exploración interestelar (§7, §9–11, §14, §21)
+- ⬜ Estrellas, sistemas, exoplanetas con buscador, nebulosas volumétricas, galaxias, estructuras a gran escala, universo observable y viajes a distintas velocidades.
+
+## 2.1 Fenómenos extremos (§12, §13)
+- ⬜ Agujeros negros con lente gravitacional y sección «Eventos cósmicos».
+
+## 2.2 Laboratorio (§17, §18)
+- ⬜ Motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON.
+
+## 2.3 Exploración inmersiva (§19, §20, §23, §24)
+- 🟡 Cámara libre: existe.
+- ⬜ Superficies, astronauta, nave, observatorio y calendario astronómico.
+
+## 2.4 Educación (§8, §15, §16, §25–27)
+- 🟡 Peso, velocidad de la luz y comparador de planetas: existen.
+- ⬜ Evolución estelar, historia del universo, misterios, comparador ampliado, edad, saltos, «cuando naciste», academia y logros.
+
+## 2.5 Asistente ORION (§28)
+- ⬜ Base local de preguntas y adaptador para una IA. La IA necesita clave y servidor. **Consultar al usuario.**
+
+## 3.0 Experiencias avanzadas (§38)
+- ⬜ Mandos y PWA.
+- ⬜ VR y AR: hacen falta equipos para probarlas.
+- ⬜ Multijugador: necesita un servidor. **Consultar al usuario.**
+
+## Transversal
+- 🟡 Pruebas (§39): 48 unitarias. Faltan interfaz, integración y extremo a extremo.
+- 🟡 Etiquetas de certeza (§36): hay avisos por cuerpo; falta el sistema de categorías.
+- 🟡 Sonido (§30): existe; faltan ambientes por categoría nueva y sonificación de datos.

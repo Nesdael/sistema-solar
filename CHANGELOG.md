@@ -1,0 +1,18 @@
+# Registro de cambios
+
+## 1.1.0: en desarrollo
+
+### Parte 1. Auditoría (2026-12-22)
+- Revisión en 7 resoluciones y mediciones de partida.
+- Nuevos documentos: `ROADMAP`, `ARCHITECTURE`, `PERFORMANCE`, `SCIENTIFIC_SOURCES`, `DEVELOPMENT_CONTEXT` y este registro.
+- Sin cambios en la aplicación.
+
+## 1.0.0: 2026-12-22
+
+Primera versión completa, conservada en la rama `v1`.
+
+- Sistema solar en 3D con posiciones calculadas para cada fecha y tres escalas.
+- Fichas bilingües, buscador, favoritos, control del tiempo y minimapa.
+- Viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso, velocidad de la luz y alineaciones.
+- Sonido sintetizado y narración opcionales.
+- Cinco opciones de calidad, movimiento reducido y versión en texto sin WebGL.

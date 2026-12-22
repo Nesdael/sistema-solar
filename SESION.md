@@ -4,13 +4,21 @@
 
 ## Objetivo
 
-Construir completa y funcional la aplicación descrita en `CLAUDE.md`: un explorador 3D del sistema solar (React + TypeScript estricto, Vite, Three.js / R3F, Tailwind, Zustand…). Se puede hacer por fases.
+Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 1 (explorador del sistema solar, `CLAUDE.md`) está terminada y guardada en la rama `v1`. La versión 2 se hace en `main`.
 
-## Estado en una línea
+## Estado de la versión 2
 
-**La aplicación se puede usar entera con ratón, teclado y móvil**: interfaz de exploración y paneles de todos los modos montados. También hay versión en texto sin WebGL, créditos completos dentro de la aplicación y `README.md`. El cierre está hecho: solo quedan las comprobaciones que necesitan a una persona (oído y un móvil real).
+- **Versión 1.1, parte 1 de 6 (auditoría y documentos): terminada.** No se ha cambiado código de la aplicación.
+- Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
+- **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
+- Revisado en 7 resoluciones: 10 problemas (A1–A10) en `ROADMAP.md`. Sin errores de consola.
+- Mediciones de partida en `PERFORMANCE.md`.
 
-## Comprobado
+## Estado de la versión 1
+
+Completa. Solo quedaron sin probar el sonido al oído, un móvil real y horas seguidas de uso.
+
+## Comprobado en la versión 1
 
 | Comprobación | Resultado |
 |---|---|
@@ -32,7 +40,7 @@ Construir completa y funcional la aplicación descrita en `CLAUDE.md`: un explor
 
 Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git status` si queda algo pendiente.
 
-## Qué hicimos
+## Qué hicimos en la versión 1
 
 - **Configuración**: `package.json`, `tsconfig.json` (alias `@/*`), `vite.config.ts`, `index.html`, `.gitignore`.
 - **Scripts** (`scripts/`): `build-assets.mjs` (texturas), `build-extras.mjs`, `fetch-ephemeris.mjs` (datos de JPL Horizons).
@@ -58,11 +66,7 @@ Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git
 
 ## Errores sin resolver
 
-Ninguno conocido.
-
-## Qué falta
-
-Nada obligatorio. Lo que el usuario encuentre al oír el sonido o probar en un móvil real.
+Los problemas visuales A1–A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
 
 ## Decisiones tomadas
 
@@ -107,6 +111,8 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 - Tras editar módulos del motor con el servidor de desarrollo abierto, reiniciarlo antes de probar con scripts: la recarga en caliente deja copias distintas del mismo módulo.
 - Los originales de las texturas están solo en la carpeta temporal de la sesión, que puede borrarse. Los archivos finales ya están en `public/`.
 
+- El usuario puede tener su propio `npm run dev` en el puerto 5173. Vite no deja abrir otro del mismo proyecto: usar el suyo y no detenerlo.
+
 ## Por dónde seguir
 
-Esperar los comentarios del usuario tras sus pruebas de sonido y móvil, y corregir lo que señale.
+Versión 1.1, **parte 2: el Sol** (`CLAUDE2.md` §3.1). Empezar por el resplandor que tapa los planetas interiores (A1) y la franja del destello (A6). Después: exposición dinámica, erupciones ocasionales y distorsión térmica. Archivos: `src/scene/Sun.tsx`, `src/scene/shaders/space.ts`, `src/scene/Effects.tsx` y `src/scene/SunFlareEffect.ts`.
