@@ -122,7 +122,7 @@ void main(){
   vec3 lit=col*d*warm*(1.-cl*.42)*sh;
   vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);
   float fres=pow(1.-max(dot(H,V),0.),5.);
-  float spec=(pow(nh,160.)*1.4+pow(nh,28.)*.22)*(.35+fres)*water*(1.-cl*.8);
+  float spec=(pow(nh,160.)*1.4+pow(nh,28.)*.1)*(.35+fres)*water*(1.-cl*.8);
   lit+=spec*warm*day*sh*1.5;
   vec3 night=texture2D(uNight,uv).rgb;
   float city=smoothstep(.03,.38,lum(night));
@@ -164,7 +164,7 @@ void main(){
   float g=dot(normalize(vN),uSun);float d=max(dot(N,uSun),0.)*smoothstep(-.1,.12,g);
   vec3 warm=mix(vec3(1.,.42,.2),vec3(1.),smoothstep(.0,.3,g));
   vec3 c=vec3(.96,.98,1.)*d*warm*eclipse(vP,uSun)*1.12+vec3(.012,.016,.028);
-  gl_FragColor=vec4(c,clamp(pow(a,.85)*1.08,0.,.97));
+  gl_FragColor=vec4(c,clamp(pow(a,1.4)*1.08,0.,.96));
 }`
 
 /** Segunda capa de nubes de Venus: rota a otra velocidad. */
@@ -227,7 +227,9 @@ void main(){
   vec3 d=normalize(p0-uCam);vec2 a=hit(uCam,d,uTop);
   if(a.y<0.||a.x>1e8)discard;
   float t0=max(a.x,0.),t1=a.y;vec2 g=hit(uCam,d,1.);
-  if(g.x>0.&&g.x<1e8)t1=min(t1,g.x);
+  // Sobre el disco la bruma se atenúa: protagonista en el limbo, discreta en el centro.
+  float veil=1.;
+  if(g.x>0.&&g.x<1e8){t1=min(t1,g.x);veil=mix(.42,1.,pow(1.-clamp(-dot(uCam+d*g.x,d),0.,1.),2.5));}
   float ds=(t1-t0)/float(STEPS);vec3 sum=vec3(0.),sumM=vec3(0.);float od=0.;
   for(int i=0;i<STEPS;i++){
     vec3 x=uCam+d*(t0+(float(i)+.5)*ds);float r=length(x);
@@ -246,7 +248,7 @@ void main(){
   float al=1.-exp(-(dot(uBeta,vec3(.333))+uMie)*od);
   // A contraluz el limbo se enciende.
   c*=1.+3.2*pow(max(mu,0.),5.);
-  gl_FragColor=vec4(c*uGain,clamp(al,0.,1.)*.85);
+  gl_FragColor=vec4(c*uGain,clamp(al,0.,1.)*.85)*veil;
 }`
 
 export const RING_VERT = /* glsl */ `

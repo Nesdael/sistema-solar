@@ -117,7 +117,8 @@ class CameraRig {
       const sun = world.get(id).sunDir
       const maxPhase = opts.phase ?? 0.95
       const ang = end.angleTo(sun)
-      if (ang > maxPhase) {
+      // Una fase pedida expresamente se respeta también cuando se llega desde el lado iluminado.
+      if (ang > maxPhase || opts.phase !== undefined) {
         const axis = V().crossVectors(sun, end)
         if (axis.lengthSq() < 1e-8) axis.copy(Y)
         end.copy(sun).applyAxisAngle(axis.normalize(), maxPhase)

@@ -9,6 +9,7 @@ import { world } from '@/engine/world'
 import { useApp } from '@/store/useApp'
 import { SunFlareEffect } from './SunFlareEffect'
 
+const ORIGIN: [number, number, number] = [0, 0, 0]
 const sun = { x: 0, y: 0, z: 0 }
 const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3()
 
@@ -56,12 +57,17 @@ export function Effects({ q }: { q: QualityConfig }) {
     if (dof.current) {
       const t = world.get(rig.target === 'center' ? 'sun' : rig.target)
       dof.current.target = world.relative(t.pos, dof.current.target ?? new THREE.Vector3())
+      // Rango proporcional al cuerpo: él y sus lunas quedan nítidos y solo se suaviza el fondo.
+      dof.current.bokehScale += ((close ? 0.8 : 0) - dof.current.bokehScale) * k
+      dof.current.cocMaterial.focusRange = Math.max(t.radius * 45, t.camDist * 6)
     }
   }, -10)
 
   return (
-    <EffectComposer multisampling={q.msaa} frameBufferType={THREE.HalfFloatType} enableNormalPass={false}>
-      {close ? <DepthOfField ref={dof} target={[0, 0, 0]} focalLength={0.09} bokehScale={1.6} height={480} /> : <></>}
+    // El desenfoque queda siempre montado: quitarlo con MSAA activo invalida el búfer de
+    // profundidad y congela la imagen. Al cambiar de calidad se reconstruye toda la cadena.
+    <EffectComposer key={`${q.msaa}-${q.dof}`} multisampling={q.msaa} frameBufferType={THREE.HalfFloatType} enableNormalPass={false}>
+      {q.dof ? <DepthOfField ref={dof} target={ORIGIN} focusRange={100} bokehScale={0} height={720} /> : <></>}
       {q.flare ? <primitive object={flare} /> : <></>}
       {q.bloom ? <Bloom mipmapBlur intensity={0.62} luminanceThreshold={0.92} luminanceSmoothing={0.35} radius={0.72} /> : <></>}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />

@@ -20,6 +20,7 @@ export function Pointer() {
       return { x: e.clientX - r.left, y: e.clientY - r.top }
     }
     const idle = (): boolean => { const s = useApp.getState(); return s.phase === 'explore' && !s.free && !s.travel }
+    const still = (): boolean => idle() && !rig.flying
     const hover = (id: string | null): void => {
       if (useApp.getState().hovered !== id) useApp.setState({ hovered: id })
       el.style.cursor = id ? 'pointer' : active.size ? 'grabbing' : 'grab'
@@ -42,7 +43,7 @@ export function Pointer() {
       }
       const prev = active.get(e.pointerId)
       if (!prev) {
-        if (idle() && e.pointerType === 'mouse') hover(pick(p.x, p.y, 16))
+        if (still() && e.pointerType === 'mouse') hover(pick(p.x, p.y, 16))
         return
       }
       const dx = p.x - prev.x, dy = p.y - prev.y
