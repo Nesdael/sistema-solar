@@ -99,10 +99,10 @@ function Content({ b }: { b: BodyData }) {
       </div>
       <div role="tabpanel" className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 select-text">
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-          {tab === 'tabGeneral' && <General b={b} />}
+          {tab === 'tabGeneral' && <General b={b} onPick={selectBody} />}
           {tab === 'tabPhysical' && <Physical b={b} />}
           {tab === 'tabOrbit' && <OrbitTab b={b} />}
-          {tab === 'tabExplore' && <Explore b={b} />}
+          {tab === 'tabExplore' && <ExploreTab b={b} />}
           {tab === 'tabFacts' && <ol className="space-y-3.5">{b.facts.map((f, i) => <li key={i} className="flex gap-3.5 leading-relaxed"><span className="tnum w-4 shrink-0 font-display text-lg leading-snug text-cyan">{i + 1}</span>{l(f)}</li>)}</ol>}
         </motion.div>
       </div>
@@ -135,7 +135,7 @@ function Stat({ k, children, sub }: { k: string; children: ReactNode; sub?: stri
   return <div className="flex items-baseline justify-between gap-4 border-b border-white/7 py-2.5"><dt className="text-mist">{k}</dt><dd className="text-right font-medium">{children}{sub && <span className="block text-xs font-normal text-mist">{sub}</span>}</dd></div>
 }
 
-function General({ b }: { b: BodyData }) {
+export function General({ b, onPick }: { b: BodyData; onPick: (id: string) => void }) {
   const { t, l } = useT()
   const moons = childrenOf(b.id)
   return (
@@ -143,13 +143,13 @@ function General({ b }: { b: BodyData }) {
       <p className="text-[15px] leading-relaxed text-pretty">{l(b.desc)}</p>
       {b.origin && <><H>{t('origin')}</H><p className="leading-relaxed text-snow/85">{l(b.origin)}</p></>}
       {b.features && <><H>{t('features')}</H><ul className="space-y-1.5">{b.features.map((f, i) => <li key={i} className="flex gap-2.5 text-snow/85"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-cyan" />{l(f)}</li>)}</ul></>}
-      {moons.length > 0 && <><H>{t('satellites')}</H><div className="flex flex-wrap gap-1.5">{moons.map((m) => <button key={m.id} type="button" className="chip px-2" onClick={() => selectBody(m.id)}><BodyIcon id={m.id} size={20} />{l(m.name)}</button>)}</div></>}
+      {moons.length > 0 && <><H>{t('satellites')}</H><div className="flex flex-wrap gap-1.5">{moons.map((m) => <button key={m.id} type="button" className="chip px-2" onClick={() => onPick(m.id)}><BodyIcon id={m.id} size={20} />{l(m.name)}</button>)}</div></>}
       {b.caveat && <Note>{l(b.caveat)}</Note>}
     </>
   )
 }
 
-function Physical({ b }: { b: BodyData }) {
+export function Physical({ b }: { b: BodyData }) {
   const { t, l, lang } = useT()
   const p = physical(b)
   const craft = b.kind === 'probe' || b.kind === 'station'
@@ -189,7 +189,7 @@ function Physical({ b }: { b: BodyData }) {
   )
 }
 
-function OrbitTab({ b }: { b: BodyData }) {
+export function OrbitTab({ b }: { b: BodyData }) {
   const { t, l, lang } = useT()
   useApp((s) => Math.floor(s.jd * 1440))
   const s = world.get(b.id)
@@ -230,7 +230,7 @@ function OrbitDiagram({ ecc, color }: { ecc: number; color: string }) {
   )
 }
 
-function Explore({ b }: { b: BodyData }) {
+export function ExploreTab({ b }: { b: BodyData }) {
   const { t, l } = useT()
   const [broken, setBroken] = useState<string[]>([])
   const photos = b.photos?.filter((p) => !broken.includes(p.id)) ?? []

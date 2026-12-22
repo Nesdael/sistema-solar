@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { dateFromJd, jdFromMs } from '@/astronomy/time'
 import { JD_MAX, JD_MIN } from '@/astronomy/constants'
 import { sfx } from '@/audio/audio'
@@ -12,6 +12,7 @@ import { useApp, type AudioPrefs } from '@/store/useApp'
 import { BodyIcon, Dialog, Toggle } from './common'
 import { simDate } from './format'
 
+const Credits = lazy(() => import('./Credits'))
 const close = (): void => { sfx('back'); useApp.setState({ modal: null }) }
 const Section = ({ title, children }: { title: string; children: ReactNode }) => <section className="mt-6 first:mt-0"><h3 className="mb-2 font-display font-medium">{title}</h3>{children}</section>
 
@@ -23,6 +24,7 @@ export function Dialogs() {
       <Dialog open={modal === 'settings'} title={t('settings')} onClose={close}><Settings /></Dialog>
       <Dialog open={modal === 'help'} title={t('help')} onClose={close} wide><Help /></Dialog>
       <Dialog open={modal === 'date'} title={t('dateTitle')} onClose={close}><DateForm /></Dialog>
+      <Dialog open={modal === 'credits'} title={t('credits')} onClose={close} wide><Suspense fallback={null}><Credits /></Suspense></Dialog>
     </>
   )
 }
@@ -65,6 +67,11 @@ function Settings() {
       <Section title={t('credits')}>
         <p className="text-xs leading-relaxed text-mist">{t('creditsText')}</p>
         <p className="mt-2 text-xs leading-relaxed text-mist">{t('artistic')}</p>
+        <button type="button" className="chip mt-3" onClick={() => { sfx('open'); set({ modal: 'credits' }) }}>{t('creditsFull')}</button>
+      </Section>
+      <Section title={t('infoOpen')}>
+        <p className="text-xs leading-relaxed text-mist">{t('infoNote')}</p>
+        <a className="chip mt-3" href="?info">{t('infoOpen')}</a>
       </Section>
       <button type="button" className="chip mt-5 sm:hidden" onClick={() => set({ modal: 'help' })}>{t('help')}</button>
     </>

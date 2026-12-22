@@ -6,7 +6,7 @@ import type { ScaleMode } from '@/engine/scale'
 
 export type Lang = 'es' | 'en'
 export type Drawer = 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | null
-export type Modal = 'settings' | 'help' | 'date' | null
+export type Modal = 'settings' | 'help' | 'date' | 'credits' | null
 export type Lab = 'weight' | 'light' | 'align'
 
 export interface Travel { from: string; to: string; km: number; progress: number }

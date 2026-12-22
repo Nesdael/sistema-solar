@@ -11,6 +11,9 @@ import { Toast } from '@/ui/Modes'
 
 const loadUniverse = () => import('@/scene/Universe')
 const Universe = lazy(loadUniverse)
+const InfoView = lazy(() => import('@/ui/InfoView'))
+/** `?info` abre la versión en texto aunque haya WebGL. */
+const wantsInfo = new URLSearchParams(location.search).has('info')
 
 /** La precarga se inicia una sola vez aunque React vuelva a montar la aplicación. */
 let booted: Promise<void> | null = null
@@ -33,15 +36,16 @@ export function App() {
   const lang = useApp((s) => s.lang)
   const veil = useApp((s) => s.veil)
   const [webgl] = useState(hasWebGL)
+  const use3d = webgl && !wantsInfo
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   useEffect(() => { rig.reduced = reduced }, [reduced])
-  useEffect(() => { if (webgl) useApp.setState({ resolved: quality === 'auto' ? detectQuality() : quality }) }, [quality, webgl])
+  useEffect(() => { if (use3d) useApp.setState({ resolved: quality === 'auto' ? detectQuality() : quality }) }, [quality, use3d])
   useEffect(() => {
-    if (webgl) void boot().then(() => useApp.setState((s) => (s.phase === 'loading' ? { phase: 'welcome', progress: 1 } : {})))
-  }, [webgl])
+    if (use3d) void boot().then(() => useApp.setState((s) => (s.phase === 'loading' ? { phase: 'welcome', progress: 1 } : {})))
+  }, [use3d])
 
-  if (!webgl) return <main className="grid h-full place-items-center p-6 text-center"><div><h1 className="font-display text-2xl">{t('noWebgl')}</h1><p className="mt-3 text-mist">{t('noWebglText')}</p></div></main>
+  if (!use3d) return <Suspense fallback={null}><InfoView webgl={webgl} /></Suspense>
   return (
     <>
       {phase !== 'loading' && <div className="fixed inset-0"><Suspense fallback={null}><Universe /></Suspense></div>}
