@@ -279,7 +279,7 @@ void main(){
   float fwd=pow(max(dot(-V,uSunLocal),0.),6.);
   float back=pow(max(dot(V,uSunLocal),0.),8.);
   float gain=lit*(1.45+back*.55)+fwd*(1.-t.a)*1.6;
-  vec3 c=mix(vec3(dot(t.rgb,vec3(.333))),t.rgb,1.15)*vec3(1.1,1.,.86)*1.9;
+  vec3 c=mix(vec3(dot(t.rgb,vec3(.333))),t.rgb,mix(1.15,.5,uNear))*vec3(1.1,1.,.86)*1.9;
   gl_FragColor=vec4(c*gain*sh*eclipse(vP,uSun)+t.rgb*.004,clamp(t.a*(1.-uNear*.45),0.,1.));
 }`
 

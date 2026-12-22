@@ -188,27 +188,33 @@ void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(mix(uColA,uCol
 /** Fragmentos de hielo y roca junto a los anillos, en espacio local del planeta. */
 export const RING_ROCK_VERT = /* glsl */ `
 attribute vec4 aRnd;uniform vec3 uCam;uniform float uCell;uniform float uRock;uniform vec2 uR;uniform sampler2D uRing;uniform float uTime;
-varying vec3 vN;varying float vF;varying vec3 vL;varying float vB;
+varying vec3 vN;varying float vF;varying vec3 vL;varying float vB;varying vec3 vO;
 void main(){
   vec2 o=mod(aRnd.xy*uCell-uCam.xz+uCell*.5,uCell)-uCell*.5;
   vec3 c=vec3(uCam.x+o.x,(aRnd.z-.5)*uCell*.035,uCam.z+o.y);
   float r=length(c.xz);float k=(r-uR.x)/(uR.y-uR.x);
   float dens=(k>0.&&k<1.)?textureLod(uRing,vec2(k,.5),0.).a:0.;
   float keep=step(fract(aRnd.w*7.31),dens);
-  float a=uTime*(aRnd.w-.5)*.8+aRnd.x*30.;float cs=cos(a),sn=sin(a);
-  mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);
-  float s=uRock*(.18+pow(aRnd.w,6.)*1.6)*keep;
-  vec3 p=c+R*position*vec3(1.,.8,.9)*s;vL=p;vN=R*normal;vB=.7+aRnd.y*.5;
+  // Giro propio alrededor de un eje cualquiera.
+  vec3 u=normalize(fract(aRnd.yzw*17.3)-.5+1e-3);float a=uTime*(aRnd.w-.5)*.7+aRnd.x*30.;float cs=cos(a),sn=sin(a);vec3 h=u*(1.-cs);
+  mat3 R=mat3(u.x*h.x+cs,u.y*h.x+u.z*sn,u.z*h.x-u.y*sn,u.x*h.y-u.z*sn,u.y*h.y+cs,u.z*h.y+u.x*sn,u.x*h.z+u.y*sn,u.y*h.z-u.x*sn,u.z*h.z+cs);
+  // Muchos fragmentos pequeños y pocos grandes, como en los anillos reales.
+  float s=uRock*(.12+pow(fract(aRnd.w*5.77),9.)*1.7)*keep;
+  vec3 q=position*vec3(1.,.55+fract(aRnd.x*9.1)*.4,.65+fract(aRnd.y*7.7)*.35);
+  vec3 p=c+R*q*s;vL=p;vN=R*normal;vB=.6+aRnd.y*.55;vO=position*1.7+aRnd.xyz*40.;
   vF=smoothstep(.5,.32,length(o)/uCell);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`
 export const RING_ROCK_FRAG = /* glsl */ `
-precision highp float;uniform vec3 uSunLocal;uniform float uOpacity;varying vec3 vN;varying float vF;varying vec3 vL;varying float vB;
+precision highp float;uniform vec3 uSunLocal;uniform float uOpacity;varying vec3 vN;varying float vF;varying vec3 vL;varying float vB;varying vec3 vO;
+${NOISE}
 void main(){
   float a=vF*uOpacity;if(a<.02)discard;
-  float d=max(dot(normalize(vN),uSunLocal),0.);
+  float n1=snoise(vO),n2=snoise(vO*2.7+5.),n3=snoise(vO*6.1);
+  vec3 N=normalize(vN+vec3(n1,n2,snoise(vO.zxy*2.1))*.38+vec3(n3,-n3,n2)*.14);
+  float d=max(dot(N,uSunLocal),0.);
   float b=dot(vL,uSunLocal);float m=length(vL-uSunLocal*b);float sh=b<0.?smoothstep(.95,1.02,m):1.;
-  gl_FragColor=vec4(vec3(.82,.76,.67)*vB*(d*1.1+.07)*sh,a);
+  gl_FragColor=vec4(mix(vec3(.62,.54,.45),vec3(.86,.85,.82),smoothstep(-.5,.6,n2+n3*.4))*vB*(d*1.05+.05)*sh,a);
 }`
 
 /** Cola de cometa: partículas en dirección antisolar (iones) o rezagadas (polvo). */

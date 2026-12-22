@@ -49,6 +49,8 @@ export function useKeys(): void {
       }
       if (e.key === '?') { s.set({ modal: 'help' }); return }
       if (s.travel) return
+      // Con el foco en un texto largo, las flechas lo desplazan.
+      if (e.key.startsWith('Arrow') && el.closest('[data-scroll]')) return
       const turn = 0.12
       const act: Record<string, () => void> = {
         ArrowLeft: () => rig.rotate(turn, 0), ArrowRight: () => rig.rotate(-turn, 0), ArrowUp: () => rig.rotate(0, turn), ArrowDown: () => rig.rotate(0, -turn),

@@ -82,6 +82,7 @@ export class AdaptiveTexture {
   private loading = false
   private failed = new Set<number>()
   private lowerSince = 0
+  private lastUse = 0
   private readonly tiers: readonly number[]
 
   constructor(readonly name: string) {
@@ -108,9 +109,15 @@ export class AdaptiveTexture {
     }
   }
 
+  releaseIfIdle(now: number): void {
+    if (this.level > 0 && !this.loading && this.lastUse && now - this.lastUse > 25 && !this.failed.has(0)) void this.load(0)
+  }
+
   /** Pide el nivel adecuado para `px` píxeles de diámetro aparente. */
   request(px: number, maxTexture: number, now: number): void {
-    if (this.loading || px < 1.5) return
+    if (px < 1.5) return
+    this.lastUse = now
+    if (this.loading) return
     const want = Math.min(maxTexture, px * 2.4)
     let k = this.tiers.findIndex((t) => t >= want)
     if (k < 0) k = this.tiers.length - 1
@@ -125,6 +132,11 @@ export class AdaptiveTexture {
       else if (now - this.lowerSince > 20) { this.lowerSince = 0; void this.load(k) }
     } else this.lowerSince = 0
   }
+}
+
+/** Los mundos que llevan un rato sin verse vuelven al nivel base y liberan memoria de GPU. */
+export function releaseUnused(now: number): void {
+  for (const t of cache.values()) t.releaseIfIdle(now)
 }
 
 const cache = new Map<string, AdaptiveTexture>()

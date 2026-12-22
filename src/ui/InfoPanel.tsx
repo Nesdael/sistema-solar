@@ -9,7 +9,7 @@ import { changeScale, goOverview, selectBody, toggleXray, travelTo } from '@/eng
 import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
-import { Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
+import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
 import { au, duration, km, num, sci } from './format'
 import { XrayPanel } from './XrayPanel'
 
@@ -17,7 +17,7 @@ type Tab = 'tabGeneral' | 'tabPhysical' | 'tabOrbit' | 'tabExplore' | 'tabFacts'
 const TABS: Tab[] = ['tabGeneral', 'tabPhysical', 'tabOrbit', 'tabExplore', 'tabFacts']
 
 export function InfoPanel() {
-  const { t } = useT()
+  const { t, l } = useT()
   const selected = useApp((s) => s.selected)
   const open = useApp((s) => s.panelOpen)
   const xray = useApp((s) => s.xray)
@@ -33,7 +33,7 @@ export function InfoPanel() {
         {show && (
           <motion.aside
             key={compact ? 'sheet' : 'side'}
-            aria-label={t('tabGeneral')}
+            aria-label={l(getBody(selected).name)}
             className={compact
               ? 'glass pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-3xl pb-[env(safe-area-inset-bottom)]'
               : 'glass pointer-events-auto fixed top-20 right-4 bottom-46 z-20 flex w-[clamp(320px,25vw,430px)] flex-col rounded-2xl'}
@@ -90,14 +90,14 @@ function Content({ b }: { b: BodyData }) {
           {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => set({ venusRadar: !venusRadar })}><Radar size={15} />{t('radar')}</button>}
         </div>
       )}
-      <div role="tablist" className="flex justify-between gap-2.5 overflow-x-auto border-b border-white/10 px-5 [scrollbar-width:none]">
+      <div role="tablist" aria-label={l(b.name)} onKeyDown={arrowNav} className="flex justify-between gap-2.5 overflow-x-auto border-b border-white/10 px-5 [scrollbar-width:none]">
         {TABS.map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { sfx('click'); setTab(k) }} className={`relative shrink-0 pt-1 pb-2.5 text-[12.5px] tracking-tight transition-colors ${tab === k ? 'text-snow' : 'text-mist hover:text-snow'}`}>
+          <button key={k} type="button" role="tab" id={`tab-${k}`} aria-controls="info-tab" tabIndex={tab === k ? 0 : -1} aria-selected={tab === k} onClick={() => { sfx('click'); setTab(k) }} className={`relative shrink-0 pt-1 pb-2.5 text-[12.5px] tracking-tight transition-colors ${tab === k ? 'text-snow' : 'text-mist hover:text-snow'}`}>
             {t(k)}{tab === k && <motion.span layoutId="tab" className="absolute inset-x-0 -bottom-px h-0.5 rounded bg-cyan" />}
           </button>
         ))}
       </div>
-      <div role="tabpanel" className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 select-text">
+      <div role="tabpanel" id="info-tab" aria-labelledby={`tab-${tab}`} tabIndex={0} data-scroll className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 select-text">
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
           {tab === 'tabGeneral' && <General b={b} onPick={selectBody} />}
           {tab === 'tabPhysical' && <Physical b={b} />}
@@ -118,7 +118,7 @@ function TravelMenu({ id }: { id: string }) {
   useOutside(box, open, () => setOpen(false))
   const dest = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'titan', 'uranus', 'neptune', 'pluto'].filter((x) => x !== id)
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="relative" onKeyDown={(e) => { if (open && e.key === 'Escape') { e.stopPropagation(); setOpen(false); box.current?.querySelector('button')?.focus() } }}>
       <button type="button" className="chip chip-primary" aria-expanded={open} onClick={() => setOpen(!open)}><Rocket size={15} />{t('travelFrom')}<ChevronDown size={14} /></button>
       {open && (
           <div className="absolute top-10 left-0 z-20 grid max-h-64 w-60 grid-cols-2 gap-0.5 overflow-y-auto rounded-xl border border-white/15 bg-deep p-1.5 shadow-2xl">
@@ -221,11 +221,12 @@ function Tilt({ deg, color }: { deg: number; color: string }) {
 function OrbitDiagram({ ecc, color }: { ecc: number; color: string }) {
   const a = 88, bb = a * Math.sqrt(1 - ecc * ecc), c = a * ecc
   const h = Math.max(bb, 14)
+  const still = useApp((s) => s.reducedMotion)
   return (
     <svg viewBox={`-100 ${-h - 10} 200 ${h * 2 + 20}`} className="mb-2 max-h-30 w-full" aria-hidden>
       <motion.ellipse rx={a} ry={bb} fill="none" stroke={color} strokeOpacity=".7" strokeWidth="1.2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
       <circle cx={c} r="5" fill="#ffcf7a" />
-      <circle r="4" fill={color}><animateMotion dur="9s" repeatCount="indefinite" path={`M${a} 0A${a} ${bb} 0 1 0 ${-a} 0A${a} ${bb} 0 1 0 ${a} 0`} keyPoints="0;0.5;1" keyTimes={`0;${ecc > 0.4 ? 0.5 : 0.5};1`} calcMode={ecc > 0.4 ? 'spline' : 'linear'} {...(ecc > 0.4 ? { keySplines: '.15 .7 .75 1;.25 0 .85 .3' } : {})} /></circle>
+      {still ? <circle cx={a} r="4" fill={color} /> : <circle r="4" fill={color}><animateMotion dur="9s" repeatCount="indefinite" path={`M${a} 0A${a} ${bb} 0 1 0 ${-a} 0A${a} ${bb} 0 1 0 ${a} 0`} keyPoints="0;0.5;1" keyTimes={`0;${ecc > 0.4 ? 0.5 : 0.5};1`} calcMode={ecc > 0.4 ? 'spline' : 'linear'} {...(ecc > 0.4 ? { keySplines: '.15 .7 .75 1;.25 0 .85 .3' } : {})} /></circle>}
     </svg>
   )
 }

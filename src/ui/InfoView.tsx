@@ -59,7 +59,7 @@ export default function InfoView({ webgl }: { webgl: boolean }) {
           <a href="#" className="flex items-center gap-3 rounded-lg"><Logo size={30} /><span className="font-display text-lg tracking-[.2em]">ORBITA</span></a>
           <nav className="ml-auto flex items-center gap-2">
             {webgl && <a href={location.pathname} className="chip"><Orbit size={15} />{t('open3d')}</a>}
-            <button type="button" className="chip" onClick={() => useApp.setState({ lang: lang === 'es' ? 'en' : 'es' })} aria-label={t('language')}><Languages size={15} />{lang === 'es' ? 'EN' : 'ES'}</button>
+            <button type="button" className="chip" onClick={() => useApp.setState({ lang: lang === 'es' ? 'en' : 'es' })} aria-label={`${lang === 'es' ? 'EN' : 'ES'}. ${t('language')}`}><Languages size={15} />{lang === 'es' ? 'EN' : 'ES'}</button>
           </nav>
         </div>
       </header>

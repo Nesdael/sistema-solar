@@ -81,7 +81,6 @@ From the [NASA Image and Video Library](https://images.nasa.gov/). Uniform borde
 | Triton | PIA02246 | NASA/JPL |
 | Pluto | PIA20213, PIA19856 | NASA/JHUAPL/SwRI |
 | Charon | PIA19968 | NASA/JHUAPL/SwRI |
-| Comet Hartley 2 (included, not yet used) | PIA13578 | NASA/JPL-Caltech/UMD |
 | ISS | s132e013215, iss066e080651 | NASA |
 | Voyager 1 and 2 | PIA21741 | NASA/JPL-Caltech |
 

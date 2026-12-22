@@ -184,6 +184,7 @@ const D = {
   kSearch: ['Buscar', 'Search'], kHelp: ['Esta ayuda', 'This help'], kEsc: ['Cerrar o salir del modo', 'Close or leave mode'],
   crash: ['Algo interrumpió la vista 3D', 'Something interrupted the 3D view'],
   reload: ['Volver a cargar', 'Reload'],
+  autoLower: ['Calidad gráfica reducida para que la imagen vaya fluida.', 'Graphics quality lowered to keep motion smooth.'],
   yes: ['Sí', 'Yes'], no: ['No', 'No'],
   moveF: ['Avanzar', 'Forward'], moveB: ['Retroceder', 'Back'], moveU: ['Subir', 'Up'], moveD: ['Bajar', 'Down'],
 } as const satisfies Record<string, L>

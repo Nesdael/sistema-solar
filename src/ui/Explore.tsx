@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Map as MapIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { getBody } from '@/data'
 import { rig } from '@/engine/camera'
 import { useT } from '@/i18n'
 import { useApp } from '@/store/useApp'
@@ -16,7 +17,8 @@ import { useKeys } from './useKeys'
 
 /** Interfaz de exploración: decide qué se muestra en cada modo. */
 export function Explore() {
-  const { t } = useT()
+  const { t, l } = useT()
+  const selected = useApp((s) => s.selected)
   const compact = useCompact()
   const free = useApp((s) => s.free)
   const travelling = useApp((s) => s.travel !== null)
@@ -44,6 +46,8 @@ export function Explore() {
   return (
     <>
       <Labels />
+      {/* Los lectores de pantalla no ven el vuelo de la cámara: se anuncia el destino. */}
+      <p role="status" className="sr-only">{selected ? l(getBody(selected).name) : t('overview')}</p>
       <motion.div className="pointer-events-none fixed inset-0 z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.3 }}>
         {!travelling && (
           <header className="absolute inset-x-3 top-3 z-30 min-[900px]:inset-x-4 min-[900px]:top-4">

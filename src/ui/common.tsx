@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Crosshair, Orbit, Rocket, Satellite, Sparkles, Star, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { getBody, thumbOf, type BodyKind } from '@/data'
 import { useT } from '@/i18n'
+import { useApp } from '@/store/useApp'
 
 const KIND_ICON: Record<BodyKind, LucideIcon> = { star: Star, planet: Orbit, dwarf: Orbit, moon: Orbit, asteroid: Crosshair, comet: Sparkles, probe: Rocket, station: Satellite }
 
@@ -15,14 +16,27 @@ export function BodyIcon({ id, size = 28 }: { id: string; size?: number }) {
   return <span className="grid shrink-0 place-items-center" style={{ width: size, height: size, color: b.color }}><I size={size * 0.6} strokeWidth={1.6} /></span>
 }
 
-export function IconButton({ icon: I, label, on, onClick, disabled, side = 'bottom', className = '' }: { icon: LucideIcon; label: string; on?: boolean; disabled?: boolean; onClick: () => void; side?: 'bottom' | 'right' | 'top'; className?: string }) {
+export function IconButton({ icon: I, label, on, expanded, onClick, disabled, side = 'bottom', className = '' }: { icon: LucideIcon; label: string; on?: boolean; expanded?: boolean; disabled?: boolean; onClick: () => void; side?: 'bottom' | 'right' | 'top'; className?: string }) {
   const pos = side === 'right' ? 'left-full top-1/2 ml-3 -translate-y-1/2' : side === 'top' ? 'bottom-full left-1/2 mb-2 -translate-x-1/2' : 'top-full left-1/2 mt-2 -translate-x-1/2'
   return (
-    <button type="button" className={`icon-btn group relative ${className}`} aria-label={label} aria-pressed={on} disabled={disabled} onClick={onClick}>
+    <button type="button" className={`icon-btn group relative ${className}`} aria-label={label} aria-pressed={on} aria-expanded={expanded} disabled={disabled} onClick={onClick}>
       <I size={18} strokeWidth={1.7} />
       <span aria-hidden className={`pointer-events-none absolute z-50 hidden rounded-lg bg-deep/95 px-2 py-1 text-xs whitespace-nowrap text-snow opacity-0 transition-opacity delay-200 group-hover:opacity-100 [@media(hover:hover)]:block ${pos}`}>{label}</span>
     </button>
   )
+}
+
+/** Flechas, Inicio y Fin para grupos de pestañas u opciones: mueven el foco y activan. */
+export function arrowNav(e: ReactKeyboardEvent<HTMLElement>): void {
+  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role=tab],[role=radio]')]
+  const i = items.indexOf(e.target as HTMLElement)
+  const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : null
+  if (i < 0 || to === null) return
+  e.preventDefault()
+  e.stopPropagation()
+  const next = items[(to + items.length) % items.length]!
+  next.focus()
+  next.click()
 }
 
 /** Número que cuenta hasta su valor al aparecer. */
@@ -30,6 +44,7 @@ export function Counter({ value, format }: { value: number; format: (v: number) 
   const [v, setV] = useState(value * 0.2)
   const from = useRef(value * 0.2)
   useEffect(() => {
+    if (useApp.getState().reducedMotion) { from.current = value; setV(value); return }
     let raf = 0
     const t0 = performance.now()
     const a = from.current

@@ -19,11 +19,13 @@ export interface QualityConfig {
 }
 
 export const QUALITY: Record<QualityName, QualityConfig> = {
-  low: { dpr: 1, segments: 48, maxTexture: 1024, asteroids: 900, kuiper: 1500, stars: 3000, bloom: false, flare: false, dof: false, msaa: 0, atmosphereSteps: 5, ringRocks: 500, noiseOctaves: 3 },
-  medium: { dpr: 1.25, segments: 72, maxTexture: 2048, asteroids: 2500, kuiper: 4000, stars: 7000, bloom: true, flare: true, dof: false, msaa: 0, atmosphereSteps: 8, ringRocks: 1400, noiseOctaves: 4 },
-  high: { dpr: 1.75, segments: 112, maxTexture: 4096, asteroids: 5000, kuiper: 8000, stars: 14000, bloom: true, flare: true, dof: true, msaa: 4, atmosphereSteps: 12, ringRocks: 3500, noiseOctaves: 5 },
-  ultra: { dpr: 2, segments: 180, maxTexture: 8192, asteroids: 9000, kuiper: 14000, stars: 24000, bloom: true, flare: true, dof: true, msaa: 8, atmosphereSteps: 16, ringRocks: 7000, noiseOctaves: 6 },
+  low: { dpr: 1, segments: 48, maxTexture: 1024, asteroids: 900, kuiper: 1500, stars: 3000, bloom: false, flare: false, dof: false, msaa: 0, atmosphereSteps: 5, ringRocks: 1200, noiseOctaves: 3 },
+  medium: { dpr: 1.25, segments: 72, maxTexture: 2048, asteroids: 2500, kuiper: 4000, stars: 7000, bloom: true, flare: true, dof: false, msaa: 0, atmosphereSteps: 8, ringRocks: 3000, noiseOctaves: 4 },
+  high: { dpr: 1.75, segments: 112, maxTexture: 4096, asteroids: 5000, kuiper: 8000, stars: 14000, bloom: true, flare: true, dof: true, msaa: 4, atmosphereSteps: 12, ringRocks: 6000, noiseOctaves: 5 },
+  ultra: { dpr: 2, segments: 180, maxTexture: 8192, asteroids: 9000, kuiper: 14000, stars: 24000, bloom: true, flare: true, dof: true, msaa: 8, atmosphereSteps: 16, ringRocks: 10000, noiseOctaves: 6 },
 }
+
+export const lowerQuality = (q: QualityName): QualityName => (q === 'ultra' ? 'high' : q === 'high' ? 'medium' : 'low')
 
 export function hasWebGL(): boolean {
   try {
@@ -60,9 +62,15 @@ export class DynamicResolution {
   private acc = 0
   private frames = 0
   private cooldown = 2
+  private stalls = 0
+  private slow = 0
+  /** Ni la resolución mínima basta: conviene bajar un nivel de calidad. */
+  get struggling(): boolean { return this.slow >= 8 }
   /** Devuelve la nueva escala si cambió. */
   sample(dt: number): number | null {
-    if (dt > 0.25) return null // pestaña inactiva o carga puntual
+    // Un salto suelto es una pestaña inactiva o una carga; varios seguidos, un equipo lento.
+    if (dt > 0.25 && ++this.stalls < 4) return null
+    if (dt <= 0.25) this.stalls = 0
     this.acc += dt
     this.frames++
     if (this.acc < 1.2) return null
@@ -70,6 +78,7 @@ export class DynamicResolution {
     this.acc = 0
     this.frames = 0
     if (this.cooldown-- > 0) return null
+    this.slow = this.scale <= 0.5 && fps < 28 ? this.slow + 1 : 0
     const prev = this.scale
     if (fps < 45) this.scale = Math.max(0.5, this.scale - (fps < 28 ? 0.2 : 0.1))
     else if (fps > 57 && this.scale < 1) this.scale = Math.min(1, this.scale + 0.05)

@@ -7,7 +7,7 @@ import { adaptive, shared, type AdaptiveTexture } from '@/engine/textures'
 import { world, type BodyState } from '@/engine/world'
 import { useApp } from '@/store/useApp'
 import { cutUniforms, updateCut } from './cut'
-import { sphereLod } from './geometry'
+import { rockGeometry, sphereLod } from './geometry'
 import { BODY_VERT } from './shaders/common'
 import { ATMO_FRAG, ATMO_VERT, AURORA_FRAG, CLOUDS_FRAG, NARROW_RING_FRAG, PLANET_FRAG, RING_FRAG, RING_VERT, VENUS_HAZE_FRAG } from './shaders/planet'
 import { RING_ROCK_FRAG, RING_ROCK_VERT } from './shaders/space'
@@ -43,6 +43,7 @@ const BUMP: Record<string, number> = { mercury: 1.6, moon: 1.8, ceres: 1.1, plut
 
 const inv = new THREE.Matrix4()
 const v = new THREE.Vector3()
+const bounds = new THREE.Sphere()
 
 export class BodyView {
   readonly root = new THREE.Group()
@@ -164,10 +165,10 @@ export class BodyView {
     this.flatRing(a, b, this.material({ vertexShader: RING_VERT, fragmentShader: RING_FRAG, uniforms: common, transparent: true, side: THREE.DoubleSide, depthWrite: false }))
     // Fragmentos de hielo y roca, visibles al acercarse al plano de los anillos.
     const n = this.q.ringRocks
-    const g = new THREE.IcosahedronGeometry(1, 0)
+    const g = rockGeometry(5, n > 5000 ? 2 : 1, 0.36)
     const rnd = new Float32Array(n * 4).map(() => Math.random())
     g.setAttribute('aRnd', new THREE.InstancedBufferAttribute(rnd, 4))
-    const mat = this.material({ vertexShader: RING_ROCK_VERT, fragmentShader: RING_ROCK_FRAG, uniforms: { ...common, uCell: { value: 0.3 }, uRock: { value: 0.0024 }, uOpacity: { value: 0 } }, transparent: true })
+    const mat = this.material({ vertexShader: RING_ROCK_VERT, fragmentShader: RING_ROCK_FRAG, uniforms: { ...common, uCell: { value: 0.3 }, uRock: { value: 0.0017 }, uOpacity: { value: 0 } }, transparent: true })
     const im = new THREE.InstancedMesh(g, mat, n)
     im.scale.set(1 / this.equator, 1 / this.polar, 1 / this.equator)
     im.visible = false
@@ -188,10 +189,12 @@ export class BodyView {
   update(dt: number): void {
     const s = this.state
     const span = this.id === 'saturn' ? 2.4 : this.id === 'uranus' ? 2.1 : 1
-    const show = s.visible && s.px * span > 0.6
+    world.relative(s.pos, this.root.position)
+    // Los sombreadores deforman la malla: el descarte por encuadre se hace aquí, con anillos y atmósfera incluidos.
+    bounds.set(this.root.position, s.radius * span * 1.15)
+    const show = s.visible && s.px * span > 0.6 && rig.frustum.intersectsSphere(bounds)
     this.root.visible = show
     if (!show) return
-    world.relative(s.pos, this.root.position)
     this.root.quaternion.copy(s.quat)
     this.body.scale.set(s.radius * this.equator, s.radius * this.polar, s.radius * this.equator)
     this.root.updateMatrixWorld(true)

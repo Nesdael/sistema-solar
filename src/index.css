@@ -42,6 +42,8 @@
     border: 1px solid rgb(148 163 184 / .14);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 18px 50px rgb(0 0 0 / .42);
   }
+  /* Calidad baja: sin desenfoque, que se recalcula en cada fotograma. */
+  .lite .glass { backdrop-filter: none; background: linear-gradient(160deg, rgb(13 22 44 / .9), rgb(5 10 24 / .94)); }
   .icon-btn {
     display: grid;
     flex: none;
@@ -70,8 +72,8 @@
   }
   .chip:hover { background: rgb(148 163 184 / .12); border-color: rgb(148 163 184 / .38); }
   .chip[aria-pressed='true'] { border-color: rgb(34 211 238 / .55); background: rgb(34 211 238 / .11); color: #a5f0fc; }
-  .chip-primary { background: var(--color-electric); border-color: transparent; color: white; font-weight: 550; }
-  .chip-primary:hover { background: #5b98f8; border-color: transparent; }
+  .chip-primary { background: #2563eb; border-color: rgb(59 130 246 / .7); color: white; font-weight: 550; }
+  .chip-primary:hover { background: #1d5fe0; border-color: var(--color-cyan); }
   .tnum { font-variant-numeric: tabular-nums; }
   input[type='range'] { accent-color: var(--color-cyan); height: 20px; }
 }
@@ -106,6 +108,5 @@
   transition: opacity .2s;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
+/* La preferencia del sistema es el valor inicial del ajuste «Movimiento reducido». */
+.reduced *, .reduced *::before, .reduced *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

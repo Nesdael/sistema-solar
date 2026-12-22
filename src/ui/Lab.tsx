@@ -16,7 +16,7 @@ import { clockTime, km, num, simDate } from './format'
 /** Lleva a la vista un resultado recién aparecido dentro del panel. */
 function Reveal({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { void ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [])
+  useEffect(() => { void ref.current?.scrollIntoView({ block: 'nearest', behavior: useApp.getState().reducedMotion ? 'auto' : 'smooth' }) }, [])
   return <div ref={ref}>{children}</div>
 }
 

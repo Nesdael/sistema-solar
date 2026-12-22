@@ -124,7 +124,7 @@ export function CompareBar() {
   const set = useApp((s) => s.set)
   return (
     <section aria-label={t('compareTitle')} className="pointer-events-auto mx-auto flex w-fit max-w-full flex-col items-center gap-2.5">
-      <AnimatePresence>{data && <motion.div className="glass max-h-[38dvh] max-w-full overflow-auto rounded-2xl" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }} transition={{ duration: 0.25 }}><CompareTable ids={ids} /></motion.div>}</AnimatePresence>
+      <AnimatePresence>{data && <motion.div role="region" aria-label={t('compareData')} tabIndex={0} data-scroll className="glass max-h-[38dvh] max-w-full overflow-auto rounded-2xl" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }} transition={{ duration: 0.25 }}><CompareTable ids={ids} /></motion.div>}</AnimatePresence>
       <div className="glass max-w-full rounded-2xl p-2">
         <div className="flex items-center gap-2 px-2 pb-1.5">
           <h2 className="font-display font-medium">{t('compareTitle')}</h2><span className="text-xs text-mist max-sm:hidden">{t('compareHint')}</span><span className="flex-1" />
@@ -156,7 +156,7 @@ function CompareTable({ ids }: { ids: string[] }) {
   ]
   return (
     <table className="border-collapse text-[13px]">
-      <thead><tr><th className="sticky top-0 left-0 z-20 bg-deep" />{bodies.map((b) => <th key={b.id} scope="col" className="sticky top-0 z-10 min-w-29 bg-deep px-3 py-2.5 text-left font-display font-medium">{l(b.name)}</th>)}</tr></thead>
+      <thead><tr><td className="sticky top-0 left-0 z-20 bg-deep" />{bodies.map((b) => <th key={b.id} scope="col" className="sticky top-0 z-10 min-w-29 bg-deep px-3 py-2.5 text-left font-display font-medium">{l(b.name)}</th>)}</tr></thead>
       <tbody>
         {rows.map((r) => {
           const vals = bodies.map(r.v)

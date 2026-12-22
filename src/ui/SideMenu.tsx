@@ -19,7 +19,7 @@ export function SideMenu() {
   return (
     <div className="pointer-events-auto flex items-start gap-3">
       <nav className="glass flex flex-col rounded-xl p-0.5 max-[899px]:max-h-[calc(100dvh-250px)] max-[899px]:overflow-y-auto max-[899px]:[scrollbar-width:none]" aria-label={t('menu')}>
-        <IconButton icon={menuOpen ? X : Menu} label={menuOpen ? t('close') : t('menu')} side="right" onClick={() => set({ menuOpen: !menuOpen, ...(menuOpen ? { drawer: null } : {}) })} />
+        <IconButton icon={menuOpen ? X : Menu} label={menuOpen ? t('close') : t('menu')} side="right" expanded={menuOpen} onClick={() => set({ menuOpen: !menuOpen, ...(menuOpen ? { drawer: null } : {}) })} />
         <AnimatePresence initial={false}>
           {menuOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }} exit={{ height: 0, opacity: 0, overflow: 'hidden' }} style={{ overflow: 'hidden' }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>

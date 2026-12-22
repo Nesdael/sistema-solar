@@ -7,7 +7,7 @@ import { changeScale, selectBody } from '@/engine/actions'
 import type { ScaleMode } from '@/engine/scale'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
-import { BodyIcon, IconButton, useCompact, useOutside } from './common'
+import { arrowNav, BodyIcon, IconButton, useCompact, useOutside } from './common'
 import { Logo } from './Intro'
 
 const SCALES: [ScaleMode, Key, Key][] = [['visual', 'scaleVisual', 'noteVisual'], ['real', 'scaleReal', 'noteReal'], ['compare', 'scaleCompare', 'noteCompare']]
@@ -30,9 +30,9 @@ export function ScaleSwitch() {
   const { t } = useT()
   const scale = useApp((s) => s.scale)
   return (
-      <div className="glass pointer-events-auto flex h-11 shrink-0 items-stretch rounded-xl p-1" role="radiogroup" aria-label={t('scale')}>
+      <div className="glass pointer-events-auto flex h-11 shrink-0 items-stretch rounded-xl p-1" role="radiogroup" aria-label={t('scale')} onKeyDown={arrowNav}>
         {SCALES.map(([m, k]) => (
-          <button key={m} type="button" role="radio" aria-checked={scale === m} onClick={() => changeScale(m)} className={`relative flex-1 rounded-lg px-2.5 py-1.5 text-xs transition-colors ${scale === m ? 'text-snow' : 'text-mist hover:text-snow'}`}>
+          <button key={m} type="button" role="radio" aria-checked={scale === m} tabIndex={scale === m ? 0 : -1} onClick={() => changeScale(m)} className={`relative flex-1 rounded-lg px-2.5 py-1.5 text-xs transition-colors ${scale === m ? 'text-snow' : 'text-mist hover:text-snow'}`}>
             {scale === m && <motion.span layoutId="scale" className="absolute inset-0 rounded-lg bg-electric/35" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
             <span className="relative">{t(k)}</span>
           </button>
@@ -131,7 +131,7 @@ export function TopActions() {
   }
   return (
     <div className="glass pointer-events-auto flex rounded-xl p-0.5">
-      <button type="button" className="icon-btn font-display text-xs font-medium" aria-label={t('language')} title={t('language')} onClick={() => { const n = lang === 'es' ? 'en' : 'es'; set({ lang: n }); document.documentElement.lang = n }}>{lang.toUpperCase()}</button>
+      <button type="button" className="icon-btn font-display text-xs font-medium" aria-label={`${lang.toUpperCase()}. ${t('language')}`} title={t('language')} onClick={() => { const n = lang === 'es' ? 'en' : 'es'; set({ lang: n }); document.documentElement.lang = n }}>{lang.toUpperCase()}</button>
       <IconButton icon={audio ? Volume2 : VolumeX} label={audio ? t('soundOff') : t('soundOn')} on={audio} onClick={() => setAudio(!audio)} />
       {document.fullscreenEnabled && <IconButton className="max-sm:hidden" icon={full ? Minimize : Maximize} label={t('fullscreen')} onClick={toggleFull} />}
       <IconButton className="max-sm:hidden" icon={CircleHelp} label={t('help')} onClick={() => { sfx('open'); set({ modal: 'help' }) }} />

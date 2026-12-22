@@ -208,6 +208,7 @@ export const PLANETS: readonly BodyData[] = [
     radiusKm: 58232, massKg: 5.6832e26, gravity: 10.44, density: 687, escape: 35.5, tempC: [-139, -139], tempNote: ['al nivel de presión de 1 bar', 'at the 1-bar level'],
     composition: [{ name: ['Hidrógeno', 'Hydrogen'], pct: 96.3 }, { name: ['Helio', 'Helium'], pct: 3.25 }, { name: ['Metano', 'Methane'], pct: 0.45 }],
     distAu: 9.5367, rotationH: 10.656, yearDays: 10759.22, speedKms: 9.7, tilt: 26.73, moons: 292, ecc: 0.052,
+    caveat: ['Al acercarte, los fragmentos de los anillos se dibujan muy ampliados: los reales van de granos diminutos a bloques de varios metros.', 'Up close, ring fragments are drawn greatly enlarged: real ones range from tiny grains to blocks several meters across.'],
     desc: ['La joya del sistema solar. Sus anillos abarcan unos 280 000 km, pero su espesor típico es de apenas unas decenas de metros.', 'The jewel of the solar system. Its rings span about 280,000 km, yet are typically only tens of meters thick.'],
     origin: ['Dios romano de la agricultura, padre de Júpiter.', 'Named for the Roman god of agriculture, father of Jupiter.'],
     features: [['Anillos de hielo de agua casi puro', 'Rings of nearly pure water ice'], ['División de Cassini, de unos 4800 km', 'Cassini Division, about 4,800 km wide'], ['Hexágono de nubes en el polo norte', 'Hexagonal cloud pattern at the north pole']],

@@ -1,4 +1,4 @@
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { rig } from '@/engine/camera'
 import { detectQuality, hasWebGL } from '@/engine/quality'
@@ -39,7 +39,9 @@ export function App() {
   const use3d = webgl && !wantsInfo
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
-  useEffect(() => { rig.reduced = reduced }, [reduced])
+  useEffect(() => { rig.reduced = reduced; document.documentElement.classList.toggle('reduced', reduced) }, [reduced])
+  const lite = useApp((s) => s.resolved === 'low')
+  useEffect(() => { document.documentElement.classList.toggle('lite', use3d && lite) }, [use3d, lite])
   useEffect(() => { if (use3d) useApp.setState({ resolved: quality === 'auto' ? detectQuality() : quality }) }, [quality, use3d])
   useEffect(() => {
     if (use3d) void boot().then(() => useApp.setState((s) => (s.phase === 'loading' ? { phase: 'welcome', progress: 1 } : {})))
@@ -47,8 +49,8 @@ export function App() {
 
   if (!use3d) return <Suspense fallback={null}><InfoView webgl={webgl} /></Suspense>
   return (
-    <>
-      {phase !== 'loading' && <div className="fixed inset-0"><Suspense fallback={null}><Universe /></Suspense></div>}
+    <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
+      {phase !== 'loading' && <div role={phase === 'explore' ? 'main' : 'region'} aria-label="ORBITA 3D" className="fixed inset-0"><Suspense fallback={null}><Universe /></Suspense></div>}
       {phase === 'explore' && <Explore />}
       <Toast />
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-40 bg-void transition-opacity duration-300 ${veil ? 'opacity-100' : 'opacity-0'}`} />
@@ -56,6 +58,6 @@ export function App() {
         {phase === 'loading' && <Loading key="loading" />}
         {phase === 'welcome' && <Welcome key="welcome" />}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   )
 }

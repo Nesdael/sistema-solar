@@ -7,6 +7,12 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Licencias de las bibliotecas incluidas en el paquete final.
-  build: { chunkSizeWarningLimit: 1200, license: { fileName: 'licenses.md' } },
+  build: { chunkSizeWarningLimit: 900, license: { fileName: 'licenses.md' },
+    // Las bibliotecas cambian poco: en archivos aparte se descargan en paralelo y quedan en caché.
+    rolldownOptions: { output: { codeSplitting: { groups: [
+      { name: 'three', test: /node_modules[\\/]three[\\/]/, priority: 3 },
+      { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|zustand)[\\/]/, priority: 2 },
+      { name: 'motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils|gsap)[\\/]/, priority: 1 },
+    ] } } } },
   test: { include: ['src/**/*.test.ts'] },
 })

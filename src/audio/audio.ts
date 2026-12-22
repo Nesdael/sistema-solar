@@ -183,6 +183,8 @@ export function sfx(name: Sfx): void {
 export function setAudio(on: boolean): void {
   if (on && !g) g = build()
   if (on) void g?.ctx.resume()
+  // En silencio no se sigue sintetizando.
+  else setTimeout(() => { if (!useApp.getState().audio) void g?.ctx.suspend() }, 1500)
   // Silenciar detiene también la narración del recorrido.
   useApp.setState(on ? { audio: true } : { audio: false, narration: false })
 }
@@ -192,19 +194,31 @@ useApp.subscribe((s, p) => {
   if (s.selected !== p.selected || s.audio !== p.audio) applyMood(s.selected)
 })
 
+/** Referencia viva: sin ella el navegador puede descartar la locución y no avisar del final. */
+export let current: SpeechSynthesisUtterance | null = null
+
 /** Narración con la voz del sistema. Devuelve la función que la detiene. */
 export function speak(text: string, lang: 'es' | 'en', onEnd: () => void): () => void {
   if (typeof speechSynthesis === 'undefined') return () => undefined
   speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = lang === 'es' ? 'es-ES' : 'en-US'
   const voices = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang))
   const v = voices.find((x) => /natural|neural|google/i.test(x.name)) ?? voices[0]
-  if (v) u.voice = v
-  u.rate = 0.96
-  u.volume = useApp.getState().audioLevels.voice
   let live = true
-  u.onend = () => { if (live) onEnd() }
-  speechSynthesis.speak(u)
-  return () => { live = false; speechSynthesis.cancel() }
+  // Chrome corta las locuciones de más de unos 15 s: se lee frase a frase.
+  const parts = text.split(/(?<=(?:\p{L}{2}|[\d)»”%])[.!?…])\s+/u)
+  const say = (i: number): void => {
+    if (!live) return
+    const part = parts[i]
+    if (part === undefined) { onEnd(); return }
+    const u = new SpeechSynthesisUtterance(part)
+    u.lang = lang === 'es' ? 'es-ES' : 'en-US'
+    if (v) u.voice = v
+    u.rate = 0.96
+    u.volume = useApp.getState().audioLevels.voice
+    u.onend = () => say(i + 1)
+    current = u
+    speechSynthesis.speak(u)
+  }
+  say(0)
+  return () => { live = false; current = null; speechSynthesis.cancel() }
 }

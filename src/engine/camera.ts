@@ -54,6 +54,10 @@ class CameraRig {
   drift = 0
   /** Distancia a la superficie más próxima: define plano cercano y velocidad libre. */
   clearance = 1
+  /** Como `clearance`, pero admite acercarse mucho más a los fragmentos de los anillos. */
+  private nearest = 1
+  /** Volumen visible del fotograma, para no dibujar lo que queda fuera. */
+  readonly frustum = new THREE.Frustum()
   private introTime = 0
   private flight: Flight | null = null
   private freePos: Vec3 = [0, 0, 0]
@@ -269,10 +273,11 @@ class CameraRig {
     else cam.clearViewOffset()
 
     this.measure()
-    cam.near = THREE.MathUtils.clamp(this.clearance * 0.25, 5e-5, world.mode === 'real' ? 50 : 1)
+    cam.near = THREE.MathUtils.clamp(this.nearest * 0.25, 5e-5, world.mode === 'real' ? 50 : 1)
     cam.far = world.mode === 'real' ? 1.2e7 : 9000
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
+    this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse))
   }
 
   /** Distancias, tamaños aparentes y holgura respecto a las superficies. */
@@ -290,7 +295,16 @@ class CameraRig {
       s.px = (s.radius / Math.max(d, 1e-9)) * k
       clear = Math.min(clear, Math.max(d - s.radius * 1.03, s.radius * 0.02))
     }
-    this.clearance = clear
+    this.clearance = this.nearest = clear
+    // Sobre los anillos de Saturno manda la altura respecto a su plano, no la distancia al planeta.
+    const s = world.get('saturn')
+    if (!s.visible) return
+    const rel = world.relative(s.pos, this.a).sub(p).divideScalar(-s.radius)
+    const h = Math.abs(rel.dot(this.b.set(0, 1, 0).applyQuaternion(s.quat)))
+    const r = Math.sqrt(Math.max(0, rel.lengthSq() - h * h))
+    if (r < 1.1 || r > 2.5) return
+    this.clearance = Math.min(clear, Math.max(h, 0.06) * s.radius)
+    this.nearest = Math.min(clear, Math.max(h, 0.004) * s.radius)
   }
 
   private updateOrbit(dt: number): void {

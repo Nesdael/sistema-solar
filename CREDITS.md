@@ -81,7 +81,6 @@ Obtenidas de la [NASA Image and Video Library](https://images.nasa.gov/). Se rec
 | Tritón | PIA02246 | NASA/JPL |
 | Plutón | PIA20213, PIA19856 | NASA/JHUAPL/SwRI |
 | Caronte | PIA19968 | NASA/JHUAPL/SwRI |
-| Cometa Hartley 2 (incluida, aún sin usar) | PIA13578 | NASA/JPL-Caltech/UMD |
 | ISS | s132e013215, iss066e080651 | NASA |
 | Voyager 1 y 2 | PIA21741 | NASA/JPL-Caltech |
 

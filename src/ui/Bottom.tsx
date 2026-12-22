@@ -55,9 +55,9 @@ export function TimeBar() {
   return (
     <section className="glass pointer-events-auto rounded-2xl p-2.5 max-[899px]:flex max-[899px]:items-center max-[899px]:gap-1 max-[899px]:p-1" aria-label={t('dateTitle')}>
       <div className="flex items-center justify-between gap-2 px-1.5">
-        <button type="button" className="text-left" onClick={() => set({ modal: 'date' })} aria-label={t('pickDate')}>
+        <button type="button" className="text-left" onClick={() => set({ modal: 'date' })}>
           <span className="tnum block font-display text-[17px] leading-tight max-[899px]:text-sm">{simDate(d, lang)}</span>
-          <span className="tnum text-xs text-mist">{simTime(d)}</span>
+          {' '}<span className="tnum text-xs text-mist">{simTime(d)}</span><span className="sr-only">. {t('pickDate')}</span>
         </button>
         {!compact && (live && !paused && rateIndex === 0 && !reverse
           ? <span className="flex items-center gap-1.5 text-xs text-cyan"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan" />{t('live')}</span>

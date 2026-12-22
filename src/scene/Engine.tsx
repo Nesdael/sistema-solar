@@ -1,11 +1,13 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AU_KM } from '@/astronomy/constants'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
-import { DynamicResolution, type QualityConfig } from '@/engine/quality'
+import { DynamicResolution, lowerQuality, type QualityConfig } from '@/engine/quality'
 import { KM_TO_REAL } from '@/engine/scale'
+import { releaseUnused } from '@/engine/textures'
 import { world } from '@/engine/world'
+import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { stepCut } from './cut'
 
@@ -26,6 +28,17 @@ export function Engine({ q }: { q: QualityConfig }) {
   const setDpr = useThree((s) => s.setDpr)
   const dyn = useMemo(() => new DynamicResolution(), [q])
   const ui = useRef(0)
+  const sweep = useRef(0)
+  const canvas = useThree((s) => s.gl.domElement)
+  const [lost, setLost] = useState(false)
+
+  // Las texturas ya no están en RAM: si la GPU pierde el contexto hay que volver a cargar.
+  useEffect(() => {
+    const f = (): void => setLost(true)
+    canvas.addEventListener('webglcontextlost', f)
+    return () => canvas.removeEventListener('webglcontextlost', f)
+  }, [canvas])
+  if (lost) throw new Error('WebGL context lost')
 
   useEffect(() => { set({ camera: rig.camera }) }, [set])
   useEffect(() => { rig.resize(size.width, size.height) }, [size])
@@ -43,6 +56,11 @@ export function Engine({ q }: { q: QualityConfig }) {
 
     const scale = dyn.sample(raw)
     if (scale !== null) setDpr(Math.min(devicePixelRatio, q.dpr) * scale)
+    if (dyn.struggling && s.quality === 'auto' && s.resolved !== 'low') {
+      useApp.setState({ resolved: lowerQuality(s.resolved) })
+      s.notify(t('autoLower'))
+    }
+    if ((sweep.current += dt) > 2) { sweep.current = 0; releaseUnused(clock.elapsed) }
 
     ui.current += dt
     if (ui.current < 0.12) return
