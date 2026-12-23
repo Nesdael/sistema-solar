@@ -11,7 +11,7 @@ Punto de entrada para una conversación nueva.
 
 ## Reglas que no se pueden olvidar
 
-- `git add`, `commit` y `push` los hace el usuario. Hay que darle los comandos y esperar.
+- `git add`, `commit` y `push` los hace Claude al terminar cada parte: el usuario como autor y Claude como coautor (ver `CLAUDE.md`, sección 18).
 - Al terminar cada parte: actualizar `SESION.md` y `ROADMAP.md`, avisar y esperar.
 - **Vercel publica `main`:** cada `push` llega a la web pública. Cada parte debe quedar funcional.
 - Servicios externos, compras y publicaciones: siempre con permiso del usuario.

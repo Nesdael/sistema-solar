@@ -78,7 +78,7 @@ Completa. Solo quedaron sin probar el sonido al oído, un móvil real y horas se
 | Versión compilada en una subcarpeta (`--base=./`) | Carga la vista 3D, Saturno y sus fotos sin peticiones fallidas |
 | **Sin probar** | Cómo suena al oído, un móvil real y horas seguidas de uso |
 
-Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git status` si queda algo pendiente.
+Los commits y los push los hace Claude, con el usuario como autor y Claude como coautor; antes de empezar otra parte, comprobar con `git status` si queda algo pendiente.
 
 ## Qué hicimos en la versión 1
 

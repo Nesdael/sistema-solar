@@ -608,8 +608,8 @@ Cuando termines una parte del trabajo:
 # 18. VERSIÓN 2 Y REGLAS DE GIT
 
 - `CLAUDE2.md` contiene los requisitos de la versión 2. Si algo choca con este archivo, manda `CLAUDE2.md`.
-- Nunca hagas `git add`, `git commit` ni `git push`: eso lo hago yo. Cuando haya algo que guardar, dame los comandos y espera a que te confirme.
-- Sí puedes crear ramas. Si hay cambios sin commit, dame primero los comandos y espera mi confirmación antes de crear la rama.
+- Los `git add`, `git commit` y `git push` los haces tú al terminar cada parte, después de pasar las comprobaciones. El autor principal soy yo (la identidad de Git ya configurada, sin cambiarla) y tú vas de coautor, con esta última línea en el mensaje: `Co-Authored-By: Claude Code <noreply@anthropic.com>`. Nunca hagas `push --force` ni reescribas el historial sin preguntarme.
+- Sí puedes crear ramas. Si hay cambios sin commit, guárdalos antes de crear la rama.
 - La rama `v1` conserva la versión 1. Se crea sin cambiarse a ella; la versión 2 se hace en `main`.
 - Muéstrame el plan de la versión 2 y espera mi aprobación antes de cambiar código.
 
