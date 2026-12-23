@@ -4,7 +4,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 
 ## Categorías
 
-`CLAUDE2.md` (§36) pide etiquetar el contenido así. La interfaz aún no muestra estas etiquetas.
+`CLAUDE2.md` (§36) pide etiquetar el contenido así. Cada ficha lo muestra en «Fuentes y certeza» (`src/data/evidence.ts`).
 
 | Categoría | Ejemplo actual |
 |---|---|
@@ -12,6 +12,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Datos calculados | Posiciones de los planetas en cada fecha |
 | Estimación científica | Capas internas, temperaturas de los núcleos |
 | Reconstrucción artística | Auroras, huracanes y relámpagos de la Tierra; auroras, ciclones y penachos de los gigantes y sus lunas; terreno del cielo de Marte; grosor de las atmósferas, sonido, color y brillo de las nebulosas del fondo |
+| Reconstrucción artística (superficies) | Eris, Haumea, Makemake, Sedna y sus lunas; forma y color de las lunas menores de Plutón |
 | Generación procedural | Superficie del Sol, asteroides de los cinturones, polvo cercano |
 | Hipótesis | Relámpagos de Venus |
 | Ciencia ficción | Efecto visual del viaje espacial |
@@ -54,6 +55,11 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Fronteras y países | [Natural Earth](https://www.naturalearthdata.com/), 1:10 M | Control de hecho; las disputadas, a trazos |
 | Ciudades, regiones y población | [GeoNames](https://www.geonames.org/) | 31 764 ciudades. Población aproximada y de fechas distintas |
 | Satélites artificiales | [CelesTrak](https://celestrak.org/), modelo SGP4 | Unos 880, sin Starlink. Solo a menos de 15 días de la fecha de sus datos |
+| Eris y Dysnomia | [Sicardy y otros (2011)](https://doi.org/10.1038/nature10550), [Szakáts y otros (2022)](https://arxiv.org/abs/2211.07987), [Bernstein y otros (2023)](https://arxiv.org/abs/2303.13445), [Brown y Butler (2023)](https://arxiv.org/abs/2307.04848) | Tamaño, giro síncrono y tamaño de la luna. Órbitas de Horizons |
+| Haumea, anillo y lunas | [Ortiz y otros (2017)](https://doi.org/10.1038/nature24051), [Proudfoot y otros (2024)](https://arxiv.org/abs/2403.12782) | Las lunas pueden llevar varios días de error en su posición |
+| Makemake y MK2 | [Ortiz y otros (2012)](https://doi.org/10.1038/nature11597), [Protopapa y otros (2025)](https://arxiv.org/abs/2509.06772), [Bamberger (2025)](https://arxiv.org/abs/2509.05880) | De la luna solo se conocen distancia, período e inclinación respecto a la visual |
+| Sedna | [Pál y otros (2012)](https://arxiv.org/abs/1204.0899), JPL Horizons | Tamaño incierto y masa desconocida |
+| Lunas menores de Plutón | [Weaver y otros (2016)](https://doi.org/10.1126/science.aae0030), [Porter y Canup (2023)](https://arxiv.org/abs/2306.08602), JPL Horizons | Órbitas simplificadas a un círculo |
 | Texturas | [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA, USGS | Detalle en `CREDITS.md` |
 
 ## Aproximaciones que deben seguir avisándose
@@ -64,6 +70,8 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - El aire de la Tierra usa opacidades reales, pero una altura unas cinco veces mayor.
 - Las zonas de Venus sin altimetría se rellenan con una superficie lisa.
 - Las zonas nunca fotografiadas se rellenan con el color medio.
+- La superficie de Eris, Haumea, Makemake, Sedna y sus lunas es inventada. La inclinación del eje de Makemake y de Sedna, también.
+- El giro de las lunas menores de Plutón es caótico: su orientación es ilustrativa.
 - Los colores de Marte, Neptuno, Titán, Tritón, Plutón y varias lunas están calibrados.
 - El mapa de Ceres se usa como equirectangular, aunque es Mercator.
 - La actividad del Sol (manchas, filamentos, protuberancias y erupciones) es generada: no corresponde a la fecha simulada. Su color naranja es artístico; el Sol real es blanco.

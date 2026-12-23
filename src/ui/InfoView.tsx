@@ -13,7 +13,7 @@ import { au, simDate, simTime } from './format'
 import { ExploreTab, General, OrbitTab, Physical } from './InfoPanel'
 import { Logo } from './Intro'
 
-const GROUPS: [Key, BodyKind[]][] = [['sunPlanets', ['star', 'planet', 'dwarf']], ['moons', ['moon']], ['asteroids', ['asteroid', 'comet']], ['missions', ['station', 'probe']]]
+const GROUPS: [Key, BodyKind[]][] = [['sunPlanets', ['star', 'planet', 'dwarf', 'tno']], ['moons', ['moon']], ['asteroids', ['asteroid', 'comet']], ['missions', ['station', 'probe']]]
 const CREDITS = 'credits'
 const plain = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const readHash = (): string => decodeURIComponent(location.hash.slice(1))

@@ -1,11 +1,12 @@
 import { AU_KM } from '@/astronomy/constants'
+import { DWARF_MOONS, DWARFS } from './dwarfs'
 import { CRAFT, MOONS, SMALL_BODIES } from './minor'
 import { PLANETS } from './planets'
 import type { BodyData, BodyKind } from './types'
 
 export type { BodyData, BodyKind, L, Layer } from './types'
 
-export const BODIES: readonly BodyData[] = [...PLANETS, ...MOONS, ...SMALL_BODIES, ...CRAFT]
+export const BODIES: readonly BodyData[] = [...PLANETS, ...DWARFS, ...MOONS, ...DWARF_MOONS, ...SMALL_BODIES, ...CRAFT]
 const INDEX = new Map(BODIES.map((b) => [b.id, b]))
 
 export const findBody = (id: string | null | undefined): BodyData | undefined => (id ? INDEX.get(id) : undefined)
@@ -14,7 +15,11 @@ export function getBody(id: string): BodyData {
   if (!b) throw new Error(`Cuerpo desconocido: ${id}`)
   return b
 }
-export const childrenOf = (id: string): BodyData[] => BODIES.filter((b) => b.parent === id && id !== 'sun')
+/** Satélites de cada cuerpo, de dentro afuera. Se calcula una vez: la simulación lo consulta en cada fotograma. */
+const CHILDREN = new Map<string, BodyData[]>()
+for (const b of BODIES) if (b.parent && b.parent !== 'sun') CHILDREN.set(b.parent, [...(CHILDREN.get(b.parent) ?? []), b])
+for (const list of CHILDREN.values()) list.sort((a, b) => (a.distKm ?? 0) - (b.distKm ?? 0))
+export const childrenOf = (id: string): readonly BodyData[] => CHILDREN.get(id) ?? []
 export const byKind = (...k: BodyKind[]): BodyData[] => BODIES.filter((b) => k.includes(b.kind))
 export const MAJOR_IDS = PLANETS.filter((b) => b.kind === 'planet').map((b) => b.id)
 export const DOCK_IDS = ['sun', ...MAJOR_IDS, 'pluto']
@@ -38,6 +43,14 @@ export function meanSpeed(b: BodyData): number | undefined {
   return a && b.yearDays ? (2 * Math.PI * a) / (b.yearDays * 86400) : undefined
 }
 
-/** Cuerpos con miniatura generada a partir de su mapa real. */
-const NO_THUMB = new Set(['vesta', 'eros', 'bennu', 'itokawa', 'halley', 'encke', 'churyumov', 'halebopp', 'iss', 'voyager1', 'voyager2'])
-export const thumbOf = (id: string): string | null => (NO_THUMB.has(id) ? null : `${import.meta.env.BASE_URL}thumbs/${id}.webp`)
+/** Cuánto sobresale el cuerpo de su radio medio: 1 en los esféricos. */
+export const reachOf = (b: BodyData): number => (b.axesKm ? Math.max(...b.axesKm) / b.radiusKm : 1)
+
+/** Tipos con aspecto de mundo, no de roca ni de nave. */
+export const WORLD_KINDS = ['star', 'planet', 'dwarf', 'tno', 'moon'] as const satisfies readonly BodyKind[]
+export const isWorld = (b: BodyData): boolean => (WORLD_KINDS as readonly BodyKind[]).includes(b.kind)
+/** Miniatura generada a partir de su mapa real, si lo tiene. */
+export function thumbOf(id: string): string | null {
+  const b = INDEX.get(id)
+  return b && isWorld(b) && !b.noMap ? `${import.meta.env.BASE_URL}thumbs/${id}.webp` : null
+}

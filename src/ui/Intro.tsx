@@ -20,7 +20,7 @@ export function Logo({ size = 32, animate = false }: { size?: number; animate?: 
 export function Loading() {
   const { t, l } = useT()
   const p = useApp((s) => s.progress * 0.85 + s.compiled * 0.15)
-  const facts = useMemo(() => byKind('star', 'planet', 'dwarf').flatMap((b) => b.facts).sort(() => Math.random() - 0.5), [])
+  const facts = useMemo(() => byKind('star', 'planet', 'dwarf', 'tno').flatMap((b) => b.facts).sort(() => Math.random() - 0.5), [])
   const [i, setI] = useState(0)
   useEffect(() => {
     const id = setInterval(() => setI((x) => x + 1), 5200)

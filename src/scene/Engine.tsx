@@ -108,8 +108,10 @@ export function Engine({ q }: { q: QualityConfig }) {
     gl.info.reset()
     metrics.begin(raw, s.diagnostics || automatic || dyn.scale < 1)
     clock.tick(dt)
+    const changed = world.compareIds !== s.compareIds
     world.compareIds = s.compareIds
     world.update(dt)
+    if (changed) rig.refitCompare()
     // Bajo las nubes de Venus y de Titán no se ve el suelo: solo se baja sin atmósfera.
     rig.canLand = !s.xray && !s.tour && world.mode !== 'compare' && !rig.hold && !isHidden(rig.target, s)
     rig.update(dt)

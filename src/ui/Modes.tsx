@@ -114,7 +114,7 @@ export function FreeHud() {
 }
 
 /* ---------- Comparador ---------- */
-const CHOICES = ['sun', ...MAJOR_IDS, 'moon', 'pluto', 'ganymede', 'titan', 'ceres']
+const CHOICES = ['sun', ...MAJOR_IDS, 'moon', 'pluto', 'ganymede', 'titan', 'ceres', 'eris', 'haumea', 'makemake']
 
 export function CompareBar() {
   const { t, l } = useT()

@@ -201,7 +201,7 @@ class OrbitLine {
         const planet = data.kind === 'planet'
         if (target) want = lerp(0.55, 1, far)
         else if (focus) want = planet ? lerp(0.18, 0.32, far) : 0
-        else want = planet ? 0.6 : data.kind === 'dwarf' ? 0.2 : data.kind === 'probe' ? 0.17 : 0.09
+        else want = planet ? 0.6 : data.kind === 'dwarf' ? (data.distAu! > 40 ? 0.1 : 0.2) : data.kind === 'tno' ? 0.08 : data.kind === 'probe' ? 0.17 : 0.09
         if (f.hovered === data.id) want = Math.max(want, 0.95)
         want *= smoothstep(px, 4, 20)
       }

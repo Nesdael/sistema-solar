@@ -1,17 +1,22 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Crosshair, Orbit, Rocket, Satellite, Sparkles, Star, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react'
-import { getBody, thumbOf, type BodyKind } from '@/data'
+import { getBody, isWorld, thumbOf, type BodyKind } from '@/data'
 import { useT } from '@/i18n'
 import { useApp } from '@/store/useApp'
 
-const KIND_ICON: Record<BodyKind, LucideIcon> = { star: Star, planet: Orbit, dwarf: Orbit, moon: Orbit, asteroid: Crosshair, comet: Sparkles, probe: Rocket, station: Satellite }
+const KIND_ICON: Record<BodyKind, LucideIcon> = { star: Star, planet: Orbit, dwarf: Orbit, tno: Orbit, moon: Orbit, asteroid: Crosshair, comet: Sparkles, probe: Rocket, station: Satellite }
 
 /** Miniatura del cuerpo o icono de su categoría. */
 export function BodyIcon({ id, size = 28 }: { id: string; size?: number }) {
   const src = thumbOf(id)
   const b = getBody(id)
   if (src) return <img src={src} alt="" width={size} height={size} draggable={false} className="shrink-0" style={{ width: size, height: size }} />
+  // Sin mapa real no hay miniatura: una esfera de su color, achatada si el cuerpo lo es.
+  if (isWorld(b)) {
+    const flat = b.axesKm ? Math.max(0.55, b.axesKm[1] / b.axesKm[0]) : 1
+    return <span className="grid shrink-0 place-items-center" style={{ width: size, height: size }}><span className="rounded-full" style={{ width: size * 0.9, height: size * 0.9 * flat, background: `radial-gradient(circle at 34% 34%, ${b.color}, color-mix(in srgb, ${b.color} 45%, #05070d) 62%, #05070d 100%)` }} /></span>
+  }
   const I = KIND_ICON[b.kind]
   return <span className="grid shrink-0 place-items-center" style={{ width: size, height: size, color: b.color }}><I size={size * 0.6} strokeWidth={1.6} /></span>
 }

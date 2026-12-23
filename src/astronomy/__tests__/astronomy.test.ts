@@ -51,8 +51,12 @@ describe('posiciones frente a JPL Horizons', () => {
     }
   })
   const moons = Object.keys(ref).filter((k) => k !== 'moon' && !PLANET_IDS.includes(k as never))
-  it.each(moons)('%s: error angular < 5° en 2026', (id) => {
-    for (const row of ref[id]!) expect(angle(relativePosition(id, row[0]!)!, vec(row))).toBeLessThan(5)
+  it.each(moons)('%s: error angular < 5° y radial relativo < 0,05 en las fechas de prueba', (id) => {
+    for (const row of ref[id]!) {
+      const p = relativePosition(id, row[0]!)!
+      expect(angle(p, vec(row))).toBeLessThan(5)
+      expect(Math.abs(length(p) / length(vec(row)) - 1)).toBeLessThan(0.05)
+    }
   })
 })
 

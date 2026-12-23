@@ -71,7 +71,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Un sombreador lento que no se vea al arrancar debe marcarse con `defer`: el del cielo de Marte tardaba 6 s y retrasaba la carga.
   - La resolución dinámica usa también el tiempo de GPU para recuperarse.
   - 155/155 pruebas. Revisado en 8 tamaños de pantalla (los de escritorio, antes de los últimos retoques de móvil) y en los seis niveles. Sin probar en un móvil real, Firefox ni Safari.
-  - Falta repetir la fluidez en ultra y cinematográfica con el equipo libre: otro programa ocupaba la GPU.
+- **Versión 1.3, parte 1 de 7 (base de datos y planetas enanos): terminada.** Archivos nuevos: `data/dwarfs.ts` y `evidence.ts`, `data/__tests__/dwarfs.test.ts`, `scene/IceWorlds.tsx`, `shaders/ice.ts`, `ui/Evidence.tsx` y cinco fotos. Cambios en `fetch-ephemeris.mjs`, los JSON de órbitas, `rotation`, `types`, `data/index`, `minor`, `camera`, `world`, `scale`, `Engine`, `Labels`, `Beacons`, `Orbits`, `InfoPanel`, `SideMenu`, `Modes`, `common` e `i18n`.
+  - Tipo nuevo `tno` (Sedna). `noMap`: superficie inventada. `axesKm`: cuerpo alargado.
+  - Las lunas de Haumea y MK2 no están en Horizons: sus órbitas salen de artículos. Los elementos de 2009 de las lunas de Haumea no coincidían con el anillo; los de 2024, sí.
+  - El comparador no reajustaba la vista al cambiar de mundos. Corregido (`rig.refitCompare`).
+  - Fluidez medida también en ultra y cinematográfica, lo que faltaba de la 1.2 (`PERFORMANCE.md`).
+  - 171/171 pruebas. Revisado en 1366×768 y 390×844, en calidad alta, en las tres escalas, en inglés y en la versión de lectura. Sin probar en un móvil real, Firefox ni Safari.
 - **Starlink:** el usuario quiere pensarlo. Opciones anotadas en `ROADMAP.md`.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
@@ -187,4 +192,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 1.3: expansión del sistema solar** (`CLAUDE2.md` §5 y §22, `ROADMAP.md`). Primero, proponer al usuario el reparto en partes y esperar su aprobación. Antes de añadir cuerpos, ampliar `BodyData` con fuentes, fecha y nivel de certeza (`ARCHITECTURE.md`).
+**Versión 1.3, parte 2: asteroides** (Apofis, Pallas, Ryugu, Psyche, Didymos y Dimorphos), cuando el usuario lo apruebe. El reparto completo está en `ROADMAP.md`. Cada cuerpo nuevo necesita su entrada en `data/evidence.ts` si no le vale la regla de su tipo.

@@ -226,7 +226,20 @@ Versiones compiladas, 1366×768, dos rondas alternadas en la misma sesión, reso
 
 **Muchos viajes** (media, tres vueltas por 21 destinos, con aterrizajes): JavaScript 43 MB al final de cada vuelta; texturas y geometrías, iguales desde la primera. GPU estimada: 187–195 MB en reposo y 287 MB de pico.
 
-**Niveles:** los seis funcionan sin errores. En la 1.2 no hay cifras de fluidez válidas de ultra y cinematográfica: otro programa ocupaba la GPU durante la prueba.
+**Niveles:** los seis funcionan sin errores. Las cifras de ultra y cinematográfica se tomaron después, con la parte 1 de la 1.3.
+
+## Versión 1.3, parte 1 (2026-12-23)
+
+GPU integrada Intel, 1366×768, enchufado y sin otros programas usando la GPU. Tiempo de GPU por fotograma y fps (la pantalla limita a unos 57):
+
+| Escena | Alta | Ultra | Cinematográfica |
+|---|---|---|---|
+| General | 10,8 ms · 57 | 12,1 ms · 56 | 22,5 ms · 41 |
+| Tierra | 13,7 ms · 57 | 18,9 ms · 48 | 35,0 ms · 27 |
+| Saturno | 10,5 ms · 56 | 12,2 ms · 56 | 23,2 ms · 40 |
+| Haumea | 10,2 ms · 56 | 12,0 ms · 56 | 22,9 ms · 40 |
+
+La simulación pasa de 0,040 a 0,048 ms por fotograma con doce cuerpos más. Memoria de GPU estimada: 291 MB de pico en alta, 469 en ultra y 646 en cinematográfica.
 
 ## Presupuestos para la versión 2
 

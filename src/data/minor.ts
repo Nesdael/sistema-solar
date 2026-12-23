@@ -1,8 +1,9 @@
 /** Satélites, asteroides, cometas y naves. Fuentes: JPL SSD, NASA Science, ESA. */
 import type { BodyData, L } from './types'
 
-const moon = (
-  id: string, parent: string, name: L, color: string, radiusKm: number, massKg: number, distKm: number, yearDays: number,
+/** Ficha de un satélite. Supone que siempre da la misma cara a su planeta. */
+export const moon = (
+  id: string, parent: string, name: L, color: string, radiusKm: number, massKg: number | undefined, distKm: number, yearDays: number,
   discovery: L, desc: L, facts: readonly L[], extra: Partial<BodyData> = {},
 ): BodyData => ({
   id, kind: 'moon', parent, name, color, radiusKm, massKg, distKm, yearDays: Math.abs(yearDays), tidallyLocked: true, rotationH: yearDays * 24,

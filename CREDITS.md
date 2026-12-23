@@ -144,6 +144,11 @@ Obtenidas de la [NASA Image and Video Library](https://images.nasa.gov/). Se rec
 | Tritón | PIA02246 | NASA/JPL |
 | Plutón | PIA20213, PIA19856 | NASA/JHUAPL/SwRI |
 | Caronte | PIA19968 | NASA/JHUAPL/SwRI |
+| Nix | PIA20287 | NASA/JHUAPL/SwRI |
+| Kerberos | PIA20034 | NASA/JHUAPL/SwRI |
+| Las cinco lunas de Plutón | PIA20033 | NASA/JHUAPL/SwRI |
+| Eris | PIA03034 | NASA/JPL/Caltech |
+| Sedna | PIA05568 | NASA/Caltech |
 | ISS | s132e013215, iss066e080651 | NASA |
 | Voyager 1 y 2 | PIA21741 | NASA/JPL-Caltech |
 
@@ -154,7 +159,7 @@ El uso de este material sigue las [normas de imágenes y medios de la NASA](http
 - **Posiciones de los planetas:** elementos keplerianos aproximados de E. M. Standish, [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
 - **Lunas, asteroides, cometas y sondas:** [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). También aporta los valores de referencia de las pruebas.
 - **Posición de la Luna:** serie abreviada de Jean Meeus, *Astronomical Algorithms*.
-- **Fichas de los cuerpos:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) y ESA.
+- **Fichas de los cuerpos:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) y ESA. Los planetas enanos, Sedna y las lunas de Plutón, además, artículos científicos enlazados en «Fuentes y certeza», dentro de cada ficha.
 - **Recuento de lunas de Júpiter y Saturno (2026):** [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), a partir del Minor Planet Center.
 
 ### Geografía y satélites artificiales

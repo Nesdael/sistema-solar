@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { FlaskConical, Globe, Home, Menu, Moon, Navigation, Orbit, Rocket, Route, Scale, Sparkles, Star, Tag, X, type LucideIcon } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { sfx } from '@/audio/audio'
-import { BODIES, byKind, getBody } from '@/data'
+import { BODIES, byKind, childrenOf, getBody, WORLD_KINDS } from '@/data'
 import { changeScale, enterFree, goOverview, leaveCompare, selectBody, startTour } from '@/engine/actions'
 import { useT, type Key } from '@/i18n'
 import { useApp, type Drawer } from '@/store/useApp'
@@ -63,8 +63,8 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   if (drawer === 'earth') return <EarthPanel />
   if (drawer === 'world') return <WorldPanel />
   const groups: [string | null, string[]][] =
-    drawer === 'planets' ? [[null, byKind('star', 'planet', 'dwarf').map((b) => b.id)]]
-    : drawer === 'moons' ? BODIES.filter((p) => BODIES.some((m) => m.kind === 'moon' && m.parent === p.id)).map((p) => [l(p.name), BODIES.filter((m) => m.kind === 'moon' && m.parent === p.id).map((m) => m.id)])
+    drawer === 'planets' ? [[null, byKind('star', 'planet', 'dwarf', 'tno').map((b) => b.id)]]
+    : drawer === 'moons' ? BODIES.map((p): [string, string[]] => [l(p.name), childrenOf(p.id).filter((m) => m.kind === 'moon').map((m) => m.id)]).filter(([, ids]) => ids.length > 0)
     : drawer === 'asteroids' ? [[null, [...byKind('asteroid'), ...byKind('comet')].map((b) => b.id)]]
     : drawer === 'missions' ? [[null, byKind('station', 'probe').map((b) => b.id)]]
     : [[null, favorites]]
@@ -104,7 +104,7 @@ function MissionList() {
   return (
     <>
       <h3 className="px-2 pt-3 pb-1 text-xs text-mist">{t('timeline')}</h3>
-      {byKind('star', 'planet', 'dwarf', 'moon').filter((b) => b.missions?.length).flatMap((b) => b.missions!.map((m) => ({ b, m }))).sort((x, y) => +x.m.year - +y.m.year).map(({ b, m }) => (
+      {byKind(...WORLD_KINDS).filter((b) => b.missions?.length).flatMap((b) => b.missions!.map((m) => ({ b, m }))).sort((x, y) => +x.m.year - +y.m.year).map(({ b, m }) => (
         <button key={b.id + m.name} type="button" onClick={() => selectBody(b.id)} className="flex w-full gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-white/8">
           <span className="tnum w-9 shrink-0 pt-px text-xs text-cyan">{m.year}</span>
           <span><span className="block">{m.name}</span><span className="block text-xs text-mist">{l(b.name)}</span></span>

@@ -41,6 +41,9 @@ astronomy → data → engine → scene
 - Suelo de la Tierra: `engine/geo.ts` (lugares, coordenadas y qué se ve a cada altura), `engine/tiles.ts` (qué teselas pedir) y `engine/satellites.ts` (SGP4) son puros y tienen pruebas. `scene/EarthLayers.tsx` las dibuja y `engine/ground.ts` y `satLayer.ts` las enlazan con la interfaz.
 - Suelo de otros mundos: `engine/surfaces.ts` reúne, por mundo, el origen de las imágenes, la altura mínima y las transiciones; añadir uno empieza ahí. `data/sites.ts` y `sites-outer.ts` tienen los lugares con ficha y `engine/worlds.ts`, la nomenclatura (`public/data/features.json`, de `scripts/build-worlds.mjs`). `scene/WorldLayers.tsx` los dibuja con `GroundTiles`, igual que la Tierra.
 - Gigantes y sus lunas: `shaders/giants.ts` tiene lo propio de cada uno (`GIANT`, que se incluye en `PLANET_FRAG`), las auroras y los penachos. `data/plumes.ts` da la posición y la altura de cada penacho y `scene/Plumes.tsx` los dibuja. Un mundo sin `url` en `surfaces.ts` se recorre con su mapa general; `gaps` indica que el mosaico tiene huecos y `hue`, que es gris y toma el color del mapa. `rig.hold` impide bajar al suelo mientras se miran géiseres o anillos. Los mapas salen de `scripts/build-moons.mjs`, que se ejecuta después de `build-assets.mjs`.
+- Mundos sin cartografiar (`noMap` en su ficha): `scene/IceWorlds.tsx` los dibuja con un único sombreador (`shaders/ice.ts`) que inventa la superficie; el tono y la rugosidad de cada uno están en `LOOKS`. `axesKm` da la forma alargada y `reachOf`, cuánto sobresale del radio medio: la cámara y el comparador lo usan. Para añadir otro: ficha en `data/dwarfs.ts`, elementos orbitales en `scripts/fetch-ephemeris.mjs` y su línea en `LOOKS`.
+- Procedencia: `data/evidence.ts` deduce la fuente y la certeza según el tipo de cuerpo, con excepciones por id. Una prueba exige que todos la tengan y que lo no cartografiado nunca figure como observado.
+- `fetch-ephemeris.mjs` solo añade lo que falta; `--all` lo rehace todo. Sedna usa elementos respecto al centro de masas del sistema solar: con los heliocéntricos, el afelio salía un 7 % mayor.
 - El norte de una luna es el de su planeta aunque gire al revés (`World.orient`): así están hechos los mapas de Tritón y de las lunas de Urano.
 - Cielo de Marte: modo de cámara `sky`. `scene/MarsSky.tsx` pinta un cuadro a pantalla completa que tapa la escena y deja ver las estrellas. `astronomy/sunlight.ts` y `phases.ts` calculan el Sol en cada mundo y las fases de la Luna.
 - Por debajo de unos 5000 km la cámara pasa al modo `geo` (`engine/camera.ts`): va unida al suelo y gira con el planeta. `rig.canLand` lo impide en rayos X, recorrido y comparador.
@@ -62,13 +65,14 @@ astronomy → data → engine → scene
 |---|---|
 | **No migrar en bloque** a la estructura `core/features` de `CLAUDE2.md` | Las capas actuales funcionan y casi no hay código duplicado. `CLAUDE2.md` pide evitar migraciones masivas |
 | Cada función nueva grande va en `src/features/<nombre>` y se carga bajo demanda | No aumenta la carga inicial ni toca el núcleo |
-| `BodyData` crecerá con fuentes, fecha de actualización y nivel de certeza | Lo exige §34. Se hará en la 1.3, antes de añadir cuerpos |
+| Las fuentes, la fecha y la certeza van en `data/evidence.ts`, no en cada ficha | Lo exige §34. Casi todo se deduce del tipo de cuerpo: repetirlo en 55 fichas invitaría a errores |
 | Las rutas (1.4) necesitan `base` absoluta y reescrituras en Vercel | Hoy `--base=./` permite subcarpetas; hay que resolver ese choque |
 | La 1.5 añadirá sistemas de referencia por encima de `world` | El sistema solar conserva su motor actual |
 
 ## Límites conocidos
 
-- `world` recorre todos los cuerpos en cada fotograma y `Labels` crea un botón por cuerpo. Vale para las decenas actuales; no para catálogos.
-- `BodyKind`, `PRIORITY` y `NO_THUMB` son listas manuales: cada tipo o cuerpo nuevo obliga a revisarlas.
+- `world` recorre todos los cuerpos en cada fotograma y `Labels` crea un botón por cuerpo. Con 55 cuerpos, la simulación cuesta 0,05 ms por fotograma. No vale para catálogos.
+- Un `BodyKind` nuevo obliga a revisar `PRIORITY`, `GROUP_OF`, `KIND_ICON` y `FOCUS_K`; TypeScript avisa si falta alguno.
+- Las lunas menores de Plutón giran en torno a Plutón, no al punto común con Caronte: unos 2100 km de error, indicado en su ficha.
 - WebP reduce la descarga, no la memoria de GPU. KTX2 (§35) queda pendiente de medir.
 - `THREE.Clock` avisa en consola de que está obsoleto. Lo usa React Three Fiber, no ORBITA.

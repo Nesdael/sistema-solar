@@ -292,6 +292,9 @@ const D = {
   imMars: ['Mosaico de las sondas Viking, siempre iluminado. Detalle máximo: unos 230 m por píxel, así que las naves no se distinguen.', 'Mosaic from the Viking orbiters, always lit. Finest detail: about 230 m per pixel, so spacecraft cannot be seen.'],
   imMercury: ['Mosaico de la sonda MESSENGER, siempre iluminado. Detalle máximo: unos 230 m por píxel.', 'Mosaic from the MESSENGER probe, always lit. Finest detail: about 230 m per pixel.'],
   imVenus: ['Imagen de radar de Magallanes: lo claro es terreno rugoso, no luz. El color es artificial y las franjas lisas no se midieron.', 'Magellan radar image: bright means rough ground, not light. The color is artificial and smooth strips were not measured.'],
+  axes: ['Dimensiones', 'Dimensions'],
+  evidence: ['Fuentes y certeza', 'Sources and certainty'], evLook: ['Aspecto', 'Appearance'], evPosition: ['Posición', 'Position'], evData: ['Datos', 'Data'], evReviewed: ['Ficha revisada el {d}.', 'Entry reviewed on {d}.'],
+  ceObserved: ['Observado', 'Observed'], ceCalculated: ['Calculado', 'Calculated'], ceEstimated: ['Estimado', 'Estimated'], ceHypothesis: ['Hipótesis', 'Hypothesis'], ceArtistic: ['Recreación artística', 'Artistic rendering'], ceProcedural: ['Generado por ordenador', 'Computer-generated'], ceFiction: ['Ficción', 'Fiction'],
   yes: ['Sí', 'Yes'], no: ['No', 'No'],
   moveF: ['Avanzar', 'Forward'], moveB: ['Retroceder', 'Back'], moveU: ['Subir', 'Up'], moveD: ['Bajar', 'Down'],
 } as const satisfies Record<string, L>

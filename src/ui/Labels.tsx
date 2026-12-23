@@ -18,7 +18,7 @@ import { au, km } from './format'
 import { OrbitMarks } from './OrbitMarks'
 import { SITE_COLOR } from './WorldPanel'
 
-const PRIORITY = { star: 0, planet: 1, dwarf: 2, moon: 3, station: 4, probe: 4, comet: 5, asteroid: 6 } as const
+const PRIORITY = { star: 0, planet: 1, dwarf: 2, tno: 2, moon: 3, station: 4, probe: 4, comet: 5, asteroid: 6 } as const
 // Dentro de cada tipo, los más grandes eligen sitio antes.
 const ORDER = [...BODIES].sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind] || b.radiusKm - a.radiusKm)
 
@@ -138,7 +138,7 @@ export function Labels() {
         let show = on && !low && w.visible && !view.off.includes(GROUP_OF[b.kind]) && !view.hidden.includes(b.id)
         const sat = b.parent !== undefined && b.parent !== 'sun'
         if (show && b.id === focus) show = w.px < H * 0.3
-        else if (show && sat) {
+        else if (show && sat && world.mode !== 'compare') {
           const p = world.get(b.parent!)
           show = p.px > (b.id === 'moon' ? 34 : 70) && w.camDist < p.camDist * 3 && w.px < H * 0.4
         } else if (show && (b.kind === 'asteroid' || b.kind === 'comet')) show = s.drawer === 'asteroids' || w.px > 4 || w.camDist < rig.cur.dist * 0.6
@@ -149,7 +149,7 @@ export function Labels() {
         }
         if (show) {
           const r = Math.max(5, w.px / 2)
-          list.push({ b, a: { x: o.x, y: o.y, r, rx: r * (b.id === 'saturn' && w.px > 7 ? 2.2 : 1) }, px: w.px, dist: w.camDist })
+          list.push({ b, a: { x: o.x, y: o.y, r, rx: r * (b.id === 'saturn' && w.px > 7 ? 2.2 : w.reach) }, px: w.px, dist: w.camDist })
         } else toggle(els.get(b.id)!, false)
       }
 

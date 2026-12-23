@@ -2,7 +2,7 @@
 import type { BodyKind } from '@/data'
 
 export type LabelGroup = 'planets' | 'dwarfs' | 'moons' | 'small' | 'craft'
-export const GROUP_OF: Record<BodyKind, LabelGroup> = { star: 'planets', planet: 'planets', dwarf: 'dwarfs', moon: 'moons', asteroid: 'small', comet: 'small', probe: 'craft', station: 'craft' }
+export const GROUP_OF: Record<BodyKind, LabelGroup> = { star: 'planets', planet: 'planets', dwarf: 'dwarfs', tno: 'dwarfs', moon: 'moons', asteroid: 'small', comet: 'small', probe: 'craft', station: 'craft' }
 
 export interface Box { x: number; y: number; w: number; h: number }
 export interface Disc { x: number; y: number; r: number }

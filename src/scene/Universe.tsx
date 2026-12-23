@@ -13,6 +13,7 @@ import { Bodies } from './Bodies'
 import { EarthLayers } from './EarthLayers'
 import { Effects } from './Effects'
 import { Engine } from './Engine'
+import { IceWorlds } from './IceWorlds'
 import { LightRay } from './LightRay'
 import { MarsSky } from './MarsSky'
 import { Orbits } from './Orbits'
@@ -48,6 +49,7 @@ export default function Universe() {
       <Sky q={q} />
       <Sun q={q} />
       <Bodies q={q} />
+      <IceWorlds q={q} />
       <EarthLayers />
       <WorldLayers />
       <MarsSky />

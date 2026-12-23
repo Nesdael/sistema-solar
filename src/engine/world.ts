@@ -7,7 +7,7 @@ import * as THREE from 'three'
 import { AU_KM, J2000, type Vec3 } from '@/astronomy/constants'
 import { orbitalPeriod, relativePosition } from '@/astronomy/ephemeris'
 import { meridianAngle, poleFrame, ROTATION } from '@/astronomy/rotation'
-import { BODIES, childrenOf, type BodyData } from '@/data'
+import { BODIES, childrenOf, reachOf, type BodyData } from '@/data'
 import { clock } from './clock'
 import { bodyRadius, compareLayout, heliocentricToScene, satelliteToScene, toScene, type ScaleMode } from './scale'
 
@@ -22,6 +22,8 @@ export interface BodyState {
   /** Posición de escena en doble precisión. */
   pos: Vec3
   radius: number
+  /** Lo que sobresale de `radius`; más de 1 en los cuerpos alargados. */
+  reach: number
   exists: boolean
   visible: boolean
   quat: THREE.Quaternion
@@ -57,6 +59,7 @@ class World {
   mode: ScaleMode = 'visual'
   compareIds: readonly string[] = []
   compareWidth = 10
+  compareMaxR = 1
   origin: Vec3 = [0, 0, 0]
   /** Verdadero cuando algún giro u órbita se muestra ralentizado. */
   limited = false
@@ -64,7 +67,7 @@ class World {
 
   constructor() {
     this.bodies = BODIES.map((data) => ({
-      data, au: [0, 0, 0], rel: [0, 0, 0], pos: [0, 0, 0], radius: bodyRadius(data, 'visual'), exists: true, visible: true,
+      data, au: [0, 0, 0], rel: [0, 0, 0], pos: [0, 0, 0], radius: bodyRadius(data, 'visual'), reach: reachOf(data), exists: true, visible: true,
       quat: new THREE.Quaternion(), sunDir: new THREE.Vector3(1, 0, 0), occluders: [], px: 0, camDist: 1, spinJd: clock.jd, orbitJd: clock.jd, period: orbitalPeriod(data.id),
     }))
     for (const b of this.bodies) this.index.set(b.data.id, b)
@@ -200,8 +203,9 @@ class World {
   }
 
   private applyCompare(): void {
-    const { slots, width } = compareLayout(this.compareIds)
+    const { slots, width, maxR } = compareLayout(this.compareIds)
     this.compareWidth = width
+    this.compareMaxR = maxR
     for (const s of this.bodies) {
       const slot = slots.find((c) => c.id === s.data.id)
       s.visible = slot !== undefined
@@ -211,7 +215,8 @@ class World {
       s.radius = bodyRadius(s.data, 'compare')
       s.sunDir.set(-0.45, 0.35, 0.82).normalize()
       // Presenta los planetas erguidos con su inclinación real en el plano de la vista.
-      const tilt = ((s.data.tilt ?? 0) * Math.PI) / 180
+      // Los alargados, de lado: tumbados solo enseñarían su cara estrecha.
+      const tilt = s.data.axesKm ? 0 : ((s.data.tilt ?? 0) * Math.PI) / 180
       vy.set(Math.sin(tilt), Math.cos(tilt), 0.12).normalize()
       const spin = clock.elapsed * 0.12
       vx.set(Math.cos(spin), 0, -Math.sin(spin))

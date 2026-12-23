@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 1.3.0: en desarrollo
+
+### Parte 1. Base de datos y planetas enanos (2026-12-23)
+- Cuatro mundos nuevos: Eris, Haumea (alargada y con su anillo), Makemake y Sedna.
+- Ocho lunas nuevas: Dysnomia, Hiʻiaka, Namaka, MK2 y las cuatro menores de Plutón (Styx, Nix, Kerberos e Hydra).
+- «Fuentes y certeza» en la ficha de todos los cuerpos: qué es observado, calculado, estimado o recreado, con enlaces y fecha de revisión.
+- La ficha de los cuerpos alargados muestra sus dimensiones.
+- Comparador: Eris, Haumea y Makemake. Al añadir o quitar mundos, la fila vuelve a ocupar la pantalla, y las lunas muestran su nombre.
+
 ## 1.2.0: 2026-12-23
 
 ### Parte 6. Cierre (2026-12-23)

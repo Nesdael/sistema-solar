@@ -1,9 +1,12 @@
 /**
  * Genera los datos orbitales de satélites, cuerpos menores y sondas a partir de
  * JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), y los valores de referencia
- * usados en las pruebas.   node scripts/fetch-ephemeris.mjs
+ * usados en las pruebas.   node scripts/fetch-ephemeris.mjs [--all]
+ * Sin --all solo añade los cuerpos que faltan y conserva los demás.
  */
 import fs from 'node:fs'
+const ALL = process.argv.includes('--all')
+const read = (f) => (ALL || !fs.existsSync(f) ? {} : JSON.parse(fs.readFileSync(f, 'utf8')))
 const API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
 async function hz(params) {
   const q = new URLSearchParams({ format: 'text', OBJ_DATA: "'NO'", REF_PLANE: "'ECLIPTIC'", CSV_FORMAT: "'YES'", ...params })
@@ -17,19 +20,23 @@ async function hz(params) {
 }
 const span = (d) => ({ START_TIME: `'${d}'`, STOP_TIME: `'${d.slice(0, 8)}${String(+d.slice(8) + 1).padStart(2, '0')}'`, STEP_SIZE: "'2d'" })
 const elements = async (cmd, center, date) => {
-  const r = (await hz({ COMMAND: `'${cmd}'`, CENTER: `'${center}'`, EPHEM_TYPE: "'ELEMENTS'", OUT_UNITS: center === '500@10' ? "'AU-D'" : "'KM-D'", ...span(date), STEP_SIZE: "'1d'" }))[0]
+  const r = (await hz({ COMMAND: `'${cmd}'`, CENTER: `'${center}'`, EPHEM_TYPE: "'ELEMENTS'", OUT_UNITS: center === '500@10' || center === '500@0' ? "'AU-D'" : "'KM-D'", ...span(date), STEP_SIZE: "'1d'" }))[0]
   const [jd, , e, , i, node, peri, , n, M, , a] = r.map(Number)
   return { epoch: jd, a, e, i, node, peri, M, n }
 }
+const vectors = async (cmd, center, extra) => (await hz({ COMMAND: `'${cmd}'`, CENTER: `'${center}'`, EPHEM_TYPE: "'VECTORS'", OUT_UNITS: "'AU-D'", VEC_TABLE: "'2'", ...extra })).map((r) => [Number(r[0]), ...r.slice(2, 8).map(Number)])
 const mod = (x) => ((x % 360) + 360) % 360
 
 const moons = {
   phobos: [401, 499, 0.31891], deimos: [402, 499, 1.262441], io: [501, 599, 1.769138], europa: [502, 599, 3.551181], ganymede: [503, 599, 7.154553], callisto: [504, 599, 16.689017],
   mimas: [601, 699, 0.942422], enceladus: [602, 699, 1.370218], tethys: [603, 699, 1.887802], dione: [604, 699, 2.736915], rhea: [605, 699, 4.518212], titan: [606, 699, 15.945421], iapetus: [608, 699, 79.3215],
   miranda: [705, 799, 1.413479], ariel: [701, 799, 2.520379], umbriel: [702, 799, 4.144177], titania: [703, 799, 8.705872], oberon: [704, 799, 13.463239], triton: [801, 899, 5.876854], charon: [901, 999, 6.38723],
+  dysnomia: [120136199, 920136199, 15.785899],
 }
-const out = {}
+const MOONS = 'src/astronomy/data/moons.json', SMALL = 'src/astronomy/data/small-bodies.json', PROBES = 'src/astronomy/data/probes.json', FIXTURES = 'src/astronomy/__tests__/horizons-fixtures.json'
+const out = read(MOONS)
 for (const [id, [cmd, c, P]] of Object.entries(moons)) {
+  if (out[id]) continue
   const a = await elements(cmd, `500@${c}`, '2026-01-01')
   const b = await elements(cmd, `500@${c}`, '2029-01-01')
   // Movimiento medio real a partir del argumento de latitud en dos épocas.
@@ -41,27 +48,53 @@ for (const [id, [cmd, c, P]] of Object.entries(moons)) {
   if (Math.abs(360 / n / P - 1) > 2e-3) console.warn('revisar', id, 360 / n, P)
   out[id] = { ...a, n: +n.toFixed(8) }
 }
-fs.writeFileSync('src/astronomy/data/moons.json', JSON.stringify(out, null, 1))
 
-const small = { pluto: '999', ceres: '1;', vesta: '4;', eros: '433;', itokawa: '25143;', bennu: '101955;', halley: 'DES=1P;CAP;', encke: 'DES=2P;CAP;', churyumov: 'DES=67P;CAP;', halebopp: 'DES=C/1995 O1;CAP;' }
-const sm = {}
-for (const [id, cmd] of Object.entries(small)) sm[id] = await elements(cmd, '500@10', '2026-12-01')
-fs.writeFileSync('src/astronomy/data/small-bodies.json', JSON.stringify(sm, null, 1))
+// Lunas menores de Plutón: Caronte altera sus elementos osculadores, así que se usa una órbita circular
+// con el radio y el período medios publicados (Porter y Canup, 2023) y la fase de Horizons.
+for (const [id, [cmd, a, P]] of Object.entries({ styx: [905, 42656, 20.16155], nix: [902, 48694, 24.85463], kerberos: [904, 57783, 32.16756], hydra: [903, 64738, 38.20177] })) {
+  if (out[id]) continue
+  const r = (await hz({ COMMAND: `'${cmd}'`, CENTER: "'500@9'", EPHEM_TYPE: "'ELEMENTS'", OUT_UNITS: "'KM-D'", ...span('2026-01-01'), STEP_SIZE: "'1d'" }))[0].map(Number)
+  out[id] = { epoch: r[0], a, e: 0, i: r[4], node: r[5], peri: 0, M: +mod(r[6] + r[10]).toFixed(6), n: +(360 / P).toFixed(8) }
+}
+// Sin datos en Horizons. Haumea: Proudfoot y otros (2024), eclíptica J2000; períodos de Ragozzine y Brown (2009).
+out.hiiaka ??= { epoch: 2454615, a: 49371, e: 0.0542, i: 77.394, node: 13.11, peri: 98.34, M: 154.53, n: +(360 / 49.462).toFixed(8) }
+out.namaka ??= { epoch: 2454615, a: 25506, e: 0.2179, i: 69.005, node: 23.725, peri: 118.35, M: 185.19, n: +(360 / 18.2783).toFixed(8) }
+// Luna de Makemake: Bamberger (2025). Solo se conocen el tamaño, el período y el ángulo con la visual, 83,7°:
+// el nodo se elige para cumplirlo y la fase es arbitraria.
+if (!out.mk2) {
+  const [, x, y, z] = (await vectors('136472;', '500@399', { TLIST: "'2457140.5'" }))[0]
+  const d = Math.hypot(x, y, z), D = Math.PI / 180, i = 75
+  let best = [9, 0]
+  for (let node = 0; node < 360; node += 0.05) {
+    const pole = [Math.sin(node * D) * Math.sin(i * D), -Math.cos(node * D) * Math.sin(i * D), Math.cos(i * D)]
+    const off = Math.abs(Math.acos((pole[0] * x + pole[1] * y + pole[2] * z) / d) / D - 83.7)
+    if (off < best[0]) best = [off, node]
+  }
+  out.mk2 = { epoch: 2457140.5, a: 22250, e: 0, i, node: +best[1].toFixed(2), peri: 0, M: 0, n: +(360 / 18.023).toFixed(8) }
+}
+fs.writeFileSync(MOONS, JSON.stringify(out, null, 1))
 
-const vectors = async (cmd, center, extra) => (await hz({ COMMAND: `'${cmd}'`, CENTER: `'${center}'`, EPHEM_TYPE: "'VECTORS'", OUT_UNITS: "'AU-D'", VEC_TABLE: "'2'", ...extra })).map((r) => [Number(r[0]), ...r.slice(2, 8).map(Number)])
-const probes = {}
+const small = { pluto: '999', ceres: '1;', vesta: '4;', eros: '433;', itokawa: '25143;', bennu: '101955;', halley: 'DES=1P;CAP;', encke: 'DES=2P;CAP;', churyumov: 'DES=67P;CAP;', halebopp: 'DES=C/1995 O1;CAP;', eris: '136199;', haumea: '136108;', makemake: '136472;', sedna: '90377;' }
+const sm = read(SMALL)
+// Sedna, respecto al centro de masas del sistema solar: tan lejos, los elementos heliocéntricos falsean el afelio y el período.
+for (const [id, cmd] of Object.entries(small)) sm[id] ??= await elements(cmd, id === 'sedna' ? '500@0' : '500@10', '2026-12-01')
+fs.writeFileSync(SMALL, JSON.stringify(sm, null, 1))
+
+const probes = read(PROBES)
 for (const [id, cmd, start] of [['voyager1', -31, '1977-09-07'], ['voyager2', -32, '1977-08-22']]) {
+  if (probes[id]) continue
   const early = await vectors(cmd, '500@10', { START_TIME: `'${start}'`, STOP_TIME: "'1990-01-01'", STEP_SIZE: "'20d'" })
   const late = await vectors(cmd, '500@10', { START_TIME: "'1990-02-01'", STOP_TIME: "'2030-01-01'", STEP_SIZE: "'730d'" })
   probes[id] = [...early, ...late].map((r) => r.map((v, k) => (k ? +v.toFixed(k > 3 ? 7 : 5) : v)))
 }
-fs.writeFileSync('src/astronomy/data/probes.json', JSON.stringify(probes))
+fs.writeFileSync(PROBES, JSON.stringify(probes))
 
 const TLIST = "'2378500.5 2415020.5 2440422.5 2451545.0 2460310.5 2469000.5'"
-const fx = {}
+const fx = read(FIXTURES)
 for (const [id, cmd, c] of [['mercury', 199, '500@10'], ['venus', 299, '500@10'], ['earth', 399, '500@10'], ['mars', 499, '500@10'], ['jupiter', 599, '500@10'], ['saturn', 699, '500@10'], ['uranus', 799, '500@10'], ['neptune', 899, '500@10'], ['moon', 301, '500@399']])
-  fx[id] = (await vectors(cmd, c, { TLIST })).map((r) => r.slice(0, 4))
+  fx[id] ??= (await vectors(cmd, c, { TLIST })).map((r) => r.slice(0, 4))
 const mt = "'2461200.5 2461400.5'"
-for (const [id, [cmd, c]] of Object.entries(moons)) fx[id] = (await vectors(cmd, `500@${c}`, { TLIST: mt })).map((r) => r.slice(0, 4))
-fs.writeFileSync('src/astronomy/__tests__/horizons-fixtures.json', JSON.stringify(fx, null, 1))
+for (const [id, [cmd, c]] of Object.entries({ ...moons, styx: [905, 9], nix: [902, 9], kerberos: [904, 9], hydra: [903, 9] })) fx[id] ??= (await vectors(cmd, `500@${c}`, { TLIST: mt })).map((r) => r.slice(0, 4))
+for (const [id, cmd] of [['eris', '136199;'], ['haumea', '136108;'], ['makemake', '136472;'], ['sedna', '90377;']]) fx[id] ??= (await vectors(cmd, '500@10', { TLIST: "'2451545.0 2461400.5'" })).map((r) => r.slice(0, 4))
+fs.writeFileSync(FIXTURES, JSON.stringify(fx, null, 1))
 console.log('ok')

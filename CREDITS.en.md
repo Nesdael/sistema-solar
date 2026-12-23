@@ -144,6 +144,11 @@ From the [NASA Image and Video Library](https://images.nasa.gov/). Uniform borde
 | Triton | PIA02246 | NASA/JPL |
 | Pluto | PIA20213, PIA19856 | NASA/JHUAPL/SwRI |
 | Charon | PIA19968 | NASA/JHUAPL/SwRI |
+| Nix | PIA20287 | NASA/JHUAPL/SwRI |
+| Kerberos | PIA20034 | NASA/JHUAPL/SwRI |
+| Pluto’s five moons | PIA20033 | NASA/JHUAPL/SwRI |
+| Eris | PIA03034 | NASA/JPL/Caltech |
+| Sedna | PIA05568 | NASA/Caltech |
 | ISS | s132e013215, iss066e080651 | NASA |
 | Voyager 1 and 2 | PIA21741 | NASA/JPL-Caltech |
 
@@ -154,7 +159,7 @@ Use of this material follows the [NASA images and media guidelines](https://www.
 - **Planet positions:** approximate Keplerian elements by E. M. Standish, [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
 - **Moons, asteroids, comets and probes:** [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), which also provides the reference values for the tests.
 - **Position of the Moon:** abridged series by Jean Meeus, *Astronomical Algorithms*.
-- **Fact sheets:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) and ESA.
+- **Fact sheets:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) and ESA. For the dwarf planets, Sedna and Pluto’s moons, also the scientific papers linked under “Sources and certainty” in each entry.
 - **Moon counts for Jupiter and Saturn (2026):** [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), based on the Minor Planet Center.
 
 ### Geography and artificial satellites

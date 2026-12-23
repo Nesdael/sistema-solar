@@ -12,7 +12,7 @@ import { BEACON_FRAG, BEACON_VERT } from './shaders/space'
  */
 export function Beacons() {
   const v = useMemo(() => {
-    const list = world.bodies.filter((b) => b.data.kind === 'planet' || b.data.kind === 'dwarf')
+    const list = world.bodies.filter((b) => b.data.kind === 'planet' || b.data.kind === 'dwarf' || b.data.kind === 'tno')
     const g = new THREE.BufferGeometry()
     const attr = (name: string, n: number, make?: (i: number) => number[]): THREE.BufferAttribute => {
       const a = new THREE.BufferAttribute(new Float32Array(list.length * n), n)
@@ -44,7 +44,7 @@ export function Beacons() {
       world.relative(b.pos, v.p)
       v.pos.setXYZ(i, v.p.x, v.p.y, v.p.z)
       const small = 1 - THREE.MathUtils.smoothstep(b.px, 4, 9)
-      v.alpha.setX(i, b.visible ? small * (b.data.kind === 'dwarf' ? 0.6 : 1) * (1 - rig.warp) : 0)
+      v.alpha.setX(i, b.visible ? small * (b.data.kind === 'planet' ? 1 : 0.6) * (1 - rig.warp) : 0)
     })
     v.pos.needsUpdate = v.alpha.needsUpdate = true
   })

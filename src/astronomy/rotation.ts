@@ -25,6 +25,12 @@ export const ROTATION: Record<string, RotationModel> = {
   neptune: { ra: 299.36, dec: 43.46, w0: 249.978, w1: 541.1397757 },
   pluto: { ra: 132.993, dec: -6.163, w0: 302.695, w1: 56.3625225 },
   ceres: { ra: 291.418, dec: 66.764, w0: 170.65, w1: 952.1532 },
+  // Eris gira a la vez que Dysnomia: su polo es el de la órbita de la luna. El meridiano de origen es arbitrario.
+  eris: { ra: 36.157, dec: 44.486, w0: 0, w1: 360 / 15.785899 },
+  // Polo del anillo (Ortiz y otros 2017), que coincide con el de la órbita de Hiʻiaka.
+  haumea: { ra: 282.9, dec: -9.7, w0: 0, w1: 360 / (3.915341 / 24) },
+  // Supuesto: el polo de la órbita de su luna, que tampoco se conoce del todo.
+  makemake: { ra: 271.025, dec: -8.436, w0: 0, w1: 360 / (22.8266 / 24) },
   vesta: { ra: 309.031, dec: 42.235, w0: 285.39, w1: 1617.3329428 },
   eros: { ra: 11.35, dec: 17.22, w0: 326.07, w1: 1639.38864745 },
   bennu: { ra: 85.65, dec: -60.17, w0: 140.63, w1: 2011.2 },

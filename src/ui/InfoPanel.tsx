@@ -6,7 +6,7 @@ import { apsides } from '@/astronomy/apsides'
 import { AU_KM } from '@/astronomy/constants'
 import { dateFromJd } from '@/astronomy/time'
 import { sfx } from '@/audio/audio'
-import { childrenOf, getBody, meanSpeed, physical, type BodyData } from '@/data'
+import { childrenOf, getBody, isWorld, meanSpeed, physical, type BodyData } from '@/data'
 import { changeScale, enterSky, goOverview, selectBody, toggleXray, travelTo } from '@/engine/actions'
 import { RELIEF } from '@/engine/relief'
 import { canVisit } from '@/engine/surfaces'
@@ -14,6 +14,7 @@ import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
+import { EvidenceNote } from './Evidence'
 import { approxDate, au, duration, km, num, sci } from './format'
 import { MoonPhase } from './MoonPhase'
 import { apsisNames, inclinationOf } from './OrbitMarks'
@@ -80,7 +81,7 @@ function Content({ b }: { b: BodyData }) {
   const [tab, setTab] = useState<Tab>('tabGeneral')
   const { favorites, compareIds, venusRadar, titanClear, scale, drawer, set, toggleFavorite, toggleCompare } = useApp(useShallow((s) => ({ favorites: s.favorites, compareIds: s.compareIds, venusRadar: s.venusRadar, titanClear: s.titanClear, scale: s.scale, drawer: s.drawer, set: s.set, toggleFavorite: s.toggleFavorite, toggleCompare: s.toggleCompare })))
   const fav = favorites.includes(b.id)
-  const comparable = b.kind === 'planet' || b.kind === 'dwarf' || b.kind === 'moon' || b.kind === 'star'
+  const comparable = isWorld(b)
   return (
     <>
       <header className="flex items-start gap-3 px-5 pt-5 pb-3 max-[899px]:pt-0">
@@ -132,7 +133,7 @@ function TravelMenu({ id }: { id: string }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useOutside(box, open, () => setOpen(false))
-  const dest = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'titan', 'uranus', 'neptune', 'pluto'].filter((x) => x !== id)
+  const dest = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'ceres', 'jupiter', 'saturn', 'titan', 'uranus', 'neptune', 'pluto', 'haumea', 'eris'].filter((x) => x !== id)
   return (
     <div ref={box} className="relative" onKeyDown={(e) => { if (open && e.key === 'Escape') { e.stopPropagation(); setOpen(false); box.current?.querySelector('button')?.focus() } }}>
       <button type="button" className="chip chip-primary" aria-expanded={open} onClick={() => setOpen(!open)}><Rocket size={15} />{t('travelFrom')}<ChevronDown size={14} /></button>
@@ -164,6 +165,7 @@ export function General({ b, onPick }: { b: BodyData; onPick: (id: string) => vo
       {b.caveat && <Note>{l(b.caveat)}</Note>}
       {b.id === 'earth' && <Note>{t('earthNote')}</Note>}
       {relief && <Note>{t(b.id === 'earth' ? 'reliefEarth' : 'reliefNote').replace('{n}', num(relief.exaggeration, lang))}{b.id === 'venus' && ` ${t('reliefVenus')}`}</Note>}
+      <EvidenceNote b={b} />
     </>
   )
 }
@@ -181,6 +183,7 @@ export function Physical({ b }: { b: BodyData }) {
       <dl>
         {!craft && <Stat k={t('diameter')}><Counter value={b.radiusKm * 2} format={(v) => km(v, lang)} /></Stat>}
         {!craft && <Stat k={t('radius')}>{km(b.radiusKm, lang)}</Stat>}
+        {b.axesKm && <Stat k={t('axes')}>{b.axesKm.map((a) => num(a * 2, lang)).join(' × ')} km</Stat>}
         {b.massKg && <Stat k={t('mass')}>{b.massKg < 1e6 ? `${num(b.massKg, lang)} kg` : `${sci(b.massKg, lang)} kg`}</Stat>}
         {p.gravity !== undefined && <Stat k={t('gravity')}><Counter value={p.gravity} format={(v) => `${num(v, lang)} m/s²`} /></Stat>}
         {p.density !== undefined && <Stat k={t('density')}>{num(p.density, lang)} kg/m³</Stat>}

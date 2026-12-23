@@ -54,7 +54,7 @@ const lowest = (id: string): number => surfaceOf(id).minKm / surfaceOf(id).km
 const MAX_LAT = 89
 /** Altura sobre los anillos, en radianes, a la que empieza y termina el paso, y lo que dura en segundos. */
 const CROSS = 0.2, CROSS_S = 24
-const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, moon: 3.9, asteroid: 4.2, comet: 26, probe: 5, station: 5 } as const
+const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, tno: 3.7, moon: 3.9, asteroid: 4.2, comet: 26, probe: 5, station: 5 } as const
 
 class CameraRig {
   camera = new THREE.PerspectiveCamera(45, 1, 0.05, 6000)
@@ -124,9 +124,13 @@ class CameraRig {
   overviewDist(): number {
     if (world.mode === 'compare') {
       const t = Math.tan((45 * Math.PI) / 360)
-      return Math.max((world.compareWidth / (2 * t * this.camera.aspect)) * 1.25, 14 * this.aspectFit)
+      return Math.max((world.compareWidth / (2 * t * this.camera.aspect)) * 1.25, 14 * Math.min(1, world.compareMaxR) * this.aspectFit)
     }
     return this.overview().dist
+  }
+  /** Al añadir o quitar mundos, la fila entera vuelve a caber en pantalla. */
+  refitCompare(): void {
+    if (world.mode === 'compare' && this.target === CENTER) this.goal.dist = this.overviewDist()
   }
   /** Paneles que tapan la escena, en píxeles. Redondeados para no reaccionar a cambios mínimos. */
   setPanels(list: readonly Box[]): void {
@@ -151,9 +155,9 @@ class CameraRig {
   }
   private get wide(): boolean { return this.target === CENTER && world.mode !== 'compare' && this.mode !== 'free' && this.mode !== 'intro' }
   minDist(): number {
-    if (this.target === CENTER) return world.mode === 'compare' ? 2 : world.get('sun').radius * 1.35
+    if (this.target === CENTER) return world.mode === 'compare' ? 2 * Math.min(1, world.compareMaxR) : world.get('sun').radius * 1.35
     const s = world.get(this.target)
-    return s.radius * (s.data.kind === 'star' ? 1.35 : 1.18)
+    return s.radius * (s.data.kind === 'star' ? 1.35 : 1.18 * s.reach)
   }
   maxDist(): number {
     return world.mode === 'real' ? 6e6 : world.mode === 'compare' ? 1500 : 4000
@@ -161,7 +165,7 @@ class CameraRig {
   focusDist(id: string): number {
     if (id === CENTER) return this.overviewDist()
     const s = world.get(id)
-    const k = id === 'saturn' ? 6.4 : id === 'uranus' ? 5.2 : FOCUS_K[s.data.kind]
+    const k = id === 'saturn' ? 6.4 : id === 'uranus' ? 5.2 : id === 'haumea' ? 7.4 : FOCUS_K[s.data.kind] * s.reach
     return s.radius * k * this.aspectFit
   }
 
@@ -524,7 +528,7 @@ class CameraRig {
       const d = world.relative(s.pos, this.a).distanceTo(p)
       s.camDist = d
       s.px = (s.radius / Math.max(d, 1e-9)) * k
-      clear = Math.min(clear, Math.max(d - s.radius * 1.03, s.radius * 0.02))
+      clear = Math.min(clear, Math.max(d - s.radius * s.reach * 1.03, s.radius * 0.02))
     }
     // Sobre el suelo no hay más obstáculo que él.
     if (this.mode === 'geo') clear = this.geo.alt * this.targetRadius(this.geoBody)
@@ -718,7 +722,7 @@ class CameraRig {
       if (!s.visible) continue
       world.relative(s.pos, c)
       const own = s.data.id === except
-      const lim = s.radius * (own ? 1.12 : s.data.kind === 'star' ? 1.7 : 1.45)
+      const lim = s.radius * s.reach * (own ? 1.12 : s.data.kind === 'star' ? 1.7 : 1.45)
       const d2 = c.distanceToSquared(p)
       if (d2 >= lim * lim) continue
       const d = Math.sqrt(d2)

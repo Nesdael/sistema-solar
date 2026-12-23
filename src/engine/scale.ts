@@ -3,7 +3,7 @@
  * unidades de escena. Marco de escena: +Y = norte de la eclíptica.
  */
 import { AU_KM, type Vec3 } from '@/astronomy/constants'
-import { getBody, type BodyData } from '@/data'
+import { getBody, reachOf, type BodyData } from '@/data'
 
 export type ScaleMode = 'visual' | 'real' | 'compare'
 
@@ -53,9 +53,9 @@ export function satelliteToScene(rel: Vec3, b: BodyData, mode: ScaleMode): Vec3 
 export interface CompareSlot { id: string; x: number }
 /** Fila del modo comparativo: radios proporcionales y separación común. */
 export function compareLayout(ids: readonly string[]): { slots: CompareSlot[]; width: number; maxR: number } {
-  const radii = ids.map((id) => bodyRadius(getBody(id), 'compare') * (id === 'saturn' ? 2.35 : 1))
-  const maxR = Math.max(1, ...radii)
-  const gap = Math.max(0.35, maxR * 0.16)
+  const radii = ids.map((id) => bodyRadius(getBody(id), 'compare') * (id === 'saturn' ? 2.35 : reachOf(getBody(id))))
+  const maxR = Math.max(...radii)
+  const gap = Math.max(Math.min(0.35, maxR * 0.9), maxR * 0.16)
   let x = 0
   const slots = ids.map((id, i) => {
     x += radii[i]!

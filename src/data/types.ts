@@ -1,6 +1,6 @@
 /** Texto bilingüe: [español, inglés]. */
 export type L = readonly [string, string]
-export type BodyKind = 'star' | 'planet' | 'dwarf' | 'moon' | 'asteroid' | 'comet' | 'probe' | 'station'
+export type BodyKind = 'star' | 'planet' | 'dwarf' | 'tno' | 'moon' | 'asteroid' | 'comet' | 'probe' | 'station'
 
 export interface Mission { year: string; name: string; note: L }
 export interface Photo { id: string; caption: L; credit: string }
@@ -24,7 +24,12 @@ export interface BodyData {
   name: L
   subtitle: L
   color: string
+  /** Radio medio. */
   radiusKm: number
+  /** Semiejes de los cuerpos alargados: los dos del ecuador y el polar. */
+  axesKm?: readonly [number, number, number]
+  /** Nunca cartografiado: se dibuja con una superficie recreada (scene/IceWorlds.tsx). */
+  noMap?: true
   massKg?: number
   /** Valores medidos; si faltan se derivan de masa y radio. */
   gravity?: number
