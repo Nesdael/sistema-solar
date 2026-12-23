@@ -5,6 +5,9 @@
 import gsap from 'gsap'
 import * as THREE from 'three'
 import type { Vec3 } from '@/astronomy/constants'
+import { clearestYaw, fitOverview, ringDrop, type Fit } from './framing'
+import type { Box } from './labelLayout'
+import { REAL_AU, visualDistance } from './scale'
 import { world } from './world'
 
 export type RigMode = 'intro' | 'orbit' | 'flight' | 'free'
@@ -33,6 +36,8 @@ const anglesOf = (d: THREE.Vector3): { yaw: number; pitch: number } => ({ yaw: M
 
 export const MOVE_KEYS = { forward: false, back: false, left: false, right: false, up: false, down: false, fast: false, slow: false }
 export const CENTER = 'center'
+/** Afelio de Neptuno, en UA: la vista general abarca hasta aquí. */
+const EDGE_AU = 30.4
 const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, moon: 3.9, asteroid: 4.2, comet: 26, probe: 5, station: 5 } as const
 
 class CameraRig {
@@ -50,6 +55,11 @@ class CameraRig {
   width = 1
   height = 1
   reduced = false
+  /** La vista general sigue ajustándose a la pantalla hasta que el usuario mueve la cámara. */
+  private framed = false
+  private panels: readonly Box[] = []
+  private fitKey = ''
+  private fit: Fit = { dist: 800, pitch: 0.42, cx: 0, cy: 0 }
   /** Giro automático lento, usado por el recorrido guiado. */
   drift = 0
   /** Distancia a la superficie más próxima: define plano cercano y velocidad libre. */
@@ -85,8 +95,30 @@ class CameraRig {
       const t = Math.tan((45 * Math.PI) / 360)
       return Math.max((world.compareWidth / (2 * t * this.camera.aspect)) * 1.25, 14 * this.aspectFit)
     }
-    return (world.mode === 'real' ? 120_000 : 330) * this.aspectFit
+    return this.overview().dist
   }
+  /** Paneles que tapan la escena, en píxeles. Redondeados para no reaccionar a cambios mínimos. */
+  setPanels(list: readonly Box[]): void {
+    this.panels = list.map((p) => ({ x: Math.round(p.x / 6) * 6, y: Math.round(p.y / 6) * 6, w: Math.round(p.w / 6) * 6, h: Math.round(p.h / 6) * 6 }))
+  }
+  private get screen(): { w: number; h: number; fov: number; radius: number } {
+    return { w: this.width, h: this.height, fov: 45, radius: world.mode === 'real' ? EDGE_AU * REAL_AU : visualDistance(EDGE_AU) }
+  }
+  /** Encuadre de la vista general; solo se recalcula si cambian la pantalla o los paneles. */
+  private overview(): Fit {
+    const key = `${world.mode}|${this.width}x${this.height}|${this.panels.map((p) => `${p.x},${p.y},${p.w},${p.h}`).join(';')}`
+    if (key !== this.fitKey) {
+      this.fitKey = key
+      this.fit = fitOverview(this.screen, this.panels)
+    }
+    return this.fit
+  }
+  /** Giro con el que los planetas se tapan menos entre sí y con el Sol. */
+  private overviewYaw(yaw: number): number {
+    const pts = world.bodies.filter((b) => b.visible && (b.data.kind === 'planet' || b.data.kind === 'star')).map((b) => b.pos)
+    return clearestYaw(pts, this.screen, this.overview(), yaw)
+  }
+  private get wide(): boolean { return this.target === CENTER && world.mode !== 'compare' && this.mode !== 'free' && this.mode !== 'intro' }
   minDist(): number {
     if (this.target === CENTER) return world.mode === 'compare' ? 2 : world.get('sun').radius * 1.35
     const s = world.get(this.target)
@@ -116,7 +148,8 @@ class CameraRig {
       if (end.lengthSq() < 1e-6) end.set(1, 0, 0)
       const { yaw } = anglesOf(end.normalize())
       if (id === CENTER && world.mode === 'compare') dirOf(-Math.PI / 2, 0.06, end)
-      else dirOf(yaw, id === 'sun' ? 0.12 : 0.42, end)
+      else if (id === CENTER) dirOf(this.overviewYaw(yaw), this.overview().pitch, end)
+      else dirOf(yaw, 0.12, end)
     } else {
       const sun = world.get(id).sunDir
       const maxPhase = opts.phase ?? 0.95
@@ -141,6 +174,7 @@ class CameraRig {
     const to = { ...anglesOf(end), dist: Math.max(this.focusDist(id) * (opts.zoom ?? 1), this.targetRadius(id) * 1.4) }
     this.mode = 'flight'
     this.target = id
+    this.framed = id === CENTER
     this.pan.set(0, 0, 0)
     this.panGoal.set(0, 0, 0)
     this.drift = 0
@@ -197,9 +231,14 @@ class CameraRig {
     this.flight?.tween?.kill()
     this.flight = null
     this.target = id
+    this.framed = id === CENTER
     this.pan.set(0, 0, 0)
     this.panGoal.set(0, 0, 0)
     this.drift = 0
+    if (id === CENTER && world.mode !== 'compare') {
+      yaw = this.overviewYaw(yaw)
+      pitch = this.overview().pitch
+    }
     this.cur = { yaw, pitch, dist: this.focusDist(id) }
     this.goal = { ...this.cur }
     this.mode = 'orbit'
@@ -212,17 +251,20 @@ class CameraRig {
       return
     }
     if (this.mode !== 'orbit') return
+    this.framed = false
     const near = THREE.MathUtils.clamp((this.cur.dist - this.targetRadius()) / this.cur.dist + 0.12, 0.08, 1)
     this.goal.yaw -= dx * near
     this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + dy * near, -1.52, 1.52)
   }
   zoom(f: number): void {
     if (this.mode !== 'orbit') return
+    this.framed = false
     const min = this.minDist()
     this.goal.dist = THREE.MathUtils.clamp(min + (this.goal.dist - min) * f + (f > 1 ? min * 0.02 : 0), min, this.maxDist())
   }
   panBy(dx: number, dy: number): void {
     if (this.mode !== 'orbit') return
+    this.framed = false
     const k = this.cur.dist * 0.9
     this.a.set(1, 0, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(-dx * k)
     this.b.set(0, 1, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(dy * k)
@@ -234,7 +276,8 @@ class CameraRig {
     this.drift = 0
     this.panGoal.set(0, 0, 0)
     this.goal.dist = this.focusDist(this.target)
-    this.goal.pitch = this.target === CENTER ? (world.mode === 'compare' ? 0.06 : 0.42) : 0.18
+    this.framed = this.target === CENTER
+    this.goal.pitch = this.target === CENTER ? (world.mode === 'compare' ? 0.06 : this.overview().pitch) : 0.18
   }
 
   enterFree(): void {
@@ -267,8 +310,16 @@ class CameraRig {
     cam.fov = 45 + this.warp * 26
 
     const k = Math.min(1, dt * 3.2)
-    this.shift.x += (this.shift.gx - this.shift.x) * k
-    this.shift.y += (this.shift.gy - this.shift.y) * k
+    let { gx, gy } = this.shift
+    if (this.wide) {
+      const f = this.overview()
+      // Centra el dibujo en el hueco libre. Al acercarse, lo que se centra es el Sol.
+      const drop = ringDrop(this.screen, Math.max(this.cur.dist, f.dist), this.cur.pitch) * smooth(0.45, 1, this.cur.dist / f.dist)
+      gx = 0.5 - f.cx / this.width
+      gy = 0.5 - (f.cy - drop) / this.height
+    }
+    this.shift.x += (gx - this.shift.x) * k
+    this.shift.y += (gy - this.shift.y) * k
     if (Math.abs(this.shift.x) + Math.abs(this.shift.y) > 1e-4) cam.setViewOffset(this.width, this.height, this.shift.x * this.width, this.shift.y * this.height, this.width, this.height)
     else cam.clearViewOffset()
 
@@ -309,6 +360,11 @@ class CameraRig {
 
   private updateOrbit(dt: number): void {
     if (this.drift) this.goal.yaw += this.drift * dt
+    if (this.framed && this.wide) {
+      const f = this.overview()
+      this.goal.dist = f.dist
+      this.goal.pitch = f.pitch
+    }
     const k = 1 - Math.exp(-dt * 7)
     this.goal.dist = Math.max(this.goal.dist, this.minDist())
     this.cur.yaw += (this.goal.yaw - this.cur.yaw) * k
@@ -325,6 +381,11 @@ class CameraRig {
   private updateFlight(f: Flight): void {
     world.origin = [...this.targetPos()]
     const s = f.s
+    if (this.framed && this.wide && s < 0.4) {
+      const o = this.overview()
+      f.to.dist = o.dist
+      f.to.pitch = o.pitch
+    }
     const end = dirOf(f.to.yaw, f.to.pitch, this.a)
     // Interpolación esférica de la dirección y logarítmica de la distancia.
     const ang = f.fromDir.angleTo(end)

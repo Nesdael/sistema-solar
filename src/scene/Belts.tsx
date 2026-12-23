@@ -85,8 +85,12 @@ export function Belts({ q }: { q: QualityConfig }) {
     const dpr = st.viewport.dpr
     // Al enfocar un mundo pequeño dentro del cinturón, el polvo se atenúa.
     const far = THREE.MathUtils.smoothstep(rig.cur.dist, real ? 200 : 2, real ? 20000 : 60)
+    // Visto muy pequeño, los puntos se amontonan: se atenúan para que no tapen los planetas interiores.
+    const sun = world.get('sun').camDist
+    const wide = (belt[0] * 2.7 ** belt[1] * rig.height) / (0.83 * Math.max(sun, 1e-6))
+    const thin = Math.min(1, Math.max(0.06, (wide / 125) ** 1.6))
     v.dust.material.uniforms.uPx!.value = 1.15 * dpr
-    v.dust.material.uniforms.uAlpha!.value = 0.12 + 0.4 * far
+    v.dust.material.uniforms.uAlpha!.value = (0.12 + 0.4 * far) * thin
     v.ice.material.uniforms.uPx!.value = 1.3 * dpr
     v.ice.material.uniforms.uAlpha!.value = 0.12 + 0.36 * far
   })

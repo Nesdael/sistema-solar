@@ -1,4 +1,4 @@
-/** Formas reales de asteroides (NASA 3D Resources), catálogo estelar y decodificador Draco. */
+/** Formas reales de asteroides (NASA 3D Resources) y decodificador Draco. */
 import fs from 'node:fs'
 import path from 'node:path'
 import { MeshoptSimplifier } from 'meshoptimizer'
@@ -34,9 +34,5 @@ for (const [id, p] of Object.entries({ bennu: 'Asteroid 101955 Bennu/Asteroid 10
   fs.writeFileSync(`public/models/${id}.bin`, Buffer.concat([Buffer.from(head.buffer), Buffer.from(q.buffer), pad, Buffer.from(new Uint32Array(ind).buffer)]))
   console.log(id, n, '→', ind.length / 3, 'triángulos', remap.size)
 }
-// Estrellas: [ascensión recta°, declinación°, magnitud, índice B−V]
-const stars = JSON.parse(await raw('stars.json', 'https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/stars.6.json'))
-fs.mkdirSync('public/data', { recursive: true })
-fs.writeFileSync('public/data/stars.json', JSON.stringify(stars.features.flatMap((f) => [f.geometry.coordinates[0], f.geometry.coordinates[1], f.properties.mag, +(+f.properties.bv || 0.5).toFixed(2)])))
 fs.mkdirSync('public/draco', { recursive: true })
 for (const f of ['draco_decoder.wasm', 'draco_wasm_wrapper.js']) fs.copyFileSync(`node_modules/three/examples/jsm/libs/draco/gltf/${f}`, `public/draco/${f}`)

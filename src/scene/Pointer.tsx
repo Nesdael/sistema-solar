@@ -5,7 +5,7 @@ import { pick, rig } from '@/engine/camera'
 import { useApp } from '@/store/useApp'
 
 /** Posición del puntero para la tarjeta flotante (sin pasar por React). */
-export const pointer = { x: 0, y: 0 }
+export const pointer = { x: 0, y: 0, /** El cuerpo resaltado se ha señalado en la barra de planetas. */ dock: false }
 
 /** Ratón, rueda y gestos táctiles sobre el lienzo. */
 export function Pointer() {
@@ -22,6 +22,7 @@ export function Pointer() {
     const idle = (): boolean => { const s = useApp.getState(); return s.phase === 'explore' && !s.free && !s.travel }
     const still = (): boolean => idle() && !rig.flying
     const hover = (id: string | null): void => {
+      pointer.dock = false
       if (useApp.getState().hovered !== id) useApp.setState({ hovered: id })
       el.style.cursor = id ? 'pointer' : active.size ? 'grabbing' : 'grab'
     }

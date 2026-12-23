@@ -25,6 +25,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Opciones en `labelView` del estado (se guardan): tamaño, fondo, categorías y cuerpos ocultos.
   - Con el tiempo a 1 día/s o más, los nombres saltan de lado sin deslizarse.
   - 75/75 pruebas. Revisado en 6 tamaños de pantalla y en baja, media, alta y ultra. Sin probar en un móvil real.
+- **Parte 5 de 6 (fondo y vista general, §3.2 y §3.5): terminada.** Corrige A2, A3 y A7. Archivos: `engine/framing.ts` (nuevo, con pruebas), `scene/Beacons.tsx` (nuevo), `scripts/build-sky.mjs` (nuevo), `public/data/stars.bin` (sustituye a `stars.json`), texturas `milky_way`, y cambios en `camera`, `actions`, `quality`, `textures`, `Sky`, `Belts`, `BodyView`, `Pointer`, `Universe`, `Effects`, `SunFlareEffect`, `space.ts`, `Labels` y `Bottom`.
+  - El cielo usa datos reales: Gaia (NASA SVS) y el mapa de hidrógeno de Finkbeiner. Color e intensidad de las nebulosas, artísticos.
+  - Las estrellas están en el infinito (sin parallax) y no parpadean. Solo el polvo cercano tiene parallax.
+  - `rig.framed` mantiene el encuadre automático hasta que el usuario gira, acerca o desplaza la cámara. «Restablecer» o «Vista general» lo recuperan.
+  - El encuadre se calcula con la órbita completa de Neptuno, así que vale para cualquier fecha. Plutón puede quedar fuera.
+  - 89/89 pruebas. Los ocho planetas, visibles en 7 resoluciones y durante unos 80 años de simulación acelerada. Sin probar en un móvil real.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
 - Revisado en 7 resoluciones: 10 problemas (A1–A10) en `ROADMAP.md`. Sin errores de consola.
@@ -82,7 +88,7 @@ Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git
 
 ## Errores sin resolver
 
-Los problemas visuales A2, A3 y A7–A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
+Los problemas A8, A9 y A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
 
 ## Decisiones tomadas
 
@@ -126,10 +132,11 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 - Ctrl+W cierra la pestaña y no se puede bloquear: en cámara libre con Ctrl pulsado el navegador pide confirmación.
 - Si no se puede reiniciar el servidor, el script debe importar la URL que cargó la página (con `?t=`), sacada de `performance.getEntriesByType('resource')`.
 - Tras editar módulos del motor con el servidor de desarrollo abierto, reiniciarlo antes de probar con scripts: la recarga en caliente deja copias distintas del mismo módulo.
-- Los originales de las texturas están solo en la carpeta temporal de la sesión, que puede borrarse. Los archivos finales ya están en `public/`.
+- Los originales del cielo (140 MB) se descargan solos con `node scripts/build-sky.mjs`, en `.assets-raw/`.
+- Los demás originales de las texturas están solo en la carpeta temporal de la sesión, que puede borrarse. Los archivos finales ya están en `public/`.
 
 - El usuario puede tener su propio `npm run dev` en el puerto 5173. Vite no deja abrir otro del mismo proyecto: usar el suyo y no detenerlo.
 
 ## Por dónde seguir
 
-Versión 1.1, **parte 5: fondo y vista general** (`CLAUDE2.md` §3.2 y §3.5). Empezar por el encuadre (A2, A3): Urano y Neptuno quedan siempre fuera, y Saturno queda fuera o tras el menú. Después: polvo cercano (A7), nebulosas con más profundidad e identificar mejor los planetas pequeños. Archivos principales: `src/engine/camera.ts` (`overviewDist`) y el cielo en `src/scene/`.
+Versión 1.1, **parte 6: rendimiento y cierre** (`CLAUDE2.md` §35 y §37): panel de diagnóstico F3, niveles «muy baja» y «cinematográfica», calidad automática que también suba, menos trabajo en pestañas inactivas, y los problemas A8 (bloqueo inicial de ~2 s), A9 (barra de planetas cortada a 1024 px) y A10 (reflejo del Sol en el océano). Terminar comparando con la línea base de `PERFORMANCE.md`.

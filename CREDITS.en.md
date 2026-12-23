@@ -10,7 +10,7 @@ Textures from [Solar System Scope](https://www.solarsystemscope.com/textures/) (
 
 - **Sun, Mercury, Venus** (surface and atmosphere), **Mars, Jupiter, Saturn** (planet and rings), **Uranus and Neptune**.
 - **Earth**: surface, clouds, night lights, relief and reflections.
-- **Moon** and **Milky Way**.
+- **Moon**.
 
 **Changes made:** resized to several levels; the maps were converted to WebP and the rings reduced to a radial PNG profile. The color of Mars and Neptune was adjusted. Thumbnails were generated from these maps.
 
@@ -34,6 +34,13 @@ NASA/JPL maps:
 | Enceladus | [PIA18435](https://photojournal.jpl.nasa.gov/catalog/PIA18435), in the [modified version from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Color_map_of_Enceladus_PIA18435_(modified).jpg) (public domain) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute |
 
 **Changes made:** resized, converted to WebP, and several were color-adjusted. On Io, Triton, Pluto and the moons of Uranus, areas without imagery were filled with the average color of the neighboring terrain: **that fill does not represent observed terrain**.
+
+### Background sky
+
+- **Milky Way:** [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), by NASA/Goddard Space Flight Center Scientific Visualization Studio (Ernie Wright). Gaia DR2 data: ESA/Gaia/DPAC.
+- **Nebulae:** hydrogen (Hα) map by D. P. Finkbeiner (2003, *ApJS* 146, 407), distributed by [NASA LAMBDA](https://lambda.gsfc.nasa.gov/). It combines the WHAM, VTSS and SHASSA surveys, funded by the National Science Foundation. The file does not state a specific license.
+
+**Changes made:** both maps were merged into one, with more contrast and brightness, and converted to WebP. Positions and shapes are the observed ones; **the red color and the intensity of the nebulae are artistic**: they would be barely visible to the naked eye.
 
 ## 2. 3D models
 
@@ -96,7 +103,7 @@ Use of this material follows the [NASA images and media guidelines](https://www.
 
 ### Star catalog (3-clause BSD)
 
-Data from [d3-celestial](https://github.com/ofrohn/d3-celestial), converted to a compact list of position, magnitude and color index.
+Data from [d3-celestial](https://github.com/ofrohn/d3-celestial), converted to a binary list of position, magnitude and color index. It holds 41,411 stars, down to magnitude 8.
 
 ```text
 Copyright (c) 2015, Olaf Frohn

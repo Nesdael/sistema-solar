@@ -223,6 +223,8 @@ export class BodyView {
     this.map.request(px, this.q.maxTexture, clock.elapsed)
     for (const t of this.extraMaps) if (s.px > 40) t.request(px, Math.min(4096, this.q.maxTexture), clock.elapsed)
     this.surface.material.uniforms.uTexel!.value = this.map.texelSize
+    // De lejos se aclara la cara nocturna: los planetas situados entre la cámara y el Sol serían discos negros.
+    this.surface.material.uniforms.uAmbient!.value = world.mode === 'compare' ? 0.006 : THREE.MathUtils.lerp(0.2, 0.006, THREE.MathUtils.smoothstep(s.px, 14, 50))
 
     if (this.id === 'earth') this.cloudShift.value = (clock.elapsed * 0.00022) % 1
     if (this.id === 'venus') {

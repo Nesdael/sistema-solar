@@ -85,7 +85,7 @@ export function changeScale(mode: ScaleMode, focus?: string): void {
     const sel = focus ?? (mode === 'compare' ? null : S.getState().selected)
     S.setState({ scale: mode, selected: sel, panelOpen: true, ...(mode === 'compare' ? { drawer: null } : {}) })
     if (mode === 'compare') rig.jumpTo(CENTER, -Math.PI / 2, 0.06)
-    else if (!sel) rig.jumpTo(CENTER, rig.cur.yaw, 0.42)
+    else if (!sel) rig.jumpTo(CENTER)
     else {
       const d = world.get(sel).sunDir
       rig.jumpTo(sel, Math.atan2(-d.z, d.x) + 0.7, 0.18)

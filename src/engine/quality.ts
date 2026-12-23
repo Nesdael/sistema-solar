@@ -8,7 +8,9 @@ export interface QualityConfig {
   maxTexture: number
   asteroids: number
   kuiper: number
+  /** Estrellas del catálogo, de la más brillante a la más débil. */
   stars: number
+  dust: number
   bloom: boolean
   flare: boolean
   dof: boolean
@@ -19,10 +21,10 @@ export interface QualityConfig {
 }
 
 export const QUALITY: Record<QualityName, QualityConfig> = {
-  low: { dpr: 1, segments: 48, maxTexture: 1024, asteroids: 900, kuiper: 1500, stars: 3000, bloom: false, flare: false, dof: false, msaa: 0, atmosphereSteps: 5, ringRocks: 1200, noiseOctaves: 3 },
-  medium: { dpr: 1.25, segments: 72, maxTexture: 2048, asteroids: 2500, kuiper: 4000, stars: 7000, bloom: true, flare: true, dof: false, msaa: 0, atmosphereSteps: 8, ringRocks: 3000, noiseOctaves: 4 },
-  high: { dpr: 1.75, segments: 112, maxTexture: 4096, asteroids: 5000, kuiper: 8000, stars: 14000, bloom: true, flare: true, dof: true, msaa: 4, atmosphereSteps: 12, ringRocks: 6000, noiseOctaves: 5 },
-  ultra: { dpr: 2, segments: 180, maxTexture: 8192, asteroids: 9000, kuiper: 14000, stars: 24000, bloom: true, flare: true, dof: true, msaa: 8, atmosphereSteps: 16, ringRocks: 10000, noiseOctaves: 6 },
+  low: { dpr: 1, segments: 48, maxTexture: 1024, asteroids: 900, kuiper: 1500, stars: 9000, dust: 200, bloom: false, flare: false, dof: false, msaa: 0, atmosphereSteps: 5, ringRocks: 1200, noiseOctaves: 3 },
+  medium: { dpr: 1.25, segments: 72, maxTexture: 2048, asteroids: 2500, kuiper: 4000, stars: 16000, dust: 400, bloom: true, flare: true, dof: false, msaa: 0, atmosphereSteps: 8, ringRocks: 3000, noiseOctaves: 4 },
+  high: { dpr: 1.75, segments: 112, maxTexture: 4096, asteroids: 5000, kuiper: 8000, stars: 42000, dust: 700, bloom: true, flare: true, dof: true, msaa: 4, atmosphereSteps: 12, ringRocks: 6000, noiseOctaves: 5 },
+  ultra: { dpr: 2, segments: 180, maxTexture: 8192, asteroids: 9000, kuiper: 14000, stars: 42000, dust: 1000, bloom: true, flare: true, dof: true, msaa: 8, atmosphereSteps: 16, ringRocks: 10000, noiseOctaves: 6 },
 }
 
 export const lowerQuality = (q: QualityName): QualityName => (q === 'ultra' ? 'high' : q === 'high' ? 'medium' : 'low')

@@ -8,11 +8,11 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 
 | Categoría | Ejemplo actual |
 |---|---|
-| Datos observacionales | Fotografías, mapas de superficie, catálogo de estrellas |
+| Datos observacionales | Fotografías, mapas de superficie, estrellas, Vía Láctea y nebulosas del fondo |
 | Datos calculados | Posiciones de los planetas en cada fecha |
 | Estimación científica | Capas internas, temperaturas de los núcleos |
-| Reconstrucción artística | Auroras, grosor de las atmósferas, sonido |
-| Generación procedural | Superficie del Sol, asteroides de los cinturones, estrellas tenues de relleno |
+| Reconstrucción artística | Auroras, grosor de las atmósferas, sonido, color y brillo de las nebulosas del fondo |
+| Generación procedural | Superficie del Sol, asteroides de los cinturones, polvo cercano |
 | Hipótesis | Aún no hay contenido |
 | Ciencia ficción | Efecto visual del viaje espacial |
 
@@ -25,7 +25,9 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Otras lunas, asteroides, cometas y sondas | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Orientativo lejos de las fechas de los datos |
 | Datos físicos | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL, [NASA Science](https://science.nasa.gov/solar-system/), ESA | |
 | Lunas conocidas de Júpiter y Saturno | [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), a partir del Minor Planet Center | 2026 |
-| Estrellas | [d3-celestial](https://github.com/ofrohn/d3-celestial) | Posición, magnitud y color; **sin distancias** |
+| Estrellas | [d3-celestial](https://github.com/ofrohn/d3-celestial) | 41 411 estrellas hasta magnitud 8: posición, magnitud y color; **sin distancias** |
+| Vía Láctea | [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), NASA SVS, con datos de Gaia DR2 | Coordenadas galácticas J2000. Sin las estrellas más brillantes, que dibuja el catálogo |
+| Nebulosas del fondo | Mapa Hα de Finkbeiner (2003), [NASA LAMBDA](https://lambda.gsfc.nasa.gov/) | Resolución de 6 minutos de arco |
 | Color de las estrellas | Fórmula de Ballesteros (2012) | Aproximado |
 | Texturas | [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA, USGS | Detalle en `CREDITS.md` |
 
@@ -36,6 +38,8 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - Los colores de Marte, Neptuno, Titán, Tritón, Plutón y varias lunas están calibrados.
 - El mapa de Ceres se usa como equirectangular, aunque es Mercator.
 - La actividad del Sol (manchas, filamentos, protuberancias y erupciones) es generada: no corresponde a la fecha simulada. Su color naranja es artístico; el Sol real es blanco.
+- Las nebulosas del fondo están en su sitio y con su forma, pero más brillantes que a simple vista.
+- En la vista general, los planetas diminutos se marcan con un punto de tamaño fijo y se aclara su cara nocturna.
 - Los fragmentos de los anillos de Saturno están ampliados.
 - La trayectoria futura es una predicción con la órbita del momento, sin perturbaciones de otros planetas.
 - Fechas de perihelio y afelio: día en los planetas interiores y la Luna; «≈ mes» en Júpiter y los cuerpos menores; «≈ año» en Saturno y en fechas lejanas. Urano, Neptuno y las demás lunas no llevan fecha porque el modelo no la da con fiabilidad.

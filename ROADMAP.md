@@ -8,7 +8,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 
 | Versión | Contenido | Estado |
 |---|---|---|
-| 1.1 | Estabilización visual | 🟡 En curso (partes 1 a 3 de 6 hechas) |
+| 1.1 | Estabilización visual | 🟡 En curso (partes 1 a 5 de 6 hechas) |
 | 1.2 | Realismo planetario | 🟡 Hay una base de la versión 1 |
 | 1.3 | Expansión del sistema solar | 🟡 Hay una base de la versión 1 |
 | 1.4 | Experiencia de usuario | 🟡 Hay una base de la versión 1 |
@@ -48,11 +48,14 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 - ✅ Menú «Nombres»: ocultar por categorías o uno a uno.
 - ✅ Aparecen y desaparecen con opacidad y escala; al cambiar de lado se deslizan.
 
-### Parte 5. Fondo y vista general (§3.2 y §3.5)
-- 🟡 Vía Láctea 8K, catálogo real de estrellas con color por temperatura y polvo con parallax: existen.
-- ⬜ Nebulosas y regiones oscuras con más profundidad. Polvo cercano menos grande y borroso (A7).
-- ⬜ Encuadre según pantalla: Urano y Neptuno quedan siempre fuera, y Saturno queda fuera o tras el menú (A2, A3).
-- ⬜ Identificar mejor los planetas pequeños.
+### Parte 5. Fondo y vista general (§3.2 y §3.5) ✅
+- ✅ Vía Láctea nueva con datos de Gaia: nubes de polvo oscuras, cúmulos y Nubes de Magallanes en su sitio.
+- ✅ Nebulosas reales a partir del mapa de hidrógeno, en lugar de las inventadas.
+- ✅ 41 411 estrellas de catálogo (antes 5044 y el resto inventadas), sin parallax. El parallax queda solo en el polvo cercano, más fino y en dos capas (A7).
+- ✅ Encuadre que hace caber la órbita de Neptuno entre los paneles en cualquier pantalla, y se rehace al abrir un cajón o cambiar de tamaño (A2, A3).
+- ✅ Giro inicial que separa los planetas y prefiere sus caras iluminadas.
+- ✅ Punto de color para los planetas diminutos. Señalar uno en la barra inferior lo resalta en la escena.
+- En la escala real, Mercurio, Venus, la Tierra y Marte quedan muy juntos al Sol: es la proporción verdadera.
 
 ### Parte 6. Rendimiento y cierre (§35, §37)
 - ⬜ Panel de diagnóstico F3 con medidas reales.
@@ -67,12 +70,12 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | Id | Problema | Dónde | Se corrige en |
 |---|---|---|---|
 | A1 | El resplandor cubre las órbitas de Mercurio a Marte y sus planetas casi no se ven | Vista general, todas las resoluciones | ✅ Corregido (parte 2) |
-| A2 | Urano y Neptuno quedan fuera de la pantalla | Vista general, las 7 resoluciones | 1.1 parte 5 |
-| A3 | Saturno queda tras el menú (1366×768 y 1280×720) o fuera de pantalla (1024 px o menos) | Vista general | 1.1 parte 5 |
+| A2 | Urano y Neptuno quedan fuera de la pantalla | Vista general, las 7 resoluciones | ✅ Corregido (parte 5) |
+| A3 | Saturno queda tras el menú (1366×768 y 1280×720) o fuera de pantalla (1024 px o menos) | Vista general | ✅ Corregido (parte 5) |
 | A4 | Órbitas con escalones | Calidad media | ✅ Corregido (parte 3) |
 | A5 | Nombres bajo los paneles o cortados por el borde (Neptuno, Titán, ISS, Júpiter) | Escritorio y móvil | ✅ Corregido (parte 4) |
 | A6 | La franja del destello cruza toda la pantalla | Vista general | ✅ Corregido (parte 2) |
-| A7 | Las motas de polvo cercanas parecen manchas borrosas | General | 1.1 parte 5 |
+| A7 | Las motas de polvo cercanas parecen manchas borrosas (eran sobre todo estrellas brillantes mal dibujadas) | General | ✅ Corregido (parte 5) |
 | A8 | Una tarea de ~2 s bloquea la página al arrancar | Carga | 1.1 parte 6 |
 | A9 | La barra de planetas se corta en Urano (se puede desplazar) y la pestaña «Curiosidades» roza el borde | 1024×768 | 1.1 parte 6 |
 | A10 | El reflejo solar del océano es un disco blanco enorme | Tierra de día | 1.1 parte 6; dispersión atmosférica en 1.2 |
@@ -132,6 +135,6 @@ No hubo errores de consola, peticiones fallidas ni desbordes horizontales en nin
 - ⬜ Multijugador: necesita un servidor. **Consultar al usuario.**
 
 ## Transversal
-- 🟡 Pruebas (§39): 48 unitarias. Faltan interfaz, integración y extremo a extremo.
+- 🟡 Pruebas (§39): 89 unitarias. Faltan interfaz, integración y extremo a extremo.
 - 🟡 Etiquetas de certeza (§36): hay avisos por cuerpo; falta el sistema de categorías.
 - 🟡 Sonido (§30): existe; faltan ambientes por categoría nueva y sonificación de datos.

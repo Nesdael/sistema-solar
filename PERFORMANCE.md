@@ -67,6 +67,19 @@ El coste queda por debajo de la variación de la medida. No se comparó con las 
 
 Tiempo de JavaScript por fotograma, calidad media, 1280×720, vista general, 4 rondas alternadas: los nombres añaden entre 0 y 0,5 ms. No se comparó con las etiquetas anteriores.
 
+### Cielo nuevo de la parte 5 de la 1.1
+
+Vista general, calidad media, densidad de píxeles 1,25, cinco rondas alternadas en la misma sesión. Solo cambia el sombreador del cielo. Milisegundos por fotograma.
+
+| Cielo | Mediana | Rango |
+|---|---|---|
+| Anterior, con nebulosas calculadas | 9,2 | 8,5–10,0 |
+| Nuevo, con mapa ya preparado | 7,2 | 6,2–7,7 |
+
+- **Descarga inicial:** unos 0,25 MB más sin comprimir (textura de 2K de 28 a 165 kB; estrellas de 136 a 248 kB), un 7 %.
+- **Descarga posterior:** 1,9 MB en calidad media y alta (4K) y 8,7 MB en ultra (8K), a los 2,5 s de entrar. Antes, menos de 0,3 MB.
+- **Memoria de GPU en media:** el cielo pasa de 2K a 4K, unos 33 MB más (calculado, no medido).
+
 ### Memoria con uso prolongado (medida al cerrar la versión 1)
 
 En ultra, 446 MB de texturas de pico y 306 MB en reposo. No creció tras visitar dos veces todos los planetas. Prueba de minutos, no de horas.
@@ -81,7 +94,7 @@ En ultra, 446 MB de texturas de pico y 306 MB en reposo. No creció tras visitar
 | react | 221 kB | 69 kB |
 | motion | 221 kB | 79 kB |
 
-Recursos publicados: texturas 29 MB (11,7 MB son de 8K), fotografías 3,5 MB y modelos 3 MB. Se cargan bajo demanda.
+Recursos publicados: texturas 40 MB (20 MB son de 8K), fotografías 3,5 MB y modelos 3 MB. Se cargan bajo demanda.
 
 ## Presupuestos para la versión 2
 

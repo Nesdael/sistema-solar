@@ -19,53 +19,47 @@ function starColor(bv: number, out: THREE.Color): THREE.Color {
   const r = T <= 66 ? 1 : Math.min(1, 1.2929 * (T - 60) ** -0.1332)
   const g = T <= 66 ? Math.min(1, 0.39 * Math.log(T) - 0.6318) : Math.min(1, 1.1299 * (T - 60) ** -0.0755)
   const b = T >= 66 ? 1 : T <= 19 ? 0 : Math.min(1, 0.5432 * Math.log(T - 10) - 1.1963)
-  return out.setRGB(r, g, b).lerp(new THREE.Color(1, 1, 1), 0.25)
+  return out.setRGB(r, g, b).lerp(new THREE.Color(1, 1, 1), 0.12)
 }
 
 export function Sky({ q }: { q: QualityConfig }) {
   const v = useMemo(() => {
     const root = new THREE.Group()
-    const time = { value: 0 }, camWorld = { value: new THREE.Vector3() }, dim = { value: 1 }, dustCam = { value: new THREE.Vector3() }
+    const time = { value: 0 }, px = { value: 1 }, dim = { value: 1 }, focus = { value: new THREE.Vector4() }
     // Base galáctica J2000: polo norte y centro de la galaxia.
     const z = sceneDir(192.85948, 27.12825), x = sceneDir(266.40499, -28.93617)
     const y = new THREE.Vector3().crossVectors(z, x)
     const gal = new THREE.Matrix3().set(x.x, x.y, x.z, y.x, y.y, y.z, z.x, z.y, z.z)
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, defines: { OCT: String(Math.max(3, q.noiseOctaves - 1)) }, uniforms: { uMap: adaptive('milky_way').uniform, uGal: { value: gal }, uDim: dim }, side: THREE.BackSide, depthWrite: false, depthTest: false }))
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: { uMap: adaptive('milky_way').uniform, uGal: { value: gal }, uDim: dim }, side: THREE.BackSide, depthWrite: false, depthTest: false }))
     sky.renderOrder = -100
 
-    const cat = shared.stars ?? new Float32Array()
-    const nc = cat.length / 4, n = nc + q.stars
-    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), mag = new Float32Array(n), depth = new Float32Array(n)
-    const c = new THREE.Color(), d = new THREE.Vector3(), gv = new THREE.Vector3()
-    for (let i = 0; i < nc; i++) {
-      sceneDir(cat[i * 4]!, cat[i * 4 + 1]!).toArray(pos, i * 3)
-      mag[i] = cat[i * 4 + 2]!
-      starColor(cat[i * 4 + 3]!, c).toArray(col, i * 3)
-    }
-    // Relleno tenue, más denso hacia el plano galáctico.
-    for (let i = nc; i < n; i++) {
-      do d.randomDirection()
-      while (Math.random() > 0.3 + 0.7 * Math.exp(-((gv.copy(d).dot(z) * 3) ** 2)))
-      d.toArray(pos, i * 3)
-      mag[i] = 6.3 + Math.random() * 1.9
-      starColor(-0.1 + Math.random() * 1.5, c).toArray(col, i * 3)
-      depth[i] = 5000 + Math.random() * 30000
+    // Seis bytes por estrella (ver scripts/build-sky.mjs), de la más brillante a la más débil.
+    const cat = shared.stars
+    const n = Math.min(q.stars, cat ? Math.floor(cat.byteLength / 6) : 0)
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), mag = new Float32Array(n)
+    const c = new THREE.Color()
+    for (let i = 0; i < n; i++) {
+      sceneDir((cat!.getUint16(i * 6, true) / 65535) * 360, (cat!.getInt16(i * 6 + 2, true) / 32767) * 90).toArray(pos, i * 3)
+      mag[i] = cat!.getUint8(i * 6 + 4) / 20 - 2
+      starColor((cat!.getUint8(i * 6 + 5) - 40) / 80, c).toArray(col, i * 3)
     }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
     g.setAttribute('aColor', new THREE.BufferAttribute(col, 3))
     g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1))
-    g.setAttribute('aDepth', new THREE.BufferAttribute(depth, 1))
     const add = { transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending } as const
-    const stars = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: STAR_VERT, fragmentShader: STAR_FRAG, uniforms: { uCamWorld: camWorld, uPx: { value: 1 }, uTime: time, uDim: dim }, ...add }))
+    const stars = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: STAR_VERT, fragmentShader: STAR_FRAG, uniforms: { uPx: px, uDim: dim }, ...add }))
     stars.renderOrder = -99
 
-    const dn = Math.round(q.stars / 14)
     const dg = new THREE.BufferGeometry()
-    dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(dn * 3).map(() => Math.random()), 3))
-    dg.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(dn).map(() => Math.random()), 1))
-    const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ vertexShader: DUST_VERT, fragmentShader: DUST_FRAG, uniforms: { uCamWorld: dustCam, uSize: { value: 40 }, uPx: { value: 1 }, uTime: time, uOpacity: { value: 0.16 } }, ...add, depthTest: true }))
-    dust.renderOrder = 6
+    dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(q.dust * 3).map(() => Math.random()), 3))
+    dg.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(q.dust).map(() => Math.random()), 1))
+    // Dos capas de distinto tamaño: una releva a la otra al alejarse, sin saltos.
+    const dust = [0, 1].map(() => {
+      const m = new THREE.Points(dg, new THREE.ShaderMaterial({ vertexShader: DUST_VERT, fragmentShader: DUST_FRAG, uniforms: { uCamWorld: { value: new THREE.Vector3() }, uSize: { value: 40 }, uPx: px, uTime: time, uFocus: focus, uOpacity: { value: 0 } }, ...add, depthTest: true }))
+      m.renderOrder = 6
+      return m
+    })
 
     const wn = 1100
     const wp = new Float32Array(wn * 6), we = new Float32Array(wn * 2), ws = new Float32Array(wn * 2)
@@ -83,14 +77,14 @@ export function Sky({ q }: { q: QualityConfig }) {
     wg.setAttribute('aSeed', new THREE.BufferAttribute(ws, 1))
     const warp = new THREE.LineSegments(wg, new THREE.ShaderMaterial({ vertexShader: WARP_VERT, fragmentShader: WARP_FRAG, uniforms: { uTime: time, uWarp: { value: 0 } }, ...add }))
     warp.renderOrder = 20
-    root.add(sky, stars, dust, warp)
+    root.add(sky, stars, ...dust, warp)
     root.traverse((o) => { o.frustumCulled = false })
-    return { root, sky, stars, dust, warp, time, camWorld, dustCam, dim }
+    return { root, dust, warp, time, px, dim, focus }
   }, [q])
 
   useEffect(() => {
     // La Vía Láctea sube de resolución una vez dentro de la aplicación.
-    const id = setTimeout(() => void adaptive('milky_way').load(q.maxTexture >= 8192 ? 2 : q.maxTexture >= 4096 ? 1 : 0), 2500)
+    const id = setTimeout(() => void adaptive('milky_way').load(q.maxTexture >= 8192 ? 2 : q.maxTexture >= 2048 ? 1 : 0), 2500)
     return () => {
       clearTimeout(id)
       v.root.traverse((o) => {
@@ -105,18 +99,20 @@ export function Sky({ q }: { q: QualityConfig }) {
   useFrame((st) => {
     const p = rig.camera.position, o = world.origin
     v.time.value = clock.elapsed
-    const k = world.mode === 'real' ? 0.004 : 1
-    v.camWorld.value.set((o[0] + p.x) * k, (o[1] + p.y) * k, (o[2] + p.z) * k)
-    const dpr = st.viewport.dpr
-    v.stars.material.uniforms.uPx!.value = dpr
-    const u = v.dust.material.uniforms
-    // El tamaño del cubo se ajusta a la escala local en potencias de dos.
-    const d = Math.max(rig.mode === 'free' ? rig.clearance : rig.cur.dist, 1e-4)
-    const size = 2 ** Math.round(Math.log2(d * 1.6))
-    u.uSize!.value = size
-    v.dustCam.value.set((o[0] + p.x) % size, (o[1] + p.y) % size, (o[2] + p.z) % size)
-    u.uPx!.value = dpr
-    v.dust.visible = world.mode !== 'compare'
+    v.px.value = st.viewport.dpr
+    const at = rig.targetPos()
+    v.focus.value.set(at[0] - o[0] - p.x, at[1] - o[1] - p.y, at[2] - o[2] - p.z, rig.targetRadius())
+    // El cubo de polvo sigue la escala local, en potencias de dos.
+    const lod = Math.log2(Math.max(rig.mode === 'free' ? rig.clearance : rig.cur.dist, 1e-4) * 1.2)
+    const near = world.mode === 'compare' ? 0 : 0.34
+    for (const [i, m] of v.dust.entries()) {
+      const level = Math.floor(lod) + i, size = 2 ** level
+      const u = m.material.uniforms
+      u.uSize!.value = size
+      u.uOpacity!.value = near * (i ? lod - level + 1 : level + 1 - lod)
+      ;(u.uCamWorld!.value as THREE.Vector3).set((o[0] + p.x) % size, (o[1] + p.y) % size, (o[2] + p.z) % size)
+      m.visible = near > 0
+    }
     v.warp.visible = rig.warp > 0.01
     v.warp.material.uniforms.uWarp!.value = rig.warp
     v.dim.value = 1 - rig.warp * 0.35

@@ -2,6 +2,15 @@
 
 ## 1.1.0: en desarrollo
 
+### Parte 5. Fondo y vista general (2026-12-22)
+- La vista general muestra los ocho planetas en cualquier pantalla, sin que los paneles los tapen, y se reajusta sola hasta que se mueve la cámara.
+- Vía Láctea y nebulosas reales, con datos de Gaia y del mapa de hidrógeno. Antes las nebulosas eran inventadas.
+- 41 411 estrellas de catálogo, más nítidas y ordenadas por brillo. Ya no se desplazan al moverse por el sistema solar ni parpadean.
+- Polvo cercano más fino, sin saltos al alejarse y sin motas delante del planeta enfocado.
+- Un punto de color señala los planetas diminutos. Señalar un planeta en la barra inferior lo resalta en la escena.
+- Vistos de lejos, los planetas situados entre la cámara y el Sol ya no son discos negros.
+- En la escala real, la vista general llega hasta Neptuno, y el destello del Sol y el cinturón de asteroides ya no tapan las órbitas interiores.
+
 ### Parte 4. Etiquetas (2026-12-22)
 - Los nombres ya no quedan bajo los paneles, cortados por el borde ni unos sobre otros.
 - Fondo discreto, más contraste y tamaño según la distancia.

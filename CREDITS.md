@@ -10,7 +10,7 @@ Texturas de [Solar System Scope](https://www.solarsystemscope.com/textures/) (IN
 
 - **Sol, Mercurio, Venus** (superficie y atmósfera), **Marte, Júpiter, Saturno** (planeta y anillos), **Urano y Neptuno**.
 - **Tierra**: superficie, nubes, luces nocturnas, relieve y reflejos.
-- **Luna** y **Vía Láctea**.
+- **Luna**.
 
 **Cambios realizados:** se redimensionaron a varios niveles; los mapas se convirtieron a WebP y los anillos se redujeron a un perfil radial en PNG. Se ajustó el color de Marte y Neptuno. Las miniaturas se generaron a partir de estos mapas.
 
@@ -34,6 +34,13 @@ Mapas de NASA/JPL:
 | Encélado | [PIA18435](https://photojournal.jpl.nasa.gov/catalog/PIA18435), en la [versión modificada de Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Color_map_of_Enceladus_PIA18435_(modified).jpg) (dominio público) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute |
 
 **Cambios realizados:** se redimensionaron, se convirtieron a WebP y se ajustó el color de varios. En Ío, Tritón, Plutón y las lunas de Urano, las zonas sin imagen se rellenaron con el color medio del terreno vecino: **ese relleno no representa terreno observado**.
+
+### Cielo de fondo
+
+- **Vía Láctea:** [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), de NASA/Goddard Space Flight Center Scientific Visualization Studio (Ernie Wright). Datos de Gaia DR2: ESA/Gaia/DPAC.
+- **Nebulosas:** mapa de hidrógeno (Hα) de D. P. Finkbeiner (2003, *ApJS* 146, 407), distribuido por [NASA LAMBDA](https://lambda.gsfc.nasa.gov/). Reúne los sondeos WHAM, VTSS y SHASSA, financiados por la National Science Foundation. El archivo no indica una licencia concreta.
+
+**Cambios realizados:** los dos mapas se combinaron en uno, con más contraste y brillo, y se convirtieron a WebP. Las posiciones y las formas son las observadas; **el color rojo y la intensidad de las nebulosas son artísticos**: a simple vista casi no se verían.
 
 ## 2. Modelos 3D
 
@@ -96,7 +103,7 @@ El uso de este material sigue las [normas de imágenes y medios de la NASA](http
 
 ### Catálogo de estrellas (BSD de 3 cláusulas)
 
-Datos de [d3-celestial](https://github.com/ofrohn/d3-celestial), convertidos a una lista compacta de posición, magnitud e índice de color.
+Datos de [d3-celestial](https://github.com/ofrohn/d3-celestial), convertidos a una lista binaria de posición, magnitud e índice de color. Son 41 411 estrellas, hasta la magnitud 8.
 
 ```text
 Copyright (c) 2015, Olaf Frohn

@@ -107,7 +107,8 @@ Los scripts solo hacen falta para volver a generar los recursos, y necesitan con
 
 ```bash
 node scripts/build-assets.mjs      # texturas, miniaturas y fotografías
-node scripts/build-extras.mjs      # asteroides, estrellas y decodificador Draco
+node scripts/build-extras.mjs      # asteroides y decodificador Draco
+node scripts/build-sky.mjs         # Vía Láctea, nebulosas y estrellas (descarga unos 140 MB)
 node scripts/fetch-ephemeris.mjs   # datos orbitales de JPL Horizons
 ```
 

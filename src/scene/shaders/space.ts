@@ -1,6 +1,6 @@
 import { NOISE } from './common'
 
-/** Cielo: Vía Láctea en coordenadas galácticas más nebulosas procedurales tenues. */
+/** Cielo: Vía Láctea y nebulosas reales, en coordenadas galácticas (ver scripts/build-sky.mjs). */
 export const SKY_VERT = /* glsl */ `
 varying vec3 vD;
 void main(){vD=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}`
@@ -8,56 +8,67 @@ export const SKY_FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D uMap;uniform mat3 uGal;uniform float uDim;
 varying vec3 vD;
-${NOISE}
 void main(){
-  vec3 d=normalize(vD);vec3 g=uGal*d;
+  vec3 g=uGal*normalize(vD);
   float l=atan(g.y,g.x),b=asin(clamp(g.z,-1.,1.));
   // Vista desde dentro: la longitud galáctica crece hacia la izquierda.
   vec3 c=textureLod(uMap,vec2(.5-l/6.283185,.5+b/3.141593),0.).rgb;
-  c=pow(c,vec3(1.1))*3.4;
-  float band=exp(-pow(b*3.2,2.));
-  vec3 q=g*2.1;q+=vec3(fbm(q+3.,OCT),fbm(q+11.,OCT),fbm(q+23.,OCT))*.7;
-  float n=fbm(q,OCT)*.5+.5;float f=fbm(g*5.+n*2.,OCT)*.5+.5;
-  float cloud=smoothstep(.52,.95,n*.72+f*.36)*(.25+band);
-  vec3 neb=mix(vec3(.05,.09,.19),vec3(.17,.07,.13),smoothstep(.3,.8,f));
-  neb=mix(neb,vec3(.03,.13,.15),smoothstep(.55,.9,fbm(g*1.7+40.,OCT)*.5+.5));
-  c+=neb*cloud*.13;
-  gl_FragColor=vec4(c*uDim,1.);
+  // Junto a los polos de la proyección el mapa se estira: allí solo queda el fondo.
+  c*=smoothstep(1.565,1.46,abs(b));
+  // Más contraste que en el mapa: nubes de polvo profundas y cielo oscuro lejos del plano.
+  float y=max(c.r,max(c.g,c.b));
+  c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,1.12)*(.1+.14*smoothstep(0.,.3,y));
+  gl_FragColor=vec4(max(c,0.)*uDim,1.);
 }`
 
+/** Catálogo real. Están tan lejos que moverse por el sistema solar no cambia su posición. */
 export const STAR_VERT = /* glsl */ `
-attribute float aMag;attribute vec3 aColor;attribute float aDepth;
-uniform vec3 uCamWorld;uniform float uPx;uniform float uTime;uniform float uDim;
-varying vec3 vC;varying float vA;
+attribute float aMag;attribute vec3 aColor;
+uniform float uPx;uniform float uDim;
+varying vec3 vC;varying float vA;varying float vK;
 void main(){
-  // Las estrellas de catálogo están en el infinito; las de relleno tienen paralaje sutil.
-  vec3 d=aDepth>0.?normalize(position*aDepth-uCamWorld):position;
-  vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*d,1.);gl_Position=p.xyww;
+  vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;
   float f=pow(2.512,-(aMag-2.2));
-  float s=clamp(1.15+pow(f,.36)*1.7,1.1,7.);
+  float s=clamp(1.5+pow(f,.36)*3.4,1.6,16.);
   gl_PointSize=s*uPx;
-  float tw=1.+.1*sin(uTime*1.7+position.x*900.+position.y*500.);
-  vA=clamp(pow(f,.5)*1.1,.08,1.7)*tw*uDim;vC=aColor;
+  // En las brillantes, un núcleo pequeño y un halo tenue; en las débiles, un solo punto.
+  vK=smoothstep(3.,9.,s);
+  vA=clamp(pow(f,.5)*1.45,.05,1.7)*uDim;vC=aColor;
 }`
 export const STAR_FRAG = /* glsl */ `
-precision highp float;varying vec3 vC;varying float vA;
-void main(){float r=length(gl_PointCoord-.5)*2.;float k=exp(-r*r*4.5);if(k<.02)discard;gl_FragColor=vec4(mix(vC,vec3(1.),k*k*.5)*vA*k*1.6,1.);}`
+precision highp float;varying vec3 vC;varying float vA;varying float vK;
+void main(){
+  float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;
+  float core=exp(-r*r*mix(4.,26.,vK)),halo=pow(1.-r,3.)*.2*vK;
+  gl_FragColor=vec4((mix(vC,vec3(1.),core*core*.55)*core*1.6+vC*halo)*vA,1.);
+}`
 
-/** Polvo cósmico: cubo de partículas que se repite alrededor de la cámara. */
+/** Polvo cercano: cubo de partículas que se repite alrededor de la cámara. */
 export const DUST_VERT = /* glsl */ `
-uniform vec3 uCamWorld;uniform float uSize;uniform float uPx;uniform float uTime;varying float vA;
+uniform vec3 uCamWorld;uniform float uSize;uniform float uPx;uniform float uTime;uniform vec4 uFocus;varying float vA;
 attribute float aSeed;
 void main(){
   vec3 q=position*uSize+vec3(sin(uTime*.05+aSeed*6.),cos(uTime*.04+aSeed*9.),sin(uTime*.03+aSeed*4.))*uSize*.01;
   vec3 r=mod(q-uCamWorld+uSize*.5,uSize)-uSize*.5;
   float d=length(r)/uSize;
-  vA=smoothstep(.5,.25,d)*smoothstep(.02,.1,d)*(.25+.75*aSeed);
+  vA=smoothstep(.5,.3,d)*smoothstep(.06,.16,d)*(.2+.8*aSeed*aSeed);
+  // Delante del mundo enfocado parecerían estrellas vistas a través de él.
+  vec3 n=normalize(r);float t=dot(uFocus.xyz,n);
+  if(t>0.&&length(uFocus.xyz-n*t)<uFocus.w*1.1)vA=0.;
   gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*r,1.);
-  gl_PointSize=clamp(uPx*(.35+aSeed)*.55/max(d,.05)*.35,.8,3.2);
+  gl_PointSize=uPx*clamp((.5+aSeed)*.17/max(d,.05),1.,1.7);
 }`
 export const DUST_FRAG = /* glsl */ `
 precision highp float;varying float vA;uniform float uOpacity;
-void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.62,.72,.9)*vA*uOpacity*smoothstep(1.,.0,r),1.);}`
+void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.66,.72,.84)*vA*uOpacity*exp(-r*r*3.5),1.);}`
+
+/** Punto que señala un planeta demasiado pequeño para verse. */
+export const BEACON_VERT = /* glsl */ `
+attribute float aA;attribute float aSize;attribute vec3 aColor;uniform float uPx;varying float vA;varying vec3 vC;
+void main(){vA=aA;vC=aColor;gl_Position=aA>.01?projectionMatrix*viewMatrix*vec4(position,1.):vec4(2.,2.,2.,1.);gl_PointSize=(aSize+1.5)*uPx;}`
+export const BEACON_FRAG = /* glsl */ `
+precision highp float;varying float vA;varying vec3 vC;
+void main(){float r=length(gl_PointCoord-.5)*2.;float k=smoothstep(1.,.62,r);if(k*vA<.02)discard;gl_FragColor=vec4(vC*mix(.45,.85,smoothstep(.75,.2,r)),k*vA);}`
 
 /** Estelas del viaje espacial, en espacio de cámara. */
 export const WARP_VERT = /* glsl */ `

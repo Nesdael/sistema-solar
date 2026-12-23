@@ -3,7 +3,7 @@ import { BlendFunction, Effect, EffectAttribute } from 'postprocessing'
 import * as THREE from 'three'
 
 const FRAG = /* glsl */ `
-uniform vec2 uSun;uniform float uVis;uniform float uFar;uniform float uShafts;uniform float uRad;uniform float uHeat;uniform float uClock;
+uniform vec2 uSun;uniform float uVis;uniform float uFar;uniform float uTight;uniform float uShafts;uniform float uRad;uniform float uHeat;uniform float uClock;
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float ghost(vec2 uv,vec2 c,float r,float soft){return smoothstep(r,r*soft,length(uv-c));}
 float vnoise(vec2 p){vec2 i=floor(p),f=p-i;f*=f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y)-.5;}
@@ -29,11 +29,11 @@ void mainImage(const in vec4 inputColor,const in vec2 uv,out vec4 outputColor){
   if(uVis>.001){
     vec2 a=vec2(aspect,1.);vec2 q=(uv-.5)*a,s=(uSun-.5)*a,k=q-s;float r=length(k);
     float an=atan(k.y,k.x);
-    float star=pow(abs(sin(an*3.+.4)),26.)*.05/(r*9.+.35);
+    float star=pow(abs(sin(an*3.+.4)),26.)*.05/(r*9.+.35)*(1.-.75*uTight);
     float streak=exp(-abs(k.y)*190.)*exp(-abs(k.x)*10.)*.09;
     vec3 f=vec3(1.,.86,.66)*star*exp(-r*7.)+vec3(.42,.62,1.)*streak;
     // A distancias reales el disco es subpíxel: se representa como una estrella deslumbrante.
-    f+=vec3(1.,.92,.78)*(exp(-r*170.)*7.+exp(-r*34.)*.55)*uFar;
+    f+=vec3(1.,.92,.78)*(exp(-r*170.*(1.+uTight))*7.+exp(-r*34.*(1.+3.*uTight))*.55)*uFar;
     // Con el Sol centrado los reflejos caerían sobre él y sus planetas.
     float off=smoothstep(.12,.4,length(s));
     f+=off*vec3(.16,.3,.5)*ghost(q,-s*.42,.045,.35)*.055;
@@ -51,7 +51,7 @@ export class SunFlareEffect extends Effect {
       blendFunction: BlendFunction.NORMAL,
       attributes: EffectAttribute.CONVOLUTION,
       defines: new Map([['SAMPLES', String(samples)]]),
-      uniforms: new Map<string, THREE.Uniform>([['uSun', new THREE.Uniform(new THREE.Vector2(0.5, 0.5))], ['uVis', new THREE.Uniform(0)], ['uFar', new THREE.Uniform(0)], ['uShafts', new THREE.Uniform(0)], ['uRad', new THREE.Uniform(0.05)], ['uHeat', new THREE.Uniform(0)], ['uClock', new THREE.Uniform(0)]]),
+      uniforms: new Map<string, THREE.Uniform>([['uSun', new THREE.Uniform(new THREE.Vector2(0.5, 0.5))], ['uVis', new THREE.Uniform(0)], ['uFar', new THREE.Uniform(0)], ['uTight', new THREE.Uniform(0)], ['uShafts', new THREE.Uniform(0)], ['uRad', new THREE.Uniform(0.05)], ['uHeat', new THREE.Uniform(0)], ['uClock', new THREE.Uniform(0)]]),
     })
   }
 }

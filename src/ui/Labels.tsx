@@ -98,9 +98,10 @@ export function Labels() {
       const view = s.labelView
       fast = !clock.paused && Math.abs(clock.rate) >= 86400
       const on = s.showLabels && s.phase === 'explore' && !s.travel && !s.xray
-      if (on && now - scanned > 150) {
+      if (s.phase === 'explore' && now - scanned > 150) {
         scanned = now
         panels = [...document.querySelectorAll(COVERS)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => ({ x: r.left - 3, y: r.top - 3, w: r.width + 6, h: r.height + 6 }))
+        rig.setPanels(panels)
       }
       const W = rig.width, H = rig.height
       const focus = s.selected ?? (s.tour && rig.target !== 'center' ? rig.target : null)
@@ -201,11 +202,12 @@ export function Labels() {
     return () => cancelAnimationFrame(raf)
   }, [])
 
-  const b = hovered ? getBody(hovered) : null
+  // La tarjeta sigue al puntero en la escena; desde la barra de planetas solo se resalta el cuerpo.
+  const b = hovered && !pointer.dock ? getBody(hovered) : null
   return (
     <div ref={root} className={`pointer-events-none fixed inset-0 z-10 overflow-hidden ${backdrop ? 'backed' : ''}`}>
       {ORDER.map((x) => (
-        <button key={x.id} type="button" tabIndex={-1} onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021))} data-id={x.id} className={`label ${x.kind === 'planet' || x.kind === 'star' ? '' : 'minor'}`} onClick={() => selectBody(x.id)} onPointerMove={(e) => { pointer.x = e.clientX; pointer.y = e.clientY; if (useApp.getState().hovered !== x.id && !rig.flying) useApp.setState({ hovered: x.id }) }} onPointerLeave={() => useApp.setState({ hovered: null })}>
+        <button key={x.id} type="button" tabIndex={-1} onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021))} data-id={x.id} className={`label ${x.kind === 'planet' || x.kind === 'star' ? '' : 'minor'}`} onClick={() => selectBody(x.id)} onPointerMove={(e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.dock = false; if (useApp.getState().hovered !== x.id && !rig.flying) useApp.setState({ hovered: x.id }) }} onPointerLeave={() => useApp.setState({ hovered: null })}>
           <i style={{ color: x.color }} /><span className="tag">{l(x.name)}</span>
         </button>
       ))}

@@ -147,7 +147,7 @@ export function adaptive(name: string): AdaptiveTexture {
 }
 
 /** Recursos sin nivel adaptativo compartidos por la escena. */
-export const shared: { ring: THREE.Texture | null; stars: Float32Array | null } = { ring: null, stars: null }
+export const shared: { ring: THREE.Texture | null; stars: DataView | null } = { ring: null, stars: null }
 
 /** Precarga con progreso real (fracción de bytes recibidos por archivo). */
 export async function preload(onProgress: (f: number) => void): Promise<void> {
@@ -155,7 +155,7 @@ export async function preload(onProgress: (f: number) => void): Promise<void> {
   const report = (i: number) => (f: number) => { fr[i] = f; onProgress(fr.reduce((a, b) => a + b, 0) / fr.length) }
   const jobs: ((p: (f: number) => void) => Promise<void>)[] = [
     async (p) => { shared.ring = await loadTexture(`${BASE}textures/saturn_ring.png`, false, p); shared.ring.wrapS = THREE.ClampToEdgeWrapping },
-    async (p) => { shared.stars = new Float32Array(JSON.parse(await (await fetchWithRetry(`${BASE}data/stars.json`, p)).text()) as number[]) },
+    async (p) => { shared.stars = new DataView(await (await fetchWithRetry(`${BASE}data/stars.bin`, p)).arrayBuffer()) },
     (p) => adaptive('milky_way').load(0, p),
     ...['earth', 'earth_clouds', 'earth_night', 'earth_normal', 'earth_specular'].map((n) => (p: (f: number) => void) => adaptive(n).load(1, p)),
     ...['mercury', 'venus_atmosphere', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon', 'pluto'].map((n) => (p: (f: number) => void) => adaptive(n).load(0, p)),

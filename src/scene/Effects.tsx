@@ -69,6 +69,8 @@ export function Effects({ q }: { q: QualityConfig }) {
     ;(u.get('uSun')!.value as THREE.Vector2).set(x, y)
     u.get('uVis')!.value += (vis - (u.get('uVis')!.value as number)) * k
     u.get('uFar')!.value = 1 - THREE.MathUtils.smoothstep(px, 0.004, 0.035)
+    // Desde muy lejos (vista general real) el destello se recoge para no tapar los planetas interiores.
+    u.get('uTight')!.value = 1 - THREE.MathUtils.smoothstep(px, 0.0006, 0.005)
     u.get('uShafts')!.value += (THREE.MathUtils.smoothstep(px, 0.05, 0.15) * inside * near * (world.mode === 'compare' ? 0 : 1) - (u.get('uShafts')!.value as number)) * k
     if (dof.current) {
       const t = world.get(rig.target === 'center' ? 'sun' : rig.target)

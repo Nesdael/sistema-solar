@@ -11,6 +11,7 @@ import { rig } from '@/engine/camera'
 import { clock, RATES } from '@/engine/clock'
 import { world } from '@/engine/world'
 import { useT } from '@/i18n'
+import { pointer } from '@/scene/Pointer'
 import { useApp } from '@/store/useApp'
 import { sfx } from '@/audio/audio'
 import { BodyIcon, IconButton, useCompact } from './common'
@@ -27,7 +28,7 @@ export function Dock() {
         const on = selected === id
         const big = id === 'saturn' ? 1.45 : 1
         return (
-          <button key={id} type="button" aria-pressed={on} onClick={() => selectBody(id)} className="group relative flex w-[58px] shrink-0 flex-col items-center gap-1.5 rounded-xl pt-1.5 pb-2 max-[1180px]:w-[52px]">
+          <button key={id} type="button" aria-pressed={on} onClick={() => selectBody(id)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') point(id) }} onPointerLeave={() => point(null)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) point(id) }} onBlur={() => point(null)} className="group relative flex w-[58px] shrink-0 flex-col items-center gap-1.5 rounded-xl pt-1.5 pb-2 max-[1180px]:w-[52px]">
             <motion.span className="grid h-9 place-items-center" animate={{ scale: on ? 1.16 : 1, y: on ? -2 : 0 }} whileHover={{ scale: 1.2, y: -4 }} transition={{ type: 'spring', stiffness: 420, damping: 22 }}><BodyIcon id={id} size={32 * big} /></motion.span>
             <span className={`text-[11px] leading-none transition-colors ${on ? 'text-snow' : 'text-mist group-hover:text-snow'}`}>{l(getBody(id).name)}</span>
             {on && <motion.span layoutId="dock" className="absolute bottom-0 h-0.5 w-6 rounded-full bg-cyan" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
@@ -36,6 +37,13 @@ export function Dock() {
       })}
     </nav>
   )
+}
+
+/** Señalar un planeta en la barra lo resalta en la escena, para localizarlo aunque sea diminuto. */
+const point = (id: string | null): void => {
+  if (rig.flying && id) return
+  pointer.dock = id !== null
+  useApp.setState({ hovered: id })
 }
 
 /** Paso manual proporcional a la velocidad elegida. */

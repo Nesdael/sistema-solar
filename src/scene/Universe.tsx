@@ -4,6 +4,7 @@ import { rig } from '@/engine/camera'
 import { QUALITY } from '@/engine/quality'
 import { useApp } from '@/store/useApp'
 import { t } from '@/i18n'
+import { Beacons } from './Beacons'
 import { Belts } from './Belts'
 import { Bodies } from './Bodies'
 import { Effects } from './Effects'
@@ -36,6 +37,7 @@ export default function Universe() {
       <Sky q={q} />
       <Sun q={q} />
       <Bodies q={q} />
+      <Beacons />
       <Belts q={q} />
       <SmallBodies />
       <Orbits />

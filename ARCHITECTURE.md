@@ -24,6 +24,7 @@ astronomy → data → engine → scene
 - **El estado por fotograma vive fuera de React**, en `clock`, `world` y `rig`.
 - El estado global recibe una copia cada 0,12 s para que la interfaz muestre fecha y distancias.
 - Las etiquetas se mueven directamente en el DOM. `engine/labelLayout.ts` elige el sitio. No pisan los elementos `.glass` ni `[data-cover]`: un panel nuevo sin fondo `.glass` debe llevar `data-cover`.
+- `Labels` también pasa esos paneles a la cámara (`rig.setPanels`). `engine/framing.ts` calcula con ellos el encuadre de la vista general, que se mantiene hasta que el usuario mueve la cámara (`framed`).
 
 ## Coordenadas
 
@@ -35,6 +36,7 @@ astronomy → data → engine → scene
 ## Recursos
 
 - Texturas por niveles de 1k a 8k según el tamaño en pantalla (`engine/textures.ts`). Se liberan a los 25 s de no verse.
+- El cielo es una sola textura (`milky_way`) en coordenadas galácticas, preparada por `scripts/build-sky.mjs`. Las estrellas van en `public/data/stars.bin`, 6 bytes cada una y de más a menos brillante: la calidad decide cuántas se usan.
 - La escena 3D se descarga aparte (`Universe`), igual que los créditos y la versión en texto.
 - La resolución interna se adapta a los fps. En automático, si no basta, baja la calidad.
 - Si se pierde el contexto WebGL, `ErrorBoundary` ofrece volver a cargar.

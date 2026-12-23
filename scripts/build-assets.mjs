@@ -53,7 +53,6 @@ const maps = {
   uranus: ['2k_uranus.jpg', SSS, ['1k', '2k']],
   neptune: ['2k_neptune.jpg', SSS, ['1k', '2k'], tint(0.92, 1.28, 1.12, 0.72)],
   moon: ['8k_moon.jpg', SSS, ['1k', '2k', '4k', '8k']],
-  milky_way: ['8k_stars_milky_way.jpg', SSS, ['2k', '4k', '8k']],
   pluto: ['PIA11707.jpg', PJ('PIA11707'), ['1k', '2k'], tint(1, 1, 1, 0.75)],
   sun: ['2k_sun.jpg', SSS, ['1k']],
   enceladus: ['enceladus.jpg', COMMONS + 'Color_map_of_Enceladus_PIA18435_(modified).jpg', ['1k', '2k']],
