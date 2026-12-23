@@ -106,12 +106,17 @@ function Help() {
 }
 
 /** Momentos con fecha UTC documentada y el cuerpo que conviene mirar. */
-const EVENTS: { ms: number; target: string; name: L; event?: EncounterId }[] = [
+const EVENTS: { ms: number; target: string; name: L; event?: EncounterId; /** Momento del suceso que corresponde a esa fecha. */ moment?: number }[] = [
   { ms: Date.UTC(1969, 6, 20, 20, 17), target: 'moon', name: ['Apolo 11 aluniza', 'Apollo 11 lands on the Moon'] },
-  { ms: Date.UTC(1986, 1, 9), target: 'halley', name: ['Perihelio del cometa Halley', 'Perihelion of Halley’s Comet'] },
+  { ms: Date.UTC(1986, 1, 9), target: 'halley', event: 'halley', name: ENCOUNTERS.halley.name },
   { ms: Date.UTC(1989, 7, 25), target: 'neptune', name: ['Voyager 2 pasa junto a Neptuno', 'Voyager 2 flies by Neptune'] },
+  { ms: Date.UTC(1997, 3, 1, 3), target: 'halebopp', event: 'halebopp', moment: 2, name: ENCOUNTERS.halebopp.name },
+  { ms: Date.UTC(2014, 7, 6, 9), target: 'churyumov', event: 'churyumov', name: ENCOUNTERS.churyumov.name },
   { ms: Date.UTC(2015, 6, 14, 11, 50), target: 'pluto', name: ['New Horizons llega a Plutón', 'New Horizons reaches Pluto'] },
+  { ms: Date.UTC(2017, 8, 9, 12), target: 'oumuamua', event: 'oumuamua', name: ENCOUNTERS.oumuamua.name },
+  { ms: Date.UTC(2020, 6, 3, 16), target: 'neowise', event: 'neowise', moment: 1, name: ENCOUNTERS.neowise.name },
   { ms: Date.UTC(2022, 8, 26, 23, 14), target: 'dimorphos', event: 'dart', name: ENCOUNTERS.dart.name },
+  { ms: Date.UTC(2025, 9, 29, 11, 30), target: 'atlas', event: 'atlas', moment: 2, name: ENCOUNTERS.atlas.name },
   { ms: Date.UTC(2027, 7, 2, 10, 7), target: 'earth', name: ['Eclipse total de Sol', 'Total solar eclipse'] },
   { ms: Date.UTC(2029, 3, 13, 21, 46), target: 'apophis', event: 'apophis', name: ENCOUNTERS.apophis.name },
 ]
@@ -164,7 +169,7 @@ function DateForm() {
       <h3 className="mt-5 mb-1.5 font-display font-medium">{t('events')}</h3>
       <ul className="-mx-2">
         {EVENTS.map((e) => (
-          <li key={e.ms}><button type="button" onClick={() => (e.event ? playEncounter(e.event) : jump(jdFromMs(e.ms), e.target))} className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-white/8"><BodyIcon id={e.target} size={24} /><span className="flex-1">{l(e.name)}</span><span className="tnum text-xs text-mist">{simDate(new Date(e.ms), lang)}</span></button></li>
+          <li key={e.ms}><button type="button" onClick={() => (e.event ? playEncounter(e.event, e.moment) : jump(jdFromMs(e.ms), e.target))} className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-white/8"><BodyIcon id={e.target} size={24} /><span className="flex-1">{l(e.name)}</span><span className="tnum text-xs text-mist">{simDate(new Date(e.ms), lang)}</span></button></li>
         ))}
       </ul>
       <p className="mt-4 text-xs leading-relaxed text-mist">{t('precision')}</p>

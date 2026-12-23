@@ -30,7 +30,7 @@ export function bodyRadius(b: BodyData, mode: ScaleMode): number {
   if (b.kind === 'star') return 11
   if (b.kind === 'station') return 0.035
   if (b.kind === 'probe') return 0.16
-  if (b.kind === 'comet') return 0.12
+  if (b.kind === 'comet' || b.kind === 'interstellar') return 0.12
   return Math.max(0.07, Math.pow(b.radiusKm / EARTH_R, 0.6))
 }
 

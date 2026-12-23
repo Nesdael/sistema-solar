@@ -13,6 +13,7 @@ import { Belts } from './Belts'
 import { Bodies } from './Bodies'
 import { EarthLayers } from './EarthLayers'
 import { Effects } from './Effects'
+import { Comets } from './Comets'
 import { Encounters } from './Encounters'
 import { Engine } from './Engine'
 import { IceWorlds } from './IceWorlds'
@@ -59,6 +60,7 @@ export default function Universe() {
       <Beacons />
       <Belts q={q} />
       <Asteroids />
+      <Comets q={q} />
       <SmallBodies />
       <Encounters />
       <Orbits />

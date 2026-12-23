@@ -6,6 +6,7 @@ import { nextCrossing, subsolar } from '@/astronomy/sunlight'
 import { sfx } from '@/audio/audio'
 import { apophisFromEarth } from '@/astronomy/flyby'
 import { DART_VELOCITY, impactSite } from '@/astronomy/dart'
+import { activity, COMET_MODELS, motion } from '@/astronomy/comets'
 import { APOPHIS_CLOSEST, ENCOUNTERS, type EncounterId } from '@/data/encounters'
 import { PLUME_VIEW } from '@/data/plumes'
 import { TOUR } from '@/data/tour'
@@ -16,7 +17,7 @@ import { clock } from './clock'
 import { deferred } from './deferred'
 import { altitudeFor, loadAtlas, type Place } from './geo'
 import { satLayer } from './satLayer'
-import { toScene, type ScaleMode } from './scale'
+import { REAL_AU, toScene, type ScaleMode } from './scale'
 import { surfaceOf } from './surfaces'
 import { world } from './world'
 
@@ -239,12 +240,19 @@ export function playEncounter(id: EncounterId, moment = 0): void {
   jumpTo(m.crater ? craterNoon(m.jd) : m.jd)
   S.getState().setRate(m.rate, false)
   // Al cambiar de momento se respeta el ángulo elegido por el usuario.
-  if (again && !m.crater && !last) return
+  // Con los cometas no: entre un momento y otro cambian la dirección del Sol y el tamaño de la cola.
+  if (again && !m.crater && !last && (id === 'apophis' || id === 'dart')) return
   if (id === 'apophis') {
     // Desde un lado de la trayectoria, para que se vea entera, y con la Tierra más bien iluminada.
     const p = new Vector3(...toScene(apophisFromEarth(APOPHIS_CLOSEST)!)), q = new Vector3(...toScene(apophisFromEarth(APOPHIS_CLOSEST + 0.02)!)), sun = world.get('earth').sunDir
     const n = p.clone().cross(q).normalize()
     rig.flyToView('earth', n.multiplyScalar(n.dot(sun) < 0 ? -1 : 1).addScaledVector(sun, 0.45), world.mode === 'real' ? 26 : 13)
+  } else if (id !== 'dart') {
+    // De lado respecto al Sol y algo por encima del plano de la órbita, para ver la cola entera.
+    const s = world.get(id), v = new Vector3(...toScene(motion(id, clock.jd).v)), n = v.cross(s.sunDir).normalize()
+    if (n.y < 0) n.negate()
+    const tail = activity(id, Math.hypot(...s.au))
+    rig.flyToView(id, n.addScaledVector(s.sunDir, 0.35), COMET_MODELS[id]!.strength === 0 ? 11 : tail < 0.03 ? 16 : world.mode === 'real' ? (1.5 * COMET_MODELS[id]!.tailAu * tail * REAL_AU) / s.radius : 70 + 420 * tail)
   } else {
     const s = world.get('dimorphos')
     const u = m.crater ? craterDir() : new Vector3(...toScene(DART_VELOCITY)).negate().normalize()

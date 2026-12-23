@@ -1,4 +1,4 @@
-/** Satélites, asteroides, cometas y naves. Fuentes: JPL SSD, NASA Science, ESA. */
+/** Satélites, asteroides y naves. Fuentes: JPL SSD, NASA Science, ESA. */
 import type { BodyData, L } from './types'
 
 /** Ficha de un satélite. Supone que siempre da la misma cara a su planeta. */
@@ -156,40 +156,6 @@ export const SMALL_BODIES: readonly BodyData[] = [
     missions: [{ year: '2005', name: 'Hayabusa', note: ['Trajo muestras a la Tierra en 2010', 'Returned samples to Earth in 2010'] }],
     facts: [['Es un montón de escombros con cerca de un 40 % de huecos.', 'It is a rubble pile, about 40% empty space.'], ['Su forma recuerda a una nutria marina.', 'Its shape resembles a sea otter.'], ['Lleva el nombre del pionero japonés de los cohetes Hideo Itokawa.', 'It is named after Japanese rocket pioneer Hideo Itokawa.']],
     caveat: ['Forma real medida por Hayabusa; el detalle fino y el color de la superficie son una recreación.', 'Real shape measured by Hayabusa; the fine detail and color of the surface are a recreation.'],
-  },
-  {
-    id: 'halley', kind: 'comet', parent: 'sun', name: ['Cometa Halley', 'Halley’s Comet'], subtitle: ['Cometa 1P', 'Comet 1P'], color: '#A9D8F0',
-    radiusKm: 5.5, massKg: 2.2e14, distAu: 17.8, yearDays: 27500, ecc: 0.967, rotationH: 52.8,
-    discovery: ['Observado desde al menos 240 a. C.; Halley predijo su regreso en 1705', 'Observed since at least 240 BC; Halley predicted its return in 1705'],
-    desc: ['El cometa más famoso. Vuelve cada 75 o 76 años; pasó por el punto más lejano de su órbita en diciembre de 2023.', 'The most famous comet. It returns every 75 or 76 years and passed the far point of its orbit in December 2023.'],
-    missions: [{ year: '1986', name: 'Giotto', note: ['Primera imagen cercana de un núcleo cometario (ESA)', 'First close-up of a comet nucleus (ESA)'] }],
-    facts: [['Volverá al interior del sistema solar en julio de 2061.', 'It will return to the inner solar system in July 2061.'], ['Aparece bordado en el tapiz de Bayeux (1066).', 'It is embroidered on the Bayeux Tapestry (1066).'], ['Origina las lluvias de meteoros Eta Acuáridas y Oriónidas.', 'It causes the Eta Aquariid and Orionid meteor showers.']],
-    caveat: ['La forma del núcleo es ilustrativa.', 'The nucleus shape is illustrative.'],
-  },
-  {
-    id: 'encke', kind: 'comet', parent: 'sun', name: ['Cometa Encke', 'Comet Encke'], subtitle: ['Cometa 2P', 'Comet 2P'], color: '#A9E8DC',
-    radiusKm: 2.4, distAu: 2.22, yearDays: 1204, ecc: 0.848, rotationH: 11,
-    discovery: ['1786, Pierre Méchain; órbita calculada por Encke en 1819', '1786, Pierre Méchain; orbit computed by Encke in 1819'],
-    desc: ['Tiene el período más corto entre los cometas brillantes: apenas 3,3 años por vuelta.', 'It has the shortest period of any bright comet: just 3.3 years per orbit.'],
-    facts: [['Está asociado con las lluvias de meteoros Táuridas.', 'It is linked to the Taurid meteor showers.'], ['Fue el segundo cometa cuyo regreso se predijo.', 'It was the second comet whose return was predicted.'], ['En 2007 una eyección solar le arrancó la cola.', 'In 2007 a solar eruption tore off its tail.']],
-    caveat: ['La forma del núcleo es ilustrativa.', 'The nucleus shape is illustrative.'],
-  },
-  {
-    id: 'churyumov', kind: 'comet', parent: 'sun', name: ['67P/Churiúmov-Guerasimenko', '67P/Churyumov–Gerasimenko'], subtitle: ['Cometa 67P', 'Comet 67P'], color: '#C7C9D9',
-    radiusKm: 2, massKg: 9.98e12, distAu: 3.46, yearDays: 2351, ecc: 0.65, rotationH: 12.4,
-    discovery: ['1969, Klim Churiúmov y Svetlana Guerasimenko', '1969, Klim Churyumov and Svetlana Gerasimenko'],
-    desc: ['El cometa con forma de patito de goma que la sonda Rosetta acompañó durante dos años.', 'The rubber-duck-shaped comet that the Rosetta probe escorted for two years.'],
-    missions: [{ year: '2014', name: 'Rosetta / Philae', note: ['Primera órbita y primer aterrizaje en un cometa (ESA)', 'First orbit of and landing on a comet (ESA)'] }],
-    facts: [['Rosetta detectó en él el aminoácido glicina.', 'Rosetta detected the amino acid glycine there.'], ['Philae rebotó dos veces antes de detenerse.', 'Philae bounced twice before coming to rest.'], ['Sus dos lóbulos fueron cuerpos separados que se unieron lentamente.', 'Its two lobes were separate bodies that gently merged.']],
-    caveat: ['La forma del núcleo es ilustrativa.', 'The nucleus shape is illustrative.'],
-  },
-  {
-    id: 'halebopp', kind: 'comet', parent: 'sun', name: ['Hale-Bopp', 'Hale–Bopp'], subtitle: ['Cometa C/1995 O1', 'Comet C/1995 O1'], color: '#D8E6FF',
-    radiusKm: 30, distAu: 177, yearDays: 862000, ecc: 0.995, rotationH: 11.35,
-    discovery: ['1995, Alan Hale y Thomas Bopp', '1995, Alan Hale and Thomas Bopp'],
-    desc: ['El gran cometa de 1997, visible a simple vista durante un récord de 18 meses.', 'The great comet of 1997, visible to the naked eye for a record 18 months.'],
-    facts: [['Volverá hacia el año 4385.', 'It will return around the year 4385.'], ['Su núcleo mide unos 60 km, enorme para un cometa.', 'Its nucleus is about 60 km across, huge for a comet.'], ['Mostró una tercera cola formada por átomos de sodio.', 'It showed a third tail made of sodium atoms.']],
-    caveat: ['La forma del núcleo es ilustrativa.', 'The nucleus shape is illustrative.'],
   },
 ]
 

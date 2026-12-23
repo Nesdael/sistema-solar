@@ -26,7 +26,7 @@ describe('mundos lejanos', () => {
 
   it('los semiejes son compatibles con el radio medio', () => {
     // Eros parece un plátano y Ryugu, una peonza: con ellos el elipsoide solo es una aproximación.
-    for (const b of BODIES) if (b.axesKm) expect(Math.abs(Math.cbrt(b.axesKm[0] * b.axesKm[1] * b.axesKm[2]) / b.radiusKm - 1), b.id).toBeLessThan(b.kind === 'asteroid' ? 0.15 : 0.05)
+    for (const b of BODIES) if (b.axesKm) expect(Math.abs(Math.cbrt(b.axesKm[0] * b.axesKm[1] * b.axesKm[2]) / b.radiusKm - 1), b.id).toBeLessThan(b.id === 'churyumov' ? 0.2 : b.kind === 'asteroid' || b.kind === 'comet' ? 0.15 : 0.05)
   })
 
   it('en el comparador, Haumea ocupa el sitio de su eje mayor', () => {

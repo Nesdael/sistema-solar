@@ -253,6 +253,19 @@ Tiempo de GPU por fotograma y fps, a 1366×768, en una sola pasada:
 | Dimorphos | 9,6 ms · 56 | 13,5 ms · 57 |
 | Ryugu | 10,4 ms · 56 | 12,1 ms · 56 |
 
+## Cometas (1.3, parte 3)
+
+Tiempo de GPU por fotograma, a 1366×768, en una sola pasada. Todas las vistas, a 60 fps:
+
+| Vista | Baja | Alta |
+|---|---|---|
+| General | 1,1 ms | 9,0 ms |
+| Halley sin cola (2026) | 1,1 ms | 9,4 ms |
+| Halley con colas (1986) | 4,0 ms | 11,4 ms |
+| Hale-Bopp con colas (1997) | 2,1 ms | 11,3 ms |
+
+La cola de polvo tiene 5200 granos en alta o más, 3380 en media y 1820 en baja.
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:

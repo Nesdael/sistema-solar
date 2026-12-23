@@ -271,28 +271,6 @@ void main(){
   gl_FragColor=vec4(mix(vec3(.62,.54,.45),vec3(.86,.85,.82),smoothstep(-.5,.6,n2+n3*.4))*vB*(d*1.05+.05)*sh,a);
 }`
 
-/** Cola de cometa: partículas en dirección antisolar (iones) o rezagadas (polvo). */
-export const TAIL_VERT = /* glsl */ `
-attribute vec4 aRnd;uniform vec3 uAnti;uniform vec3 uBack;uniform float uLen;uniform float uDust;uniform float uTime;uniform float uPx;uniform float uAct;varying float vA;
-void main(){
-  float t=fract(aRnd.x+uTime*(.015+.02*aRnd.w)*(uDust>.5?.5:1.));
-  float s=t*uLen;float w=(uDust>.5?.17:.035)*uLen*pow(t,.8)+.002*uLen;
-  vec3 side=normalize(cross(uAnti,vec3(.13,.97,.2)));vec3 up=cross(side,uAnti);
-  float an=aRnd.y*6.28318;float rr=sqrt(aRnd.z)*w;
-  vec3 p=uAnti*s+(side*cos(an)+up*sin(an))*rr+uBack*uDust*pow(t,1.7)*uLen*.42;
-  p+=side*sin(t*14.-uTime*.6)*w*.18*(1.-uDust);
-  vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;
-  gl_PointSize=clamp(uPx*(2.+4.*t),1.,10.);
-  vA=pow(1.-t,1.7)*smoothstep(0.,.02,t)*uAct*(1.-aRnd.z*.55);
-}`
-export const TAIL_FRAG = /* glsl */ `
-precision highp float;uniform vec3 uColor;uniform float uFade;varying float vA;
-void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(uColor*vA*exp(-r*r*3.)*uFade,1.);}`
-export const COMA_FRAG = /* glsl */ `
-precision highp float;uniform vec3 uColor;uniform float uAct;uniform float uSize;varying vec2 vQ;
-void main(){float r=length(vQ)/uSize;float g=exp(-r*7.)*1.1+.02/(r*r+.03)*smoothstep(1.,.3,r);gl_FragColor=vec4(uColor*g*uAct*smoothstep(1.,.5,r),1.);}`
-
-/** Línea orbital con estela: más brillante justo detrás del cuerpo. */
 /** Caras del corte de rayos X. */
 export const LAYER_VERT = /* glsl */ `varying vec2 vQ;varying vec3 vP;void main(){vQ=position.xy;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
 export const LAYER_FRAG = /* glsl */ `

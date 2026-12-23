@@ -1,13 +1,14 @@
 /** Próximos puntos de menor y mayor distancia al cuerpo central. */
 import { JD_PRECISE_MAX, JD_PRECISE_MIN } from './constants'
-import { smallBodyElements, isMoon, moonElements, orbitalPeriod, relativePosition } from './ephemeris'
+import { smallBodyElements, isComet, isMoon, moonElements, orbitalPeriod, relativePosition } from './ephemeris'
 import { propagate, type OrbitalElements } from './kepler'
 import { isPlanetId, planetElements } from './planets'
 
 /** Hasta dónde es fiable la fecha con este modelo, que no incluye todas las perturbaciones. */
 export type ApsisPrecision = 'day' | 'month' | 'year' | 'none'
 export interface Apsis { jd: number; au: number; precision: ApsisPrecision }
-export interface Apsides { peri: Apsis; aph: Apsis }
+/** Las órbitas abiertas no tienen punto más lejano. */
+export interface Apsides { peri: Apsis; aph: Apsis | null }
 
 /** Época de los elementos de los cuerpos menores: lejos de ella las fechas dejan de valer. */
 const SMALL_EPOCH = 2461375.5
@@ -18,7 +19,9 @@ function precisionOf(id: string, jd: number): ApsisPrecision {
   if (id === 'saturn') return 'year'
   // Urano y Neptuno: los tirones de los demás planetas mueven el instante varios años.
   if (isPlanetId(id) || isMoon(id)) return 'none'
-  const away = Math.abs(jd - SMALL_EPOCH)
+  // Cada paso de un cometa tiene su propia órbita.
+  const away = Math.abs(jd - (isComet(id) ? smallBodyElements(id, jd)!.epoch : SMALL_EPOCH))
+  if (isComet(id) && away < 60) return 'day'
   return away < 3650 ? 'month' : away < 15_000 ? 'year' : 'none'
 }
 
@@ -65,7 +68,13 @@ export function apsides(id: string, jd: number): Apsides | null {
   const at = (t: number): OrbitalElements | null => (isMoon(id) ? moonElements(id, t) : helioElements(id, t))
   const el = at(jd)
   if (!el || el.e < 0.002) return null
-  const n = 360 / orbitalPeriod(id)
+  // Una hipérbola solo tiene un paso, que puede haber quedado atrás.
+  if (el.e >= 1) {
+    let t = jd
+    for (let k = 0; k < 3; k++) { const p = smallBodyElements(id, t)!; t = p.epoch - p.M / p.n }
+    return { peri: { jd: t, au: dist(id, t), precision: 'day' }, aph: null }
+  }
+  const n = isMoon(id) || isPlanetId(id) ? 360 / orbitalPeriod(id) : smallBodyElements(id, jd)!.n
   const next = (target: number): Apsis => {
     let t = jd + ((((target - el.M) % 360) + 360) % 360) / n
     // Los elementos cambian despacio con la fecha: se corrige la anomalía en el instante hallado.

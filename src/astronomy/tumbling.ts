@@ -23,6 +23,9 @@ export interface TumbleModel {
 /** Apofis: modelo de 2026 (Ďurech y otros; DAMIT). Deja de valer el 13 de abril de 2029: la marea terrestre lo cambiará. */
 export const APOPHIS: TumbleModel = { lon: 246.8, lat: -87.2, precessionH: 27.3743, jd: 2456300.555, phi: 133, psi: 21, theta: 19.9, i1: 0.607, i2: 0.9724 }
 
+/** ʻOumuamua: disco de 115 × 111 × 19 m (Mashchenko 2019) que se tambalea. Orientación e inclinación, ilustrativas. */
+export const OUMUAMUA: TumbleModel = { lon: 60, lat: 35, precessionH: 8.67, jd: 2458051.5, phi: 0, psi: 0, theta: 52, i1: 0.496, i2: 0.532 }
+
 type Angles = readonly [phi: number, theta: number, psi: number]
 const TAU = Math.PI * 2, STEPS = 720
 

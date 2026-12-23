@@ -22,7 +22,8 @@ void main(){
   float ahead=vT-uHead;float back=-ahead;
   if(uOpen<.5){ahead=fract(ahead);back=fract(back);}
   float px=abs(vPx);float w=uWidth;
-  float a=back>=0.?uBase*(.4+.6*pow(1.-min(back,1.),3.)):0.;
+  // Las sondas aún no han recorrido lo que tienen delante; un objeto interestelar sí tiene marcado su camino.
+  float a=back>=0.?uBase*(.4+.6*pow(1.-min(back,1.),3.)):uOpen>1.5?uBase*.3:0.;
   if(uPast>0.&&back>=0.&&back<uPast){a=max(a,.35+.65*(1.-back/uPast));w+=.4*uPix;}
   if(uFuture>0.&&ahead>=0.&&ahead<uFuture){
     // El paso de los trazos se duplica por tramos para medir siempre unos 10-20 px.

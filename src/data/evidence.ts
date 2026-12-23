@@ -44,6 +44,12 @@ export const SOURCES = {
   thomas23: { name: 'Thomas et al. 2023', url: 'https://arxiv.org/abs/2303.02077' },
   daly23: { name: 'Daly et al. 2023', url: 'https://arxiv.org/abs/2303.02248' },
   hera26: { name: 'ESA, Hera', url: 'https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact' },
+  aerith: { name: 'Seiichi Yoshida', url: 'http://www.aerith.net/comet/weekly/current.html' },
+  gaskell17: { name: 'Gaskell et al. 2017, NASA PDS', url: 'https://pdssbn.astro.umd.edu/holdings/ro-c-multi-5-67p-shape-v2.0/dataset.shtml' },
+  mashchenko19: { name: 'Mashchenko 2019', url: 'https://arxiv.org/abs/1906.03696' },
+  jewitt20: { name: 'Jewitt et al. 2020', url: 'https://arxiv.org/abs/1912.05422' },
+  hui26: { name: 'Hui et al. 2026', url: 'https://arxiv.org/abs/2601.21569' },
+  gillan26: { name: 'Gillan et al. 2026', url: 'https://arxiv.org/abs/2603.01383' },
   porter23: { name: 'Porter & Canup 2023', url: 'https://arxiv.org/abs/2306.08602' },
 } as const satisfies Record<string, { name: string; url: string | null }>
 export type SourceId = keyof typeof SOURCES
@@ -83,6 +89,10 @@ const SPECIFIC: Record<string, Partial<Record<Aspect, Part>>> = {
     position: p('calculated', ['horizons', 'thomas23'], ['órbita simplificada a un círculo, con el cambio de 2022', 'orbit simplified to a circle, with the 2022 change']),
     data: p('estimated', ['daly23', 'hera26'], ['la masa supone la misma densidad que Didymos', 'mass assumes the same density as Didymos']),
   },
+  churyumov: { look: p('observed', ['gaskell17'], ['forma medida por Rosetta; color, coma y colas recreados', 'shape measured by Rosetta; recreated color, coma and tails']) },
+  oumuamua: { look: p('hypothesis', ['mashchenko19'], ['disco: la forma más probable de las propuestas', 'disk: the likeliest of the proposed shapes']), data: p('estimated', ['sbdb', 'mashchenko19'], ['solo se midió su brillo', 'only its brightness was measured']) },
+  borisov: { data: p('estimated', ['sbdb', 'jewitt20'], ['tamaño: límite máximo', 'size: upper limit']) },
+  atlas: { data: p('estimated', ['sbdb', 'hui26', 'gillan26'], ['tamaño y giro aproximados', 'approximate size and spin']) },
   sedna: { data: p('estimated', ['pal12', 'sbdb'], ['tamaño incierto y masa desconocida', 'uncertain size and unknown mass']) },
 }
 for (const id of ['styx', 'nix', 'kerberos', 'hydra']) {
@@ -105,7 +115,7 @@ const SHAPE: Record<string, Part> = {
 function look(b: BodyData): Part {
   if (b.noMap) return p('artistic', [], INVENTED)
   if (b.kind === 'asteroid') return SHAPE[b.id]!
-  if (b.kind === 'comet') return p('artistic', [], ['núcleo y colas recreados', 'recreated nucleus and tails'])
+  if (b.kind === 'comet' || b.kind === 'interstellar') return p('artistic', [], ['núcleo, coma y colas recreados', 'recreated nucleus, coma and tails'])
   if (b.kind === 'probe' || b.kind === 'station') return p('observed', ['models'], ['modelo de la NASA, ampliado', 'NASA model, enlarged'])
   return LOOK[b.id]!
 }
@@ -116,8 +126,8 @@ export function evidenceOf(b: BodyData): EvidenceSheet {
   const item = (aspect: Aspect, fallback: Part): Evidence => ({ aspect, ...(own[aspect] ?? fallback) })
   const items = [item('look', look(b))]
   if (b.id !== 'sun') items.push(item('position', p('calculated', [b.kind === 'planet' ? 'standish' : 'horizons'])))
-  const small = b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'tno'
+  const small = b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar' || b.kind === 'tno'
   items.push(item('data', p('observed', small ? ['sbdb', 'nasa'] : b.kind === 'moon' ? ['sats', 'nasa'] : b.kind === 'probe' || b.kind === 'station' ? ['nasa'] : ['nssdc', 'nasa'])))
   if (b.layers) items.push(item('interior', p('estimated', ['nasa'], ['modelos indirectos: nadie ha visto el interior', 'indirect models: nobody has seen the inside'])))
-  return { reviewed: b.noMap || b.kind === 'asteroid' ? '2026-12-23' : '2026-12-22', items }
+  return { reviewed: b.noMap || b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar' ? '2026-12-23' : '2026-12-22', items }
 }

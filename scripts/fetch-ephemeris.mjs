@@ -94,11 +94,54 @@ if (!out.dimorphos || !later.dimorphos) {
 }
 fs.writeFileSync(MOONS, JSON.stringify(out, null, 1))
 
-const small = { pluto: '999', ceres: '1;', vesta: '4;', eros: '433;', itokawa: '25143;', bennu: '101955;', halley: 'DES=1P;CAP;', encke: 'DES=2P;CAP;', churyumov: 'DES=67P;CAP;', halebopp: 'DES=C/1995 O1;CAP;', eris: '136199;', haumea: '136108;', makemake: '136472;', sedna: '90377;', apophis: '99942;', pallas: '2;', ryugu: '162173;', psyche: '16;', didymos: '65803;' }
+const small = { pluto: '999', ceres: '1;', vesta: '4;', eros: '433;', itokawa: '25143;', bennu: '101955;', eris: '136199;', haumea: '136108;', makemake: '136472;', sedna: '90377;', apophis: '99942;', pallas: '2;', ryugu: '162173;', psyche: '16;', didymos: '65803;' }
 const sm = read(SMALL)
 // Sedna, respecto al centro de masas del sistema solar: tan lejos, los elementos heliocéntricos falsean el afelio y el período.
 for (const [id, cmd] of Object.entries(small)) sm[id] ??= await elements(cmd, id === 'sedna' ? '500@0' : '500@10', '2026-12-01')
 fs.writeFileSync(SMALL, JSON.stringify(sm, null, 1))
+// Cometas: los planetas y sus propios chorros cambian la órbita en cada vuelta, así que cada paso por el perihelio
+// lleva sus elementos. Se pasa de unos a otros a medio camino, en el punto más lejano del Sol.
+const COMETS = 'src/astronomy/data/comets.json', comets = read(COMETS)
+const osculating = async (cmd, jd) => {
+  const r = (await hz({ COMMAND: `'${cmd}'`, CENTER: "'500@10'", EPHEM_TYPE: "'ELEMENTS'", OUT_UNITS: "'AU-D'", TLIST: `'${jd}'` }))[0].map(Number)
+  return { epoch: r[0], a: +r[11].toFixed(8), e: +r[2].toFixed(9), i: +r[4].toFixed(6), node: +r[5].toFixed(6), peri: +r[6].toFixed(6), M: +r[9].toFixed(8), n: +r[8].toPrecision(10), tp: r[7] }
+}
+/** Todos los pasos por el perihelio desde uno conocido, hacia atrás y hacia delante. */
+const passages = async (cmd, tp, first, last) => {
+  const list = []
+  for (const dir of [-1, 1]) {
+    let t = tp
+    while (t > first && t < last) {
+      let el = await osculating(cmd, Math.round(t))
+      // El tirón de Júpiter puede adelantar o retrasar el paso muchos días: se repite en la fecha hallada.
+      for (let k = 0; k < 4 && Math.abs(el.tp - el.epoch) > 1; k++) el = await osculating(cmd, Math.round(el.tp))
+      if (el.tp < first || el.tp > last) break
+      if (dir === 1 || el.tp < tp - 100) list.push(el)
+      t = el.tp + (dir * 360) / el.n
+    }
+  }
+  list.sort((a, b) => a.epoch - b.epoch)
+  return list.map(({ tp: p, ...el }, i) => ({ from: i ? Math.round((list[i - 1].tp + p) / 2) : 0, ...el }))
+}
+/** Un solo paso, con las fechas en las que conviene renovar los elementos. */
+const single = async (cmd, ...at) => { const out = []; for (const [from, jd] of at) { const { tp, ...el } = await osculating(cmd, jd); out.push({ from, ...el }) } return out }
+if (!comets.halley) {
+  const list = await passages('DES=1P;CAP;', 2446470.96, 2305450, 2540000)
+  // Hoy está cerca del afelio, a mitad de camino entre dos pasos: elementos propios entre 2010 y 2040.
+  const { tp, ...now } = await osculating('DES=1P;CAP;', 2461375), k = list.findIndex((p) => p.epoch > 2461375)
+  list.splice(k, 0, { from: 2455500, ...now })
+  list[k + 1].from = 2466200
+  comets.halley = list
+}
+comets.encke ??= await passages('DES=2P;CAP;', 2460240.03, 2433282, 2473460)
+comets.churyumov ??= await passages('DES=67P;CAP;', 2457247.59, 2433282, 2473460)
+comets.halebopp ??= await single('DES=C/1995 O1;CAP;', [0, 2450540], [2455000, 2461375])
+comets.neowise ??= await single('DES=C/2020 F3;CAP;', [0, 2459034], [2461000, 2461375])
+comets.oumuamua ??= await single('DES=1I;', [0, 2458006], [2458600, 2459600])
+comets.borisov ??= await single('DES=2I;', [0, 2458826], [2459600, 2461375])
+// 3I pasó a 0,36 UA de Júpiter el 16 de marzo de 2026.
+comets.atlas ??= await single('DES=3I;', [0, 2460978], [2461115, 2461250])
+fs.writeFileSync(COMETS, JSON.stringify(comets))
 // Apofis cambia de órbita el 13 de abril de 2029: otros elementos después, y vectores respecto a la Tierra durante el paso.
 const FLYBY = 'src/astronomy/data/apophis-2029.json', PASS = 2462240.407
 later.apophis ??= { from: PASS, ...(await elements('99942;', '500@10', '2029-08-01')) }
@@ -126,6 +169,8 @@ for (const [id, cmd, c] of [['mercury', 199, '500@10'], ['venus', 299, '500@10']
 const mt = "'2461200.5 2461400.5'"
 for (const [id, [cmd, c]] of Object.entries({ ...moons, styx: [905, 9], nix: [902, 9], kerberos: [904, 9], hydra: [903, 9] })) fx[id] ??= (await vectors(cmd, `500@${c}`, { TLIST: mt })).map((r) => r.slice(0, 4))
 for (const [id, cmd] of [['eris', '136199;'], ['haumea', '136108;'], ['makemake', '136472;'], ['sedna', '90377;'], ['pallas', '2;'], ['psyche', '16;'], ['ryugu', '162173;'], ['didymos', '65803;']]) fx[id] ??= (await vectors(cmd, '500@10', { TLIST: "'2451545.0 2461400.5'" })).map((r) => r.slice(0, 4))
+for (const [id, cmd, at] of [['halley', 'DES=1P;CAP;', '2418800.5 2446480.5 2461375.5 2474030.5'], ['encke', 'DES=2P;CAP;', '2444600.5 2454200.5 2461440.5'], ['churyumov', 'DES=67P;CAP;', '2447800.5 2456900.5 2457300.5 2461375.5'], ['halebopp', 'DES=C/1995 O1;CAP;', '2450000.5 2450540.5 2461375.5'], ['neowise', 'DES=C/2020 F3;CAP;', '2458900.5 2459054.5 2461375.5'], ['oumuamua', 'DES=1I;', '2457900.5 2458046.5 2461375.5'], ['borisov', 'DES=2I;', '2458725.5 2458846.5 2461375.5'], ['atlas', 'DES=3I;', '2460858.5 2460978.5 2461375.5']])
+  fx[id] ??= (await vectors(cmd, '500@10', { TLIST: `'${at}'` })).map((r) => r.slice(0, 4))
 // Apofis respecto a la Tierra: un mes antes del paso, en el punto más próximo y dos días después. Dimorphos, antes y después de DART.
 fx.apophisEarth ??= (await vectors('99942;', '500@399', { TLIST: "'2462215.7 2462240.40625 2462242.6'" })).map((r) => r.slice(0, 4))
 fx.dimorphos ??= (await vectors(120065803, '500@920065803', { TLIST: "'2459848.0 2459849.4 2460000.5 2460600.5 2461375.5'" })).map((r) => r.slice(0, 4))

@@ -5,7 +5,7 @@ import { getBody, isWorld, thumbOf, type BodyKind } from '@/data'
 import { useT } from '@/i18n'
 import { useApp } from '@/store/useApp'
 
-const KIND_ICON: Record<BodyKind, LucideIcon> = { star: Star, planet: Orbit, dwarf: Orbit, tno: Orbit, moon: Orbit, asteroid: Crosshair, comet: Sparkles, probe: Rocket, station: Satellite }
+const KIND_ICON: Record<BodyKind, LucideIcon> = { star: Star, planet: Orbit, dwarf: Orbit, tno: Orbit, moon: Orbit, asteroid: Crosshair, comet: Sparkles, interstellar: Sparkles, probe: Rocket, station: Satellite }
 
 /** Miniatura del cuerpo o icono de su categoría. */
 export function BodyIcon({ id, size = 28 }: { id: string; size?: number }) {

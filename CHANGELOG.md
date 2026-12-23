@@ -2,6 +2,16 @@
 
 ## 1.3.0: en desarrollo
 
+### Parte 3. Cometas y objetos interestelares (2026-12-23)
+- Cuatro cuerpos nuevos: el cometa NEOWISE y los tres visitantes interestelares confirmados, ʻOumuamua, Borisov y 3I/ATLAS, con su trayectoria abierta.
+- Colas nuevas: la de polvo se curva y se queda atrás; la de gas, azul y recta, apunta en contra del Sol. Hale-Bopp y NEOWISE llevan además la de sodio.
+- La coma y las colas crecen y se apagan según lo que calienta el Sol a cada distancia. De cerca se ven chorros en la cara iluminada.
+- Núcleos irregulares con textura de roca. 67P tiene la forma medida por la sonda Rosetta.
+- «Brillo y actividad en esta fecha» en la ficha: magnitud estimada, con qué se vería desde la Tierra y curva de brillo de cada paso.
+- «Ver el paso» en los ocho cuerpos, con cuatro fechas clave, distancias, velocidad y brillo en vivo.
+- El menú separa asteroides, cometas y llegados de otras estrellas.
+- Corregido: los cometas usaban una sola órbita, la de 2026, y fuera de esa fecha estaban mal colocados. 67P aparecía a 1,3 UA de su sitio en 2015. Ahora cada paso tiene la suya.
+
 ### Parte 2. Asteroides (2026-12-23)
 - Seis cuerpos nuevos: Apofis, Pallas, Ryugu, Psyche, Didymos y su luna Dimorphos, con la forma medida por sondas o telescopios.
 - «Ver el paso de 2029»: Apofis cruza por dentro del anillo de los satélites geoestacionarios, con distancia y velocidad en vivo.

@@ -2,12 +2,15 @@ import { motion } from 'framer-motion'
 import { Sparkles, X } from 'lucide-react'
 import { DART_IMPACT, DART_SPEED, dartDistance, PERIOD_H } from '@/astronomy/dart'
 import { AU_KM } from '@/astronomy/constants'
+import { magnitude, seenWith } from '@/astronomy/comets'
+import { distance, relativePosition, semiMajorAxisAu } from '@/astronomy/ephemeris'
 import { apophisFromEarth } from '@/astronomy/flyby'
-import { ENCOUNTER_OF, ENCOUNTERS } from '@/data/encounters'
+import { visViva } from '@/astronomy/kepler'
+import { ENCOUNTER_OF, ENCOUNTERS, type EncounterId } from '@/data/encounters'
 import { leaveEncounter, playEncounter } from '@/engine/actions'
 import { useT, type Key } from '@/i18n'
 import { useApp, type Lang } from '@/store/useApp'
-import { clockTime, km, num } from './format'
+import { au, clockTime, km, num } from './format'
 
 /** Botón de la ficha para los cuerpos que protagonizan un suceso. */
 export function EncounterButton({ id }: { id: string }) {
@@ -25,7 +28,11 @@ function elapsed(sec: number, lang: Lang): string {
   return d < 730 ? `${num(Math.round(d), lang)} ${lang === 'es' ? 'días' : 'days'}` : `${num(d / 365.25, lang)} ${lang === 'es' ? 'años' : 'years'}`
 }
 
-function rows(id: string, jd: number, lang: Lang): [Key, string][] {
+function rows(id: EncounterId, jd: number, lang: Lang): [Key, string][] {
+  if (id !== 'dart' && id !== 'apophis') {
+    const p = relativePosition(id, jd)!, r = Math.hypot(...p), mag = magnitude(id, jd)
+    return [['evSun', au(r, lang)], ['evEarth', au(distance(p, relativePosition('earth', jd)!), lang)], ['evSpeed', `${num(visViva(r, semiMajorAxisAu(id, jd)!), lang)} km/s`], ['cmMag', seenWith(mag) !== 'none' ? `≈ ${num(Math.round(mag * 10) / 10, lang)}` : '—']]
+  }
   if (id === 'dart') {
     const t = (jd - DART_IMPACT) * 86400
     if (t < 0) return [['evToImpact', elapsed(t, lang)], ['evDistance', km(Math.max(0, dartDistance(jd)), lang)], ['evSpeed', `${num(DART_SPEED, lang)} km/s`]]

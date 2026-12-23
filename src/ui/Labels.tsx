@@ -18,7 +18,7 @@ import { au, km } from './format'
 import { OrbitMarks } from './OrbitMarks'
 import { SITE_COLOR } from './WorldPanel'
 
-const PRIORITY = { star: 0, planet: 1, dwarf: 2, tno: 2, moon: 3, station: 4, probe: 4, comet: 5, asteroid: 6 } as const
+const PRIORITY = { star: 0, planet: 1, dwarf: 2, tno: 2, moon: 3, station: 4, probe: 4, comet: 5, interstellar: 5, asteroid: 6 } as const
 // Dentro de cada tipo, los más grandes eligen sitio antes.
 const ORDER = [...BODIES].sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind] || b.radiusKm - a.radiusKm)
 
@@ -141,7 +141,7 @@ export function Labels() {
         else if (show && sat && world.mode !== 'compare') {
           const p = world.get(b.parent!)
           show = p.px > (b.id === 'moon' ? 34 : 70) && w.camDist < p.camDist * 3 && w.px < H * 0.4
-        } else if (show && (b.kind === 'asteroid' || b.kind === 'comet')) show = s.drawer === 'asteroids' || w.px > 4 || w.camDist < rig.cur.dist * 0.6
+        } else if (show && (b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar')) show = s.drawer === 'asteroids' || w.px > 4 || w.camDist < rig.cur.dist * 0.6
         if (show && b.id !== focus && !sat && front && world.mode === 'visual' && rig.mode === 'orbit' && rig.cur.dist < front.radius * 14 && b.kind !== 'planet' && b.kind !== 'star') show = false
         if (s.event === 'apophis' && b.id === 'apophis') show = on && w.visible
         if (show) {

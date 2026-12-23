@@ -36,6 +36,7 @@ function Texts({ id }: { id: string }) {
   const [near, away] = apsisNames(b)
   const rows: [MarkKind, string][] = []
   if (a) for (const [k, name, p] of [['peri', near, a.peri], ['aph', away, a.aph]] as const) {
+    if (!p) continue
     rows.push([k, [t(name), b.parent === 'sun' ? au(p.au, lang) : km(p.au * AU_KM, lang), approxDate(dateFromJd(p.jd), p.precision, lang)].filter(Boolean).join(' · ')])
   }
   if (i !== undefined) rows.push(['incline', `${t('inclination')} ${num(i, lang)}°`])

@@ -65,7 +65,7 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   const groups: [string | null, string[]][] =
     drawer === 'planets' ? [[null, byKind('star', 'planet', 'dwarf', 'tno').map((b) => b.id)]]
     : drawer === 'moons' ? BODIES.map((p): [string, string[]] => [l(p.name), childrenOf(p.id).filter((m) => m.kind === 'moon').map((m) => m.id)]).filter(([, ids]) => ids.length > 0)
-    : drawer === 'asteroids' ? [[null, [...byKind('asteroid'), ...byKind('comet')].map((b) => b.id)]]
+    : drawer === 'asteroids' ? ([['cAsteroids', 'asteroid'], ['cComets', 'comet'], ['cInterstellar', 'interstellar']] as const).map(([k, kind]): [string, string[]] => [t(k), byKind(kind).map((b) => b.id)])
     : drawer === 'missions' ? [[null, byKind('station', 'probe').map((b) => b.id)]]
     : [[null, favorites]]
   const title: Key = drawer === 'favorites' ? 'favorites' : DRAWERS.find((d) => d[0] === drawer)![1]

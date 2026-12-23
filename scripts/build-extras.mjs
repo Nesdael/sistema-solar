@@ -52,6 +52,11 @@ function obj(b) {
   }
   return { v, f }
 }
+/** VRML de las formas de cometas del PDS: vértices y triángulos terminados en -1. */
+function vrml(b) {
+  const t = b.toString(), at = (k) => { const i = t.indexOf('[', t.search(k)); return t.slice(i + 1, t.indexOf(']', i)).replace(/#.*/g, '').trim().split(/[\s,]+/).map(Number) }
+  return { v: at(/\bpoint\b/), f: at(/coordIndex/).filter((x) => x >= 0) }
+}
 /** Formato de DAMIT: recuentos, vértices y caras; algunas versiones intercalan el número de lados. */
 function damit(b) {
   const t = b.toString().trim().split(/\s+/).map(Number), nv = t[0], nf = t[1], o = 2 + nv * 3
@@ -123,6 +128,8 @@ const SHAPES = {
   ryugu: ['ryugu.obj', obj, 'https://data.darts.isas.jaxa.jp/pub/hayabusa2/paper/Watanabe_2019/SHAPE_SFM_49k_v20180804.obj'],
   didymos: ['didymos.obj', obj], dimorphos: ['dimorphos.obj', obj],
   pallas: ['pallas.txt', damit, `${DAMIT}51211/shape.txt`, 4], psyche: ['psyche.txt', damit, `${DAMIT}108/shape.txt`, 6], apophis: ['apophis.txt', damit, `${DAMIT}130626/shape.txt`, 14],
+  // 67P: forma SHAP5 de Rosetta (Gaskell, Jorda y otros, 2017), archivada en el PDS de la NASA.
+  churyumov: ['churyumov.wrl', vrml, 'https://pdssbn.astro.umd.edu/holdings/ro-c-multi-5-67p-shape-v2.0/data/triplate/spc_lam_psi/shap5/cg_spc_shap5_050k_cart.wrl'],
 }
 await MeshoptSimplifier.ready
 for (const [id, [file, parse, url, smooth = 0]] of Object.entries(SHAPES)) {

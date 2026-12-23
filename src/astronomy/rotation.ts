@@ -39,6 +39,8 @@ export const ROTATION: Record<string, RotationModel> = {
   didymos: { ra: 69.3269, dec: -72.7246, w0: 0, w1: 360 / (2.26 / 24) },
   pallas: { ra: 44, dec: 1, w0: 41.7, w1: 1105.818241 },
   psyche: { ra: 37, dec: 4, w0: 267.8, w1: 2059.129427 },
+  // 67P: polo de JPL y giro de antes del perihelio de 2015; el meridiano de origen es arbitrario.
+  churyumov: { ra: 69.3, dec: 64.1, w0: 0, w1: 360 / (12.4041 / 24) },
   itokawa: { ra: 90.53, dec: -66.3, w0: 0, w1: 712.143 },
 }
 

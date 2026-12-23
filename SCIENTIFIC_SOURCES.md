@@ -12,7 +12,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Datos calculados | Posiciones de los planetas en cada fecha |
 | Estimación científica | Capas internas, temperaturas de los núcleos |
 | Reconstrucción artística | Auroras, huracanes y relámpagos de la Tierra; auroras, ciclones y penachos de los gigantes y sus lunas; terreno del cielo de Marte; grosor de las atmósferas, sonido, color y brillo de las nebulosas del fondo |
-| Reconstrucción artística (superficies) | Eris, Haumea, Makemake, Sedna y sus lunas; forma y color de las lunas menores de Plutón; rocas, cráteres pequeños y tonos de los asteroides; cráter, giro y escombros de Dimorphos |
+| Reconstrucción artística (superficies) | Coma, colas y chorros de los cometas, y todos sus núcleos salvo la forma de 67P; Eris, Haumea, Makemake, Sedna y sus lunas; forma y color de las lunas menores de Plutón; rocas, cráteres pequeños y tonos de los asteroides; cráter, giro y escombros de Dimorphos |
 | Generación procedural | Superficie del Sol, asteroides de los cinturones, polvo cercano |
 | Hipótesis | Relámpagos de Venus |
 | Ciencia ficción | Efecto visual del viaje espacial |
@@ -65,6 +65,14 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Órbita de Dimorphos | JPL Horizons, [Thomas y otros (2023)](https://arxiv.org/abs/2303.02077) | Círculo, con unos 6° de error después del choque |
 | Dimorphos tras el choque | [ESA, Hera (2026)](https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact) | Solo una descripción: las medidas aún no se han publicado |
 | Forma de los asteroides | NASA, JAXA, PDS, NAIF y DAMIT | De sondas, salvo Pallas, Psyche y Apofis, vistos con telescopios |
+| Órbitas de cometas y objetos interestelares | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Unos elementos por paso junto al Sol. Halley: 1607–2209; Encke: 1951–2056; 67P: 1956–2054. Menos de 0,02 UA de error en las fechas comprobadas; fuera de esos años, orientativo |
+| Brillo de los cometas | [Seiichi Yoshida](http://www.aerith.net/comet/weekly/current.html), ajuste propio para Halley | Estimación: puede fallar en más de una magnitud |
+| Actividad según la distancia al Sol | Marsden, Sekanina y Yeomans (1973) | Curva de sublimación del hielo de agua; para hielos más volátiles se alarga la distancia, sin medida directa |
+| Forma de la cola de polvo | Finson y Probstein (1968) | Simplificada: conserva la curvatura, no el brillo exacto |
+| Forma de 67P | [Gaskell y otros (2017), PDS](https://pdssbn.astro.umd.edu/holdings/ro-c-multi-5-67p-shape-v2.0/dataset.shtml) | Medida por Rosetta |
+| ʻOumuamua | [Mashchenko (2019)](https://arxiv.org/abs/1906.03696) | Disco de 115 × 111 × 19 m: la forma más probable de las propuestas, no una medida |
+| Borisov | [Jewitt y otros (2020)](https://arxiv.org/abs/1912.05422) | El radio, menos de 0,5 km, es un límite máximo |
+| 3I/ATLAS | [Hui y otros (2026)](https://arxiv.org/abs/2601.21569), [Gillan y otros (2026)](https://arxiv.org/abs/2603.01383) | Radio de 1,3 ± 0,2 km y giro de unas 16 h |
 | Texturas | [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA, USGS | Detalle en `CREDITS.md` |
 
 ## Aproximaciones que deben seguir avisándose

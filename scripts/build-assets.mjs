@@ -158,10 +158,17 @@ await thumb('venus', files.venus_atmosphere)
 const photos = ['PIA21906', 'PIA21078', 'PIA11411', 'PIA10359', 'S91-50688', 'PIA23791', 'GSFC_20171208_Archive_e000676', 'GSFC_20171208_Archive_e001282',
   'PIA24543', 'PIA00003', 'PIA24542', 'PIA21775', 'PIA21641', 'PIA21985', 'PIA17172', 'PIA14934', 'PIA11682', 'PIA18182', 'PIA00346', 'PIA02963', 'PIA01492', 'PIA00063',
   'PIA20213', 'PIA19856', 'PIA19968', 'PIA22661', 'GSFC_20171208_Archive_e001953', '6900937', '6901250', 'PIA19048', 'PIA02308', 'PIA00716', 'PIA03456', 'PIA06230', 'PIA07232', 'PIA20016',
-  'PIA17198', 'PIA02246', 'PIA10368', 'PIA11826', 's132e013215', 'iss066e080651', 'PIA21741', 'PIA14894', 'PIA20287', 'PIA20034', 'PIA20033', 'PIA03034', 'PIA05568', 'PIA24168', 'PIA25329']
+  'PIA17198', 'PIA02246', 'PIA10368', 'PIA11826', 's132e013215', 'iss066e080651', 'PIA21741', 'PIA14894', 'PIA20287', 'PIA20034', 'PIA20033', 'PIA03034', 'PIA05568', 'PIA24168', 'PIA25329',
+  'PIA07222', 'PIA22357', 'KSC-97pc472', 'sts083-507-023', 'iss063e040094', 'AFRC2020-0073-1', 'hubble-borisov', 'hubble-atlas']
+/** Imágenes del Hubble que solo están en science.nasa.gov. */
+const SCIENCE = 'https://assets.science.nasa.gov/'
+const HUBBLE = {
+  'hubble-borisov': `${SCIENCE}content/dam/science/missions/hubble/releases/2019/12/STScI-01EVSV44XP7NYJYRPV2X0RJEW9.tif/jcr:content/renditions/Full%20res.png`,
+  'hubble-atlas': `${SCIENCE}dynamicimage/assets/science/astro/universe/news-images/STSCI-H-atlas-B-f-3437x2598.jpg`,
+}
 for (const id of photos) {
-  const f = await raw(`${id}.jpg`, PJ(id))
-  await sharp(f).trim({ threshold: id === 'PIA07232' ? 20 : 0 }).resize(1280, 1280, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(`${OUT}/photos/${id}.webp`)
+  const f = await raw(`${id}.jpg`, HUBBLE[id] ?? PJ(id))
+  await sharp(f).trim({ threshold: id === 'PIA07232' ? 20 : id === 'KSC-97pc472' ? 60 : 0 }).resize(1280, 1280, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(`${OUT}/photos/${id}.webp`)
 }
 
 const model = async (out, p) => fs.copyFileSync(await raw(out, encodeURI(N3D + p)), `${OUT}/models/${out}`)

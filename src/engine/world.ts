@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three'
 import { apophisFromEarth, flybyWeight } from '@/astronomy/flyby'
-import { APOPHIS, Tumble } from '@/astronomy/tumbling'
+import { APOPHIS, OUMUAMUA, Tumble } from '@/astronomy/tumbling'
 import { DART_IMPACT } from '@/astronomy/dart'
 import { AU_KM, J2000, type Vec3 } from '@/astronomy/constants'
 import { orbitalPeriod, relativePosition } from '@/astronomy/ephemeris'
@@ -52,7 +52,7 @@ const frames = new Map(Object.entries(ROTATION).map(([id, m]) => {
   return [id, { m, pole, node, side: new THREE.Vector3().crossVectors(pole, node) }] as const
 }))
 
-const apophisSpin = new Tumble(APOPHIS)
+const tumbles: Record<string, { spin: Tumble; hours: number }> = Object.fromEntries(Object.entries({ apophis: APOPHIS, oumuamua: OUMUAMUA }).map(([id, m]) => [id, { spin: new Tumble(m), hours: m.precessionH }]))
 const wobble = new THREE.Quaternion()
 
 const vx = new THREE.Vector3(), vy = new THREE.Vector3(), vz = new THREE.Vector3(), va = new THREE.Vector3()
@@ -149,16 +149,16 @@ class World {
   }
 
   private orient(s: BodyState, dt: number, jumped: boolean): void {
-    const f = frames.get(s.data.id)
+    const f = frames.get(s.data.id), free = tumbles[s.data.id]
     if (f) {
       const daysPerTurn = 360 / Math.abs(f.m.w1)
       s.spinJd = this.follow(s.spinJd, daysPerTurn, MAX_SPIN, dt, jumped)
       const w = meridianAngle(f.m, s.spinJd) % TAU
       vx.copy(f.node).multiplyScalar(Math.cos(w)).addScaledVector(f.side, Math.sin(w))
       vy.copy(f.pole)
-    } else if (s.data.id === 'apophis') {
-      s.spinJd = this.follow(s.spinJd, APOPHIS.precessionH / 24, MAX_SPIN, dt, jumped)
-      const { long, short } = apophisSpin.axes(s.spinJd)
+    } else if (free) {
+      s.spinJd = this.follow(s.spinJd, free.hours / 24, MAX_SPIN, dt, jumped)
+      const { long, short } = free.spin.axes(s.spinJd)
       vx.set(...toScene(long))
       vy.set(...toScene(short))
     } else if (s.data.tidallyLocked || s.data.id === 'dimorphos') {

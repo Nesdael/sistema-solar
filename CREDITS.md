@@ -112,6 +112,7 @@ De otras fuentes:
 - **Ryugu**: modelo de S. Watanabe y otros (2019) a partir de Hayabusa2. [ISAS/JAXA](https://data.darts.isas.jaxa.jp/pub/hayabusa2/).
 - **Didymos y Dimorphos**: modelos de la misión DART, [NASA NAIF](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/dart/dart_spice/).
 - **Pallas, Psyche y Apofis**: [DAMIT](https://damit.cuni.cz/projects/damit/), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Marsset y otros (2020), Viikinkoski y otros (2018) y Ďurech y otros (2026), respectivamente.
+- **67P/Churiúmov-Guerasimenko**: Gaskell, Jorda, Capanna, Hviid y Gutiérrez, *SPC SHAP5 cartesian plate model for comet 67P*, RO-C-MULTI-5-67P-SHAPE-V2.0, [NASA Planetary Data System](https://pdssbn.astro.umd.edu/holdings/ro-c-multi-5-67p-shape-v2.0/dataset.shtml) y ESA Planetary Science Archive, 2017.
 
 **Cambios realizados en los asteroides:** se centraron, normalizaron, simplificaron y convirtieron a un formato binario propio. Las rocas, los cráteres pequeños y los tonos se añaden al dibujarlos y son inventados. El cráter de Dimorphos es una recreación.
 
@@ -137,6 +138,12 @@ Obtenidas de la [NASA Image and Video Library](https://images.nasa.gov/). Se rec
 | Ceres | PIA21906, PIA21078 | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
 | Vesta | PIA14894 | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
 | Apofis | PIA24168 | NASA/JPL-Caltech, NSF/AUI/GBO |
+| Encke | PIA07222 | NASA/JPL-Caltech/Univ. of Minnesota |
+| Hale-Bopp | KSC-97pc472, STS083-507-023 | NASA/KSC, NASA/JSC |
+| NEOWISE | iss063e040094, AFRC2020-0073-1 | NASA/JSC, NASA/Lauren Hughes |
+| ʻOumuamua (ilustración) | PIA22357 | NASA/ESA/STScI |
+| Borisov | [Hubble](https://science.nasa.gov/mission/hubble/) | NASA, ESA, D. Jewitt (UCLA) |
+| 3I/ATLAS | [Hubble](https://science.nasa.gov/mission/hubble/) | NASA, ESA, STScI, D. Jewitt (UCLA), M.-T. Hui (Shanghai Astronomical Observatory) |
 | Didymos y Dimorphos (ilustración) | PIA25329 | NASA/Johns Hopkins APL/Steve Gribben |
 | Júpiter | PIA21775, PIA21641, PIA21985 | NASA/JPL-Caltech/SwRI/MSSS |
 | Ío | PIA02308 | NASA/JPL/University of Arizona |

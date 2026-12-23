@@ -83,6 +83,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - El cráter y el tambaleo de Dimorphos son una recreación: Hera llegó en noviembre de 2026 y aún no hay medidas publicadas.
   - Las fotos de la ESA se enlazan, no se copian: su licencia es más estricta.
   - 181/181 pruebas. Revisado en 1366×768 y 390×844, en alta y media, en las escalas visual y real y en inglés. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 1.3, parte 3 de 7 (cometas y objetos interestelares): terminada.** Archivos nuevos: `astronomy/comets.ts` y `data/comets.json` (con pruebas), `data/comets.ts`, `scene/Comets.tsx`, `shaders/comet.ts`, `ui/CometNow.tsx`, la forma de 67P y ocho fotos. Cambios en `kepler`, `ephemeris`, `apsides`, `tumbling`, `world`, `Orbits`, `Asteroids`, `encounters`, `actions`, `InfoPanel`, `SideMenu` e `i18n`.
+  - Corregido un fallo que venía de la versión 1: los cometas usaban solo la órbita de 2026. 67P salía a 1,3 UA de su sitio en 2015.
+  - Tipo nuevo `interstellar`. No hay un cuarto objeto interestelar confirmado (buscado en diciembre de 2026).
+  - El brillo es una estimación: Halley y Hale-Bopp salen algo más débiles de lo que se observó (2,8 frente a 2,1 y −0,7 frente a −1,8).
+  - La forma medida de Halley está en una web que bloquea descargas automáticas: se recrea con sus dimensiones.
+  - 210/210 pruebas. Revisado en 1366×768 (alta, en español) y 390×844 (en inglés), y la fluidez en baja y alta. Revisado también en escala real. Sin probar en un móvil real, Firefox ni Safari.
 - **Starlink:** el usuario quiere pensarlo. Opciones anotadas en `ROADMAP.md`.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.

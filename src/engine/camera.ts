@@ -54,7 +54,7 @@ const lowest = (id: string): number => surfaceOf(id).minKm / surfaceOf(id).km
 const MAX_LAT = 89
 /** Altura sobre los anillos, en radianes, a la que empieza y termina el paso, y lo que dura en segundos. */
 const CROSS = 0.2, CROSS_S = 24
-const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, tno: 3.7, moon: 3.9, asteroid: 4.2, comet: 26, probe: 5, station: 5 } as const
+const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, tno: 3.7, moon: 3.9, asteroid: 4.2, comet: 26, interstellar: 26, probe: 5, station: 5 } as const
 
 class CameraRig {
   camera = new THREE.PerspectiveCamera(45, 1, 0.05, 6000)
@@ -165,6 +165,8 @@ class CameraRig {
   focusDist(id: string): number {
     if (id === CENTER) return this.overviewDist()
     const s = world.get(id)
+    // Sin coma ni cola no hay nada que encuadrar alrededor.
+    if (id === 'oumuamua') return this.targetRadius(id) * 8
     const k = id === 'saturn' ? 6.4 : id === 'uranus' ? 5.2 : id === 'haumea' ? 7.4 : FOCUS_K[s.data.kind] * s.reach
     return s.radius * k * this.aspectFit
   }

@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import { activity } from '@/astronomy/comets'
 import { DART_IMPACT, impactSite } from '@/astronomy/dart'
 import { byKind } from '@/data'
 import { rig } from '@/engine/camera'
@@ -10,7 +11,7 @@ import { crater, loadShape, rockGeometry } from './geometry'
 import { ROCK_FRAG, ROCK_VERT } from './shaders/rock'
 import { defer } from './Warmup'
 
-/** Material de cada asteroide: tonos según su brillo y su color medidos; el reparto es inventado. */
+/** Material de cada asteroide y núcleo de cometa: tonos según su brillo y su color medidos; el reparto es inventado. */
 interface Rock { light: string; dark: string; boulders: number; craters: number; metal?: number }
 const ROCKS: Record<string, Rock> = {
   vesta: { light: '#bdb7ad', dark: '#8b857c', boulders: 0, craters: 1 },
@@ -23,6 +24,21 @@ const ROCKS: Record<string, Rock> = {
   apophis: { light: '#b09070', dark: '#80664e', boulders: 0.9, craters: 0.3 },
   didymos: { light: '#ab9c88', dark: '#7f7364', boulders: 0.8, craters: 0.1 },
   dimorphos: { light: '#b3a591', dark: '#887c6b', boulders: 0.9, craters: 0 },
+  // Los núcleos de los cometas reflejan un 4-6 % de la luz: son más negros que el carbón. Aquí se aclaran para que se vean.
+  halley: { light: '#5a544d', dark: '#322e2b', boulders: 0.5, craters: 0.3 },
+  encke: { light: '#58524c', dark: '#312e2b', boulders: 0.5, craters: 0.2 },
+  churyumov: { light: '#6b6258', dark: '#3a3530', boulders: 0.55, craters: 0 },
+  halebopp: { light: '#575452', dark: '#302e2d', boulders: 0.3, craters: 0.5 },
+  neowise: { light: '#5c544a', dark: '#332e29', boulders: 0.5, craters: 0.3 },
+  borisov: { light: '#5c544c', dark: '#34302c', boulders: 0.6, craters: 0 },
+  atlas: { light: '#64554a', dark: '#382f29', boulders: 0.6, craters: 0 },
+  oumuamua: { light: '#a06a55', dark: '#5e3a30', boulders: 0.4, craters: 0.2 },
+}
+/** Forma inventada de los que nadie ha medido, con sus proporciones si se conocen. */
+function guess(s: BodyState): THREE.BufferGeometry {
+  const { id, axesKm, radiusKm } = s.data
+  const g = rockGeometry(id.length * 7.3, 22, axesKm ? 0.16 : 0.34)
+  return axesKm ? g.scale(axesKm[0] / radiusKm, axesKm[2] / radiusKm, axesKm[1] / radiusKm) : g
 }
 
 const turn = new THREE.Matrix4()
@@ -37,6 +53,8 @@ class RockView {
   private readonly close = { value: 0 }
   private readonly turn = { value: new THREE.Matrix3() }
   private readonly rough: THREE.BufferGeometry
+  /** Hay una malla con su forma real. */
+  private readonly measured: boolean
   private shape: THREE.BufferGeometry | null = null
   /** Dimorphos tras el impacto de DART. */
   private hit: THREE.BufferGeometry | null = null
@@ -45,7 +63,8 @@ class RockView {
 
   constructor(private readonly s: BodyState, index: number) {
     const r = ROCKS[s.data.id]!
-    this.rough = rockGeometry(s.data.id.length * 3, 2, 0.2)
+    this.measured = s.data.kind === 'asteroid' || s.data.id === 'churyumov'
+    this.rough = this.measured ? rockGeometry(s.data.id.length * 3, 2, 0.2) : guess(s)
     this.mesh = defer(new THREE.Mesh(this.rough, new THREE.ShaderMaterial({
       vertexShader: ROCK_VERT, fragmentShader: ROCK_FRAG,
       uniforms: {
@@ -70,9 +89,10 @@ class RockView {
 
   update(): void {
     const { s, mesh } = this
-    mesh.visible = s.visible && s.px > 1 && rig.mode !== 'sky'
+    // Dentro de la coma, un núcleo de pocos píxeles sería una mancha oscura.
+    mesh.visible = s.visible && s.px > (activity(s.data.id, Math.hypot(...s.au)) > 0.05 ? 18 : 1) && rig.mode !== 'sky'
     if (!mesh.visible) return
-    if (s.px > 6 && !this.asked) this.load()
+    if (this.measured && s.px > 6 && !this.asked) this.load()
     mesh.geometry = (this.hit && clock.jd >= DART_IMPACT ? this.hit : this.shape) ?? this.rough
     world.relative(s.pos, mesh.position)
     mesh.quaternion.copy(s.quat)
@@ -97,9 +117,9 @@ class RockView {
   }
 }
 
-/** Asteroides con la forma medida por sondas o telescopios. */
+/** Asteroides, núcleos de cometas y objetos interestelares. */
 export function Asteroids() {
-  const views = useMemo(() => byKind('asteroid').map((b, i) => [b.id, new RockView(world.get(b.id), i)] as const), [])
+  const views = useMemo(() => byKind('asteroid', 'comet', 'interstellar').map((b, i) => [b.id, new RockView(world.get(b.id), i)] as const), [])
   useEffect(() => () => views.forEach(([, v]) => v.dispose()), [views])
   useFrame(() => { for (const [, v] of views) v.update() })
   return <>{views.map(([id, v]) => <primitive key={id} object={v.mesh} />)}</>

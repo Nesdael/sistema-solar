@@ -3,7 +3,10 @@ import { ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudOff, Layers, MapPin
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { apsides } from '@/astronomy/apsides'
+import { COMET_MODELS } from '@/astronomy/comets'
 import { AU_KM } from '@/astronomy/constants'
+import { semiMajorAxisAu } from '@/astronomy/ephemeris'
+import { visViva } from '@/astronomy/kepler'
 import { dateFromJd } from '@/astronomy/time'
 import { sfx } from '@/audio/audio'
 import { childrenOf, getBody, isWorld, meanSpeed, physical, type BodyData } from '@/data'
@@ -13,6 +16,7 @@ import { canVisit } from '@/engine/surfaces'
 import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
+import { CometNow } from './CometNow'
 import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
 import { EncounterButton } from './EncounterCard'
 import { EvidenceNote } from './Evidence'
@@ -118,6 +122,7 @@ function Content({ b }: { b: BodyData }) {
       <div role="tabpanel" id="info-tab" aria-labelledby={`tab-${tab}`} tabIndex={0} data-scroll className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 select-text">
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
           {tab === 'tabGeneral' && b.id === 'moon' && <MoonPhase />}
+          {tab === 'tabGeneral' && COMET_MODELS[b.id] && <CometNow id={b.id} color={b.color} />}
           {tab === 'tabGeneral' && <General b={b} onPick={selectBody} />}
           {tab === 'tabPhysical' && <Physical b={b} />}
           {tab === 'tabOrbit' && <OrbitTab b={b} />}
@@ -224,28 +229,50 @@ export function OrbitTab({ b }: { b: BodyData }) {
   const aps = useMemo(() => apsides(b.id, day), [b.id, day])
   const incl = inclinationOf(b.id, day)
   const [near, away] = apsisNames(b)
+  // En una órbita tan alargada la velocidad media no dice nada: se da la de ahora.
+  const a = COMET_MODELS[b.id] && semiMajorAxisAu(b.id, day), open = b.ecc !== undefined && b.ecc >= 1
   return (
     <>
-      {b.id !== 'sun' && b.ecc !== undefined && !sat && <OrbitDiagram ecc={b.ecc} color={b.color} />}
+      {open && <OpenDiagram ecc={b.ecc!} color={b.color} />}
+      {b.id !== 'sun' && b.ecc !== undefined && !open && !sat && <OrbitDiagram ecc={b.ecc} color={b.color} />}
       <dl>
         {b.distAu && <Stat k={t('distSun')} sub={km(b.distAu * AU_KM, lang)}>{au(b.distAu, lang)}</Stat>}
         {b.distKm && sat && <Stat k={`${t('distParent')} ${l(getBody(b.parent!).name)}`}>{km(b.distKm, lang)}</Stat>}
         {b.id !== 'sun' && <Stat k={t('distSunNow')} sub={km(r * AU_KM, lang)}>{au(r, lang)}</Stat>}
-        {aps && ([[near, aps.peri], [away, aps.aph]] as const).map(([k, p]) => <Stat key={k} k={t(k)} sub={approxDate(dateFromJd(p.jd), p.precision, lang) || undefined}>{sat ? km(p.au * AU_KM, lang) : au(p.au, lang)}</Stat>)}
+        {aps && ([[near, aps.peri], [away, aps.aph]] as const).map(([k, p]) => p && <Stat key={k} k={t(k)} sub={approxDate(dateFromJd(p.jd), p.precision, lang) || undefined}>{sat ? km(p.au * AU_KM, lang) : au(p.au, lang)}</Stat>)}
         {incl !== undefined && <Stat k={t('inclination')}>{num(incl, lang)}°</Stat>}
         {b.id !== 'earth' && <Stat k={t('distEarthNow')}>{km(world.distanceKm('earth', b.id), lang)}</Stat>}
         {b.rotationH !== undefined && <Stat k={t('dayLen')} sub={b.rotationH < 0 ? t('retro') : undefined}>{duration(Math.abs(b.rotationH) / 24, lang)}</Stat>}
         {b.yearDays && <Stat k={t('yearLen')}>{duration(b.yearDays, lang)}</Stat>}
-        {v !== undefined && <Stat k={t('speed')}><Counter value={v} format={(x) => `${num(x, lang)} km/s`} /></Stat>}
+        {a !== undefined && <Stat k={t('speedNow')}>{num(visViva(r, a), lang)} km/s</Stat>}
+        {a !== undefined && open && <Stat k={t('speedInf')}>{num(visViva(Infinity, a), lang)} km/s</Stat>}
+        {v !== undefined && a === undefined && <Stat k={t('speed')}><Counter value={v} format={(x) => `${num(x, lang)} km/s`} /></Stat>}
         {b.tilt !== undefined && <Stat k={t('tilt')}><span className="inline-flex items-center gap-2.5"><Tilt deg={b.tilt} color={b.color} />{num(b.tilt, lang)}°</span></Stat>}
         {b.moons !== undefined && <Stat k={t('moonCount')}><Counter value={b.moons} format={(x) => String(Math.round(x))} /></Stat>}
         {b.ecc !== undefined && <Stat k={t('ecc')}>{num(b.ecc, lang, 5)}</Stat>}
       </dl>
+      {open && <Note>{t('notBound')}</Note>}
     </>
   )
 }
 function Tilt({ deg, color }: { deg: number; color: string }) {
   return <svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden><g transform={`rotate(${deg})`}><circle r="6.5" fill={color} opacity=".85" /><path d="M0-12V12" stroke="#f8fafc" strokeWidth="1.2" /><path d="M-6.5 0h13" stroke="#030712" strokeOpacity=".5" /></g></svg>
+}
+/** Forma real de la hipérbola, con el Sol en su foco y el perihelio a la izquierda. */
+function OpenDiagram({ ecc, color }: { ecc: number; color: string }) {
+  // Ángulo que recorre desde el perihelio hasta salir del dibujo, medido en el Sol.
+  const p = 14 * (1 + ecc), at = (k: number): string => {
+    const f = Math.acos(-1 / ecc) * 0.97 * k, r = p / (1 + ecc * Math.cos(f))
+    return `${(-r * Math.cos(f)).toFixed(1)} ${(r * Math.sin(f)).toFixed(1)}`
+  }
+  const d = `M${Array.from({ length: 121 }, (_, i) => at(i / 60 - 1)).join('L')}`
+  return (
+    <svg viewBox="-60 -50 160 100" className="mb-2 max-h-30 w-full" aria-hidden>
+      <motion.path d={d} fill="none" stroke={color} strokeOpacity=".8" strokeWidth="1.2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
+      <circle r="5" fill="#ffcf7a" />
+      <circle cx="-14" r="2.6" fill={color} />
+    </svg>
+  )
 }
 /** Forma real de la elipse con el Sol en su foco. */
 function OrbitDiagram({ ecc, color }: { ecc: number; color: string }) {
