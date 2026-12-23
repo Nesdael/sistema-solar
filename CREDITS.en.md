@@ -61,6 +61,22 @@ NASA/JPL maps:
 - Shown when you get close to the ground. The browser requests them directly from the EOX server, which receives the visitor's IP address, as any website does.
 - **Changes made:** projected onto the globe, with a slight light adjustment. ORBITA keeps no copies.
 
+### Images of the Moon, Mars, Mercury and Venus (public domain)
+
+From [NASA Solar System Treks](https://trek.nasa.gov/):
+
+- **Moon:** LRO WAC mosaic. NASA/GSFC/Arizona State University.
+- **Mars:** Viking MDIM 2.1 in color. NASA/JPL/USGS.
+- **Mercury:** MESSENGER MDIS. NASA/Johns Hopkins APL/Carnegie Institution of Washington.
+- **Venus:** Magellan radar. NASA/JPL/USGS.
+
+The browser requests them directly from NASA's server when you get close, which receives the visitor's IP address. **Changes made:** projected onto the globe, dark areas brightened and Venus tinted. ORBITA keeps no copies.
+
+### Places on other worlds
+
+- **Names:** [Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/), International Astronomical Union and USGS.
+- **Curiosity and Perseverance routes:** NASA/JPL-Caltech, simplified.
+
 ### Background sky
 
 - **Milky Way:** [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), by NASA/Goddard Space Flight Center Scientific Visualization Studio (Ernie Wright). Gaia DR2 data: ESA/Gaia/DPAC.

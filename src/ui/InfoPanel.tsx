@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { ChevronDown, ChevronLeft, ChevronRight, Layers, Radar, Rocket, Scale, ScanLine, Star, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudOff, Layers, MapPin, Rocket, Scale, ScanLine, Star, Sunrise, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { apsides } from '@/astronomy/apsides'
@@ -7,14 +7,17 @@ import { AU_KM } from '@/astronomy/constants'
 import { dateFromJd } from '@/astronomy/time'
 import { sfx } from '@/audio/audio'
 import { childrenOf, getBody, meanSpeed, physical, type BodyData } from '@/data'
-import { changeScale, goOverview, selectBody, toggleXray, travelTo } from '@/engine/actions'
+import { changeScale, enterSky, goOverview, selectBody, toggleXray, travelTo } from '@/engine/actions'
 import { RELIEF } from '@/engine/relief'
+import { canVisit } from '@/engine/surfaces'
 import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
 import { approxDate, au, duration, km, num, sci } from './format'
+import { MoonPhase } from './MoonPhase'
 import { apsisNames, inclinationOf } from './OrbitMarks'
+import { SKY_PLACE } from './WorldPanel'
 import { XrayPanel } from './XrayPanel'
 
 type Tab = 'tabGeneral' | 'tabPhysical' | 'tabOrbit' | 'tabExplore' | 'tabFacts'
@@ -94,7 +97,9 @@ function Content({ b }: { b: BodyData }) {
           {b.layers && <button type="button" className="chip" onClick={() => toggleXray(b.id)}><ScanLine size={15} />{t('xray')}</button>}
           {comparable && <button type="button" className="chip" onClick={() => { if (!compareIds.includes(b.id)) toggleCompare(b.id); changeScale('compare') }}><Scale size={15} />{t('addCompare')}</button>}
           {b.id === 'earth' && <button type="button" className="chip" aria-pressed={drawer === 'earth'} onClick={() => { sfx('open'); set({ drawer: drawer === 'earth' ? null : 'earth', menuOpen: true }) }}><Layers size={15} />{t('layers')}</button>}
-          {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => set({ venusRadar: !venusRadar })}><Radar size={15} />{t('radar')}</button>}
+          {b.id !== 'earth' && canVisit(b.id) && <button type="button" className="chip" aria-pressed={drawer === 'world'} onClick={() => { sfx('open'); set({ drawer: drawer === 'world' ? null : 'world', menuOpen: true }) }}><MapPin size={15} />{t('places')}</button>}
+          {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => { sfx('click'); set({ venusRadar: !venusRadar }) }}>{venusRadar ? <CloudOff size={15} /> : <Cloud size={15} />}{t('noAir')}</button>}
+          {b.id === 'mars' && <button type="button" className="chip" onClick={() => enterSky(SKY_PLACE)}><Sunrise size={15} />{t('marsSky')}</button>}
         </div>
       )}
       <div role="tablist" aria-label={l(b.name)} onKeyDown={arrowNav} className="flex justify-between gap-2.5 overflow-x-auto border-b border-white/10 px-5 min-[900px]:max-[1359px]:gap-1.5 min-[900px]:max-[1359px]:px-4 [scrollbar-width:none]">
@@ -106,6 +111,7 @@ function Content({ b }: { b: BodyData }) {
       </div>
       <div role="tabpanel" id="info-tab" aria-labelledby={`tab-${tab}`} tabIndex={0} data-scroll className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 select-text">
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+          {tab === 'tabGeneral' && b.id === 'moon' && <MoonPhase />}
           {tab === 'tabGeneral' && <General b={b} onPick={selectBody} />}
           {tab === 'tabPhysical' && <Physical b={b} />}
           {tab === 'tabOrbit' && <OrbitTab b={b} />}

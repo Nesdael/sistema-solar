@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Building2, CircleHelp, Flag, MapPin, Maximize, Minimize, Search, Settings, Volume2, VolumeX } from 'lucide-react'
+import { Building2, CircleHelp, Flag, MapPin, Mountain, Maximize, Minimize, Rocket, Search, Settings, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { setAudio, sfx } from '@/audio/audio'
-import { BODIES } from '@/data'
+import { BODIES, getBody } from '@/data'
 import { changeScale, goToPlace, selectBody } from '@/engine/actions'
 import { loadAtlas, norm, parseCoords, searchPlaces, type Atlas, type Place } from '@/engine/geo'
 import type { ScaleMode } from '@/engine/scale'
+import { featuresNow, loadFeatures, searchWorlds, type Features } from '@/engine/worlds'
 import { t as tr, useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { arrowNav, BodyIcon, IconButton, useCompact, useOutside } from './common'
@@ -56,12 +57,13 @@ export function ScaleNote() {
 }
 
 type Hit = { id: string; body: (typeof BODIES)[number] } | { id: string; place: Place }
-const PLACE_ICON = { country: Flag, city: Building2, point: MapPin } as const
+const PLACE_ICON = { country: Flag, city: Building2, point: MapPin, site: Rocket, feature: Mountain } as const
 
 export function SearchBox() {
   const { t, l } = useT()
   const open = useApp((s) => s.searchOpen)
   const [atlas, setAtlas] = useState<Atlas | null>(null)
+  const [features, setFeatures] = useState<Features | null>(featuresNow)
   const set = useApp((s) => s.set)
   const compact = useCompact()
   const [q, setQ] = useState('')
@@ -83,17 +85,18 @@ export function SearchBox() {
     return BODIES.map((b) => [rank(b), b] as const).filter((r) => r[0] < 9).sort((a, b) => a[0] - b[0]).map((r) => r[1])
   }, [q])
   const results = useMemo((): Hit[] => {
-    const at = parseCoords(q)
-    const spots: Place[] = at ? [{ id: 'point', kind: 'point', name: [coords(at.lat, at.lon, 'es'), coords(at.lat, at.lon, 'en')], ...at, span: 30, pop: 0 }] : atlas ? searchPlaces(atlas, q) : []
+    const at = parseCoords(q), worlds = searchWorlds(q, features, 10)
+    const spots: Place[] = at ? [{ id: 'point', kind: 'point', name: [coords(at.lat, at.lon, 'es'), coords(at.lat, at.lon, 'en')], ...at, span: 30, pop: 0 }] : [...worlds.filter((p) => p.kind === 'site').slice(0, 5), ...(atlas ? searchPlaces(atlas, q) : []), ...worlds.filter((p) => p.kind === 'feature').slice(0, 5)]
     return [...bodies.map((body) => ({ id: body.id, body })), ...spots.map((place) => ({ id: `place-${place.id}`, place }))]
-  }, [q, bodies, atlas])
-  // Los lugares pesan unos 600 KB: solo se descargan si se va a buscar.
+  }, [q, bodies, atlas, features])
+  // Los lugares pesan unos 800 KB: solo se descargan si se va a buscar.
+  useEffect(() => { if (open && !features) loadFeatures().then(setFeatures).catch(() => undefined) }, [open, features])
   useEffect(() => { if (open && !atlas) loadAtlas().then(setAtlas).catch(() => useApp.getState().notify(tr('geoError'))) }, [open, atlas])
   useEffect(() => { if (open) input.current?.focus(); else { setQ(''); input.current?.blur() } }, [open])
   useEffect(() => setI(0), [q])
   useEffect(() => { list.current?.children[i]?.scrollIntoView({ block: 'nearest' }) }, [i])
   const go = (h?: Hit): void => { if (h) { if ('body' in h) selectBody(h.id); else goToPlace(h.place); set({ searchOpen: false }) } }
-  const about = (p: Place): string => (p.kind === 'point' ? t('pointKind') : p.kind === 'country' ? t('countryKind') : [p.region && l(p.region) !== l(p.name) ? l(p.region) : null, p.country ? l(p.country) : null].filter(Boolean).join(', '))
+  const about = (p: Place): string => (p.body ? [l(getBody(p.body).name), p.feature ? l(p.feature) : p.region ? l(p.region) : null].filter(Boolean).join(' · ') : p.kind === 'point' ? t('pointKind') : p.kind === 'country' ? t('countryKind') : [p.region && l(p.region) !== l(p.name) ? l(p.region) : null, p.country ? l(p.country) : null].filter(Boolean).join(', '))
 
   return (
     <div ref={box} className="pointer-events-auto relative w-full min-w-0 max-w-md">
@@ -114,7 +117,7 @@ export function SearchBox() {
             <motion.ul ref={list} id="results" role="listbox" className="glass absolute top-13 left-0 w-full max-sm:w-[calc(100vw-24px)] z-50 max-h-[52dvh] overflow-y-auto rounded-xl p-1.5" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.16 }}>
               {results.map((h, k) => (
                 <li key={h.id} id={`r-${h.id}`} role="option" aria-selected={k === i} onPointerEnter={() => setI(k)} onClick={() => go(h)} className={`flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 ${k === i ? 'bg-white/9' : ''}`}>
-                  {'body' in h ? <BodyIcon id={h.id} size={28} /> : <PlaceIcon kind={h.place.kind} />}
+                  {'body' in h ? <BodyIcon id={h.id} size={28} /> : <PlaceIcon place={h.place} />}
                   <span className="min-w-0 truncate max-w-[62%] shrink-0">{l('body' in h ? h.body.name : h.place.name)}</span>
                   <span className="ml-auto truncate text-xs text-mist">{'body' in h ? l(h.body.subtitle) : about(h.place)}</span>
                 </li>
@@ -127,8 +130,8 @@ export function SearchBox() {
   )
 }
 
-function PlaceIcon({ kind }: { kind: Place['kind'] }) {
-  const I = PLACE_ICON[kind]
+function PlaceIcon({ place }: { place: Place }) {
+  const I = PLACE_ICON[place.site?.kind === 'region' ? 'feature' : place.kind]
   return <span className="grid h-7 w-7 shrink-0 place-items-center text-cyan"><I size={17} strokeWidth={1.6} /></span>
 }
 

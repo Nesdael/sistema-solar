@@ -51,7 +51,9 @@ export function Effects({ q, composer }: { q: QualityConfig; composer: Ref<Compo
     const px = s.px / Math.min(rig.height, rig.width * 1.2)
     // Dentro de la corona el destello estorba: se apaga al acercarse.
     const near = 1 - THREE.MathUtils.smoothstep(px, 0.18, 0.5)
-    const open = world.mode === 'compare' ? 0 : inside * sunVisibility()
+    // De pie en Marte, el Sol y su resplandor los dibuja `MarsSky`.
+    const hidden = world.mode === 'compare' || rig.mode === 'sky'
+    const open = hidden ? 0 : inside * sunVisibility()
     const vis = open * near
     const k = Math.min(1, dt * 7)
     // Exposición adaptativa: cuanto más Sol entra en cuadro, más se cierra el diafragma.
@@ -71,12 +73,12 @@ export function Effects({ q, composer }: { q: QualityConfig; composer: Ref<Compo
     u.get('uFar')!.value = 1 - THREE.MathUtils.smoothstep(px, 0.004, 0.035)
     // Desde muy lejos (vista general real) el destello se recoge para no tapar los planetas interiores.
     u.get('uTight')!.value = 1 - THREE.MathUtils.smoothstep(px, 0.0006, 0.005)
-    u.get('uShafts')!.value += (THREE.MathUtils.smoothstep(px, 0.05, 0.15) * inside * near * (world.mode === 'compare' ? 0 : 1) - (u.get('uShafts')!.value as number)) * k
+    u.get('uShafts')!.value += (THREE.MathUtils.smoothstep(px, 0.05, 0.15) * inside * near * (hidden ? 0 : 1) - (u.get('uShafts')!.value as number)) * k
     if (dof.current) {
       const t = world.get(rig.target === 'center' ? 'sun' : rig.target)
       dof.current.target = world.relative(t.pos, dof.current.target ?? new THREE.Vector3())
       // Rango proporcional al cuerpo: él y sus lunas quedan nítidos y solo se suaviza el fondo.
-      dof.current.bokehScale += ((close && rig.mode !== 'geo' ? q.bokeh : 0) - dof.current.bokehScale) * k
+      dof.current.bokehScale += ((close && rig.mode !== 'geo' && rig.mode !== 'sky' ? q.bokeh : 0) - dof.current.bokehScale) * k
       dof.current.cocMaterial.focusRange = Math.max(t.radius * 45, t.camDist * 6)
     }
   }, -10)

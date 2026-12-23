@@ -3,10 +3,9 @@ import { dateFromJd, jdFromMs } from '@/astronomy/time'
 import { JD_MAX, JD_MIN } from '@/astronomy/constants'
 import { sfx } from '@/audio/audio'
 import type { L } from '@/data/types'
-import { selectBody } from '@/engine/actions'
+import { jumpTo, selectBody } from '@/engine/actions'
 import { clock } from '@/engine/clock'
 import { LEVELS, type QualitySetting } from '@/engine/quality'
-import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp, type AudioPrefs } from '@/store/useApp'
 import { BodyIcon, Dialog, Toggle } from './common'
@@ -115,11 +114,8 @@ const EVENTS: { ms: number; target: string; name: L }[] = [
 ]
 
 function jump(jd: number, target?: string): void {
-  clock.set(jd)
-  world.update(0)
-  const s = useApp.getState()
-  s.setRate(0, false)
-  s.set({ jd: clock.jd, live: false, modal: null })
+  jumpTo(jd)
+  useApp.setState({ modal: null })
   if (target) selectBody(target)
 }
 

@@ -11,8 +11,12 @@ import { EarthPanel } from './EarthPanel'
 import { LabelPanel } from './LabelPanel'
 import { LabPanel } from './Lab'
 import { OrbitPanel } from './OrbitPanel'
+import { WorldPanel } from './WorldPanel'
 
 const DRAWERS: [Exclude<Drawer, null>, Key, LucideIcon][] = [['planets', 'planets', Globe], ['moons', 'moons', Moon], ['asteroids', 'asteroids', Sparkles], ['missions', 'missions', Rocket]]
+
+/** Cajones con texto, más anchos que las listas. */
+export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world']
 
 export function SideMenu() {
   const { t } = useT()
@@ -41,7 +45,7 @@ export function SideMenu() {
       </nav>
       <AnimatePresence mode="wait">
         {drawer && (
-          <motion.aside key={drawer} className={`glass flex flex-col rounded-2xl ${drawer === 'orbits' || drawer === 'labels' || drawer === 'earth' ? 'max-h-[max(62dvh,min(100dvh-265px,620px))] max-[899px]:max-h-[calc(100dvh-325px)] short:max-h-[calc(100dvh-180px)]' : 'max-h-[min(62dvh,560px)]'} ${drawer === 'lab' || drawer === 'orbits' || drawer === 'labels' || drawer === 'earth' ? 'w-[min(330px,calc(100vw-84px))]' : 'w-[min(270px,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
+          <motion.aside key={drawer} className={`glass flex flex-col rounded-2xl ${WIDE.includes(drawer) && drawer !== 'lab' ? 'max-h-[max(62dvh,min(100dvh-265px,620px))] max-[899px]:max-h-[calc(100dvh-325px)] short:max-h-[calc(100dvh-180px)]' : 'max-h-[min(62dvh,560px)]'} ${WIDE.includes(drawer) ? 'w-[min(330px,calc(100vw-84px))]' : 'w-[min(270px,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
             <DrawerBody drawer={drawer} />
           </motion.aside>
         )}
@@ -57,6 +61,7 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   if (drawer === 'orbits') return <OrbitPanel />
   if (drawer === 'labels') return <LabelPanel />
   if (drawer === 'earth') return <EarthPanel />
+  if (drawer === 'world') return <WorldPanel />
   const groups: [string | null, string[]][] =
     drawer === 'planets' ? [[null, byKind('star', 'planet', 'dwarf').map((b) => b.id)]]
     : drawer === 'moons' ? BODIES.filter((p) => BODIES.some((m) => m.kind === 'moon' && m.parent === p.id)).map((p) => [l(p.name), BODIES.filter((m) => m.kind === 'moon' && m.parent === p.id).map((m) => m.id)])

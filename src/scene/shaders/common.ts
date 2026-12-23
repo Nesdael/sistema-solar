@@ -64,7 +64,8 @@ vec2 slopeAt(vec2 uv){
 #if RELIEF_STEPS>0
 /** Sombra del terreno: sigue el rayo hacia el Sol y compara su altura con la del suelo, con la curvatura incluida. */
 float reliefShadow(vec3 n,vec2 uv,vec3 L){
-  vec3 p=n*(1.+heightAt(uv,0.)+.00015);float t=.005,k=1.;
+  // Entre los vértices de una malla sencilla, n queda por debajo de la esfera.
+  vec3 p=normalize(n)*(1.+heightAt(uv,0.)+.00015);float t=.005,k=1.;
   float grow=pow(36.,1./float(RELIEF_STEPS));
   for(int i=0;i<RELIEF_STEPS;i++){
     vec3 q=p+L*t;float r=length(q);q/=r;

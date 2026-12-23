@@ -1,18 +1,21 @@
 /** Acciones de alto nivel: coordinan estado, cámara y sonido. */
 import { AU_KM, LIGHT_KM_S } from '@/astronomy/constants'
+import { moonPhase } from '@/astronomy/phases'
+import { nextCrossing, subsolar } from '@/astronomy/sunlight'
 import { sfx } from '@/audio/audio'
 import { TOUR } from '@/data/tour'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
-import { CENTER, MOVE_KEYS, rig } from './camera'
+import { CENTER, GEO_OUT, MOVE_KEYS, rig, type Face } from './camera'
 import { clock } from './clock'
 import { altitudeFor, loadAtlas, type Place } from './geo'
 import { satLayer } from './satLayer'
 import type { ScaleMode } from './scale'
+import { surfaceOf } from './surfaces'
 import { world } from './world'
 
 const S = useApp
-const clearModes = { xray: null, travel: null, place: null, sat: null } as const
+const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null } as const
 const isCompact = (): boolean => innerWidth < 900
 
 function ensureExists(id: string): boolean {
@@ -158,7 +161,7 @@ export function goTourStep(i: number): void {
 export function toggleXray(id: string): void {
   const on = S.getState().xray
   // El corte se ve con el planeta entero en pantalla.
-  if (!on && rig.mode === 'geo') rig.flyTo('earth')
+  if (!on && rig.mode === 'geo') rig.flyTo(id)
   S.setState({ xray: on ? null : { body: id, layer: null, angle: 1.9 }, place: null })
   sfx(on ? 'back' : 'open')
 }
@@ -170,26 +173,96 @@ export function fireLight(target: string, speed: number): void {
   sfx('warp')
 }
 
-/** Acerca la cámara a un lugar de la Tierra desde donde esté. */
+/** Acerca la cámara a un lugar de la Tierra o de otro mundo desde donde esté. */
 export function goToPlace(place: Place): void {
-  const s = S.getState()
+  const s = S.getState(), body = place.body ?? 'earth'
   if (s.free) exitFree(false)
   if (world.mode === 'compare') {
-    changeScale(returnScale, 'earth')
+    changeScale(returnScale, body)
     setTimeout(() => goToPlace(place), 700)
     return
   }
   // La ficha del lugar ocupa el sitio de la del planeta.
-  S.setState({ ...clearModes, tour: null, light: null, selected: 'earth', panelOpen: false, place, hovered: null, searchOpen: false, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  S.setState({ ...clearModes, tour: null, light: null, selected: body, panelOpen: false, place, ...(body === 'venus' ? { venusRadar: true } : {}), hovered: null, searchOpen: false, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
   sfx('warp')
   rig.canLand = true
-  rig.flyToGround({ lon: place.lon, lat: place.lat, alt: altitudeFor(place.span, rig.camera.aspect) }, () => sfx('arrive'))
+  const { km, minKm } = surfaceOf(body)
+  rig.flyToGround(body, { lon: place.lon, lat: place.lat, alt: Math.max(minKm / km, Math.min(body === 'earth' ? 9 : GEO_OUT - 0.05, altitudeFor(place.span, rig.camera.aspect, km))) }, () => sfx('arrive'))
 }
-/** Vuelve a ver la Tierra entera. */
+/** Vuelve a ver el mundo entero. */
 export function leaveGround(): void {
   S.setState({ place: null, panelOpen: true })
   sfx('back')
-  rig.flyTo('earth')
+  rig.flyTo(rig.geoBody)
+}
+
+/** Lleva la simulación a una fecha y la deja a tiempo real. */
+export function jumpTo(jd: number): void {
+  clock.set(jd)
+  world.update(0)
+  S.getState().setRate(0, false)
+  S.setState({ jd: clock.jd, live: false })
+}
+
+/** La Luna vista desde la Tierra o desde el lado contrario. */
+export function viewMoon(face: Face): void {
+  S.setState({ ...clearModes, tour: null, selected: 'moon', panelOpen: true, hovered: null })
+  sfx('select')
+  rig.flyTo('moon', { face })
+  if (face === 'far' && moonPhase(clock.jd).lit > 0.75) S.getState().notify(t('farDark'))
+}
+
+/** De pie en Marte: el cielo calculado para ese lugar y ese momento. */
+export type SkyMoment = 'dawn' | 'noon' | 'sunset' | 'night'
+export function enterSky(place: Place): void {
+  const go = (): void => {
+    S.setState({ ...clearModes, sky: place, selected: 'mars', panelOpen: false, drawer: null, hovered: null, searchOpen: false, light: null, tour: null })
+    rig.enterSky('mars', place.lon, place.lat, 270)
+    skyMoment('sunset')
+  }
+  sfx('warp')
+  S.setState({ veil: true })
+  setTimeout(() => { go(); setTimeout(() => S.setState({ veil: false }), 220) }, 340)
+}
+export function leaveSky(): void {
+  const place = S.getState().sky
+  if (!place) return
+  sfx('back')
+  S.setState({ veil: true })
+  setTimeout(() => {
+    S.setState({ sky: null, place })
+    S.getState().setRate(0, false)
+    rig.leaveSky()
+    setTimeout(() => S.setState({ veil: false }), 160)
+  }, 340)
+}
+/** Adelanta el reloj hasta la próxima vez que el Sol esté así y mira hacia él. */
+export function skyMoment(m: SkyMoment): void {
+  const { lon, lat } = rig.sky, now = clock.jd
+  const goal = { dawn: [-4, true], noon: [0, true], sunset: [5, false], night: [-14, false] } as const
+  const [elevation, rising] = goal[m]
+  let at = nextCrossing('mars', lon, lat, now, elevation, rising)
+  if (at !== null && m === 'noon') {
+    const set = nextCrossing('mars', lon, lat, at, 0, false)
+    at = set === null ? at : (at + set) / 2
+  }
+  if (at === null) { S.getState().notify(t('skyNever')); return }
+  clock.set(at)
+  world.update(0)
+  S.getState().setRate(m === 'noon' || m === 'night' ? 0 : 1, false)
+  if (m !== 'night') lookAtSun()
+  // A mediodía interesa el paisaje; de noche, el cielo sobre el horizonte.
+  if (m === 'noon' || m === 'night') rig.sky.pitch = m === 'noon' ? 6 : 18
+  S.setState({ jd: clock.jd, live: false })
+}
+/** Gira la vista hacia el Sol, con el horizonte en el tercio inferior. */
+export function lookAtSun(): void {
+  const { lon, lat } = rig.sky, s = subsolar('mars', clock.jd), D = Math.PI / 180, h = (s.lon - lon) * D
+  const east = Math.cos(s.lat * D) * Math.sin(h), north = Math.sin(s.lat * D) * Math.cos(lat * D) - Math.cos(s.lat * D) * Math.sin(lat * D) * Math.cos(h)
+  const up = Math.asin(Math.sin(s.lat * D) * Math.sin(lat * D) + Math.cos(s.lat * D) * Math.cos(lat * D) * Math.cos(h)) / D
+  rig.sky.yaw = (Math.atan2(east, north) / D + 360) % 360
+  rig.sky.pitch = Math.max(8, Math.min(75, up))
+  rig.sky.fov = 55
 }
 
 /** Carga lo que piden las capas activas de la Tierra. */

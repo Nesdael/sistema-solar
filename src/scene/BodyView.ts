@@ -2,20 +2,21 @@
 import * as THREE from 'three'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
-import { ground, earthAltitude } from '@/engine/ground'
-import { groundView, type GroundView } from '@/engine/geo'
+import { altitudeOver, groundOf } from '@/engine/ground'
+import { canVisit, groundView, type GroundView } from '@/engine/surfaces'
 import { cyclonesAt, localDirection, MAX_CYCLONES } from '@/engine/cyclones'
 import type { QualityConfig } from '@/engine/quality'
 import { RELIEF, type Relief } from '@/engine/relief'
 import { monthMap, seasonAt } from '@/engine/seasons'
 import { adaptive, shared, type AdaptiveTexture } from '@/engine/textures'
+import { toScene } from '@/engine/scale'
 import { world, type BodyState } from '@/engine/world'
 import { useApp } from '@/store/useApp'
 import { cutUniforms, updateCut } from './cut'
 import { bodySegments, rockGeometry, sphereLod } from './geometry'
 import { BODY_VERT } from './shaders/common'
 import { AIR_FRAG, AURORA_FRAG, AURORA_TOP } from './shaders/earth'
-import { ATMO_FRAG, ATMO_VERT, CLOUDS_FRAG, NARROW_RING_FRAG, PLANET_FRAG, RING_FRAG, RING_VERT, VENUS_HAZE_FRAG } from './shaders/planet'
+import { ATMO_FRAG, ATMO_VERT, CLOUDS_FRAG, EXO_FRAG, NARROW_RING_FRAG, PLANET_FRAG, RING_FRAG, RING_VERT, VENUS_HAZE_FRAG } from './shaders/planet'
 import { RING_ROCK_FRAG, RING_ROCK_VERT } from './shaders/space'
 
 interface Atmo { beta: [number, number, number]; mie: number; top: number; h: number; gain: number }
@@ -45,6 +46,9 @@ export const SATURN_RING: [number, number] = [1.1757, 2.4067]
 
 /** Aire de la Tierra: altura de escala, unas cinco veces la real (8,5 km) para que el borde se distinga, y límite superior. */
 const AIR = { h: 0.0064, top: 1.046, gain: 0.95 }
+
+/** Luz cenicienta: cientos de veces la real, para que se aprecie junto a la cara iluminada. */
+const EARTHSHINE = 0.13
 
 const GAS = new Set(['jupiter', 'saturn', 'uranus', 'neptune', 'titan'])
 /** Relieve deducido del brillo, para los mundos sin mapa de elevación. */
@@ -78,7 +82,7 @@ export class BodyView {
   private readonly storms = { value: Array.from({ length: MAX_CYCLONES }, () => new THREE.Vector4(0, 1, 0, 0.1)) }
   private readonly stormK = { value: Array.from({ length: MAX_CYCLONES }, () => 0) }
   private readonly flash = { value: 1 }
-  /** Lo que se retira al acercarse al suelo de la Tierra. */
+  /** Lo que se retira al acercarse al suelo. */
   private near: GroundView | null = null
   private readonly cloudK = { value: 1 }
   private readonly flat = { value: 0 }
@@ -89,6 +93,11 @@ export class BodyView {
   /** Cámara en radios medios: el plano de los anillos no se achata. */
   private readonly ringCam = { value: new THREE.Vector3() }
   private radar = { value: 0 }
+  private readonly bolts = { value: 0 }
+  private readonly tilesK = { value: 0 }
+  /** Luz de la Tierra sobre la noche lunar. */
+  private readonly shine = { value: new THREE.Vector4(1, 0, 0, 0) }
+  private exo: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null
   private readonly relief: Relief | null
   private readonly reliefMaps: [AdaptiveTexture, AdaptiveTexture] | null = null
   private readonly reliefK = { value: 0 }
@@ -111,7 +120,7 @@ export class BodyView {
       Object.assign(uniforms, { uNight: night.uniform, uSpec: spec.uniform, uClouds: clouds.uniform, uCloudShift: this.cloudShift, uMonthA: this.season.a, uMonthB: this.season.b, uSeason: this.season.t, uStorm: this.storms, uStormK: this.stormK, uCloudK: this.cloudK, uFlat: this.flat })
     } else if (id === 'venus') {
       defines.VENUS = ''
-      Object.assign(uniforms, { uSurface: { value: this.map.uniform.value }, uRadar: this.radar })
+      Object.assign(uniforms, { uSurface: { value: this.map.uniform.value }, uRadar: this.radar, uBolts: this.bolts, uTiles: this.tilesK, uFlat: this.flat })
     } else if (id === 'mars') defines.MARS = ''
     else if (GAS.has(id)) {
       defines.GAS = ''
@@ -120,7 +129,10 @@ export class BodyView {
         defines.RINGS = ''
         Object.assign(uniforms, { uRing: { value: shared.ring }, uRingR: { value: new THREE.Vector2(SATURN_RING[0] / this.equator, SATURN_RING[1] / this.equator) } })
       }
-    } else defines.ROCKY = ''
+    } else {
+      defines.ROCKY = ''
+      if (id === 'moon') { defines.SHINE = ''; uniforms.uShine = this.shine }
+    }
     this.relief = RELIEF[id] ?? null
     if (this.relief) {
       this.reliefMaps = [this.extra(`${id}_slopes`), this.extra(`${id}_height`)]
@@ -138,6 +150,7 @@ export class BodyView {
     if (id === 'earth') this.earthShells()
     if (id === 'venus') this.shell(1.012, VENUS_HAZE_FRAG, { uMap: this.map.uniform, uOpacity: { value: 1 } }, 1)
     if (ATMO[id]) this.atmosphere(ATMO[id])
+    if (id === 'mercury') this.exosphere()
     if (id === 'saturn') this.saturnRings()
     if (NARROW[id]) this.narrowRings(NARROW[id])
     this.root.traverse((o) => { o.frustumCulled = false })
@@ -171,11 +184,11 @@ export class BodyView {
     this.atmosphereShell(AIR.top, AIR_FRAG, { uTop: { value: AIR.top }, uH: { value: AIR.h }, uGain: { value: AIR.gain }, uAir: this.air })
   }
   private atmosphere(a: Atmo): void {
-    this.atmosphereShell(a.top, ATMO_FRAG, { uBeta: { value: new THREE.Vector3(...a.beta) }, uMie: { value: a.mie }, uTop: { value: a.top }, uInner: { value: a.top }, uH: { value: a.h }, uGain: { value: a.gain } })
+    this.atmosphereShell(a.top, ATMO_FRAG, { uBeta: { value: new THREE.Vector3(...a.beta) }, uMie: { value: a.mie }, uTop: { value: a.top }, uInner: { value: a.top }, uH: { value: a.h }, uGain: { value: a.gain }, uAir: this.air }, this.id === 'mars' ? { DUST: '' } : {})
   }
-  private atmosphereShell(top: number, fragmentShader: string, uniforms: Record<string, THREE.IUniform>): THREE.Mesh {
+  private atmosphereShell(top: number, fragmentShader: string, uniforms: Record<string, THREE.IUniform>, defines: Record<string, string> = {}): THREE.Mesh {
     const mat = this.material({
-      vertexShader: ATMO_VERT, fragmentShader, defines: { STEPS: String(this.q.atmosphereSteps) }, transparent: true, depthWrite: false,
+      vertexShader: ATMO_VERT, fragmentShader, defines: { STEPS: String(this.q.atmosphereSteps), ...defines }, transparent: true, depthWrite: false,
       // Premultiplicado: suma la luz dispersada y atenúa lo que hay detrás.
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation,
       uniforms: { ...this.lighting(), ...uniforms },
@@ -186,6 +199,14 @@ export class BodyView {
     this.shells.push(m)
     this.body.add(m)
     return m
+  }
+  private exosphere(): void {
+    const mat = this.material({ vertexShader: ATMO_VERT, fragmentShader: EXO_FRAG, uniforms: { ...this.lighting(), uGain: { value: 0 } }, transparent: true, depthWrite: false, depthTest: false, side: THREE.BackSide, blending: THREE.AdditiveBlending })
+    this.exo = new THREE.Mesh(sphereLod(1), mat)
+    this.exo.scale.setScalar(17)
+    this.exo.renderOrder = 2
+    this.exo.visible = false
+    this.body.add(this.exo)
   }
   private flatRing(inner: number, outer: number, mat: THREE.ShaderMaterial): THREE.Mesh {
     const g = new THREE.RingGeometry(inner, outer, 256, 1)
@@ -226,11 +247,11 @@ export class BodyView {
 
   update(dt: number): void {
     const s = this.state
-    const span = this.id === 'saturn' ? 2.4 : this.id === 'uranus' ? 2.1 : 1
+    const span = this.id === 'saturn' ? 2.4 : this.id === 'uranus' ? 2.1 : this.exo?.visible ? 15 : 1
     world.relative(s.pos, this.root.position)
     // Los sombreadores deforman la malla: el descarte por encuadre se hace aquí, con anillos y atmósfera incluidos.
     bounds.set(this.root.position, s.radius * span * 1.15)
-    const show = s.visible && s.px * span > 0.6 && rig.frustum.intersectsSphere(bounds)
+    const show = s.visible && s.px * span > 0.6 && rig.frustum.intersectsSphere(bounds) && rig.mode !== 'sky'
     this.root.visible = show
     if (!show) return
     this.root.quaternion.copy(s.quat)
@@ -258,7 +279,9 @@ export class BodyView {
       for (const m of this.shells) m.geometry = geo
     }
     for (const m of this.shells) m.visible = s.px > 7
-    this.surface.visible = true
+    this.near = canVisit(this.id) ? groundView(altitudeOver(this.id), this.id) : null
+    // Bajo las imágenes de satélite no se ve nada: se ahorra el sombreador.
+    this.surface.visible = !(this.near && groundOf(this.id).covered)
     const px = s.px * Math.min(2, devicePixelRatio)
     this.map.request(px, this.q.maxTexture, clock.elapsed)
     const hidden = this.id === 'venus' && !app.venusRadar
@@ -268,7 +291,27 @@ export class BodyView {
     this.surface.material.uniforms.uAmbient!.value = world.mode === 'compare' ? 0.006 : THREE.MathUtils.lerp(0.2, 0.006, THREE.MathUtils.smoothstep(s.px, 14, 50))
 
     if (this.id === 'earth') this.updateEarth(px, app.reducedMotion)
+    if (this.id === 'mars') {
+      this.air.value = this.near!.air
+      this.shells[0]!.visible &&= this.near!.air > 0
+    }
+    if (this.id === 'moon') {
+      const e = toScene(s.rel), n = Math.hypot(...e)
+      const x = -e[0] / n, y = -e[1] / n, z = -e[2] / n
+      // Fracción de la Tierra iluminada vista desde la Luna: «Tierra llena» cuando hay luna nueva.
+      const lit = (1 - (x * s.sunDir.x + y * s.sunDir.y + z * s.sunDir.z) * -1) / 2
+      this.shine.value.set(x, y, z, world.mode === 'compare' ? 0 : EARTHSHINE * (1 - lit))
+    }
+    if (this.exo) {
+      const u = this.exo.material.uniforms.uGain!
+      u.value += ((app.exosphere && !app.xray && world.mode !== 'compare' ? 1 : 0) - u.value) * Math.min(1, dt * 3)
+      this.exo.visible = u.value > 0.01
+    }
     if (this.id === 'venus') {
+      const { lamp } = groundOf('venus')
+      this.tilesK.value = Math.max(this.near!.tiles, lamp)
+      this.flat.value = Math.max(this.near!.flat, lamp)
+      this.bolts.value = app.venusBolts && !app.reducedMotion && !app.xray ? 1 : 0
       const radarMap = adaptive('venus')
       if (app.venusRadar || this.radar.value > 0.01) radarMap.request(px, this.q.maxTexture, clock.elapsed)
       this.surface.material.uniforms.uSurface!.value = radarMap.uniform.value
@@ -280,7 +323,7 @@ export class BodyView {
     if (this.relief && this.reliefMaps) {
       // Sin relieve en el corte de rayos X, cuyas caras internas son lisas, ni bajo las nubes de Venus.
       const ready = this.reliefMaps.every((t) => t.ready) && this.cut.uCut.value === 0
-      const want = ready ? this.relief.exaggeration * (this.id === 'venus' ? this.radar.value : this.near?.relief ?? 1) : 0
+      const want = ready ? this.relief.exaggeration * (this.id === 'venus' ? this.radar.value : 1) * (this.near?.relief ?? 1) * (1 - (this.near ? groundOf(this.id).lamp : 0)) : 0
       this.reliefK.value += (want - this.reliefK.value) * Math.min(1, dt * 3)
       if (this.reliefK.value < 0.001) this.reliefK.value = 0
     }
@@ -288,7 +331,7 @@ export class BodyView {
   }
 
   private updateEarth(px: number, calm: boolean): void {
-    const near = this.near = groundView(earthAltitude())
+    const near = this.near!
     this.cloudK.value = near.clouds
     this.flat.value = near.flat
     this.air.value = near.air
@@ -297,8 +340,7 @@ export class BodyView {
     clouds!.visible &&= near.clouds > 0
     aurora!.visible &&= near.air > 0
     air!.visible &&= near.air > 0
-    // Bajo las imágenes de satélite no se ve nada: se ahorra el sombreador más caro.
-    this.surface.visible = !ground.covered
+    this.surface.visible = !groundOf('earth').covered || near.clouds > 0
     this.cloudShift.value = (clock.elapsed * 0.00022) % 1
     // A más de unos días por segundo, tormentas y relámpagos solo serían parpadeos.
     const rate = clock.paused ? 0 : Math.abs(clock.rate)

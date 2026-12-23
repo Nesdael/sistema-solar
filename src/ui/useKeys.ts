@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { MAJOR_IDS } from '@/data'
-import { cancelTravel, enterFree, leaveGround, exitFree, goOverview, selectBody, toggleXray } from '@/engine/actions'
+import { cancelTravel, enterFree, leaveGround, exitFree, goOverview, leaveSky, lookAtSun, selectBody, toggleXray } from '@/engine/actions'
 import { MOVE_KEYS, rig } from '@/engine/camera'
 import { useApp } from '@/store/useApp'
 
@@ -16,6 +16,7 @@ function escape(): void {
   else if (s.searchOpen) s.set({ searchOpen: false })
   else if (s.free) exitFree()
   else if (s.travel) cancelTravel()
+  else if (s.sky) leaveSky()
   else if (s.xray) toggleXray(s.xray.body)
   else if (s.drawer) s.set({ drawer: null })
   else if (s.sat) s.set({ sat: null })
@@ -30,7 +31,7 @@ export function useKeys(): void {
       if (s.phase !== 'explore') return
       if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
         e.preventDefault()
-        if (!s.free && !s.travel && !s.tour && !s.modal) s.set({ searchOpen: !s.searchOpen })
+        if (!s.free && !s.travel && !s.tour && !s.modal && !s.sky) s.set({ searchOpen: !s.searchOpen })
         return
       }
       if (e.key === 'Escape') { escape(); return }
@@ -60,8 +61,8 @@ export function useKeys(): void {
       const act: Record<string, () => void> = {
         ArrowLeft: () => rig.rotate(turn, 0), ArrowRight: () => rig.rotate(-turn, 0), ArrowUp: () => rig.rotate(0, turn), ArrowDown: () => rig.rotate(0, -turn),
         '+': () => rig.zoom(0.85), '=': () => rig.zoom(0.85), '-': () => rig.zoom(1.18),
-        r: () => rig.resetView(), ',': () => s.setRate(s.rateIndex - 1), '.': () => s.setRate(s.rateIndex + 1),
-        o: () => s.set({ showOrbits: !s.showOrbits }), n: () => s.set({ showLabels: !s.showLabels }), f: enterFree, 0: goOverview,
+        r: () => (s.sky ? lookAtSun() : rig.resetView()), ',': () => s.setRate(s.rateIndex - 1), '.': () => s.setRate(s.rateIndex + 1),
+        o: () => s.set({ showOrbits: !s.showOrbits }), n: () => s.set({ showLabels: !s.showLabels }), f: () => { if (!s.sky) enterFree() }, 0: goOverview,
       }
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
       const planet = /^[1-8]$/.test(k) ? MAJOR_IDS[+k - 1] : undefined

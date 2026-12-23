@@ -13,7 +13,8 @@ import { GeoHud, PlaceCard, SatCard } from './Ground'
 import { InfoPanel } from './InfoPanel'
 import { Labels } from './Labels'
 import { CompareBar, FreeHud, TourHud, TravelHud } from './Modes'
-import { SideMenu } from './SideMenu'
+import { SideMenu, WIDE } from './SideMenu'
+import { SkyHud } from './SkyHud'
 import { Brand, ScaleNote, ScaleSwitch, SearchBox, TopActions } from './TopBar'
 import { useKeys } from './useKeys'
 
@@ -35,7 +36,10 @@ export function Explore() {
   const panel = useApp((s) => s.selected !== null && s.panelOpen)
   const table = useApp((s) => s.compareData)
   const place = useApp((s) => s.place)
+  const placed = place !== null
   const geo = useApp((s) => s.geo !== null)
+  const sky = useApp((s) => s.sky)
+  const standing = sky !== null
   const [map, setMap] = useState(false)
   useKeys()
 
@@ -45,19 +49,19 @@ export function Explore() {
       const side = Math.min(430, Math.max(320, innerWidth * 0.25)) + 16
       const quiet = free || travelling
       rig.shift.gx = !quiet && panel && !compact ? side / 2 / innerWidth : 0
-      rig.shift.gy = quiet ? 0 : panel && compact ? 0.2 : comparing ? (table ? (compact ? 0.16 : 0.24) : 0.07) : touring ? (compact ? 0.18 : 0.12) : 0
+      rig.shift.gy = quiet ? 0 : standing ? (innerHeight < 520 ? 0.24 : 0) : panel && compact ? 0.2 : compact && placed ? 0.12 : comparing ? (table ? (compact ? 0.16 : 0.24) : 0.07) : touring ? (compact ? 0.18 : 0.12) : 0
     }
     place()
     addEventListener('resize', place)
     return () => { removeEventListener('resize', place); rig.shift.gx = rig.shift.gy = 0 }
-  }, [panel, compact, free, travelling, touring, comparing, table])
+  }, [panel, compact, free, travelling, touring, comparing, table, placed, standing])
 
-  const base = !free && !travelling && !touring
+  const base = !free && !travelling && !touring && !sky
   return (
     <>
       <Labels />
       {/* Los lectores de pantalla no ven el vuelo de la cámara: se anuncia el destino. */}
-      <p role="status" className="sr-only">{place ? l(place.name) : selected ? l(getBody(selected).name) : t('overview')}</p>
+      <p role="status" className="sr-only">{sky ? `${t('marsSky')}: ${l(sky.name)}` : place ? l(place.name) : selected ? l(getBody(selected).name) : t('overview')}</p>
       <motion.div className="pointer-events-none fixed inset-0 z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.3 }}>
         {!travelling && (
           <header className="absolute inset-x-3 top-3 z-30 min-[900px]:inset-x-4 min-[900px]:top-4">
@@ -100,12 +104,13 @@ export function Explore() {
         {free && <FreeHud />}
         {travelling && <TravelHud />}
         {touring && <TourHud />}
+        {sky && <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 min-[900px]:inset-x-4 min-[900px]:bottom-4 min-[1300px]:grid min-[1300px]:grid-cols-[1fr_minmax(0,576px)_1fr] min-[1300px]:items-end"><div className="max-[1299px]:order-1 min-[1300px]:justify-self-start"><TimeBar /></div><SkyHud /></footer>}
       </motion.div>
       {base && <InfoPanel />}
       {base && !comparing && !compact && !panel && place && <div className="pointer-events-none fixed top-33 right-4 z-20 w-[clamp(280px,22vw,340px)]"><PlaceCard /></div>}
       {base && !comparing && <SatCard />}
       {diagnostics && (
-        <div className={`pointer-events-none fixed top-42 left-[60px] z-30 min-[900px]:top-21 ${drawer === null || !base ? 'min-[900px]:left-[68px]' : drawer === 'lab' || drawer === 'orbits' || drawer === 'labels' || drawer === 'earth' ? 'min-[900px]:left-[410px]' : 'min-[900px]:left-[350px]'}`}>
+        <div className={`pointer-events-none fixed top-42 left-[60px] z-30 min-[900px]:top-21 ${drawer === null || !base ? 'min-[900px]:left-[68px]' : WIDE.includes(drawer) ? 'min-[900px]:left-[410px]' : 'min-[900px]:left-[350px]'}`}>
           <Suspense fallback={null}><Diagnostics /></Suspense>
         </div>
       )}

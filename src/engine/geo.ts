@@ -1,4 +1,5 @@
 /** Geografía de la Tierra: lugares, buscador, fronteras y encuadre. Cálculo puro, sin Three. */
+import type { Site } from '@/data/sites'
 import type { L } from '@/data/types'
 import { localDirection } from './cyclones'
 
@@ -7,7 +8,14 @@ const RAD = Math.PI / 180
 
 export interface Place {
   id: string
-  kind: 'country' | 'city' | 'point'
+  /** `site`: aterrizaje o región con ficha; `feature`: accidente de la nomenclatura oficial. */
+  kind: 'country' | 'city' | 'point' | 'site' | 'feature'
+  /** Mundo donde está; sin él, la Tierra. */
+  body?: string
+  site?: Site
+  /** Tipo de accidente y tamaño en km. */
+  feature?: L
+  km?: number
   name: L
   /** Nombre local, si es distinto: solo para buscar. */
   local?: string
@@ -116,11 +124,11 @@ export function arcBetween(aLon: number, aLat: number, bLon: number, bLat: numbe
 }
 export const wrapLon = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180
 
-/** Altura, en radios terrestres, desde la que caben `span` km en el lado corto de la pantalla. */
-export function altitudeFor(span: number, aspect: number): number {
+/** Altura, en radios del cuerpo, desde la que caben `span` km en el lado corto de la pantalla. */
+export function altitudeFor(span: number, aspect: number, radius = EARTH_KM): number {
   const half = Math.tan((45 * Math.PI) / 360) * Math.min(1, aspect)
   // La curvatura aleja los bordes de los países grandes.
-  const a = Math.min(1.35, (span * 1.18) / 2 / EARTH_KM)
+  const a = Math.min(1.35, (span * 1.18) / 2 / radius)
   return Math.sin(a) / half + (1 - Math.cos(a))
 }
 
@@ -154,20 +162,4 @@ export function decodeBorders(buf: ArrayBuffer): [BorderLine[], BorderLine[]] {
     })
   }
   return [level(), level()]
-}
-
-const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
-export interface GroundView {
-  /** Imágenes de satélite: 0 sin mostrar, 1 opacas. */
-  tiles: number
-  /** Iluminación uniforme: de cerca se ve de día aunque sea de noche. */
-  flat: number
-  clouds: number
-  air: number
-  relief: number
-}
-/** Qué se ve a cada altura (en radios terrestres): nubes, aire y relieve aumentado dejan paso a las imágenes de satélite. */
-export function groundView(alt: number): GroundView {
-  const h = alt * EARTH_KM
-  return { tiles: 1 - smooth(1900, 3600, h), flat: 1 - smooth(1900, 4300, h), clouds: smooth(2500, 5400, h), air: smooth(500, 2600, h), relief: smooth(3000, 5000, h) }
 }

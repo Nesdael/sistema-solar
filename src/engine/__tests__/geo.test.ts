@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { localDirection } from '../cyclones'
-import { altitudeFor, arcBetween, decodeBorders, EARTH_KM, groundView, lonLat, parseAtlas, parseCoords, searchPlaces, solarTime, wrapLon, type RawAtlas } from '../geo'
+import { altitudeFor, arcBetween, decodeBorders, EARTH_KM, lonLat, parseAtlas, parseCoords, searchPlaces, solarTime, wrapLon, type RawAtlas } from '../geo'
 import { buildSats, propagateSat, siderealAngle } from '../satellites'
-import { MAX_Z, selectTiles, tileAt, tileBounds, tileUrl } from '../tiles'
+import { groundView, SURFACES } from '../surfaces'
+import { selectTiles, tileAt, tileBounds } from '../tiles'
 
 const file = (f: string): Buffer => readFileSync(new URL(`../../../public/data/${f}`, import.meta.url))
 const atlas = parseAtlas(JSON.parse(file('places.json').toString()) as RawAtlas)
@@ -93,20 +94,20 @@ describe('fronteras', () => {
 })
 
 describe('teselas', () => {
-  const view = (lon: number, lat: number, alt: number) => ({ cam: localDirection(lon, lat).map((x) => x * (1 + alt)) as [number, number, number], focal: 1100, sees: () => true, coarse: 1.4, limit: 400 })
+  const view = (lon: number, lat: number, alt: number) => ({ cam: localDirection(lon, lat).map((x) => x * (1 + alt)) as [number, number, number], focal: 1100, sees: () => true, coarse: 1.4, limit: 400, maxZ: 13 })
   it('la tesela de un punto lo contiene', () => {
     const t = tileAt(-74.78, 10.97, 13), b = tileBounds(t)
     expect(-74.78).toBeGreaterThanOrEqual(b.west)
     expect(-74.78).toBeLessThan(b.west + b.size)
     expect(10.97).toBeLessThanOrEqual(b.north)
     expect(10.97).toBeGreaterThan(b.north - b.size)
-    expect(tileUrl(t)).toMatch(/WGS84\/13\/\d+\/\d+\.jpg$/)
+    expect(SURFACES.earth!.url(t)).toMatch(/WGS84\/13\/\d+\/\d+\.jpg$/)
   })
   it('más cerca, más detalle, sin pasar del máximo', () => {
     const z = (alt: number): number => selectTiles(view(-74.78, 10.97, alt))[0]!.z
     expect(z(0.3)).toBeLessThan(z(0.05))
     expect(z(0.05)).toBeLessThan(z(0.005))
-    expect(z(0.0008)).toBe(MAX_Z)
+    expect(z(0.0008)).toBe(13)
   })
   it('las elegidas no se solapan y la primera es la que está debajo', () => {
     const list = selectTiles(view(-74.78, 10.97, 0.02)), t = list[0]!

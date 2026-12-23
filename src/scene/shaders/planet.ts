@@ -16,7 +16,11 @@ uniform sampler2D uMonthA;uniform sampler2D uMonthB;uniform float uSeason;
 uniform float uCloudK;uniform float uFlat;
 #endif
 #ifdef VENUS
-uniform sampler2D uSurface;uniform float uRadar;
+uniform sampler2D uSurface;uniform float uRadar;uniform float uBolts;uniform float uTiles;uniform float uFlat;
+#endif
+#ifdef SHINE
+/** Luz que llega reflejada desde la Tierra: dirección e intensidad. */
+uniform vec4 uShine;
 #endif
 #if defined(RINGS)||defined(RELIEF)
 uniform vec3 uSunLocal;
@@ -34,6 +38,19 @@ ${CYCLONES}
 #endif
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 
+#ifdef VENUS
+float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+/** Relámpagos hipotéticos: un fulgor difuso bajo las nubes, sin rayo visible. */
+float bolts(vec2 uv,vec3 dir){
+  vec2 q=uv*vec2(40.,20.),id=floor(q);
+  float t=uTime*.55+hash(vec3(id,1.))*30.,slot=floor(t);t-=slot;
+  if(hash(vec3(id,slot+7.))>.045)return 0.;
+  vec2 c=.35+.3*vec2(hash(vec3(id,slot+3.)),hash(vec3(id,slot+5.)));
+  vec2 p=(q-id-c)*vec2(cos((uv.y-.5)*3.14159),1.);
+  float k=exp(-t*11.)+.7*step(.16,t)*exp(-(t-.16)*13.)+.4*step(.3,t)*exp(-(t-.3)*15.);
+  return k*exp(-dot(p,p)*22.)*(.65+.5*snoise(dir*46.+slot));
+}
+#endif
 void main(){
   if(inCut(vP))discard;
   vec3 N=normalize(vN);vec3 V=normalize(cameraPosition-vP);vec3 L=uSun;
@@ -75,6 +92,8 @@ void main(){
   col=mix(vec3(lum(col)),col,.8)*vec3(1.05,1.,.92);
   col=pow(col,vec3(1.55))*.98;
   vec3 radar=textureGrad(uSurface,uv,dx,dy).rgb;
+  // De cerca, los huecos del mosaico toman su mismo color.
+  radar=mix(radar,lum(radar)*vec3(1.22,.8,.42),uTiles);
   col=mix(col,radar*1.05,uRadar);
 #else
   col=texture2D(uMap,uv).rgb;
@@ -134,6 +153,9 @@ void main(){
   float m0=max(nl,0.)*edge0;
   float d=mix(m0,m0/(m0+nv+.05)*1.5,.45);
   vec3 lit=col*d*sh;
+#ifdef SHINE
+  lit+=col*vec3(.78,.9,1.12)*max(dot(N,uShine.xyz),0.)*uShine.w*(1.-smoothstep(-.02,.12,g)*.6);
+#endif
 #elif defined(EARTH)
   float day=smoothstep(-.08,.2,g);
   float d=max(nl,0.)*mix(smoothstep(-.06,.08,g),edge0,.6);
@@ -170,6 +192,10 @@ void main(){
   d*=mix(1.,edge0,uRadar*.8);
 #endif
   vec3 lit=col*d*sh;
+#endif
+#ifdef VENUS
+  if(uBolts>0.&&g<0.)lit+=vec3(1.,.95,.86)*max(bolts(vUv,vLocal),0.)*uBolts*smoothstep(0.,-.14,g)*(1.-uRadar)*2.4;
+  lit=mix(lit,col*1.05,uFlat*uRadar);
 #endif
   lit+=col*uAmbient;
   gl_FragColor=vec4(lit*uGain,1.);
@@ -243,7 +269,7 @@ varying vec3 vPos;varying vec3 vW;
 void main(){vPos=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
 export const ATMO_FRAG = /* glsl */ `
 precision highp float;
-uniform vec3 uCam;uniform vec3 uSunLocal;uniform vec3 uBeta;uniform float uMie;uniform float uTop;uniform float uInner;uniform float uH;uniform float uGain;uniform vec3 uSun;
+uniform vec3 uCam;uniform vec3 uSunLocal;uniform vec3 uBeta;uniform float uMie;uniform float uTop;uniform float uInner;uniform float uH;uniform float uGain;uniform vec3 uSun;uniform float uAir;
 varying vec3 vPos;varying vec3 vW;
 ${CUT}
 vec2 hit(vec3 o,vec3 d,float r){float b=dot(o,d),c=dot(o,o)-r*r,h=b*b-c;if(h<0.)return vec2(1e9,-1e9);h=sqrt(h);return vec2(-b-h,-b+h);}
@@ -270,11 +296,18 @@ void main(){
   float mu=dot(d,uSunLocal);
   float pr=.75*(1.+mu*mu);float gm=.76;
   float pm=.25*(1.-gm*gm)/pow(1.+gm*gm-2.*gm*mu,1.5);
+#ifdef DUST
+  // Polvo de Marte: ocre en general y azul hacia el Sol, porque dispersa el azul en un cono más estrecho.
+  vec3 gs=vec3(.62,.72,.84),gg=gs*gs;
+  vec3 fwd=.25*(1.-gg)/pow(1.+gg-2.*gs*mu,vec3(1.5));
+  vec3 c=sum*uBeta*pr+sumM*uMie*(pm*vec3(1.,.72,.48)*.55+fwd*vec3(.30,.42,.60));
+#else
   vec3 c=sum*uBeta*pr+sumM*uMie*pm*vec3(1.,.95,.88);
+#endif
   float al=1.-exp(-(dot(uBeta,vec3(.333))+uMie)*od);
   // A contraluz el limbo se enciende.
   c*=1.+3.2*pow(max(mu,0.),5.);
-  gl_FragColor=vec4(c*uGain,clamp(al,0.,1.)*.85)*veil;
+  gl_FragColor=vec4(c*uGain,clamp(al,0.,1.)*.85)*veil*uAir;
 }`
 
 export const RING_VERT = /* glsl */ `
@@ -322,4 +355,44 @@ void main(){
   float b=dot(vL,uSunLocal);float m=length(vL-uSunLocal*b);
   float sh=b<0.?smoothstep(.97,1.02,m):1.;
   gl_FragColor=vec4(uColor*sh,min(a,1.));
+}`
+
+/**
+ * Exosfera de Mercurio: átomos de sodio arrancados del suelo, que la luz del Sol empuja en una cola.
+ * Es real, pero invisible a simple vista: el brillo está muy aumentado y la cola, acortada.
+ */
+export const EXO_FRAG = /* glsl */ `
+precision highp float;
+uniform vec3 uCam;uniform vec3 uSunLocal;uniform float uGain;
+varying vec3 vPos;varying vec3 vW;
+${CUT}
+const float SIZE=17.;const float LEN=15.;const float WIDE=3.4;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+  if(inCut(vW))discard;
+  vec3 o=uCam,d=normalize(vPos*SIZE-uCam),T=-uSunLocal;
+  float b=dot(o,d),h=b*b-dot(o,o)+1.,stop=1e9;bool solid=false;
+  if(h>0.&&-b-sqrt(h)>0.){stop=-b-sqrt(h);solid=true;}
+  // Halo pegado al planeta, más denso del lado del Sol.
+  float tc=max(-b,0.);vec3 q=o+d*min(tc,stop);float r=length(q);
+  float head=exp(-max(r-1.,0.)/.16)*(solid?.16:.5)*(.62+.38*dot(q/r,uSunLocal));
+  head+=exp(-max(r-1.,0.)/.6)*(solid?.02:.055);
+  // Cola: el rayo se recorta con un cilindro alrededor del eje opuesto al Sol.
+  float od=dot(o,T),dd=dot(d,T);vec3 op=o-T*od,dp=d-T*dd;
+  float A=max(dot(dp,dp),1e-6),B=dot(op,dp),C=dot(op,op)-WIDE*WIDE,D=B*B-A*C,tail=0.;
+  if(D>0.){
+    D=sqrt(D);float t0=max((-B-D)/A,0.),t1=min((-B+D)/A,stop);
+    float s0=(-.2-od)/(abs(dd)<1e-4?1e-4:dd),s1=(LEN-od)/(abs(dd)<1e-4?1e-4:dd);
+    t0=max(t0,min(s0,s1));t1=min(t1,max(s0,s1));
+    if(t1>t0){
+      float ds=(t1-t0)/22.,t=t0+ds*hash(gl_FragCoord.xy);
+      for(int i=0;i<22;i++,t+=ds){
+        vec3 p=o+d*t;float x=dot(p,T),rho=length(p-T*x),w=.95+.1*max(x,0.);
+        // En la sombra del planeta los átomos no brillan.
+        float dark=mix(.3,1.,smoothstep(.8,1.12,rho));
+        tail+=exp(-rho*rho/(w*w))/(w*w)*exp(-max(x,0.)/5.)*smoothstep(-.2,.8,x)*smoothstep(LEN,LEN*.6,x)*dark*ds;
+      }
+    }
+  }
+  gl_FragColor=vec4(vec3(1.,.62,.2)*(head+tail*.13)*uGain,1.);
 }`

@@ -1,7 +1,7 @@
-/** Dibuja sobre la Tierra las imágenes de satélite que elige `engine/tiles.ts`. */
+/** Dibuja sobre un mundo las imágenes de satélite que elige `engine/tiles.ts`. */
 import * as THREE from 'three'
 import { localDirection } from '@/engine/cyclones'
-import { MAX_Z, parentOf, childrenOf, selectTiles, tileAt, tileBounds, tileKey, tileUrl, type TileId, type TileView, type WantedTile } from '@/engine/tiles'
+import { parentOf, childrenOf, selectTiles, tileAt, tileBounds, tileKey, type TileId, type TileView, type WantedTile } from '@/engine/tiles'
 import { GROUND_FRAG, GROUND_VERT } from './shaders/ground'
 
 interface Tile { id: TileId; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; texture: THREE.Texture; alpha: number; used: number }
@@ -30,7 +30,7 @@ function patch(t: TileId): { geometry: THREE.BufferGeometry; center: THREE.Vecto
   return { geometry: g, center }
 }
 
-export class EarthTiles {
+export class GroundTiles {
   readonly group = new THREE.Group()
   /** Las imágenes cubren todo lo visible: no hace falta dibujar lo de debajo. */
   covered = false
@@ -43,19 +43,23 @@ export class EarthTiles {
   private readonly failed = new Map<string, number>()
   private readonly uniforms: Record<string, THREE.IUniform>
   private readonly base: THREE.ShaderMaterial
+  /** Ocupa el sitio del planeta cuando su superficie no se dibuja, para que tape lo que hay detrás. */
+  private readonly solid = new THREE.Mesh(new THREE.SphereGeometry(0.996, 96, 48), new THREE.MeshBasicMaterial({ colorWrite: false }))
 
-  constructor(uniforms: Record<string, THREE.IUniform>, private readonly keep: number) {
+  constructor(uniforms: Record<string, THREE.IUniform>, private readonly keep: number, private readonly source: { url: (t: TileId) => string; maxZ: number }, defines: Record<string, string> = {}) {
     this.uniforms = uniforms
-    this.base = new THREE.ShaderMaterial({ vertexShader: GROUND_VERT, fragmentShader: GROUND_FRAG, transparent: true, depthWrite: false })
+    this.base = new THREE.ShaderMaterial({ vertexShader: GROUND_VERT, fragmentShader: GROUND_FRAG, defines, transparent: true, depthWrite: false })
+    this.solid.visible = false
+    this.group.add(this.solid)
   }
 
   /** `opacity`: de 0 a 1. `ahead`: destino de un vuelo, para tenerlo listo al llegar. */
-  update(view: TileView, opacity: number, now: number, dt: number, flying: boolean, ahead: { lon: number; lat: number; z: number } | null): void {
+  update(view: Omit<TileView, 'maxZ'>, opacity: number, now: number, dt: number, flying: boolean, ahead: { lon: number; lat: number; z: number } | null): void {
     for (const t of this.tiles.values()) t.mesh.visible = false
     this.covered = this.shown = false
     const ask: WantedTile[] = []
     if (opacity > 0) {
-      const leaves = selectTiles(flying ? { ...view, coarse: view.coarse * 2 } : view)
+      const leaves = selectTiles({ ...view, maxZ: this.source.maxZ, coarse: view.coarse * (flying ? 2 : 1) })
       let full = leaves.length > 0 && opacity >= 1
       for (const leaf of leaves) {
         const own = this.tiles.get(tileKey(leaf))
@@ -74,9 +78,10 @@ export class EarthTiles {
       }
       this.covered = full
     }
+    this.solid.visible = this.covered
     if (ahead) {
       for (const z of [ahead.z - 3, ahead.z]) {
-        if (z < 2 || z > MAX_Z) continue
+        if (z < 2 || z > this.source.maxZ) continue
         const c = tileAt(ahead.lon, ahead.lat, z), n = z === ahead.z ? 2 : 1
         for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) {
           const t = { z, x: (c.x + x + 2 ** (z + 1)) % 2 ** (z + 1), y: c.y + y }
@@ -115,7 +120,9 @@ export class EarthTiles {
     const abort = new AbortController()
     this.loads.set(k, { abort, wanted: now })
     try {
-      const r = await fetch(tileUrl(id), { signal: abort.signal, credentials: 'omit' })
+      const r = await fetch(this.source.url(id), { signal: abort.signal, credentials: 'omit' })
+      // El mosaico no llega a algunas zonas, como los polos de Venus: no es un fallo.
+      if (r.status === 404) { this.failed.set(k, Infinity); return }
       if (!r.ok) throw new Error(String(r.status))
       const bmp = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
       if (abort.signal.aborted) { bmp.close(); return }
@@ -162,6 +169,8 @@ export class EarthTiles {
   }
   get bytes(): number { return this.tiles.size * 256 * 256 * 4 * 1.333 }
   dispose(): void {
+    this.solid.geometry.dispose()
+    this.solid.material.dispose()
     for (const l of this.loads.values()) l.abort.abort()
     this.loads.clear()
     for (const [k, t] of this.tiles) this.drop(k, t)

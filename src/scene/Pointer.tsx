@@ -20,7 +20,7 @@ export function Pointer() {
       const r = el.getBoundingClientRect()
       return { x: e.clientX - r.left, y: e.clientY - r.top }
     }
-    const idle = (): boolean => { const s = useApp.getState(); return s.phase === 'explore' && !s.free && !s.travel }
+    const idle = (): boolean => { const s = useApp.getState(); return s.phase === 'explore' && !s.free && !s.travel && !s.sky }
     const still = (): boolean => idle() && !rig.flying
     const hover = (id: string | null): void => {
       pointer.dock = false

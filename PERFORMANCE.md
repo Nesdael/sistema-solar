@@ -168,6 +168,20 @@ Servidor de desarrollo, con fronteras, retícula y 877 satélites activos. Fluid
 - En las dos pantallas grandes se pierde algún fotograma suelto. No se ha comparado con la parte 2 en esos tamaños.
 - La carga inicial no cambia: lugares (627 KB comprimidos), fronteras (478 KB) y el cálculo de satélites (11 KB) se descargan al usarlos.
 
+## Versión 1.2, parte 4: Luna, Marte, Venus y Mercurio
+
+GPU por fotograma en este equipo, calidad alta, 1920×1080, con la resolución dinámica activa (85–90 %):
+
+| Vista | GPU |
+|---|---|
+| Luna entera / Marte entero | 18,1 / 15,6 ms |
+| Suelo de la Luna (Tycho) / de Marte (Curiosity) | 12,3 / 15,0 ms |
+| Cielo de Marte al atardecer | 16,5 ms |
+| Mercurio con exosfera / sin ella | 14,2 / 14,9 ms |
+
+- Son medidas sueltas: la diferencia de Mercurio es ruido. No se han comparado con la parte 3.
+- Al usarlos se descargan los nombres (206 KB) y los recorridos (7,6 KB), tamaños sin comprimir.
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:

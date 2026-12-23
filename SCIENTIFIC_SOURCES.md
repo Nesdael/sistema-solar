@@ -37,6 +37,14 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Nieve y vegetación de cada mes | [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), NASA | Año 2004, repetido todos los años |
 | Hielo marino de cada mes | [OISST v2](https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html), NOAA PSL | Media de 1991–2020 |
 | Imágenes del suelo de la Tierra | [Sentinel-2 cloudless](https://cloudless.eox.at), EOX, con datos de Copernicus | Año 2016, unos 10 m por píxel, luz de día. Quedan nubes en zonas como Bogotá |
+| Suelo de la Luna | [LRO WAC](https://trek.nasa.gov/moon/), NASA/GSFC/Arizona State University | Unos 100 m por píxel, con las sombras de las fotos originales |
+| Suelo de Marte | [Viking MDIM 2.1](https://trek.nasa.gov/mars/), NASA/JPL/USGS | Unos 230 m por píxel |
+| Suelo de Mercurio | [MESSENGER MDIS](https://trek.nasa.gov/mercury/), NASA/JHUAPL/Carnegie | Unos 230 m por píxel |
+| Suelo de Venus | [Magallanes](https://trek.nasa.gov/venus/), radar, NASA/JPL/USGS | Unos 150 m por píxel. Mide rugosidad, no luz; tiene huecos |
+| Nombres del terreno | [Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/), UAI y USGS | Unos 6400: de mayor a menor tamaño |
+| Lugares de aterrizaje | [NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/), LROC, HiRISE | Venus, con unos 150 km de error. Luna 2 y Mars 3, aproximados |
+| Recorridos de Curiosity y Perseverance | [NASA/JPL](https://science.nasa.gov/mission/msl-curiosity/location-map/) | Hasta el 20 y el 18 de diciembre de 2026. Simplificados |
+| Fases de la Luna | Posiciones de Meeus y Standish | Error menor de 20 minutos en las fechas comprobadas |
 | Fronteras y países | [Natural Earth](https://www.naturalearthdata.com/), 1:10 M | Control de hecho; las disputadas, a trazos |
 | Ciudades, regiones y población | [GeoNames](https://www.geonames.org/) | 31 764 ciudades. Población aproximada y de fechas distintas |
 | Satélites artificiales | [CelesTrak](https://celestrak.org/), modelo SGP4 | Unos 880, sin Starlink. Solo a menos de 15 días de la fecha de sus datos |
@@ -57,6 +65,12 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - En la vista general, los planetas diminutos se marcan con un punto de tamaño fijo y se aclara su cara nocturna.
 - Los fragmentos de los anillos de Saturno están ampliados.
 - Las imágenes del suelo son de 2016 y siempre de día. No son en directo.
+- Las imágenes de la Luna, Marte, Mercurio y Venus se ven siempre iluminadas. En ellas no se distinguen las naves.
+- La luz cenicienta de la Luna es cientos de veces más intensa que la real respecto a la cara iluminada.
+- El cielo de Marte es una aproximación de cómo dispersa la luz el polvo, con una cantidad fija. La posición del Sol, la Tierra, Fobos y Deimos sale de la simulación. **El paisaje es inventado.**
+- Los relámpagos de Venus son una hipótesis: no están confirmados.
+- La exosfera de Mercurio existe, pero no se ve a simple vista. El brillo está aumentado y la cola, acortada.
+- Sin atmósfera, el color de Venus es artificial.
 - Los satélites artificiales se dibujan como puntos mucho mayores que su tamaño real. En escala visual, la Luna queda más cerca de lo debido respecto a ellos.
 - La hora de cada lugar es solar, no la oficial.
 - La trayectoria futura es una predicción con la órbita del momento, sin perturbaciones de otros planetas.

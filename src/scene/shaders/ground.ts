@@ -1,4 +1,4 @@
-/** Sombreadores de lo que se dibuja sobre la Tierra: imágenes de satélite, fronteras, retícula y satélites artificiales. */
+/** Sombreadores de lo que se dibuja sobre los mundos: imágenes de satélite, fronteras, retícula y satélites artificiales. */
 import { SUNLIGHT } from './earth'
 
 /** Acerca la profundidad a la cámara sin mover el dibujo: así el relieve aumentado no lo tapa. */
@@ -19,13 +19,19 @@ void main(){
 /** De lejos sigue el día y la noche; de cerca, luz uniforme para que siempre se vea el lugar. */
 export const GROUND_FRAG = /* glsl */ `
 precision highp float;
-uniform sampler2D uMap;uniform float uAlpha;uniform float uFlat;
+uniform sampler2D uMap;uniform float uAlpha;uniform float uFlat;uniform vec4 uTint;
 varying vec2 vUv;varying float vSun;
 ${SUNLIGHT}
 void main(){
-  vec3 c=texture2D(uMap,vUv).rgb;
-  vec3 day=c*max(vSun,0.)*smoothstep(-.06,.08,vSun)*sunlight(vSun)*1.32+c*.006;
-  gl_FragColor=vec4(mix(day,c*1.12,uFlat),uAlpha);
+  // uTint.w aclara los tonos oscuros sin quemar los claros.
+  vec4 t=texture2D(uMap,vUv);vec3 c=t.rgb*uTint.xyz;c*=uTint.w/(1.+(uTint.w-1.)*c);
+#ifdef AIR
+  vec3 sun=sunlight(vSun);
+#else
+  vec3 sun=vec3(1.);
+#endif
+  vec3 day=c*max(vSun,0.)*smoothstep(-.06,.08,vSun)*sun*1.32+c*.006;
+  gl_FragColor=vec4(mix(day,c*1.12,uFlat),uAlpha*t.a);
 }`
 
 /** Líneas de grosor fijo en píxeles: cada tramo es un rectángulo orientado hacia la cámara. */

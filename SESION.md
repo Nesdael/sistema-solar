@@ -54,6 +54,14 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Fronteras, retícula y satélites vienen apagados (`geoView` del estado, se guarda). `satellite.js` fijado en la versión 6: la 7 rompe la compilación.
   - En Bogotá quedan nubes en las imágenes. La ficha lo avisa.
   - 135/135 pruebas. Revisado en 8 tamaños de pantalla, en baja y alta, en las tres escalas y en inglés. Sin probar en un móvil real, con pellizco táctil sobre el suelo, Firefox ni Safari.
+- **Versión 1.2, parte 4 de 6 (Luna, Marte, Venus y Mercurio): terminada.** Archivos nuevos: `astronomy/phases.ts` y `sunlight.ts`, `data/sites.ts`, `engine/surfaces.ts` y `worlds.ts`, `scene/WorldLayers.tsx`, `MarsSky.tsx` y `shaders/mars-sky.ts`, `ui/WorldPanel.tsx`, `MoonPhase.tsx` y `SkyHud.tsx`, `scripts/build-worlds.mjs`, `public/data/features.json` y `tracks.json`, y dos archivos de pruebas. `EarthTiles.ts` pasa a ser `GroundTiles.ts`.
+  - El modo de cámara `geo` ya no es solo de la Tierra (`rig.geoBody`). Modo nuevo `sky`: de pie en Marte.
+  - `groundOf(id).lamp` ilumina y pone las fotos a cualquier altura cuando hay un lugar elegido, para verlo de noche.
+  - Las imágenes vienen de los servidores de la NASA (Solar System Treks). Si fallan, queda el mapa general y un aviso.
+  - Las cifras de los rovers (`ROVER_STATUS` en `sites.ts`) son de diciembre de 2026. Para renovarlas: `node scripts/build-worlds.mjs` y copiar los kilómetros y las fechas.
+  - En los comentarios de los sombreadores no se pueden usar comillas invertidas: cortan la cadena.
+  - 151/151 pruebas. Revisado en 1366×768, 1920×1080, 390×844 y 844×390, en baja, media y alta, en escala visual y real, y en inglés. Sin probar en un móvil real, Firefox ni Safari.
+- **Starlink:** el usuario quiere pensarlo. Opciones anotadas en `ROADMAP.md`.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
@@ -166,4 +174,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión 1.2, **parte 4: Luna, Marte, Venus y Mercurio** (`ROADMAP.md`). Esperar el visto bueno del usuario antes de empezar.
+Versión 1.2, **parte 5: gigantes y sus lunas** (`ROADMAP.md`). Esperar el visto bueno del usuario antes de empezar.

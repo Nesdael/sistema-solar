@@ -104,16 +104,28 @@ De la versión 1 ya existen: mapas de hasta 8K, atmósferas, nubes con sombra so
 ### Parte 3. Tierra: geografía ✅
 - ✅ Fronteras, ciudades, coordenadas, buscador de lugares y satélites artificiales opcionales.
 - ✅ Zoom urbano con Sentinel-2 cloudless 2016 de EOX (CC BY 4.0). Las ediciones de 2018 en adelante no permiten uso comercial y se descartaron.
-- Starlink queda fuera por el volumen de datos que exige a CelesTrak.
+- Starlink queda fuera por ahora (opciones más abajo, en «Ideas por decidir»).
 
-### Parte 4. Luna, Marte, Venus y Mercurio ⬜
-- Fases y luz cenicienta, alunizajes, rovers y aterrizajes, atardeceres marcianos, Venus sin atmósfera y con relámpagos hipotéticos, y exosfera de Mercurio.
+### Parte 4. Luna, Marte, Venus y Mercurio ✅
+- ✅ Se puede bajar a los cuatro mundos con imágenes de sus sondas (NASA Solar System Treks).
+- ✅ 45 aterrizajes e impactos y 51 regiones con ficha, más unos 6400 nombres oficiales (UAI). Todo se encuentra con el buscador.
+- ✅ Luna: fase, próximas fases, luz cenicienta y vistas de la cara visible y la oculta.
+- ✅ Marte: recorridos de Curiosity y Perseverance, y vista de pie con atardeceres azules. El terreno de esa vista es inventado.
+- ✅ Venus: se quita la atmósfera entera; relámpagos opcionales, marcados como hipótesis.
+- ✅ Mercurio: exosfera de sodio opcional, con el brillo realzado.
 
 ### Parte 5. Gigantes y sus lunas ⬜
 - Turbulencia y auroras en Júpiter, hexágono de Saturno, paso a través de los anillos, tormentas en Urano y Neptuno, volcanes de Ío, géiseres de Encélado, lagos de Titán y actividad de Tritón.
 
 ### Parte 6. Cierre ⬜
 - Rendimiento, calidades, tamaños de pantalla y documentos.
+
+### Ideas por decidir: Starlink
+El usuario quiere pensarlo antes. Lo recomendado, si se hace:
+- Un grupo aparte, apagado por defecto. Son unos 10 000 satélites: a la vista taparían los demás.
+- Una copia propia de los datos en `public/`, para no pedir a CelesTrak un archivo tan grande en cada visita.
+- Una muestra de 1 de cada 10, con el aviso de que es una muestra.
+- Las órbitas caducan: habría que renovar la copia cada pocos días, a mano o con una tarea programada.
 
 ## 1.3 Expansión del sistema solar (§5, §22)
 - 🟡 Existen: Plutón, Ceres, Vesta, Eros, Bennu, Itokawa, Halley, Encke, 67P, Hale-Bopp, los dos cinturones, la ISS y las Voyager.

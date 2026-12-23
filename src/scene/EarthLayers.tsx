@@ -4,20 +4,21 @@ import * as THREE from 'three'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
 import { localDirection } from '@/engine/cyclones'
-import { altitudeFor, decodeBorders, groundView, type BorderLine } from '@/engine/geo'
-import { cameraOverEarth, earthAltitude, ground, PARALLELS } from '@/engine/ground'
+import { altitudeFor, decodeBorders, type BorderLine } from '@/engine/geo'
+import { altitudeOver, cameraOver, groundOf, PARALLELS } from '@/engine/ground'
 import { isLite } from '@/engine/quality'
 import { satLayer } from '@/engine/satLayer'
 import { fetchWithRetry } from '@/engine/textures'
+import { groundView, SURFACES } from '@/engine/surfaces'
 import { TILE_PX } from '@/engine/tiles'
 import { world } from '@/engine/world'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
-import { EarthTiles } from './EarthTiles'
+import { GroundTiles } from './GroundTiles'
 import { LINE_FRAG, LINE_VERT, SAT_FRAG, SAT_VERT } from './shaders/ground'
 
 /** Tramos listos para dibujar: extremos, intensidad y longitud recorrida para los trazos. */
-function lineGeometry(lines: { pts: ArrayLike<number>; k: number; dashed: boolean }[]): THREE.InstancedBufferGeometry {
+export function lineGeometry(lines: { pts: ArrayLike<number>; k: number; dashed: boolean }[]): THREE.InstancedBufferGeometry {
   const n = lines.reduce((s, l) => s + l.pts.length / 2 - 1, 0)
   const a = new Float32Array(n * 3), b = new Float32Array(n * 3), k = new Float32Array(n * 3)
   let i = 0
@@ -43,14 +44,14 @@ function lineGeometry(lines: { pts: ArrayLike<number>; k: number; dashed: boolea
 }
 const borderGeometry = (l: BorderLine[]): THREE.InstancedBufferGeometry => lineGeometry(l.map((x) => ({ pts: x.pts, k: x.disputed ? 0.85 : 1, dashed: x.disputed })))
 
-/** Meridianos y paralelos cada 15°, con los paralelos notables resaltados. */
-function gridGeometry(): THREE.InstancedBufferGeometry {
+/** Meridianos y paralelos cada 15°. En la Tierra se resaltan además los paralelos notables. */
+export function gridGeometry(earth = true): THREE.InstancedBufferGeometry {
   const range = (from: number, to: number, step: number): number[] => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step)
   const parallel = (lat: number, k: number, dashed: boolean) => ({ pts: range(-180, 180, 3).flatMap((x) => [x, lat]), k, dashed })
   return lineGeometry([
     ...range(-180, 165, 15).map((lon) => ({ pts: range(-90, 90, 3).flatMap((y) => [lon, y]), k: lon === 0 ? 1 : 0.42, dashed: false })),
-    ...range(-75, 75, 15).filter((y) => y !== 0).map((y) => parallel(y, 0.42, false)),
-    ...PARALLELS.map((p) => parallel(p.lat, 1, p.lat !== 0)),
+    ...range(-75, 75, 15).filter((y) => y !== 0 || !earth).map((y) => parallel(y, y === 0 ? 1 : 0.42, false)),
+    ...(earth ? PARALLELS : []).map((p) => parallel(p.lat, 1, p.lat !== 0)),
   ])
 }
 
@@ -61,6 +62,7 @@ function satGeometry(): THREE.BufferGeometry {
   return g
 }
 
+const ground = groundOf('earth')
 const cam = new THREE.Vector3(), inv = new THREE.Matrix4(), ball = new THREE.Sphere()
 
 /** Capas de la Tierra: imágenes de satélite, fronteras, retícula y satélites artificiales. */
@@ -68,9 +70,9 @@ export function EarthLayers() {
   const dpr = useThree((s) => s.viewport.dpr)
   const lite = isLite(useApp((s) => s.resolved))
   const v = useMemo(() => {
-    const uniforms = { uSunLocal: { value: new THREE.Vector3(1, 0, 0) }, uFlat: { value: 0 }, uPull: { value: 0 }, uCam: { value: cam }, uView: { value: new THREE.Vector2(1, 1) }, uNow: { value: 0 }, uPx: { value: 4 } }
+    const uniforms = { uSunLocal: { value: new THREE.Vector3(1, 0, 0) }, uFlat: { value: 0 }, uPull: { value: 0 }, uTint: { value: new THREE.Vector4(1, 1, 1, 1) }, uCam: { value: cam }, uView: { value: new THREE.Vector2(1, 1) }, uNow: { value: 0 }, uPx: { value: 4 } }
     const root = new THREE.Group()
-    const tiles = new EarthTiles(uniforms, lite ? 110 : 200)
+    const tiles = new GroundTiles(uniforms, lite ? 110 : 200, SURFACES.earth!, { AIR: '' })
     const line = (color: string, width: number, dash: number, order: number): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> => {
       const m = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...uniforms, uColor: { value: new THREE.Color(color) }, uOpacity: { value: 0 }, uWidth: { value: width }, uDash: { value: dash } } }))
       m.renderOrder = order
@@ -98,8 +100,8 @@ export function EarthLayers() {
     v.root.quaternion.copy(e.quat)
     v.root.scale.setScalar(e.radius)
     v.root.updateMatrixWorld(true)
-    const alt = earthAltitude(), view = groundView(alt), k = Math.min(1, dt * 6)
-    cameraOverEarth(cam)
+    const alt = altitudeOver('earth'), view = groundView(alt), k = Math.min(1, dt * 6)
+    cameraOver('earth', cam)
     inv.copy(v.root.matrixWorld).invert()
     uniforms.uSunLocal.value.copy(e.sunDir).transformDirection(inv)
     uniforms.uFlat.value = view.flat

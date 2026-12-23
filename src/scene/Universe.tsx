@@ -14,12 +14,14 @@ import { EarthLayers } from './EarthLayers'
 import { Effects } from './Effects'
 import { Engine } from './Engine'
 import { LightRay } from './LightRay'
+import { MarsSky } from './MarsSky'
 import { Orbits } from './Orbits'
 import { Pointer } from './Pointer'
 import { Sky } from './Sky'
 import { SmallBodies } from './SmallBodies'
 import { Sun } from './Sun'
 import { Warmup } from './Warmup'
+import { WorldLayers } from './WorldLayers'
 import { XRay } from './XRay'
 
 export default function Universe() {
@@ -46,6 +48,8 @@ export default function Universe() {
       <Sun q={q} />
       <Bodies q={q} />
       <EarthLayers />
+      <WorldLayers />
+      <MarsSky />
       <Beacons />
       <Belts q={q} />
       <SmallBodies />

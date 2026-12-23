@@ -7,14 +7,16 @@ import { project, projectPoint, rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
 import { depthScale, GROUP_OF, inside, overlaps, placeLabel, SLOT, type Anchor, type Box, type Disc, type Slot, type Spot } from '@/engine/labelLayout'
 import { localDirection } from '@/engine/cyclones'
-import { groundLabels, type GroundLabel } from '@/engine/ground'
+import { groundLabels, worldLabels, type GroundLabel } from '@/engine/ground'
 import { orbitMarks, type MarkKind } from '@/engine/orbitMarks'
+import { canVisit } from '@/engine/surfaces'
 import { world } from '@/engine/world'
 import { useT } from '@/i18n'
 import { pointer } from '@/scene/Pointer'
 import { useApp } from '@/store/useApp'
 import { au, km } from './format'
 import { OrbitMarks } from './OrbitMarks'
+import { SITE_COLOR } from './WorldPanel'
 
 const PRIORITY = { star: 0, planet: 1, dwarf: 2, moon: 3, station: 4, probe: 4, comet: 5, asteroid: 6 } as const
 // Dentro de cada tipo, los más grandes eligen sitio antes.
@@ -108,7 +110,7 @@ export function Labels() {
       last = now
       const view = s.labelView
       fast = !clock.paused && Math.abs(clock.rate) >= 86400
-      const on = s.showLabels && s.phase === 'explore' && !s.travel && !s.xray
+      const on = s.showLabels && s.phase === 'explore' && !s.travel && !s.xray && !s.sky
       const low = rig.mode === 'geo'
       if (s.phase === 'explore' && now - scanned > 150) {
         scanned = now
@@ -195,12 +197,13 @@ export function Labels() {
         toggle(el, show)
       }
 
-      // 5. Lugares de la Tierra. La lista se renueva unas veces por segundo; la posición, en cada fotograma.
-      const e = world.get('earth')
-      const terra = s.phase === 'explore' && !s.travel && !s.xray && world.mode !== 'compare' && e.visible && e.px > 260 && (s.geoView.borders || s.geoView.grid || s.place !== null || low)
+      // 5. Lugares del mundo más próximo. La lista se renueva unas veces por segundo; la posición, en cada fotograma.
+      const home = low ? rig.geoBody : canVisit(rig.target) ? rig.target : 'earth', e = world.get(home)
+      const layers = home === 'earth' ? s.geoView.borders || s.geoView.grid : (home !== 'venus' || s.venusRadar) && (s.worldView.sites || s.worldView.names)
+      const terra = s.phase === 'explore' && !s.travel && !s.xray && world.mode !== 'compare' && e.visible && e.px > (home === 'earth' ? 260 : 190) && !s.sky && (layers || s.place !== null || (low && home === 'earth'))
       if (now - listed > 220) {
         listed = now
-        const next = terra ? groundLabels(s.geoView, s.place, placeLimit()) : []
+        const next = !terra ? [] : home === 'earth' ? groundLabels(s.geoView, s.place, placeLimit()) : worldLabels(home, s.worldView, s.place, placeLimit() * 2)
         const cur = placesNow.current
         for (const g of drawn) if (!g.text.isConnected) drawn.delete(g)
         if (next.length !== cur.length || next.some((p, i) => p.key !== cur[i]!.key || p.kind === 'line')) setPlaces(next)
@@ -214,9 +217,9 @@ export function Labels() {
           show = o.z > 0 && o.x > 0 && o.x < W && o.y > 0 && o.y < H && !panels.some((b) => inside(b, o.x, o.y))
         }
         if (show && p) {
-          const free = p.kind === 'country' || p.kind === 'line'
+          const free = p.kind === 'country' || p.kind === 'line' || p.kind === 'region'
           const g = size(el, (p.kind === 'pin' ? 14.5 : p.kind === 'country' ? 12.5 : p.place.pop > 1e6 ? 13 : 11.5) * view.size)
-          // Países y paralelos no llevan punto: su nombre va centrado en el sitio.
+          // Países, regiones y paralelos no llevan punto: su nombre va centrado en el sitio.
           const a = free ? { x: o.x - g.w / 2, y: o.y, r: 0, rx: 0 } : { x: o.x, y: o.y, r: 5, rx: 5 }
           const at = placeLabel(a, g.w, g.h, SIDE, g.slot, area)
           show = at !== null
@@ -257,8 +260,8 @@ export function Labels() {
         </button>
       ))}
       <OrbitMarks />
-      {places.map((p, i) => p.kind === 'city'
-        ? <button key={p.key} type="button" tabIndex={-1} data-i={i} data-key={p.key} className="label minor place dot" onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021), { x: e.clientX, y: e.clientY })} onClick={() => goToPlace(p.place)}><i /><span className="tag">{l(p.place.name)}</span></button>
+      {places.map((p, i) => p.kind === 'city' || p.kind === 'site' || p.kind === 'region'
+        ? <button key={p.key} type="button" tabIndex={-1} data-i={i} data-key={p.key} className={`label minor place ${p.kind === 'region' ? 'region' : 'dot'}`} onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021), { x: e.clientX, y: e.clientY })} onClick={() => goToPlace(p.place)}>{p.kind !== 'region' && <i style={p.place.site && { color: SITE_COLOR[p.place.site.kind] }} />}<span className="tag">{l(p.place.name)}</span></button>
         : <span key={p.key} data-i={i} data-key={p.key} className={`label place ${p.kind === 'pin' ? 'chosen dot' : `minor ${p.kind}`}`}>{p.kind === 'pin' && <i />}<span className="tag">{l(p.place.name)}</span></span>)}
       <div ref={halo} className="halo" />
       {b && (

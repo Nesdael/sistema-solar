@@ -2,6 +2,15 @@
 
 ## 1.2.0: en desarrollo
 
+### Parte 4. Luna, Marte, Venus y Mercurio (2026-12-23)
+- La cámara baja hasta la superficie de los cuatro mundos, con imágenes de LRO, Viking, MESSENGER y Magallanes.
+- Aterrizajes, impactos y regiones con su ficha, y miles de nombres oficiales que aparecen al acercarse. También en el buscador.
+- Luna: fase del día, próximas fases, luz cenicienta y botones para ver la cara visible y la oculta.
+- Marte: recorridos de Curiosity y Perseverance, y «Cielo de Marte», con amanecer, mediodía, atardecer azul y noche.
+- Venus: «Quitar la atmósfera» deja ver el suelo por completo. Relámpagos opcionales, como hipótesis.
+- Mercurio: exosfera de sodio opcional, con su cola.
+- Corregido: trama de puntos en el límite entre el día y la noche al ver de lejos Mercurio, Venus, la Luna y Marte.
+
 ### Parte 3. Geografía de la Tierra (2026-12-23)
 - El buscador encuentra países, unas 31 700 ciudades y coordenadas, y la cámara baja desde el espacio hasta el lugar.
 - Imágenes de satélite de Sentinel-2 al acercarse, con unos 10 m por píxel.

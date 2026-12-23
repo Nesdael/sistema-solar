@@ -61,6 +61,22 @@ Mapas de NASA/JPL:
 - Se ven al acercarse al suelo. El navegador las pide directamente al servidor de EOX, que recibe la dirección IP del visitante, como cualquier web.
 - **Cambios realizados:** se proyectan sobre el globo, con un ligero ajuste de luz. No se guardan copias en ORBITA.
 
+### Imágenes de la Luna, Marte, Mercurio y Venus (dominio público)
+
+De [NASA Solar System Treks](https://trek.nasa.gov/):
+
+- **Luna:** mosaico LRO WAC. NASA/GSFC/Arizona State University.
+- **Marte:** Viking MDIM 2.1 en color. NASA/JPL/USGS.
+- **Mercurio:** MESSENGER MDIS. NASA/Johns Hopkins APL/Carnegie Institution of Washington.
+- **Venus:** radar de Magallanes. NASA/JPL/USGS.
+
+El navegador las pide directamente al servidor de la NASA al acercarse, que recibe la dirección IP del visitante. **Cambios realizados:** se proyectan sobre el globo, se aclaran las zonas oscuras y se tiñe Venus. No se guardan copias en ORBITA.
+
+### Lugares de otros mundos
+
+- **Nombres:** [Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/), Unión Astronómica Internacional y USGS.
+- **Recorridos de Curiosity y Perseverance:** NASA/JPL-Caltech, simplificados.
+
 ### Cielo de fondo
 
 - **Vía Láctea:** [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), de NASA/Goddard Space Flight Center Scientific Visualization Studio (Ernie Wright). Datos de Gaia DR2: ESA/Gaia/DPAC.

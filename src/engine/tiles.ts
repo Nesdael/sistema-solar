@@ -1,17 +1,13 @@
 /**
- * Imágenes de satélite por teselas: Sentinel-2 cloudless 2016, de EOX (CC BY 4.0), en proyección
- * de latitud y longitud. Aquí se decide cuáles hacen falta; las dibuja `scene/EarthTiles.ts`.
+ * Imágenes de satélite por teselas, en proyección de latitud y longitud. Aquí se decide cuáles
+ * hacen falta; de dónde salen está en `surfaces.ts` y las dibuja `scene/GroundTiles.ts`.
  */
 import { localDirection } from './cyclones'
 
-export const TILE_URL = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84'
-/** A este nivel, un píxel son unos 10 m: la resolución de Sentinel-2. */
-export const MAX_Z = 13
 export const TILE_PX = 256
 
 export interface TileId { z: number; x: number; y: number }
 export const tileKey = ({ z, x, y }: TileId): string => `${z}/${y}/${x}`
-export const tileUrl = (t: TileId): string => `${TILE_URL}/${tileKey(t)}.jpg`
 export const parentOf = ({ z, x, y }: TileId): TileId | null => (z > 0 ? { z: z - 1, x: x >> 1, y: y >> 1 } : null)
 export const childrenOf = ({ z, x, y }: TileId): TileId[] => [0, 1, 2, 3].map((k) => ({ z: z + 1, x: x * 2 + (k & 1), y: y * 2 + (k >> 1) }))
 
@@ -26,14 +22,16 @@ export function tileAt(lon: number, lat: number, z: number): TileId {
 }
 
 export interface TileView {
-  /** Cámara en radios terrestres y ejes del modelo. */
+  /** Cámara en radios del cuerpo y ejes del modelo. */
   cam: readonly [number, number, number]
   /** Píxeles por radián en el centro de la imagen. */
   focal: number
-  /** Si una esfera (centro y radio, en radios terrestres) entra en el encuadre. */
+  /** Si una esfera (centro y radio, en radios del cuerpo) entra en el encuadre. */
   sees: (x: number, y: number, z: number, r: number) => boolean
   /** Píxeles de pantalla que puede ocupar un píxel de la tesela antes de pedir más detalle. */
   coarse: number
+  /** Nivel más detallado que existe. */
+  maxZ: number
   limit: number
 }
 export interface WantedTile extends TileId { /** Distancia de su centro a la cámara. */ dist: number }
@@ -53,7 +51,7 @@ export function selectTiles(v: TileView): WantedTile[] {
       if (Math.acos(Math.max(-1, Math.min(1, (x * cx + y * cy + z * cz) / d))) - rad > horizon || !v.sees(x, y, z, 2 * Math.sin(rad / 2))) continue
       const dist = Math.max(d - 1, Math.hypot(x - cx, y - cy, z - cz) - rad)
       const px = (((size * Math.PI) / 180 / TILE_PX) * v.focal) / Math.max(dist, 1e-9)
-      if (t.z < MAX_Z && px > v.coarse) next.push(...childrenOf(t))
+      if (t.z < v.maxZ && px > v.coarse) next.push(...childrenOf(t))
       else out.push({ ...t, dist: Math.hypot(x - cx, y - cy, z - cz) })
     }
     queue = next
