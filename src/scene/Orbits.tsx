@@ -239,7 +239,7 @@ class OrbitLine {
     u.uHalf!.value = arrows ? 5.2 * f.pix : width + f.pix
     ;(u.uRes!.value as THREE.Vector2).copy(f.res)
     // Cerca del cuerpo la línea se desvanece para no cruzar la imagen.
-    this.nearFade = this.kind === 'moon' ? 0 : Math.max(this.s.radius * 9, rig.targetRadius() * 9)
+    this.nearFade = this.kind === 'moon' && rig.target !== this.s.data.id ? 0 : Math.max(this.s.radius * 9, rig.targetRadius() * 9)
     u.uNearFade!.value = this.nearFade
     world.relative(this.kind === 'moon' ? parent.pos : [0, 0, 0], this.group.position)
 

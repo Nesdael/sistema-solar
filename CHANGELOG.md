@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 1.2.0: en desarrollo
+
+### Parte 1. Relieve real (2026-12-23)
+- Mercurio, Venus, la Luna y Marte muestran su relieve medido por sondas, en lugar de uno deducido del brillo del mapa.
+- El terreno proyecta sombras: los cráteres se oscurecen y las cumbres se iluminan al borde de la noche.
+- La ficha de cada uno indica cuántas veces se aumenta la altura.
+- Corregido: la superficie de Venus estaba girada 180° (desde la versión 1).
+- Corregido: al enfocar una luna, la línea de su órbita cruzaba el disco.
+
 ## 1.1.0: 2026-12-22
 
 ### Parte 6. Rendimiento y cierre (2026-12-22)

@@ -1,6 +1,6 @@
 # SESION.md: estado de ORBITA
 
-Última actualización: 2026-12-22
+Última actualización: 2026-12-23
 
 ## Objetivo
 
@@ -37,6 +37,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - «Cinematográfica» no reduce la resolución: en este equipo va a unos 38 fps.
   - Se corrigió un fallo de la versión 1: las estrellas se veían a través de los planetas.
   - 98/98 pruebas. Revisado en 8 tamaños de pantalla. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 1.2, parte 1 de 6 (relieve real): terminada.** Archivos: `scripts/build-relief.mjs`, `engine/relief.ts`, `data/relief.json` y `data/__tests__/relief.test.ts` (nuevos), 16 mapas `*_slopes_*` y `*_height_*` en `public/textures`, y cambios en `BodyView`, `shaders/common`, `shaders/planet`, `textures`, `quality`, `Orbits`, `InfoPanel`, `i18n` y `build-assets.mjs`.
+  - Altura aumentada: Luna 1,5, Mercurio 2, Marte 3 y Venus 4 veces. La ficha lo indica.
+  - El mapa de superficie de Venus estaba girado 180° desde la versión 1. Corregido.
+  - Sombras del terreno desde calidad media; en baja y muy baja solo hay pendientes.
+  - 104/104 pruebas. Revisado en alta, media y baja, en las tres escalas, en rayos X y a 390×800. Sin probar en un móvil real.
+- **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
 - Revisado en 7 resoluciones: 10 problemas (A1–A10) en `ROADMAP.md`. Sin errores de consola.
@@ -140,10 +146,12 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 - Si no se puede reiniciar el servidor, el script debe importar la URL que cargó la página (con `?t=`), sacada de `performance.getEntriesByType('resource')`.
 - Tras editar módulos del motor con el servidor de desarrollo abierto, reiniciarlo antes de probar con scripts: la recarga en caliente deja copias distintas del mismo módulo.
 - Los originales del cielo (140 MB) se descargan solos con `node scripts/build-sky.mjs`, en `.assets-raw/`.
+- Los modelos de elevación (2,8 GB) están en `.assets-raw/dem/`, fuera de Git. Se pueden borrar: `node scripts/build-relief.mjs` los vuelve a descargar.
+- `sharp` recorta a cero las alturas negativas de los TIFF: por eso el script de relieve los lee por su cuenta.
 - Los demás originales de las texturas están solo en la carpeta temporal de la sesión, que puede borrarse. Los archivos finales ya están en `public/`.
 
 - El usuario puede tener su propio `npm run dev` en el puerto 5173. Vite no deja abrir otro del mismo proyecto: usar el suyo y no detenerlo.
 
 ## Por dónde seguir
 
-Versión 1.2, **realismo planetario** (`CLAUDE2.md` §4 y `ROADMAP.md`). Al empezar, dividirla en partes y proponer el orden. El zoom urbano necesita un servicio externo: **consultarlo antes con el usuario**.
+Versión 1.2, **parte 2: aspecto de la Tierra** (`ROADMAP.md`): dispersión Rayleigh y Mie, relieve, estaciones, huracanes, relámpagos y auroras en ambos polos.

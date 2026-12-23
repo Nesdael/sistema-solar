@@ -35,6 +35,17 @@ Mapas de NASA/JPL:
 
 **Cambios realizados:** se redimensionaron, se convirtieron a WebP y se ajustó el color de varios. En Ío, Tritón, Plutón y las lunas de Urano, las zonas sin imagen se rellenaron con el color medio del terreno vecino: **ese relleno no representa terreno observado**.
 
+### Relieve
+
+| Cuerpo | Datos | Crédito | Condiciones |
+|---|---|---|---|
+| Mercurio | [MESSENGER Global DEM 665 m](https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m) (2016) | K. Becker, USGS Astrogeology Science Center; NASA/Arizona State University/Johns Hopkins APL/Carnegie Institution for Science | Sin restricciones; pide citar a los autores |
+| Venus | [Magellan Global Topography 4641 m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m) (1997) | P. Ford, G. Pettengill, F. Liu y J. Quigley (Magellan Team); USGS Astrogeology Science Center | Dominio público; pide citar a los autores |
+| Marte | [MGS MOLA DEM 463 m](https://astrogeology.usgs.gov/search/map/mars_mgs_mola_dem_463m) | MOLA Team, NASA Goddard Space Flight Center; USGS Astrogeology Science Center | CC0 |
+| Luna | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), con datos de LOLA | NASA's Scientific Visualization Studio | Material de la NASA |
+
+**Cambios realizados:** se redujeron, se convirtieron en mapas de pendiente y altura y se aumentó la altura. En Venus, las zonas sin datos se rellenaron con una superficie lisa: **ese relleno no representa terreno observado**. El mapa de color de Venus se giró 180° para que coincida.
+
 ### Cielo de fondo
 
 - **Vía Láctea:** [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), de NASA/Goddard Space Flight Center Scientific Visualization Studio (Ernie Wright). Datos de Gaia DR2: ESA/Gaia/DPAC.

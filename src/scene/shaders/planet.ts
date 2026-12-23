@@ -1,8 +1,8 @@
-import { CUT, ECLIPSE, NOISE } from './common'
+import { CUT, ECLIPSE, NOISE, RELIEF } from './common'
 
 /**
  * Superficie planetaria. Variantes por `defines`:
- * ROCKY, EARTH, MARS, VENUS, GAS, STORMS (Neptuno), RINGS (sombra de anillos).
+ * ROCKY, EARTH, MARS, VENUS, GAS, STORMS (Neptuno), RINGS (sombra de anillos), RELIEF (elevación medida).
  */
 export const PLANET_FRAG = /* glsl */ `
 precision highp float;
@@ -14,12 +14,16 @@ uniform sampler2D uNight;uniform sampler2D uNormal;uniform sampler2D uSpec;unifo
 #ifdef VENUS
 uniform sampler2D uSurface;uniform float uRadar;
 #endif
+#if defined(RINGS)||defined(RELIEF)
+uniform vec3 uSunLocal;
+#endif
 #ifdef RINGS
-uniform sampler2D uRing;uniform vec3 uSunLocal;uniform vec2 uRingR;
+uniform sampler2D uRing;uniform vec2 uRingR;
 #endif
 ${NOISE}
 ${ECLIPSE}
 ${CUT}
+${RELIEF}
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 
 void main(){
@@ -68,7 +72,11 @@ void main(){
   col=texture2D(uMap,uv).rgb;
 #endif
 
+#ifdef RELIEF
+  {vec2 s=slopeAt(uv);N=normalize(N-s.x*vEast-s.y*vNorth);}
+#endif
 #if defined(ROCKY)||defined(MARS)
+#ifndef RELIEF
   // Relieve aproximado a partir del brillo del mapa.
   if(uBump>0.){
     vec2 px=vec2(uTexel,uTexel*2.);
@@ -76,6 +84,7 @@ void main(){
     float hy=lum(texture2D(uMap,uv+vec2(0.,px.y)).rgb)-lum(texture2D(uMap,uv-vec2(0.,px.y)).rgb);
     N=normalize(N-uBump*(hx*vEast+hy*vNorth));
   }
+#endif
   if(uDetail>.01){
     float n=fbm(vLocal*140.,4);
     col*=1.+n*.22*uDetail;
@@ -105,9 +114,15 @@ void main(){
   }
 #endif
 
+  // Paso del día a la noche: con sombras del terreno, las cumbres se iluminan antes que los valles.
+  float edge0=smoothstep(-.02,.05,g);
+#if defined(RELIEF)&&RELIEF_STEPS>0
+  if(uReliefK>0.&&g>-.2&&g<.5)edge0=mix(edge0,reliefShadow(vLocal,uv,uSunLocal),smoothstep(.5,.4,g));
+#endif
+
 #if defined(ROCKY)
   // Lommel–Seeliger mezclado con Lambert: disco plano típico de cuerpos sin aire.
-  float m0=max(nl,0.)*smoothstep(-.02,.05,g);
+  float m0=max(nl,0.)*edge0;
   float d=mix(m0,m0/(m0+nv+.05)*1.5,.45);
   vec3 lit=col*d*sh;
 #elif defined(EARTH)
@@ -132,7 +147,8 @@ void main(){
   vec3 lights=night*vec3(1.35,1.,.62)*city*3.4;
   lit+=(lights*(1.-cl*.7)+col*vec3(.05,.08,.16)*.05)*(1.-smoothstep(-.16,.05,g));
 #elif defined(MARS)
-  float d=max(nl,0.)*smoothstep(-.05,.12,g);
+  // La atmósfera difunde algo de luz en las sombras.
+  float d=max(nl,0.)*mix(edge0,smoothstep(-.05,.12,g),.25);
   // Tormentas de polvo sutiles que derivan con el viento.
   float du=fbm(vLocal*2.2+vec3(uTime*.012,0.,uTime*.008),5);
   float dust=smoothstep(.12,.62,du)*.34*(1.-smoothstep(.72,.95,abs(vLocal.y)));
@@ -142,6 +158,9 @@ void main(){
   float d=pow(max(nl*.92+.08,0.),.9)*smoothstep(-.12,.16,g);
   // Oscurecimiento del limbo de una atmósfera profunda.
   d*=mix(.55,1.,pow(nv,.45));
+#ifdef VENUS
+  d*=mix(1.,edge0,uRadar*.8);
+#endif
   vec3 lit=col*d*sh;
 #endif
   lit+=col*uAmbient;

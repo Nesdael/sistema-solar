@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
 import type { QualityConfig } from '@/engine/quality'
+import { RELIEF, type Relief } from '@/engine/relief'
 import { adaptive, shared, type AdaptiveTexture } from '@/engine/textures'
 import { world, type BodyState } from '@/engine/world'
 import { useApp } from '@/store/useApp'
@@ -39,7 +40,8 @@ const NARROW: Record<string, { color: [number, number, number]; rings: [number, 
 export const SATURN_RING: [number, number] = [1.1757, 2.4067]
 
 const GAS = new Set(['jupiter', 'saturn', 'uranus', 'neptune', 'titan'])
-const BUMP: Record<string, number> = { mercury: 1.6, moon: 1.8, ceres: 1.1, pluto: 1, mars: 1.3, callisto: 1.4, ganymede: 0.9, europa: 0.7, io: 0.8, rhea: 1.4, charon: 1 }
+/** Relieve deducido del brillo, para los mundos sin mapa de elevación. */
+const BUMP: Record<string, number> = { ceres: 1.1, pluto: 1, callisto: 1.4, ganymede: 0.9, europa: 0.7, io: 0.8, rhea: 1.4, charon: 1 }
 
 const inv = new THREE.Matrix4()
 const v = new THREE.Vector3()
@@ -69,6 +71,9 @@ export class BodyView {
   /** Cámara en radios medios: el plano de los anillos no se achata. */
   private readonly ringCam = { value: new THREE.Vector3() }
   private radar = { value: 0 }
+  private readonly relief: Relief | null
+  private readonly reliefMaps: [AdaptiveTexture, AdaptiveTexture] | null = null
+  private readonly reliefK = { value: 0 }
   private readonly equator: number
   private readonly polar: number
 
@@ -98,6 +103,16 @@ export class BodyView {
         Object.assign(uniforms, { uRing: { value: shared.ring }, uRingR: { value: new THREE.Vector2(SATURN_RING[0] / this.equator, SATURN_RING[1] / this.equator) } })
       }
     } else defines.ROCKY = ''
+    this.relief = RELIEF[id] ?? null
+    if (this.relief) {
+      this.reliefMaps = [this.extra(`${id}_slopes`), this.extra(`${id}_height`)]
+      defines.RELIEF = ''
+      defines.RELIEF_STEPS = String(q.reliefSteps)
+      Object.assign(uniforms, {
+        uSlopes: this.reliefMaps[0].uniform, uHeight: this.reliefMaps[1].uniform, uReliefK: this.reliefK,
+        uHeightR: { value: new THREE.Vector2(this.relief.low, this.relief.high) }, uSlopeMax: { value: this.relief.slope },
+      })
+    }
 
     this.surface = new THREE.Mesh(sphereLod(1), this.material({ vertexShader: BODY_VERT, fragmentShader: PLANET_FRAG, uniforms, defines }))
     this.body.add(this.surface)
@@ -213,7 +228,8 @@ export class BodyView {
     const app = useApp.getState()
     updateCut(this.cut, s, app.xray)
 
-    const geo = sphereLod(bodySegments(s.px, this.q.segments))
+    // El relieve necesita una malla más fina para que se aprecie en el borde.
+    const geo = sphereLod(bodySegments(s.px, this.q.segments * (this.relief && s.px > 420 ? 2 : 1)))
     if (this.surface.geometry !== geo) {
       this.surface.geometry = geo
       for (const m of this.shells) m.geometry = geo
@@ -221,7 +237,8 @@ export class BodyView {
     for (const m of this.shells) m.visible = s.px > 7
     const px = s.px * Math.min(2, devicePixelRatio)
     this.map.request(px, this.q.maxTexture, clock.elapsed)
-    for (const t of this.extraMaps) if (s.px > 40) t.request(px, Math.min(4096, this.q.maxTexture), clock.elapsed)
+    const hidden = this.id === 'venus' && !app.venusRadar
+    for (const t of this.extraMaps) if (s.px > 40 && !hidden) t.request(px, Math.min(4096, this.q.maxTexture), clock.elapsed)
     this.surface.material.uniforms.uTexel!.value = this.map.texelSize
     // De lejos se aclara la cara nocturna: los planetas situados entre la cámara y el Sol serían discos negros.
     this.surface.material.uniforms.uAmbient!.value = world.mode === 'compare' ? 0.006 : THREE.MathUtils.lerp(0.2, 0.006, THREE.MathUtils.smoothstep(s.px, 14, 50))
@@ -235,6 +252,13 @@ export class BodyView {
       this.radar.value += (want - this.radar.value) * Math.min(1, dt * 2.5)
       this.shells[0]!.material.uniforms.uOpacity!.value = 1 - this.radar.value
       this.shells[1]!.visible = this.shells[1]!.visible && this.radar.value < 0.6
+    }
+    if (this.relief && this.reliefMaps) {
+      // Sin relieve en el corte de rayos X, cuyas caras internas son lisas, ni bajo las nubes de Venus.
+      const ready = this.reliefMaps.every((t) => t.ready) && this.cut.uCut.value === 0
+      const want = ready ? this.relief.exaggeration * (this.id === 'venus' ? this.radar.value : 1) : 0
+      this.reliefK.value += (want - this.reliefK.value) * Math.min(1, dt * 3)
+      if (this.reliefK.value < 0.001) this.reliefK.value = 0
     }
     if (this.rocks) this.updateRocks()
   }

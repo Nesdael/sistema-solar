@@ -35,6 +35,17 @@ NASA/JPL maps:
 
 **Changes made:** resized, converted to WebP, and several were color-adjusted. On Io, Triton, Pluto and the moons of Uranus, areas without imagery were filled with the average color of the neighboring terrain: **that fill does not represent observed terrain**.
 
+### Relief
+
+| Body | Data | Credit | Terms |
+|---|---|---|---|
+| Mercury | [MESSENGER Global DEM 665 m](https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m) (2016) | K. Becker, USGS Astrogeology Science Center; NASA/Arizona State University/Johns Hopkins APL/Carnegie Institution for Science | No restrictions; asks to cite the authors |
+| Venus | [Magellan Global Topography 4641 m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m) (1997) | P. Ford, G. Pettengill, F. Liu and J. Quigley (Magellan Team); USGS Astrogeology Science Center | Public domain; asks to cite the authors |
+| Mars | [MGS MOLA DEM 463 m](https://astrogeology.usgs.gov/search/map/mars_mgs_mola_dem_463m) | MOLA Team, NASA Goddard Space Flight Center; USGS Astrogeology Science Center | CC0 |
+| Moon | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), with LOLA data | NASA's Scientific Visualization Studio | NASA material |
+
+**Changes made:** downsampled, converted to slope and height maps, and heights were enlarged. On Venus, areas without data were filled with a smooth surface: **that fill does not represent observed terrain**. The Venus color map was rotated 180° to match.
+
 ### Background sky
 
 - **Milky Way:** [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), by NASA/Goddard Space Flight Center Scientific Visualization Studio (Ernie Wright). Gaia DR2 data: ESA/Gaia/DPAC.

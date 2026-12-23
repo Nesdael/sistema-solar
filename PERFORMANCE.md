@@ -113,6 +113,17 @@ JavaScript por fotograma: de 2,4 a 4,3 ms en las dos; en la Tierra, entre 0,2 y 
 
 «Muy baja» y «Baja» comparten mapas; la diferencia de memoria depende de lo que ya estuviera cargado. «Cinematográfica» supera el presupuesto de 500 MB a propósito.
 
+### Relieve medido de la parte 1 de la 1.2
+
+Servidor de desarrollo, 1366×768, densidad 1, planeta enfocado con el terminador a la vista. Tres rondas alternadas con la versión anterior. GPU en milisegundos: mediana (rango).
+
+| Vista | Media, antes | Media, ahora | Alta, antes | Alta, ahora |
+|---|---|---|---|---|
+| Luna | 6,0 (5,8–6,3) | 5,8 (4,4–6,2) | 9,7 (8,9–9,9) | 9,8 (9,3–10,8) |
+| Marte | 7,5 (7,0–7,6) | 7,9 (5,8–8,5) | 10,6 (9,9–10,6) | 11,8 (11,8–12,7) |
+
+Memoria de texturas estimada: entre 7 y 13 MB más en media y entre 14 y 30 MB más en alta. Los mapas nuevos ocupan 9,8 MB en el servidor y solo se descargan al acercarse a cada mundo.
+
 ### Memoria con uso prolongado (medida al cerrar la versión 1)
 
 En ultra, 446 MB de texturas de pico y 306 MB en reposo. No creció tras visitar dos veces todos los planetas. Prueba de minutos, no de horas.

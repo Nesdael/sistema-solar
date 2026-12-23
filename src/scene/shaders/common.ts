@@ -45,7 +45,42 @@ float eclipse(vec3 p,vec3 L){
 }
 `
 
+/** Relieve medido (scripts/build-relief.mjs). Con RELIEF, la malla se deforma y el terreno proyecta sombra. */
+const RELIEF_HEIGHT = /* glsl */ `
+#ifdef RELIEF
+uniform sampler2D uHeight;uniform vec2 uHeightR;uniform float uReliefK;
+float heightAt(vec2 uv,float lod){return mix(uHeightR.x,uHeightR.y,textureLod(uHeight,uv,lod).r)*uReliefK;}
+#endif
+`
+export const RELIEF = /* glsl */ `
+${RELIEF_HEIGHT}
+#ifdef RELIEF
+uniform sampler2D uSlopes;uniform float uSlopeMax;
+/** Pendientes este y norte, guardadas en la mitad superior e inferior del mismo mapa. */
+vec2 slopeAt(vec2 uv){
+  float v=clamp(uv.y,.002,.998)*.5;
+  return (vec2(texture2D(uSlopes,vec2(uv.x,v+.5)).r,texture2D(uSlopes,vec2(uv.x,v)).r)*255.-128.)/127.*uSlopeMax*uReliefK;
+}
+#if RELIEF_STEPS>0
+/** Sombra del terreno: sigue el rayo hacia el Sol y compara su altura con la del suelo, con la curvatura incluida. */
+float reliefShadow(vec3 n,vec2 uv,vec3 L){
+  vec3 p=n*(1.+heightAt(uv,0.)+.00015);float t=.005,k=1.;
+  float grow=pow(36.,1./float(RELIEF_STEPS));
+  for(int i=0;i<RELIEF_STEPS;i++){
+    vec3 q=p+L*t;float r=length(q);q/=r;
+    vec2 u=vec2(atan(q.z,-q.x)/6.2831853,asin(clamp(q.y,-1.,1.))/3.1415927+.5);
+    k=min(k,(r-1.-heightAt(u,0.))/t*28.);
+    if(k<=0.||r>1.+uHeightR.y*uReliefK)break;
+    t*=grow;
+  }
+  return clamp(k,0.,1.);
+}
+#endif
+#endif
+`
+
 export const BODY_VERT = /* glsl */ `
+${RELIEF_HEIGHT}
 varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec3 vEast;varying vec3 vNorth;
 void main(){
   vUv=uv;vLocal=normalize(position);
@@ -53,7 +88,11 @@ void main(){
   vN=normalize(nm*normal);
   vec3 e=cross(vec3(0.,1.,0.),vLocal);e=length(e)>1e-4?normalize(e):vec3(1.,0.,0.);
   vEast=normalize(mat3(modelMatrix)*e);vNorth=normalize(cross(vN,vEast));
-  vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;
+  vec3 pos=position;
+#ifdef RELIEF
+  pos*=1.+heightAt(uv,1.);
+#endif
+  vec4 w=modelMatrix*vec4(pos,1.);vP=w.xyz;
   gl_Position=projectionMatrix*viewMatrix*w;
 }`
 

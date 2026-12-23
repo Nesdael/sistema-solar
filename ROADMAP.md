@@ -84,12 +84,33 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 No hubo errores de consola, peticiones fallidas ni desbordes horizontales en ninguna resolución.
 
 ## 1.2 Realismo planetario (§4)
-- 🟡 Mapas de hasta 8K, atmósferas, nubes, luces nocturnas, sombras de anillos y eclipses, auroras, bandas y tormentas: existen.
-- ⬜ Relieve con mapas de elevación reales (hoy se deduce del brillo, salvo en la Tierra).
-- ⬜ Tierra: sombras de nubes, dispersión Rayleigh y Mie, tormentas, huracanes, estaciones, fronteras, ciudades, coordenadas, buscador de lugares y satélites.
-- ⬜ Zoom urbano: necesita un servicio externo. **Consultar al usuario.**
-- ⬜ Luna: fases, luz cenicienta y lugares de alunizaje. Marte: rovers y aterrizajes.
-- ⬜ Venus sin atmósfera (hay radar), relámpagos hipotéticos. Anillos de Júpiter y Neptuno, hexágono de Saturno, géiseres de Encélado, vulcanismo de Ío.
+
+Plan y orden aprobados por el usuario el 2026-12-23.
+
+De la versión 1 ya existen: mapas de hasta 8K, atmósferas, nubes con sombra sobre el suelo, luces nocturnas, sombras de anillos y eclipses, auroras terrestres, bandas y tormentas, y los anillos de Júpiter, Urano y Neptuno.
+
+### Parte 1. Relieve real ✅
+- ✅ Elevación medida por sondas en Mercurio, Venus, la Luna y Marte.
+- ✅ Sombras del terreno junto al límite entre el día y la noche, con cumbres iluminadas (de calidad media en adelante).
+- ✅ Malla deformada según la altura. En el borde del disco se aprecia poco.
+- ✅ Corregido: el mapa de superficie de Venus estaba girado 180° desde la versión 1.
+- Los demás mundos siguen con relieve deducido del brillo, salvo la Tierra, que usa un mapa propio.
+
+### Parte 2. Tierra: aspecto ⬜
+- Dispersión Rayleigh y Mie mejorada, relieve, estaciones (nieve y hielo), huracanes, relámpagos y auroras en ambos polos.
+
+### Parte 3. Tierra: geografía ⬜
+- Fronteras, ciudades, coordenadas, buscador de lugares y satélites artificiales opcionales.
+- Zoom urbano con imágenes abiertas de Sentinel-2 (unos 10 m por píxel, sin clave), **opción B, aprobada**. Comprobar licencia y límites antes de integrarlo.
+
+### Parte 4. Luna, Marte, Venus y Mercurio ⬜
+- Fases y luz cenicienta, alunizajes, rovers y aterrizajes, atardeceres marcianos, Venus sin atmósfera y con relámpagos hipotéticos, y exosfera de Mercurio.
+
+### Parte 5. Gigantes y sus lunas ⬜
+- Turbulencia y auroras en Júpiter, hexágono de Saturno, paso a través de los anillos, tormentas en Urano y Neptuno, volcanes de Ío, géiseres de Encélado, lagos de Titán y actividad de Tritón.
+
+### Parte 6. Cierre ⬜
+- Rendimiento, calidades, tamaños de pantalla y documentos.
 
 ## 1.3 Expansión del sistema solar (§5, §22)
 - 🟡 Existen: Plutón, Ceres, Vesta, Eros, Bennu, Itokawa, Halley, Encke, 67P, Hale-Bopp, los dos cinturones, la ISS y las Voyager.
@@ -136,6 +157,6 @@ No hubo errores de consola, peticiones fallidas ni desbordes horizontales en nin
 - ⬜ Multijugador: necesita un servidor. **Consultar al usuario.**
 
 ## Transversal
-- 🟡 Pruebas (§39): 98 unitarias. Faltan interfaz, integración y extremo a extremo.
+- 🟡 Pruebas (§39): 104 unitarias. Faltan interfaz, integración y extremo a extremo.
 - 🟡 Etiquetas de certeza (§36): hay avisos por cuerpo; falta el sistema de categorías.
 - 🟡 Sonido (§30): existe; faltan ambientes por categoría nueva y sonificación de datos.

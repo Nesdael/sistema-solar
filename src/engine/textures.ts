@@ -8,15 +8,20 @@ import * as THREE from 'three'
 const BASE = import.meta.env.BASE_URL
 const TIER_NAME: Record<number, string> = { 1024: '1k', 2048: '2k', 4096: '4k', 8192: '8k' }
 
+const SLOPES = [1024, 2048, 4096] as const
 /** Niveles publicados en /textures (ver scripts/build-assets.mjs). */
 export const TIERS: Record<string, readonly number[]> = {
   earth: [1024, 2048, 4096, 8192], earth_clouds: [1024, 2048, 4096], earth_night: [1024, 2048, 4096], earth_normal: [1024, 2048, 4096], earth_specular: [1024, 2048],
   mercury: [1024, 2048, 4096], venus: [1024, 2048, 4096], venus_atmosphere: [1024, 2048, 4096], mars: [1024, 2048, 4096, 8192], jupiter: [1024, 2048, 4096, 8192], saturn: [1024, 2048, 4096],
   uranus: [1024, 2048], neptune: [1024, 2048], moon: [1024, 2048, 4096, 8192], milky_way: [2048, 4096, 8192], pluto: [1024, 2048], enceladus: [1024, 2048], ceres: [1024, 2048],
   charon: [1024], io: [1024, 2048], europa: [1024, 2048], ganymede: [1024, 2048], callisto: [1024, 2048], titan: [1024], rhea: [1024, 2048], iapetus: [1024, 2048], dione: [1024, 2048],
+  mercury_slopes: SLOPES, venus_slopes: SLOPES, moon_slopes: SLOPES, mars_slopes: SLOPES, mercury_height: [1024], venus_height: [1024], moon_height: [1024], mars_height: [1024],
   tethys: [1024, 2048], mimas: [1024, 2048], titania: [1024], oberon: [1024], umbriel: [1024], ariel: [1024], miranda: [1024], triton: [1024, 2048], phobos: [1024], deimos: [1024],
 }
 const LINEAR = new Set(['earth_normal', 'earth_specular', 'earth_clouds'])
+
+/** Mapas de relieve: un solo canal, que ocupa en la GPU la cuarta parte que uno de color. */
+const isRelief = (name: string): boolean => name.endsWith('_slopes') || name.endsWith('_height')
 
 export async function fetchWithRetry(url: string, onProgress?: (f: number) => void, tries = 3): Promise<Blob> {
   for (let k = 0; ; k++) {
@@ -47,11 +52,12 @@ export async function fetchWithRetry(url: string, onProgress?: (f: number) => vo
   }
 }
 
-export async function loadTexture(url: string, linear = false, onProgress?: (f: number) => void): Promise<THREE.Texture> {
+export async function loadTexture(url: string, linear = false, onProgress?: (f: number) => void, format: THREE.PixelFormat = THREE.RGBAFormat): Promise<THREE.Texture> {
   const blob = await fetchWithRetry(url, onProgress)
   const bmp = await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
   const t = new THREE.Texture(bmp as unknown as HTMLImageElement)
   t.userData.size = [bmp.width, bmp.height]
+  t.format = format as THREE.Texture['format']
   t.flipY = false
   t.colorSpace = linear ? THREE.NoColorSpace : THREE.SRGBColorSpace
   t.wrapS = THREE.RepeatWrapping
@@ -76,6 +82,7 @@ function solid(r: number, g: number, b: number, linear = false): THREE.DataTextu
 }
 const FALLBACK: Record<string, THREE.Texture> = { earth_normal: solid(128, 128, 255, true), earth_specular: solid(0, 0, 0, true), earth_clouds: solid(0, 0, 0, true), earth_night: solid(0, 0, 0), milky_way: solid(0, 0, 0) }
 const GREY = solid(110, 110, 112)
+const FLAT = solid(128, 128, 128, true)
 
 export class AdaptiveTexture {
   readonly uniform: { value: THREE.Texture }
@@ -88,7 +95,7 @@ export class AdaptiveTexture {
 
   constructor(readonly name: string) {
     this.tiers = TIERS[name] ?? [1024]
-    this.uniform = { value: FALLBACK[name] ?? GREY }
+    this.uniform = { value: FALLBACK[name] ?? (isRelief(name) ? FLAT : GREY) }
   }
   get ready(): boolean { return this.level >= 0 }
   get texelSize(): number { return 1 / this.tiers[Math.max(0, this.level)]! }
@@ -97,7 +104,7 @@ export class AdaptiveTexture {
     if (this.loading || level === this.level) return
     this.loading = true
     try {
-      const t = await loadTexture(`${BASE}textures/${this.name}_${TIER_NAME[this.tiers[level]!]}.webp`, LINEAR.has(this.name), onProgress)
+      const t = await loadTexture(`${BASE}textures/${this.name}_${TIER_NAME[this.tiers[level]!]}.webp`, LINEAR.has(this.name) || isRelief(this.name), onProgress, isRelief(this.name) ? THREE.RedFormat : THREE.RGBAFormat)
       const old = this.uniform.value
       this.uniform.value = t
       if (this.level >= 0) old.dispose()
@@ -150,14 +157,14 @@ export function adaptive(name: string): AdaptiveTexture {
 /** Recursos sin nivel adaptativo compartidos por la escena. */
 export const shared: { ring: THREE.Texture | null; stars: DataView | null } = { ring: null, stars: null }
 
-/** Mapas en la GPU con su tamaño aproximado (4 bytes por píxel y un tercio más de niveles reducidos). */
+/** Mapas en la GPU con su tamaño aproximado (4 bytes por píxel, 1 en los de relieve, y un tercio más de niveles reducidos). */
 export function textureBytes(): number {
   let sum = 0
   for (const t of [...[...cache.values()].filter((a) => a.ready).map((a) => a.uniform.value), shared.ring]) {
     const im = t?.source.data as { width: number; height: number } | null | undefined
     // El mapa de bits se cierra al subirlo y pierde sus medidas: se guardan al cargar.
     const [w, h] = (t?.userData.size as [number, number] | undefined) ?? [im?.width ?? 0, im?.height ?? 0]
-    sum += w * h * 4 * 1.333
+    sum += w * h * (t?.format === THREE.RedFormat ? 1 : 4) * 1.333
   }
   return sum
 }

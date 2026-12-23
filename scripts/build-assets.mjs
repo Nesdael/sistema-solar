@@ -45,7 +45,8 @@ const maps = {
   earth_normal: ['8k_earth_normal_map.tif', SSS, ['1k', '2k', '4k']],
   earth_specular: ['8k_earth_specular_map.tif', SSS, ['1k', '2k']],
   mercury: ['8k_mercury.jpg', SSS, ['1k', '2k', '4k']],
-  venus: ['8k_venus_surface.jpg', SSS, ['1k', '2k', '4k']],
+  // El original está girado 180° respecto a la cartografía de Magallanes (Ishtar Terra aparecía en el sur).
+  venus: ['8k_venus_surface.jpg', SSS, ['1k', '2k', '4k'], (s) => s.rotate(180)],
   venus_atmosphere: ['4k_venus_atmosphere.jpg', SSS, ['1k', '2k', '4k']],
   mars: ['8k_mars.jpg', SSS, ['1k', '2k', '4k', '8k'], tint(1, 1.02, 0.98, 0.72)],
   jupiter: ['8k_jupiter.jpg', SSS, ['1k', '2k', '4k', '8k']],

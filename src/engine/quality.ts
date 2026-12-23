@@ -26,18 +26,20 @@ export interface QualityConfig {
   film: boolean
   msaa: number
   atmosphereSteps: number
+  /** Pasos de las sombras del terreno; 0 las apaga. */
+  reliefSteps: number
   ringRocks: number
   noiseOctaves: number
 }
 
 export const QUALITY: Record<QualityName, QualityConfig> = {
-  minimal: { dpr: 0.75, minDpr: 0, adaptive: true, segments: 32, maxTexture: 1024, asteroids: 400, kuiper: 700, stars: 5000, dust: 80, bloom: false, flare: false, dof: false, bokeh: 0, film: false, msaa: 0, atmosphereSteps: 4, ringRocks: 500, noiseOctaves: 2 },
-  low: { dpr: 1, minDpr: 0, adaptive: true, segments: 48, maxTexture: 1024, asteroids: 900, kuiper: 1500, stars: 9000, dust: 200, bloom: false, flare: false, dof: false, bokeh: 0, film: true, msaa: 0, atmosphereSteps: 5, ringRocks: 1200, noiseOctaves: 3 },
-  medium: { dpr: 1.25, minDpr: 0, adaptive: true, segments: 72, maxTexture: 2048, asteroids: 2500, kuiper: 4000, stars: 16000, dust: 400, bloom: true, flare: true, dof: false, bokeh: 0, film: true, msaa: 0, atmosphereSteps: 8, ringRocks: 3000, noiseOctaves: 4 },
-  high: { dpr: 1.75, minDpr: 0, adaptive: true, segments: 112, maxTexture: 4096, asteroids: 5000, kuiper: 8000, stars: 42000, dust: 700, bloom: true, flare: true, dof: true, bokeh: 0.8, film: true, msaa: 4, atmosphereSteps: 12, ringRocks: 6000, noiseOctaves: 5 },
-  ultra: { dpr: 2, minDpr: 0, adaptive: true, segments: 180, maxTexture: 8192, asteroids: 9000, kuiper: 14000, stars: 42000, dust: 1000, bloom: true, flare: true, dof: true, bokeh: 0.8, film: true, msaa: 8, atmosphereSteps: 16, ringRocks: 10000, noiseOctaves: 6 },
+  minimal: { dpr: 0.75, minDpr: 0, adaptive: true, segments: 32, maxTexture: 1024, asteroids: 400, kuiper: 700, stars: 5000, dust: 80, bloom: false, flare: false, dof: false, bokeh: 0, film: false, msaa: 0, atmosphereSteps: 4, reliefSteps: 0, ringRocks: 500, noiseOctaves: 2 },
+  low: { dpr: 1, minDpr: 0, adaptive: true, segments: 48, maxTexture: 1024, asteroids: 900, kuiper: 1500, stars: 9000, dust: 200, bloom: false, flare: false, dof: false, bokeh: 0, film: true, msaa: 0, atmosphereSteps: 5, reliefSteps: 0, ringRocks: 1200, noiseOctaves: 3 },
+  medium: { dpr: 1.25, minDpr: 0, adaptive: true, segments: 72, maxTexture: 2048, asteroids: 2500, kuiper: 4000, stars: 16000, dust: 400, bloom: true, flare: true, dof: false, bokeh: 0, film: true, msaa: 0, atmosphereSteps: 8, reliefSteps: 8, ringRocks: 3000, noiseOctaves: 4 },
+  high: { dpr: 1.75, minDpr: 0, adaptive: true, segments: 112, maxTexture: 4096, asteroids: 5000, kuiper: 8000, stars: 42000, dust: 700, bloom: true, flare: true, dof: true, bokeh: 0.8, film: true, msaa: 4, atmosphereSteps: 12, reliefSteps: 11, ringRocks: 6000, noiseOctaves: 5 },
+  ultra: { dpr: 2, minDpr: 0, adaptive: true, segments: 180, maxTexture: 8192, asteroids: 9000, kuiper: 14000, stars: 42000, dust: 1000, bloom: true, flare: true, dof: true, bokeh: 0.8, film: true, msaa: 8, atmosphereSteps: 16, reliefSteps: 15, ringRocks: 10000, noiseOctaves: 6 },
   // Prima la imagen sobre la fluidez: pensada para capturas y equipos muy potentes. El modo automático nunca la elige.
-  cinematic: { dpr: 2, minDpr: 1.5, adaptive: false, segments: 256, maxTexture: 8192, asteroids: 14000, kuiper: 20000, stars: 42000, dust: 1000, bloom: true, flare: true, dof: true, bokeh: 1.3, film: true, msaa: 8, atmosphereSteps: 24, ringRocks: 14000, noiseOctaves: 6 },
+  cinematic: { dpr: 2, minDpr: 1.5, adaptive: false, segments: 256, maxTexture: 8192, asteroids: 14000, kuiper: 20000, stars: 42000, dust: 1000, bloom: true, flare: true, dof: true, bokeh: 1.3, film: true, msaa: 8, atmosphereSteps: 24, reliefSteps: 20, ringRocks: 14000, noiseOctaves: 6 },
 }
 
 export const pixelRatio = (q: QualityConfig): number => Math.max(q.minDpr, Math.min(devicePixelRatio, q.dpr))

@@ -29,11 +29,16 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Vía Láctea | [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), NASA SVS, con datos de Gaia DR2 | Coordenadas galácticas J2000. Sin las estrellas más brillantes, que dibuja el catálogo |
 | Nebulosas del fondo | Mapa Hα de Finkbeiner (2003), [NASA LAMBDA](https://lambda.gsfc.nasa.gov/) | Resolución de 6 minutos de arco |
 | Color de las estrellas | Fórmula de Ballesteros (2012) | Aproximado |
+| Relieve de Mercurio | [MESSENGER, 665 m](https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m), USGS | De −5,4 a +4,4 km |
+| Relieve de Venus | [Magallanes, 4641 m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m), USGS | De −2,9 a +11,5 km. Un 8 % del mapa no tiene datos |
+| Relieve de la Luna | [LOLA, CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA SVS | De −9,0 a +10,6 km |
+| Relieve de Marte | [MOLA, 463 m](https://astrogeology.usgs.gov/search/map/mars_mgs_mola_dem_463m), USGS | De −8,2 a +21,2 km |
 | Texturas | [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA, USGS | Detalle en `CREDITS.md` |
 
 ## Aproximaciones que deben seguir avisándose
 
-- El relieve sale del brillo del mapa, no de altimetría, salvo en la Tierra.
+- El relieve de Mercurio, Venus, la Luna y Marte es altimetría real, con la altura aumentada 2, 4, 1,5 y 3 veces. En los demás mundos sale del brillo del mapa, salvo en la Tierra.
+- Las zonas de Venus sin altimetría se rellenan con una superficie lisa.
 - Las zonas nunca fotografiadas se rellenan con el color medio.
 - Los colores de Marte, Neptuno, Titán, Tritón, Plutón y varias lunas están calibrados.
 - El mapa de Ceres se usa como equirectangular, aunque es Mercator.
@@ -51,7 +56,6 @@ Pendientes de comprobar: licencia, formato y tamaño, antes de usar cada una.
 
 | Para | Candidata | Versión |
 |---|---|---|
-| Relieve de Luna, Marte y Mercurio | USGS Astrogeology | 1.2 |
 | Planetas enanos, asteroides, objetos interestelares y sondas | JPL Horizons, Minor Planet Center | 1.3 |
 | Satélites artificiales | CelesTrak | 1.2 |
 | Estrellas con distancias | Hipparcos, Gaia | 1.5 |

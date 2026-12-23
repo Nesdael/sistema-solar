@@ -92,6 +92,8 @@ const D = {
   travel: ['Viajar aquí', 'Travel here'],
   travelFrom: ['Viaje espacial', 'Space travel'],
   xray: ['Rayos X', 'X-ray'],
+  reliefNote: ['Relieve medido por sondas, con la altura aumentada {n} veces para que se aprecie.', 'Relief measured by spacecraft, with heights enlarged {n} times to make them visible.'],
+  reliefVenus: ['Se ve al mostrar la superficie. Las zonas que Magallanes no midió se dibujan lisas.', 'Visible when the surface is shown. Areas Magellan did not measure are drawn smooth.'],
   radar: ['Ver superficie (radar)', 'Show surface (radar)'],
   addCompare: ['Comparar', 'Compare'],
   favorite: ['Favorito', 'Favorite'],

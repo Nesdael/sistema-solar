@@ -73,7 +73,8 @@ Las pruebas comparan los resultados con JPL Horizons. ORBITA es una herramienta 
 
 - En escala visual, los tamaños y las distancias están comprimidos.
 - A velocidades altas, los giros y las lunas se muestran más lentos que el tiempo simulado. La interfaz lo avisa.
-- El relieve se deduce del brillo de los mapas. El grosor de las atmósferas, la densidad de los cinturones, las auroras y las nubes son aproximaciones.
+- El relieve de Mercurio, Venus, la Luna y Marte está medido por sondas, con la altura aumentada entre 1,5 y 4 veces. En los demás mundos, salvo la Tierra, se deduce del brillo de los mapas.
+- El grosor de las atmósferas, la densidad de los cinturones, las auroras y las nubes son aproximaciones.
 - La trayectoria futura es una predicción sin los tirones de otros planetas. Las fechas aproximadas llevan «≈».
 - Las zonas nunca fotografiadas (partes de Tritón, Plutón y las lunas de Urano) se rellenan con el color medio de su entorno.
 - Se han calibrado los colores de Marte, Neptuno, Titán, Tritón, Plutón y otras lunas.
