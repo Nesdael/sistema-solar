@@ -9,7 +9,7 @@ ORBITA usa mapas, modelos, fotografías, datos y software de terceros. Aquí se 
 Texturas de [Solar System Scope](https://www.solarsystemscope.com/textures/) (INOVE), distribuidas con licencia [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 
 - **Sol, Mercurio, Venus** (superficie y atmósfera), **Marte, Júpiter, Saturno** (planeta y anillos), **Urano y Neptuno**.
-- **Tierra**: superficie, nubes, luces nocturnas, relieve y reflejos.
+- **Tierra**: superficie, nubes, luces nocturnas y reflejos.
 - **Luna**.
 
 **Cambios realizados:** se redimensionaron a varios niveles; los mapas se convirtieron a WebP y los anillos se redujeron a un perfil radial en PNG. Se ajustó el color de Marte y Neptuno. Las miniaturas se generaron a partir de estos mapas.
@@ -43,8 +43,16 @@ Mapas de NASA/JPL:
 | Venus | [Magellan Global Topography 4641 m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m) (1997) | P. Ford, G. Pettengill, F. Liu y J. Quigley (Magellan Team); USGS Astrogeology Science Center | Dominio público; pide citar a los autores |
 | Marte | [MGS MOLA DEM 463 m](https://astrogeology.usgs.gov/search/map/mars_mgs_mola_dem_463m) | MOLA Team, NASA Goddard Space Flight Center; USGS Astrogeology Science Center | CC0 |
 | Luna | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), con datos de LOLA | NASA's Scientific Visualization Studio | Material de la NASA |
+| Tierra | [ETOPO 2022, 60″](https://doi.org/10.25921/fd45-gt74) | NOAA National Centers for Environmental Information (2022) | CC0 |
 
-**Cambios realizados:** se redujeron, se convirtieron en mapas de pendiente y altura y se aumentó la altura. En Venus, las zonas sin datos se rellenaron con una superficie lisa: **ese relleno no representa terreno observado**. El mapa de color de Venus se giró 180° para que coincida.
+**Cambios realizados:** se redujeron, se convirtieron en mapas de pendiente y altura y se aumentó la altura. En Venus, las zonas sin datos se rellenaron con una superficie lisa: **ese relleno no representa terreno observado**. El mapa de color de Venus se giró 180° para que coincida. En la Tierra, el fondo del mar se aplanó.
+
+### Estaciones de la Tierra
+
+- **Nieve y vegetación:** [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/) (2004), producido por Reto Stöckli. Crédito: NASA Earth Observatory. La NASA pide ese crédito a quien lo use o lo vuelva a publicar.
+- **Hielo marino:** media mensual 1991–2020 de [NOAA OISST v2](https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html). Datos proporcionados por NOAA PSL, Boulder, Colorado, EE. UU., desde https://psl.noaa.gov. La página pide ese reconocimiento y no indica una licencia concreta.
+
+**Cambios realizados:** los doce mapas se redujeron, se les añadió el hielo marino y el color del mar, y se guardaron como diferencia con el mapa de Solar System Scope, en WebP.
 
 ### Cielo de fondo
 

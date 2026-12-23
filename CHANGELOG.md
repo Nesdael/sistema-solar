@@ -2,6 +2,15 @@
 
 ## 1.2.0: en desarrollo
 
+### Parte 2. Aspecto de la Tierra (2026-12-23)
+- La nieve, la vegetación y el hielo marino cambian con el mes de la simulación, con mapas de la NASA y la NOAA.
+- Relieve medido (NOAA), con sombras del terreno.
+- Atmósfera nueva: borde azul más fino y atardeceres con el color que produce el aire.
+- Auroras en los dos polos, en forma de cortinas con altura, verdes y rojas.
+- Huracanes representativos, en su temporada y su océano, que giran según el hemisferio.
+- Relámpagos en las nubes de la noche. Se apagan con «Movimiento reducido».
+- La ficha aclara qué es dato y qué es representación.
+
 ### Parte 1. Relieve real (2026-12-23)
 - Mercurio, Venus, la Luna y Marte muestran su relieve medido por sondas, en lugar de uno deducido del brillo del mapa.
 - El terreno proyecta sombras: los cráteres se oscurecen y las cumbres se iluminan al borde de la noche.

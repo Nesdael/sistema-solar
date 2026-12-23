@@ -9,7 +9,7 @@ ORBITA uses third-party maps, models, photographs, data and software. Their orig
 Textures from [Solar System Scope](https://www.solarsystemscope.com/textures/) (INOVE), distributed under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license.
 
 - **Sun, Mercury, Venus** (surface and atmosphere), **Mars, Jupiter, Saturn** (planet and rings), **Uranus and Neptune**.
-- **Earth**: surface, clouds, night lights, relief and reflections.
+- **Earth**: surface, clouds, night lights and reflections.
 - **Moon**.
 
 **Changes made:** resized to several levels; the maps were converted to WebP and the rings reduced to a radial PNG profile. The color of Mars and Neptune was adjusted. Thumbnails were generated from these maps.
@@ -43,8 +43,16 @@ NASA/JPL maps:
 | Venus | [Magellan Global Topography 4641 m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m) (1997) | P. Ford, G. Pettengill, F. Liu and J. Quigley (Magellan Team); USGS Astrogeology Science Center | Public domain; asks to cite the authors |
 | Mars | [MGS MOLA DEM 463 m](https://astrogeology.usgs.gov/search/map/mars_mgs_mola_dem_463m) | MOLA Team, NASA Goddard Space Flight Center; USGS Astrogeology Science Center | CC0 |
 | Moon | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), with LOLA data | NASA's Scientific Visualization Studio | NASA material |
+| Earth | [ETOPO 2022, 60″](https://doi.org/10.25921/fd45-gt74) | NOAA National Centers for Environmental Information (2022) | CC0 |
 
-**Changes made:** downsampled, converted to slope and height maps, and heights were enlarged. On Venus, areas without data were filled with a smooth surface: **that fill does not represent observed terrain**. The Venus color map was rotated 180° to match.
+**Changes made:** downsampled, converted to slope and height maps, and heights were enlarged. On Venus, areas without data were filled with a smooth surface: **that fill does not represent observed terrain**. The Venus color map was rotated 180° to match. On Earth, the sea floor was flattened.
+
+### Earth seasons
+
+- **Snow and vegetation:** [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/) (2004), produced by Reto Stöckli. Credit: NASA Earth Observatory. NASA asks anyone using or republishing it to give that credit.
+- **Sea ice:** 1991–2020 monthly mean from [NOAA OISST v2](https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html). Data provided by the NOAA PSL, Boulder, Colorado, USA, from their website at https://psl.noaa.gov. The page asks for that acknowledgment and does not state a specific license.
+
+**Changes made:** the twelve maps were downsampled, sea ice and sea color were added, and they were stored as differences from the Solar System Scope map, in WebP.
 
 ### Background sky
 

@@ -140,6 +140,21 @@ En ultra, 446 MB de texturas de pico y 306 MB en reposo. No creció tras visitar
 
 Recursos publicados: texturas 40 MB (20 MB son de 8K), fotografías 3,5 MB y modelos 3 MB. Se cargan bajo demanda.
 
+### Tierra nueva de la parte 2 de la 1.2
+
+Servidor de desarrollo, 1366×768, versiones alternadas en la misma sesión. Mediana de GPU en milisegundos (media: 3 rondas; alta: 3 rondas de la anterior y 2 de la nueva).
+
+| Vista | Media, antes | Media, ahora | Alta, antes | Alta, ahora |
+|---|---|---|---|---|
+| De día | 7,0 | 6,8 | 11,8 | 12,7 |
+| Aurora de cerca | 7,7 | 8,9 | 13,6 | 17,0 |
+| De noche | 8,2 | 8,0 | 16,0 | 16,7 |
+
+- En alta, mirando de cerca la aurora se superan los 16,7 ms: la resolución dinámica lo compensa.
+- **Memoria de texturas:** unos 40 MB más de día y 60 MB más de noche en media (208 MB, dentro del presupuesto).
+- **Tiempo rápido** (1 mes/s y 1 año/s, alta): 14–15 ms y 60 fps.
+- **Recursos publicados:** las texturas ocupan ahora 50 MB. Cada visita solo descarga los meses que ve.
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:

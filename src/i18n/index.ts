@@ -93,6 +93,8 @@ const D = {
   travelFrom: ['Viaje espacial', 'Space travel'],
   xray: ['Rayos X', 'X-ray'],
   reliefNote: ['Relieve medido por sondas, con la altura aumentada {n} veces para que se aprecie.', 'Relief measured by spacecraft, with heights enlarged {n} times to make them visible.'],
+  reliefEarth: ['Relieve medido (NOAA), con la altura aumentada {n} veces para que se aprecie. El fondo del mar no se representa.', 'Measured relief (NOAA), with heights enlarged {n} times to make them visible. The sea floor is not shown.'],
+  earthNote: ['La nieve, la vegetación y el hielo marino cambian con el mes de la simulación y proceden de datos de satélite. Las nubes, los huracanes, los relámpagos y las auroras son una representación: no muestran el tiempo real.', 'Snow, vegetation and sea ice change with the simulated month and come from satellite data. Clouds, hurricanes, lightning and auroras are a representation, not live weather.'],
   reliefVenus: ['Se ve al mostrar la superficie. Las zonas que Magallanes no midió se dibujan lisas.', 'Visible when the surface is shown. Areas Magellan did not measure are drawn smooth.'],
   radar: ['Ver superficie (radar)', 'Show surface (radar)'],
   addCompare: ['Comparar', 'Compare'],

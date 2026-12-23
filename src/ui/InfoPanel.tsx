@@ -150,7 +150,8 @@ export function General({ b, onPick }: { b: BodyData; onPick: (id: string) => vo
       {b.features && <><H>{t('features')}</H><ul className="space-y-1.5">{b.features.map((f, i) => <li key={i} className="flex gap-2.5 text-snow/85"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-cyan" />{l(f)}</li>)}</ul></>}
       {moons.length > 0 && <><H>{t('satellites')}</H><div className="flex flex-wrap gap-1.5">{moons.map((m) => <button key={m.id} type="button" className="chip px-2" onClick={() => onPick(m.id)}><BodyIcon id={m.id} size={20} />{l(m.name)}</button>)}</div></>}
       {b.caveat && <Note>{l(b.caveat)}</Note>}
-      {relief && <Note>{t('reliefNote').replace('{n}', num(relief.exaggeration, lang))}{b.id === 'venus' && ` ${t('reliefVenus')}`}</Note>}
+      {b.id === 'earth' && <Note>{t('earthNote')}</Note>}
+      {relief && <Note>{t(b.id === 'earth' ? 'reliefEarth' : 'reliefNote').replace('{n}', num(relief.exaggeration, lang))}{b.id === 'venus' && ` ${t('reliefVenus')}`}</Note>}
     </>
   )
 }

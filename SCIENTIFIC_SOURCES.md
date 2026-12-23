@@ -11,7 +11,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Datos observacionales | Fotografías, mapas de superficie, estrellas, Vía Láctea y nebulosas del fondo |
 | Datos calculados | Posiciones de los planetas en cada fecha |
 | Estimación científica | Capas internas, temperaturas de los núcleos |
-| Reconstrucción artística | Auroras, grosor de las atmósferas, sonido, color y brillo de las nebulosas del fondo |
+| Reconstrucción artística | Auroras, huracanes y relámpagos de la Tierra, grosor de las atmósferas, sonido, color y brillo de las nebulosas del fondo |
 | Generación procedural | Superficie del Sol, asteroides de los cinturones, polvo cercano |
 | Hipótesis | Aún no hay contenido |
 | Ciencia ficción | Efecto visual del viaje espacial |
@@ -33,11 +33,17 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Relieve de Venus | [Magallanes, 4641 m](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m), USGS | De −2,9 a +11,5 km. Un 8 % del mapa no tiene datos |
 | Relieve de la Luna | [LOLA, CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA SVS | De −9,0 a +10,6 km |
 | Relieve de Marte | [MOLA, 463 m](https://astrogeology.usgs.gov/search/map/mars_mgs_mola_dem_463m), USGS | De −8,2 a +21,2 km |
+| Relieve de la Tierra | [ETOPO 2022, 60″](https://doi.org/10.25921/fd45-gt74), NOAA | Desde el nivel del mar; el fondo oceánico no se representa |
+| Nieve y vegetación de cada mes | [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), NASA | Año 2004, repetido todos los años |
+| Hielo marino de cada mes | [OISST v2](https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html), NOAA PSL | Media de 1991–2020 |
 | Texturas | [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA, USGS | Detalle en `CREDITS.md` |
 
 ## Aproximaciones que deben seguir avisándose
 
-- El relieve de Mercurio, Venus, la Luna y Marte es altimetría real, con la altura aumentada 2, 4, 1,5 y 3 veces. En los demás mundos sale del brillo del mapa, salvo en la Tierra.
+- El relieve de Mercurio, Venus, la Tierra, la Luna y Marte es real, con la altura aumentada 2, 4, 3, 1,5 y 3 veces. En los demás mundos sale del brillo del mapa.
+- Las estaciones de la Tierra son las de un año típico: no reflejan la nieve ni el hielo de una fecha concreta.
+- Los huracanes son inventados. Su número, su temporada y su zona son aproximados a partir de medias climáticas. Una misma fecha da siempre los mismos.
+- El aire de la Tierra usa opacidades reales, pero una altura unas cinco veces mayor.
 - Las zonas de Venus sin altimetría se rellenan con una superficie lisa.
 - Las zonas nunca fotografiadas se rellenan con el color medio.
 - Los colores de Marte, Neptuno, Titán, Tritón, Plutón y varias lunas están calibrados.

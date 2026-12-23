@@ -96,8 +96,10 @@ De la versión 1 ya existen: mapas de hasta 8K, atmósferas, nubes con sombra so
 - ✅ Corregido: el mapa de superficie de Venus estaba girado 180° desde la versión 1.
 - Los demás mundos siguen con relieve deducido del brillo, salvo la Tierra, que usa un mapa propio.
 
-### Parte 2. Tierra: aspecto ⬜
-- Dispersión Rayleigh y Mie mejorada, relieve, estaciones (nieve y hielo), huracanes, relámpagos y auroras en ambos polos.
+### Parte 2. Tierra: aspecto ✅
+- ✅ Dispersión de Rayleigh y Mie con absorción del ozono.
+- ✅ Relieve medido (ETOPO 2022) y estaciones con datos de la NASA y la NOAA.
+- ✅ Huracanes, relámpagos y auroras en ambos polos, como representación.
 
 ### Parte 3. Tierra: geografía ⬜
 - Fronteras, ciudades, coordenadas, buscador de lugares y satélites artificiales opcionales.

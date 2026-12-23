@@ -1,4 +1,5 @@
 import { CUT, ECLIPSE, NOISE, RELIEF } from './common'
+import { CYCLONES, SUNLIGHT } from './earth'
 
 /**
  * Superficie planetaria. Variantes por `defines`:
@@ -9,7 +10,8 @@ precision highp float;
 uniform sampler2D uMap;uniform float uTexel;uniform vec3 uSun;uniform float uTime;uniform float uDetail;uniform float uBump;uniform float uAmbient;uniform float uGain;
 varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec3 vEast;varying vec3 vNorth;
 #ifdef EARTH
-uniform sampler2D uNight;uniform sampler2D uNormal;uniform sampler2D uSpec;uniform sampler2D uClouds;uniform float uCloudShift;
+uniform sampler2D uNight;uniform sampler2D uSpec;uniform sampler2D uClouds;uniform float uCloudShift;
+uniform sampler2D uMonthA;uniform sampler2D uMonthB;uniform float uSeason;
 #endif
 #ifdef VENUS
 uniform sampler2D uSurface;uniform float uRadar;
@@ -24,6 +26,10 @@ ${NOISE}
 ${ECLIPSE}
 ${CUT}
 ${RELIEF}
+#ifdef EARTH
+${SUNLIGHT}
+${CYCLONES}
+#endif
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 
 void main(){
@@ -91,9 +97,10 @@ void main(){
   }
 #endif
 #ifdef EARTH
-  vec3 nt=texture2D(uNormal,uv).xyz*2.-1.;
-  float water=texture2D(uSpec,uv).r;
-  N=normalize(N*max(nt.z,.2)+(nt.x*vEast+nt.y*vNorth)*1.6*(1.-water));
+  // Nieve, vegetación y hielo marino del mes: diferencia con el mapa base, en sRGB.
+  vec3 month=mix(texture2D(uMonthA,uv).rgb,texture2D(uMonthB,uv).rgb,uSeason)*2.-256./255.;
+  col=pow(clamp(pow(col,vec3(1./2.2))+month,0.,1.),vec3(2.2));
+  float water=texture2D(uSpec,uv).r*(1.-smoothstep(.12,.4,lum(col)));
   if(water>.5){
     // Oleaje fino visible solo en el reflejo.
     vec3 wv=vec3(snoise(vLocal*420.+uTime*.15),snoise(vLocal*420.+31.-uTime*.13),0.)*uDetail*.035;
@@ -127,13 +134,11 @@ void main(){
   vec3 lit=col*d*sh;
 #elif defined(EARTH)
   float day=smoothstep(-.08,.2,g);
-  float d=max(nl,0.)*smoothstep(-.06,.08,g);
-  vec3 warm=mix(vec3(1.,.5,.26),vec3(1.),smoothstep(.0,.32,g));
+  float d=max(nl,0.)*mix(smoothstep(-.06,.08,g),edge0,.6);
+  vec3 warm=sunlight(g);
   // Sombra que las nubes proyectan sobre el suelo.
   vec2 cs=uv+vec2(uCloudShift,0.)+vec2(dot(L,vEast),dot(L,vNorth))*.0016;
-  float cl=texture2D(uClouds,cs).r;
-  col=mix(vec3(lum(col)),col,.86);
-  col=mix(col,col*vec3(.72,.86,1.)*.85,water);
+  float cl=cyclones(normalize(vLocal+uSunLocal*.004),texture2D(uClouds,cs).r,uTime);
   vec3 lit=col*d*warm*(1.-cl*.42)*sh;
   vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);
   float fres=pow(1.-max(dot(H,V),0.),5.);
@@ -169,23 +174,42 @@ void main(){
 
 export const CLOUDS_FRAG = /* glsl */ `
 precision highp float;
-uniform sampler2D uMap;uniform vec3 uSun;uniform float uShift;uniform float uTime;uniform float uDetail;
+uniform sampler2D uMap;uniform vec3 uSun;uniform float uShift;uniform float uTime;uniform float uDetail;uniform sampler2D uSpec;uniform float uFlash;
 varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec3 vEast;varying vec3 vNorth;
 ${NOISE}
 ${ECLIPSE}
 ${CUT}
+${SUNLIGHT}
+${CYCLONES}
+float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+/** Relámpagos dentro de las nubes: casi todos en tierra y en los trópicos, como en los mapas de satélite. */
+float lightning(vec2 uv){
+  vec2 q=uv*vec2(150.,75.);vec2 id=floor(q);
+  float lat=abs((id.y+.5)/75.-.5)*180.;
+  float t=uTime*.8+hash(vec3(id,1.))*20.;float slot=floor(t);t-=slot;
+  float land=1.-textureLod(uSpec,(id+.5)/vec2(150.,75.),2.).r;
+  float often=.13*(1.-smoothstep(12.,52.,lat))*mix(.12,1.,land);
+  if(hash(vec3(id,slot+7.))>often)return 0.;
+  vec2 c=.3+.4*vec2(hash(vec3(id,slot+3.)),hash(vec3(id,slot+5.)));
+  vec2 p=(q-id-c)*vec2(cos((uv.y-.5)*3.14159),1.);
+  // Un destello y su réplica.
+  float k=exp(-t*16.)+.6*step(.22,t)*exp(-(t-.22)*20.);
+  return k*exp(-dot(p,p)*26.);
+}
 void main(){
   if(inCut(vP))discard;
   vec2 uv=vUv+vec2(uShift,0.);
   float a=texture2D(uMap,uv).r;
   if(uDetail>.01)a*=1.+uDetail*.35*fbm(vLocal*90.+uTime*.01,3);
+  a=cyclones(vLocal,a,uTime);
   vec3 N=normalize(vN);
   vec2 e=vec2(.0012,0.);
   float hx=texture2D(uMap,uv+e.xy).r-texture2D(uMap,uv-e.xy).r;float hy=texture2D(uMap,uv+e.yx).r-texture2D(uMap,uv-e.yx).r;
   N=normalize(N-.7*(hx*vEast+hy*vNorth));
   float g=dot(normalize(vN),uSun);float d=max(dot(N,uSun),0.)*smoothstep(-.1,.12,g);
-  vec3 warm=mix(vec3(1.,.42,.2),vec3(1.),smoothstep(.0,.3,g));
+  vec3 warm=sunlight(g+.03);
   vec3 c=vec3(.96,.98,1.)*d*warm*eclipse(vP,uSun)*1.12+vec3(.012,.016,.028);
+  if(uFlash>0.&&g<-.02&&a>.2)c+=vec3(.72,.82,1.)*lightning(vUv)*uFlash*smoothstep(.2,.6,a)*smoothstep(-.02,-.14,g)*2.6;
   gl_FragColor=vec4(c,clamp(pow(a,1.4)*1.08,0.,.96));
 }`
 
@@ -205,29 +229,6 @@ void main(){
   float n=fbm(vLocal*vec3(3.,9.,3.)+vec3(uTime*.02,0.,0.),4);
   float d=smoothstep(-.12,.9,dot(normalize(vN),uSun));
   gl_FragColor=vec4(vec3(1.,.93,.76)*d,smoothstep(.62,.95,a+n*.22)*.42*uOpacity);
-}`
-
-/** Aurora: cortinas alrededor de los óvalos magnéticos, visibles de noche. */
-export const AURORA_FRAG = /* glsl */ `
-precision highp float;
-uniform vec3 uSun;uniform float uTime;uniform float uOpacity;
-varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec3 vEast;varying vec3 vNorth;
-${NOISE}
-void main(){
-  // Polo geomagnético: ~80,7° N, 72,7° O.
-  vec3 pole=normalize(vec3(.0482,.9868,.1545));
-  float c=dot(vLocal,pole);float th=acos(clamp(abs(c),0.,1.))*57.2958;
-  vec3 e=normalize(vLocal-pole*c);
-  float n=snoise(e*3.+vec3(0.,uTime*.03,sign(c)*4.));
-  float ring=th-(21.+n*2.6);
-  float curtain=smoothstep(-.8,.0,ring)*smoothstep(4.2,.0,ring);
-  float rays=.45+.55*snoise(vec3(e.xz*34.,uTime*.12+e.y*20.));
-  rays=max(rays,0.)*(.6+.4*snoise(e*7.+uTime*.05));
-  float night=1.-smoothstep(-.28,.02,dot(normalize(vN),uSun));
-  vec3 V=normalize(cameraPosition-vP);float rim=1.-abs(dot(normalize(vN),V));
-  float k=curtain*max(rays,0.)*night*(.45+rim*1.6);
-  vec3 col=mix(vec3(.1,1.,.45),vec3(.55,.2,.9),smoothstep(1.,4.,ring));
-  gl_FragColor=vec4(col*k*uOpacity,1.);
 }`
 
 /**

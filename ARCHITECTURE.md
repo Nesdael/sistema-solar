@@ -37,6 +37,7 @@ astronomy → data → engine → scene
 
 - Texturas por niveles de 1k a 8k según el tamaño en pantalla (`engine/textures.ts`). Se liberan a los 25 s de no verse.
 - Relieve medido: `scripts/build-relief.mjs` genera un mapa de pendientes (este arriba, norte abajo) y otro de alturas por mundo, ambos de un canal. `engine/relief.ts` da la escala. Con `RELIEF`, `BODY_VERT` deforma la malla y `reliefShadow` calcula las sombras del terreno (`reliefSteps` según la calidad). Para añadir otro mundo basta con incluirlo en el script, en `TIERS` y en `EXAGGERATION`. El mapa de color y el de altura deben tener la longitud 0 en el centro.
+- Tierra: `shaders/earth.ts` reúne la luz solar, los huracanes, las auroras y el aire. `engine/seasons.ts` elige los dos mapas mensuales que se mezclan (`earth_m01`–`m12`, guardados como diferencia con el mapa base por `scripts/build-earth.mjs`: si cambia `earth_4k.webp`, hay que regenerarlos). `engine/cyclones.ts` calcula los huracanes de cada fecha, sin Three.
 - El cielo es una sola textura (`milky_way`) en coordenadas galácticas, preparada por `scripts/build-sky.mjs`. Las estrellas van en `public/data/stars.bin`, 6 bytes cada una y de más a menos brillante: la calidad decide cuántas se usan.
 - La escena 3D se descarga aparte (`Universe`), igual que los créditos y la versión en texto.
 - La resolución interna se adapta a los fps (`DynamicResolution`). En automático, `AutoQuality` cambia además el nivel; los vuelos y el recorrido no lo cambian.

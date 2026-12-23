@@ -73,7 +73,8 @@ Las pruebas comparan los resultados con JPL Horizons. ORBITA es una herramienta 
 
 - En escala visual, los tamaños y las distancias están comprimidos.
 - A velocidades altas, los giros y las lunas se muestran más lentos que el tiempo simulado. La interfaz lo avisa.
-- El relieve de Mercurio, Venus, la Luna y Marte está medido por sondas, con la altura aumentada entre 1,5 y 4 veces. En los demás mundos, salvo la Tierra, se deduce del brillo de los mapas.
+- El relieve de Mercurio, Venus, la Tierra, la Luna y Marte es real, con la altura aumentada entre 1,5 y 4 veces. En los demás mundos se deduce del brillo de los mapas.
+- La nieve, la vegetación y el hielo marino de la Tierra son los típicos de cada mes. Los huracanes, los relámpagos y las nubes no muestran el tiempo real.
 - El grosor de las atmósferas, la densidad de los cinturones, las auroras y las nubes son aproximaciones.
 - La trayectoria futura es una predicción sin los tirones de otros planetas. Las fechas aproximadas llevan «≈».
 - Las zonas nunca fotografiadas (partes de Tritón, Plutón y las lunas de Urano) se rellenan con el color medio de su entorno.
@@ -111,6 +112,8 @@ Los scripts solo hacen falta para volver a generar los recursos, y necesitan con
 node scripts/build-assets.mjs      # texturas, miniaturas y fotografías
 node scripts/build-extras.mjs      # asteroides y decodificador Draco
 node scripts/build-sky.mjs         # Vía Láctea, nebulosas y estrellas (descarga unos 140 MB)
+node scripts/build-relief.mjs      # relieve (descarga unos 3,2 GB)
+node scripts/build-earth.mjs       # estaciones de la Tierra; necesita las texturas ya generadas
 node scripts/fetch-ephemeris.mjs   # datos orbitales de JPL Horizons
 ```
 

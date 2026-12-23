@@ -42,6 +42,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - El mapa de superficie de Venus estaba girado 180° desde la versión 1. Corregido.
   - Sombras del terreno desde calidad media; en baja y muy baja solo hay pendientes.
   - 104/104 pruebas. Revisado en alta, media y baja, en las tres escalas, en rayos X y a 390×800. Sin probar en un móvil real.
+- **Versión 1.2, parte 2 de 6 (aspecto de la Tierra): terminada.** Archivos nuevos: `shaders/earth.ts`, `engine/seasons.ts`, `engine/cyclones.ts`, `engine/__tests__/earth.test.ts`, `scripts/build-earth.mjs`, 24 mapas `earth_m*`, `earth_slopes_*` y `earth_height_1k`. Se eliminan `earth_normal_*`. Cambios en `BodyView`, `shaders/planet`, `textures`, `relief`, `InfoPanel`, `i18n`, `build-relief.mjs` y `build-assets.mjs`.
+  - Los mapas mensuales son diferencias con `earth_4k.webp`: si ese mapa cambia, hay que regenerarlos.
+  - Los huracanes dependen solo de la fecha. A más de 1 día/s se desvanecen.
+  - Altura del relieve aumentada 3 veces; altura del aire, unas 5.
+  - En calidad alta, la aurora de cerca llega a unos 17 ms (`PERFORMANCE.md`).
+  - 116/116 pruebas. Revisado en 7 tamaños de pantalla y en muy baja, media, alta y cinematográfica. Sin probar en un móvil real, Firefox ni Safari.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
@@ -146,7 +152,7 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 - Si no se puede reiniciar el servidor, el script debe importar la URL que cargó la página (con `?t=`), sacada de `performance.getEntriesByType('resource')`.
 - Tras editar módulos del motor con el servidor de desarrollo abierto, reiniciarlo antes de probar con scripts: la recarga en caliente deja copias distintas del mismo módulo.
 - Los originales del cielo (140 MB) se descargan solos con `node scripts/build-sky.mjs`, en `.assets-raw/`.
-- Los modelos de elevación (2,8 GB) están en `.assets-raw/dem/`, fuera de Git. Se pueden borrar: `node scripts/build-relief.mjs` los vuelve a descargar.
+- Los modelos de elevación (3,2 GB) están en `.assets-raw/dem/`, fuera de Git. Se pueden borrar: `node scripts/build-relief.mjs` los vuelve a descargar.
 - `sharp` recorta a cero las alturas negativas de los TIFF: por eso el script de relieve los lee por su cuenta.
 - Los demás originales de las texturas están solo en la carpeta temporal de la sesión, que puede borrarse. Los archivos finales ya están en `public/`.
 
@@ -154,4 +160,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión 1.2, **parte 2: aspecto de la Tierra** (`ROADMAP.md`): dispersión Rayleigh y Mie, relieve, estaciones, huracanes, relámpagos y auroras en ambos polos.
+Versión 1.2, **parte 3: geografía de la Tierra** (`ROADMAP.md`): fronteras, ciudades, coordenadas, buscador de lugares, satélites opcionales y zoom urbano con Sentinel-2. Antes de integrar nada, comprobar licencias y límites.

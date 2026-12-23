@@ -42,7 +42,6 @@ const maps = {
   earth: ['8k_earth_daymap.jpg', SSS, ['1k', '2k', '4k', '8k']],
   earth_clouds: ['8k_earth_clouds.jpg', SSS, ['1k', '2k', '4k']],
   earth_night: ['8k_earth_nightmap.jpg', SSS, ['1k', '2k', '4k']],
-  earth_normal: ['8k_earth_normal_map.tif', SSS, ['1k', '2k', '4k']],
   earth_specular: ['8k_earth_specular_map.tif', SSS, ['1k', '2k']],
   mercury: ['8k_mercury.jpg', SSS, ['1k', '2k', '4k']],
   // El original está girado 180° respecto a la cartografía de Magallanes (Ishtar Terra aparecía en el sur).
@@ -138,7 +137,7 @@ for (const [id, [file, url, tiers, tweak]] of Object.entries(maps)) {
     const w = TIERS[t]
     let s = sharp(src, { limitInputPixels: false }).resize(w, w / 2, { fit: 'fill' }).removeAlpha()
     if (tweak) s = tweak(s)
-    const quality = id === 'earth_normal' ? 88 : id === 'moon' && w === 8192 ? 62 : w >= 4096 ? 80 : 84
+    const quality = id === 'moon' && w === 8192 ? 62 : w >= 4096 ? 80 : 84
     await s.webp({ quality, effort: 4 }).toFile(`${OUT}/textures/${id}_${t}.webp`)
   }
   console.log(id, `${meta.width}x${meta.height}`)
@@ -183,7 +182,7 @@ async function thumb(id, src, { sun = false, tilt = 0.25, lon = 0, rings = false
   await sharp(out, { raw: { width: S, height: S, channels: 4 } }).resize(T, T).webp({ quality: 88 }).toFile(`${OUT}/thumbs/${id}.webp`)
 }
 await thumb('sun', await raw('2k_sun.jpg', SSS + '2k_sun.jpg'), { sun: true })
-const skip = new Set(['sun', 'earth_clouds', 'earth_night', 'earth_normal', 'earth_specular', 'milky_way', 'venus', 'venus_atmosphere'])
+const skip = new Set(['sun', 'earth_clouds', 'earth_night', 'earth_specular', 'milky_way', 'venus', 'venus_atmosphere'])
 const lon = { jupiter: 2.2, earth: -0.3, mars: -1.2, pluto: 0, charon: 0 }
 for (const id of Object.keys(maps)) if (!skip.has(id)) await thumb(id, `${OUT}/textures/${id}_1k.webp`, { rings: id === 'saturn', lon: lon[id] ?? 0 })
 await thumb('venus', files.venus_atmosphere)

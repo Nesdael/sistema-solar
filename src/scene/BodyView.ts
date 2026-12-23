@@ -2,21 +2,23 @@
 import * as THREE from 'three'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
+import { cyclonesAt, localDirection, MAX_CYCLONES } from '@/engine/cyclones'
 import type { QualityConfig } from '@/engine/quality'
 import { RELIEF, type Relief } from '@/engine/relief'
+import { monthMap, seasonAt } from '@/engine/seasons'
 import { adaptive, shared, type AdaptiveTexture } from '@/engine/textures'
 import { world, type BodyState } from '@/engine/world'
 import { useApp } from '@/store/useApp'
 import { cutUniforms, updateCut } from './cut'
 import { bodySegments, rockGeometry, sphereLod } from './geometry'
 import { BODY_VERT } from './shaders/common'
-import { ATMO_FRAG, ATMO_VERT, AURORA_FRAG, CLOUDS_FRAG, NARROW_RING_FRAG, PLANET_FRAG, RING_FRAG, RING_VERT, VENUS_HAZE_FRAG } from './shaders/planet'
+import { AIR_FRAG, AURORA_FRAG, AURORA_TOP } from './shaders/earth'
+import { ATMO_FRAG, ATMO_VERT, CLOUDS_FRAG, NARROW_RING_FRAG, PLANET_FRAG, RING_FRAG, RING_VERT, VENUS_HAZE_FRAG } from './shaders/planet'
 import { RING_ROCK_FRAG, RING_ROCK_VERT } from './shaders/space'
 
 interface Atmo { beta: [number, number, number]; mie: number; top: number; h: number; gain: number }
 /** Colores de dispersión ajustados a imágenes reales; el grosor está exagerado. */
 const ATMO: Record<string, Atmo> = {
-  earth: { beta: [2.1, 5.2, 12.5], mie: 0.9, top: 1.055, h: 0.011, gain: 1.25 },
   venus: { beta: [6.2, 5.2, 3.2], mie: 2.6, top: 1.045, h: 0.01, gain: 0.7 },
   mars: { beta: [2.6, 1.7, 1.15], mie: 0.9, top: 1.04, h: 0.009, gain: 0.75 },
   jupiter: { beta: [2.4, 2.2, 2.1], mie: 0.6, top: 1.022, h: 0.006, gain: 0.8 },
@@ -38,6 +40,9 @@ const NARROW: Record<string, { color: [number, number, number]; rings: [number, 
 }
 /** Bordes del mapa radial de los anillos de Saturno, en radios medios. */
 export const SATURN_RING: [number, number] = [1.1757, 2.4067]
+
+/** Aire de la Tierra: altura de escala, unas cinco veces la real (8,5 km) para que el borde se distinga, y límite superior. */
+const AIR = { h: 0.0064, top: 1.046, gain: 0.95 }
 
 const GAS = new Set(['jupiter', 'saturn', 'uranus', 'neptune', 'titan'])
 /** Relieve deducido del brillo, para los mundos sin mapa de elevación. */
@@ -66,6 +71,11 @@ export class BodyView {
   private readonly detail = { value: 0 }
   private readonly cloudShift = { value: 0 }
   private readonly cut = cutUniforms()
+  /** Mapas estacionales de la Tierra: los dos que se ven y su mezcla. */
+  private readonly season = { a: { value: adaptive(monthMap(0)).uniform.value }, b: { value: adaptive(monthMap(0)).uniform.value }, t: { value: 0 }, shown: [] as AdaptiveTexture[] }
+  private readonly storms = { value: Array.from({ length: MAX_CYCLONES }, () => new THREE.Vector4(0, 1, 0, 0.1)) }
+  private readonly stormK = { value: Array.from({ length: MAX_CYCLONES }, () => 0) }
+  private readonly flash = { value: 1 }
   private rocks: THREE.InstancedMesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null
   private ringNear = { value: 0 }
   /** Cámara en radios medios: el plano de los anillos no se achata. */
@@ -89,8 +99,8 @@ export class BodyView {
     }
     if (id === 'earth') {
       defines.EARTH = ''
-      const [night, normal, spec, clouds] = ['earth_night', 'earth_normal', 'earth_specular', 'earth_clouds'].map((n) => this.extra(n)) as [AdaptiveTexture, AdaptiveTexture, AdaptiveTexture, AdaptiveTexture]
-      Object.assign(uniforms, { uNight: night.uniform, uNormal: normal.uniform, uSpec: spec.uniform, uClouds: clouds.uniform, uCloudShift: this.cloudShift })
+      const [night, spec, clouds] = ['earth_night', 'earth_specular', 'earth_clouds'].map((n) => this.extra(n)) as [AdaptiveTexture, AdaptiveTexture, AdaptiveTexture]
+      Object.assign(uniforms, { uNight: night.uniform, uSpec: spec.uniform, uClouds: clouds.uniform, uCloudShift: this.cloudShift, uMonthA: this.season.a, uMonthB: this.season.b, uSeason: this.season.t, uStorm: this.storms, uStormK: this.stormK })
     } else if (id === 'venus') {
       defines.VENUS = ''
       Object.assign(uniforms, { uSurface: { value: this.map.uniform.value }, uRadar: this.radar })
@@ -147,22 +157,27 @@ export class BodyView {
     return m
   }
   private earthShells(): void {
-    this.shell(1.0055, CLOUDS_FRAG, { uMap: adaptive('earth_clouds').uniform, uShift: this.cloudShift }, 1)
-    const a = this.shell(1.028, AURORA_FRAG, { uOpacity: { value: 0.55 } }, 3, THREE.AdditiveBlending)
-    a.material.side = THREE.DoubleSide
+    this.shell(1.0055, CLOUDS_FRAG, { uMap: adaptive('earth_clouds').uniform, uShift: this.cloudShift, uSpec: adaptive('earth_specular').uniform, uFlash: this.flash, uStorm: this.storms, uStormK: this.stormK }, 1)
+    const aurora = this.shell(AURORA_TOP, AURORA_FRAG, { uOpacity: { value: 0.9 } }, 3, THREE.AdditiveBlending)
+    aurora.material.defines = { LAYERS: String(Math.max(4, Math.round(this.q.atmosphereSteps * 0.6))) }
+    this.atmosphereShell(AIR.top, AIR_FRAG, { uTop: { value: AIR.top }, uH: { value: AIR.h }, uGain: { value: AIR.gain } })
   }
   private atmosphere(a: Atmo): void {
+    this.atmosphereShell(a.top, ATMO_FRAG, { uBeta: { value: new THREE.Vector3(...a.beta) }, uMie: { value: a.mie }, uTop: { value: a.top }, uInner: { value: a.top }, uH: { value: a.h }, uGain: { value: a.gain } })
+  }
+  private atmosphereShell(top: number, fragmentShader: string, uniforms: Record<string, THREE.IUniform>): THREE.Mesh {
     const mat = this.material({
-      vertexShader: ATMO_VERT, fragmentShader: ATMO_FRAG, defines: { STEPS: String(this.q.atmosphereSteps) }, transparent: true, depthWrite: false,
+      vertexShader: ATMO_VERT, fragmentShader, defines: { STEPS: String(this.q.atmosphereSteps) }, transparent: true, depthWrite: false,
       // Premultiplicado: suma la luz dispersada y atenúa lo que hay detrás.
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation,
-      uniforms: { ...this.lighting(), uBeta: { value: new THREE.Vector3(...a.beta) }, uMie: { value: a.mie }, uTop: { value: a.top }, uInner: { value: a.top }, uH: { value: a.h }, uGain: { value: a.gain } },
+      uniforms: { ...this.lighting(), ...uniforms },
     })
     const m = new THREE.Mesh(sphereLod(1), mat)
-    m.scale.setScalar(a.top)
+    m.scale.setScalar(top)
     m.renderOrder = 2
     this.shells.push(m)
     this.body.add(m)
+    return m
   }
   private flatRing(inner: number, outer: number, mat: THREE.ShaderMaterial): THREE.Mesh {
     const g = new THREE.RingGeometry(inner, outer, 256, 1)
@@ -243,7 +258,7 @@ export class BodyView {
     // De lejos se aclara la cara nocturna: los planetas situados entre la cámara y el Sol serían discos negros.
     this.surface.material.uniforms.uAmbient!.value = world.mode === 'compare' ? 0.006 : THREE.MathUtils.lerp(0.2, 0.006, THREE.MathUtils.smoothstep(s.px, 14, 50))
 
-    if (this.id === 'earth') this.cloudShift.value = (clock.elapsed * 0.00022) % 1
+    if (this.id === 'earth') this.updateEarth(px, app.reducedMotion)
     if (this.id === 'venus') {
       const radarMap = adaptive('venus')
       if (app.venusRadar || this.radar.value > 0.01) radarMap.request(px, this.q.maxTexture, clock.elapsed)
@@ -261,6 +276,27 @@ export class BodyView {
       if (this.reliefK.value < 0.001) this.reliefK.value = 0
     }
     if (this.rocks) this.updateRocks()
+  }
+
+  private updateEarth(px: number, calm: boolean): void {
+    this.cloudShift.value = (clock.elapsed * 0.00022) % 1
+    // A más de unos días por segundo, tormentas y relámpagos solo serían parpadeos.
+    const rate = clock.paused ? 0 : Math.abs(clock.rate)
+    const calmRate = 1 - THREE.MathUtils.smoothstep(rate, 90000, 600000)
+    this.flash.value = calm ? 0 : 1
+    const active = cyclonesAt(clock.jd)
+    this.storms.value.forEach((s, i) => {
+      const c = active[i]
+      this.stormK.value[i] = c ? c.power * calmRate : 0
+      if (c) s.set(...localDirection(c.lon, c.lat), c.radius)
+    })
+    const { from, to, t } = seasonAt(clock.jd), now = clock.elapsed, s = this.season
+    const pair = [adaptive(monthMap(from)), adaptive(monthMap(to))]
+    if (rate > 90000) for (let m = 0; m < 12; m++) adaptive(monthMap(m)).request(px, 1024, now)
+    // Mientras llegan los nuevos se mantienen los anteriores.
+    for (const m of [...pair, ...s.shown]) m.request(px, rate > 90000 ? 1024 : Math.min(2048, this.q.maxTexture), now)
+    if (pair.every((m) => m.ready)) { s.shown = pair; s.t.value = t }
+    if (s.shown.length) { s.a.value = s.shown[0]!.uniform.value; s.b.value = s.shown[1]!.uniform.value }
   }
 
   private updateRocks(): void {

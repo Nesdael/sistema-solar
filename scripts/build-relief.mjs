@@ -1,7 +1,7 @@
 /**
- * Relieve medido de Mercurio, Venus, la Luna y Marte.
+ * Relieve medido de Mercurio, Venus, la Tierra, la Luna y Marte.
  *   node scripts/build-relief.mjs
- * Descarga los modelos de elevación (unos 2,8 GB) en `.assets-raw/dem/` y genera, por cuerpo:
+ * Descarga los modelos de elevación (unos 3,2 GB) en `.assets-raw/dem/` y genera, por cuerpo:
  *   public/textures/<id>_slopes_<nivel>.webp  mitad superior: pendiente este; mitad inferior: pendiente norte
  *   public/textures/<id>_height_1k.webp       altura
  *   src/data/relief.json                      escala de ambos mapas
@@ -15,10 +15,11 @@ import sharp from 'sharp'
 
 const RAW = '.assets-raw/dem'
 const USGS = 'https://planetarymaps.usgs.gov/mosaic/'
-/** Metros por unidad del archivo, radio medio en metros y longitud del centro del mapa, si no es 0. */
+/** Metros por unidad del archivo, radio medio en metros y longitud del centro del mapa, si no es 0. `sea`: el nivel 0 es el del mar y el fondo oceánico se aplana. */
 const DEMS = {
   mercury: { url: USGS + 'Mercury_Messenger_USGS_DEM_Global_665m_v2.tif', unit: 0.5, radius: 2439700, center: 180 },
   venus: { url: USGS + 'Venus_Magellan_Topography_Global_4641m_v02.tif', unit: 1, radius: 6051800 },
+  earth: { url: 'https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif', unit: 1, radius: 6371000, sea: true },
   moon: { url: 'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_16_uint.tif', unit: 0.5, radius: 1737400 },
   mars: { url: USGS + 'Mars_MGS_MOLA_DEM_mosaic_global_463m.tif', unit: 1, radius: 3389500 },
 }
@@ -58,6 +59,25 @@ function openTiff(file) {
   return { width, height, row, close: () => fs.closeSync(fd) }
 }
 
+/** TIFF de coma flotante y comprimido, leído por franjas con sharp. */
+async function openFloat(file) {
+  const open = () => sharp(file, { limitInputPixels: false })
+  const { width, height } = await open().metadata()
+  const STRIP = 360
+  let from = -1, strip = null
+  const row = async (y) => {
+    const k = Math.floor(y / STRIP) * STRIP
+    if (k !== from) {
+      const { data, info } = await open().extract({ left: 0, top: k, width, height: Math.min(STRIP, height - k) }).extractChannel(0).raw({ depth: 'float' }).toBuffer({ resolveWithObject: true })
+      const all = new Float32Array(data.buffer, data.byteOffset, data.length / 4)
+      strip = info.channels === 1 ? all : all.filter((_, i) => i % info.channels === 0)
+      from = k
+    }
+    return strip.subarray((y - from) * width, (y - from + 1) * width)
+  }
+  return { width, height, row, close: () => undefined }
+}
+
 /** Rellena los huecos con una superficie lisa a partir del terreno vecino, sin detalle inventado (push-pull). */
 function fill(d) {
   const levels = [{ w: W, h: H, v: d.map((x) => (Number.isNaN(x) ? 0 : x)), a: d.map((x) => (Number.isNaN(x) ? 0 : 1)) }]
@@ -84,17 +104,17 @@ function fill(d) {
 }
 
 /** Reduce el modelo por promedio de área, sin contar los píxeles vacíos. Devuelve metros. */
-function reduce(file, unit, center = 0) {
-  const tif = openTiff(file)
+async function reduce(file, { unit, center = 0, sea = false }) {
+  const tif = sea ? await openFloat(file) : openTiff(file)
   const sum = new Float64Array(W * H), n = new Uint32Array(W * H)
   const shift = (center / 360) * W
   for (let y = 0; y < tif.height; y++) {
-    const px = tif.row(y), row = Math.floor((y * H) / tif.height) * W
+    const px = await tif.row(y), row = Math.floor((y * H) / tif.height) * W
     for (let x = 0; x < tif.width; x++) {
       const v = px[x]
       if (v <= -32000) continue
       const i = row + ((Math.floor((x * W) / tif.width) + shift) % W)
-      sum[i] += v
+      sum[i] += sea ? Math.max(0, v) : v
       n[i]++
     }
   }
@@ -133,10 +153,10 @@ function slopes({ w, h, d }, radius) {
 const meta = {}
 for (const [id, cfg] of Object.entries(DEMS)) {
   if (process.argv[2] && !process.argv.slice(2).includes(id)) continue
-  const { h, empty } = reduce(await download(id, cfg.url), cfg.unit, cfg.center)
+  const { h, empty } = await reduce(await download(id, cfg.url), cfg)
   let mean = 0, weight = 0, lo = Infinity, hi = -Infinity
   for (let y = 0; y < H; y++) { const c = Math.cos((0.5 - (y + 0.5) / H) * Math.PI); for (let x = 0; x < W; x++) { mean += h[y * W + x] * c; weight += c } }
-  mean /= weight
+  mean = cfg.sea ? 0 : mean / weight
   for (let i = 0; i < h.length; i++) { h[i] -= mean; lo = Math.min(lo, h[i]); hi = Math.max(hi, h[i]) }
   let level = { w: W, h: H, d: h }
   // Escala común a todos los niveles: el percentil 99,8 de la pendiente más fina.
