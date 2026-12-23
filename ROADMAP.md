@@ -101,9 +101,10 @@ De la versión 1 ya existen: mapas de hasta 8K, atmósferas, nubes con sombra so
 - ✅ Relieve medido (ETOPO 2022) y estaciones con datos de la NASA y la NOAA.
 - ✅ Huracanes, relámpagos y auroras en ambos polos, como representación.
 
-### Parte 3. Tierra: geografía ⬜
-- Fronteras, ciudades, coordenadas, buscador de lugares y satélites artificiales opcionales.
-- Zoom urbano con imágenes abiertas de Sentinel-2 (unos 10 m por píxel, sin clave), **opción B, aprobada**. Comprobar licencia y límites antes de integrarlo.
+### Parte 3. Tierra: geografía ✅
+- ✅ Fronteras, ciudades, coordenadas, buscador de lugares y satélites artificiales opcionales.
+- ✅ Zoom urbano con Sentinel-2 cloudless 2016 de EOX (CC BY 4.0). Las ediciones de 2018 en adelante no permiten uso comercial y se descartaron.
+- Starlink queda fuera por el volumen de datos que exige a CelesTrak.
 
 ### Parte 4. Luna, Marte, Venus y Mercurio ⬜
 - Fases y luz cenicienta, alunizajes, rovers y aterrizajes, atardeceres marcianos, Venus sin atmósfera y con relámpagos hipotéticos, y exosfera de Mercurio.

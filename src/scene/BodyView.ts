@@ -2,6 +2,8 @@
 import * as THREE from 'three'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
+import { ground, earthAltitude } from '@/engine/ground'
+import { groundView, type GroundView } from '@/engine/geo'
 import { cyclonesAt, localDirection, MAX_CYCLONES } from '@/engine/cyclones'
 import type { QualityConfig } from '@/engine/quality'
 import { RELIEF, type Relief } from '@/engine/relief'
@@ -76,6 +78,12 @@ export class BodyView {
   private readonly storms = { value: Array.from({ length: MAX_CYCLONES }, () => new THREE.Vector4(0, 1, 0, 0.1)) }
   private readonly stormK = { value: Array.from({ length: MAX_CYCLONES }, () => 0) }
   private readonly flash = { value: 1 }
+  /** Lo que se retira al acercarse al suelo de la Tierra. */
+  private near: GroundView | null = null
+  private readonly cloudK = { value: 1 }
+  private readonly flat = { value: 0 }
+  private readonly air = { value: 1 }
+  private readonly auroraK = { value: 0.9 }
   private rocks: THREE.InstancedMesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null
   private ringNear = { value: 0 }
   /** Cámara en radios medios: el plano de los anillos no se achata. */
@@ -100,7 +108,7 @@ export class BodyView {
     if (id === 'earth') {
       defines.EARTH = ''
       const [night, spec, clouds] = ['earth_night', 'earth_specular', 'earth_clouds'].map((n) => this.extra(n)) as [AdaptiveTexture, AdaptiveTexture, AdaptiveTexture]
-      Object.assign(uniforms, { uNight: night.uniform, uSpec: spec.uniform, uClouds: clouds.uniform, uCloudShift: this.cloudShift, uMonthA: this.season.a, uMonthB: this.season.b, uSeason: this.season.t, uStorm: this.storms, uStormK: this.stormK })
+      Object.assign(uniforms, { uNight: night.uniform, uSpec: spec.uniform, uClouds: clouds.uniform, uCloudShift: this.cloudShift, uMonthA: this.season.a, uMonthB: this.season.b, uSeason: this.season.t, uStorm: this.storms, uStormK: this.stormK, uCloudK: this.cloudK, uFlat: this.flat })
     } else if (id === 'venus') {
       defines.VENUS = ''
       Object.assign(uniforms, { uSurface: { value: this.map.uniform.value }, uRadar: this.radar })
@@ -157,10 +165,10 @@ export class BodyView {
     return m
   }
   private earthShells(): void {
-    this.shell(1.0055, CLOUDS_FRAG, { uMap: adaptive('earth_clouds').uniform, uShift: this.cloudShift, uSpec: adaptive('earth_specular').uniform, uFlash: this.flash, uStorm: this.storms, uStormK: this.stormK }, 1)
-    const aurora = this.shell(AURORA_TOP, AURORA_FRAG, { uOpacity: { value: 0.9 } }, 3, THREE.AdditiveBlending)
+    this.shell(1.0055, CLOUDS_FRAG, { uMap: adaptive('earth_clouds').uniform, uShift: this.cloudShift, uSpec: adaptive('earth_specular').uniform, uFlash: this.flash, uStorm: this.storms, uStormK: this.stormK, uCloudK: this.cloudK }, 1)
+    const aurora = this.shell(AURORA_TOP, AURORA_FRAG, { uOpacity: this.auroraK }, 3, THREE.AdditiveBlending)
     aurora.material.defines = { LAYERS: String(Math.max(4, Math.round(this.q.atmosphereSteps * 0.6))) }
-    this.atmosphereShell(AIR.top, AIR_FRAG, { uTop: { value: AIR.top }, uH: { value: AIR.h }, uGain: { value: AIR.gain } })
+    this.atmosphereShell(AIR.top, AIR_FRAG, { uTop: { value: AIR.top }, uH: { value: AIR.h }, uGain: { value: AIR.gain }, uAir: this.air })
   }
   private atmosphere(a: Atmo): void {
     this.atmosphereShell(a.top, ATMO_FRAG, { uBeta: { value: new THREE.Vector3(...a.beta) }, uMie: { value: a.mie }, uTop: { value: a.top }, uInner: { value: a.top }, uH: { value: a.h }, uGain: { value: a.gain } })
@@ -250,6 +258,7 @@ export class BodyView {
       for (const m of this.shells) m.geometry = geo
     }
     for (const m of this.shells) m.visible = s.px > 7
+    this.surface.visible = true
     const px = s.px * Math.min(2, devicePixelRatio)
     this.map.request(px, this.q.maxTexture, clock.elapsed)
     const hidden = this.id === 'venus' && !app.venusRadar
@@ -271,7 +280,7 @@ export class BodyView {
     if (this.relief && this.reliefMaps) {
       // Sin relieve en el corte de rayos X, cuyas caras internas son lisas, ni bajo las nubes de Venus.
       const ready = this.reliefMaps.every((t) => t.ready) && this.cut.uCut.value === 0
-      const want = ready ? this.relief.exaggeration * (this.id === 'venus' ? this.radar.value : 1) : 0
+      const want = ready ? this.relief.exaggeration * (this.id === 'venus' ? this.radar.value : this.near?.relief ?? 1) : 0
       this.reliefK.value += (want - this.reliefK.value) * Math.min(1, dt * 3)
       if (this.reliefK.value < 0.001) this.reliefK.value = 0
     }
@@ -279,6 +288,17 @@ export class BodyView {
   }
 
   private updateEarth(px: number, calm: boolean): void {
+    const near = this.near = groundView(earthAltitude())
+    this.cloudK.value = near.clouds
+    this.flat.value = near.flat
+    this.air.value = near.air
+    this.auroraK.value = 0.9 * near.air
+    const [clouds, aurora, air] = this.shells
+    clouds!.visible &&= near.clouds > 0
+    aurora!.visible &&= near.air > 0
+    air!.visible &&= near.air > 0
+    // Bajo las imágenes de satélite no se ve nada: se ahorra el sombreador más caro.
+    this.surface.visible = !ground.covered
     this.cloudShift.value = (clock.elapsed * 0.00022) % 1
     // A más de unos días por segundo, tormentas y relámpagos solo serían parpadeos.
     const rate = clock.paused ? 0 : Math.abs(clock.rate)

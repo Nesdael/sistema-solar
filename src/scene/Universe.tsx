@@ -10,6 +10,7 @@ import { t } from '@/i18n'
 import { Beacons } from './Beacons'
 import { Belts } from './Belts'
 import { Bodies } from './Bodies'
+import { EarthLayers } from './EarthLayers'
 import { Effects } from './Effects'
 import { Engine } from './Engine'
 import { LightRay } from './LightRay'
@@ -44,6 +45,7 @@ export default function Universe() {
       <Sky q={q} />
       <Sun q={q} />
       <Bodies q={q} />
+      <EarthLayers />
       <Beacons />
       <Belts q={q} />
       <SmallBodies />

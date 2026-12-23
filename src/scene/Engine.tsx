@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { AU_KM } from '@/astronomy/constants'
 import { rig } from '@/engine/camera'
+import { EARTH_KM, loadAtlas } from '@/engine/geo'
+import { ground } from '@/engine/ground'
 import { clock } from '@/engine/clock'
 import { metrics, type SceneProbe } from '@/engine/metrics'
 import { AutoQuality, detectQuality, DynamicResolution, LEVELS, pixelRatio, type QualityConfig } from '@/engine/quality'
@@ -52,7 +54,7 @@ function probe(gl: THREE.WebGLRenderer, scene: THREE.Scene, q: QualityConfig): S
   const map = s.data.id in TIERS ? adaptive(s.data.id === 'venus' && !useApp.getState().venusRadar ? 'venus_atmosphere' : s.data.id) : null
   return {
     width, height, dpr: gl.getPixelRatio(), geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0,
-    active, objects, gpuBytes: textureBytes() + buffers + target, heap: heap?.usedJSHeapSize ?? null,
+    active, objects, gpuBytes: textureBytes() + ground.bytes + buffers + target, heap: heap?.usedJSHeapSize ?? null,
     detail: { id: s.data.id, map: map?.ready ? Math.round(1 / map.texelSize) : null, segments: s.data.id === 'sun' ? Math.min(128, q.segments) : bodySegments(s.px, q.segments) },
   }
 }
@@ -106,6 +108,7 @@ export function Engine({ q }: { q: QualityConfig }) {
     clock.tick(dt)
     world.compareIds = s.compareIds
     world.update(dt)
+    rig.canLand = !s.xray && !s.tour && world.mode !== 'compare'
     rig.update(dt)
     // Los vectores relativos dependen del origen recién actualizado.
     stepCut(s.xray, dt)
@@ -133,6 +136,12 @@ export function Engine({ q }: { q: QualityConfig }) {
       const seconds = Math.min(s.light.total, (clock.elapsed - s.light.startedAt) * s.light.speed)
       if (seconds !== s.light.seconds) patch.light = { ...s.light, seconds }
     }
+    if (rig.mode === 'geo') {
+      patch.geo = { lon: rig.geo.lon, lat: rig.geo.lat, km: rig.geo.alt * EARTH_KM, imagery: ground.imagery, failed: ground.failed }
+      if (s.geoView.cities) loadAtlas().catch(() => undefined)
+    } else if (s.geo) patch.geo = null
+    // Al irse de la Tierra, el lugar elegido deja de tener sentido.
+    if (s.place && !rig.flying && (rig.target !== 'earth' || rig.cur.dist > rig.targetRadius('earth') * 4)) patch.place = null
     if (s.selected && !world.get(s.selected).exists) { patch.selected = null; rig.flyTo('center') }
     useApp.setState(patch)
   }, -100)

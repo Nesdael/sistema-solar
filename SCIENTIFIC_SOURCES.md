@@ -36,6 +36,10 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Relieve de la Tierra | [ETOPO 2022, 60″](https://doi.org/10.25921/fd45-gt74), NOAA | Desde el nivel del mar; el fondo oceánico no se representa |
 | Nieve y vegetación de cada mes | [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), NASA | Año 2004, repetido todos los años |
 | Hielo marino de cada mes | [OISST v2](https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html), NOAA PSL | Media de 1991–2020 |
+| Imágenes del suelo de la Tierra | [Sentinel-2 cloudless](https://cloudless.eox.at), EOX, con datos de Copernicus | Año 2016, unos 10 m por píxel, luz de día. Quedan nubes en zonas como Bogotá |
+| Fronteras y países | [Natural Earth](https://www.naturalearthdata.com/), 1:10 M | Control de hecho; las disputadas, a trazos |
+| Ciudades, regiones y población | [GeoNames](https://www.geonames.org/) | 31 764 ciudades. Población aproximada y de fechas distintas |
+| Satélites artificiales | [CelesTrak](https://celestrak.org/), modelo SGP4 | Unos 880, sin Starlink. Solo a menos de 15 días de la fecha de sus datos |
 | Texturas | [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA, USGS | Detalle en `CREDITS.md` |
 
 ## Aproximaciones que deben seguir avisándose
@@ -52,6 +56,9 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - Las nebulosas del fondo están en su sitio y con su forma, pero más brillantes que a simple vista.
 - En la vista general, los planetas diminutos se marcan con un punto de tamaño fijo y se aclara su cara nocturna.
 - Los fragmentos de los anillos de Saturno están ampliados.
+- Las imágenes del suelo son de 2016 y siempre de día. No son en directo.
+- Los satélites artificiales se dibujan como puntos mucho mayores que su tamaño real. En escala visual, la Luna queda más cerca de lo debido respecto a ellos.
+- La hora de cada lugar es solar, no la oficial.
 - La trayectoria futura es una predicción con la órbita del momento, sin perturbaciones de otros planetas.
 - Fechas de perihelio y afelio: día en los planetas interiores y la Luna; «≈ mes» en Júpiter y los cuerpos menores; «≈ año» en Saturno y en fechas lejanas. Urano, Neptuno y las demás lunas no llevan fecha porque el modelo no la da con fiabilidad.
 - Las sondas se extrapolan en línea recta después de 2030.
@@ -63,7 +70,6 @@ Pendientes de comprobar: licencia, formato y tamaño, antes de usar cada una.
 | Para | Candidata | Versión |
 |---|---|---|
 | Planetas enanos, asteroides, objetos interestelares y sondas | JPL Horizons, Minor Planet Center | 1.3 |
-| Satélites artificiales | CelesTrak | 1.2 |
 | Estrellas con distancias | Hipparcos, Gaia | 1.5 |
 | Exoplanetas | NASA Exoplanet Archive | 2.0 |
 | Datos de estrellas y galaxias | SIMBAD | 2.0 |

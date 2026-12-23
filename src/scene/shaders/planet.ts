@@ -12,6 +12,8 @@ varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec
 #ifdef EARTH
 uniform sampler2D uNight;uniform sampler2D uSpec;uniform sampler2D uClouds;uniform float uCloudShift;
 uniform sampler2D uMonthA;uniform sampler2D uMonthB;uniform float uSeason;
+// Cerca del suelo: nubes que se retiran y luz uniforme para leer el mapa.
+uniform float uCloudK;uniform float uFlat;
 #endif
 #ifdef VENUS
 uniform sampler2D uSurface;uniform float uRadar;
@@ -138,7 +140,7 @@ void main(){
   vec3 warm=sunlight(g);
   // Sombra que las nubes proyectan sobre el suelo.
   vec2 cs=uv+vec2(uCloudShift,0.)+vec2(dot(L,vEast),dot(L,vNorth))*.0016;
-  float cl=cyclones(normalize(vLocal+uSunLocal*.004),texture2D(uClouds,cs).r,uTime);
+  float cl=cyclones(normalize(vLocal+uSunLocal*.004),texture2D(uClouds,cs).r,uTime)*uCloudK;
   vec3 lit=col*d*warm*(1.-cl*.42)*sh;
   vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);
   float fres=pow(1.-max(dot(H,V),0.),5.);
@@ -151,6 +153,7 @@ void main(){
   float city=smoothstep(.03,.38,lum(night));
   vec3 lights=night*vec3(1.35,1.,.62)*city*3.4;
   lit+=(lights*(1.-cl*.7)+col*vec3(.05,.08,.16)*.05)*(1.-smoothstep(-.16,.05,g));
+  lit=mix(lit,col*.9,uFlat);
 #elif defined(MARS)
   // La atmósfera difunde algo de luz en las sombras.
   float d=max(nl,0.)*mix(edge0,smoothstep(-.05,.12,g),.25);
@@ -174,7 +177,7 @@ void main(){
 
 export const CLOUDS_FRAG = /* glsl */ `
 precision highp float;
-uniform sampler2D uMap;uniform vec3 uSun;uniform float uShift;uniform float uTime;uniform float uDetail;uniform sampler2D uSpec;uniform float uFlash;
+uniform sampler2D uMap;uniform vec3 uSun;uniform float uShift;uniform float uTime;uniform float uDetail;uniform sampler2D uSpec;uniform float uFlash;uniform float uCloudK;
 varying vec2 vUv;varying vec3 vN;varying vec3 vP;varying vec3 vLocal;varying vec3 vEast;varying vec3 vNorth;
 ${NOISE}
 ${ECLIPSE}
@@ -210,7 +213,7 @@ void main(){
   vec3 warm=sunlight(g+.03);
   vec3 c=vec3(.96,.98,1.)*d*warm*eclipse(vP,uSun)*1.12+vec3(.012,.016,.028);
   if(uFlash>0.&&g<-.02&&a>.2)c+=vec3(.72,.82,1.)*lightning(vUv)*uFlash*smoothstep(.2,.6,a)*smoothstep(-.02,-.14,g)*2.6;
-  gl_FragColor=vec4(c,clamp(pow(a,1.4)*1.08,0.,.96));
+  gl_FragColor=vec4(c,clamp(pow(a,1.4)*1.08,0.,.96)*uCloudK);
 }`
 
 /** Segunda capa de nubes de Venus: rota a otra velocidad. */

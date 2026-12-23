@@ -76,7 +76,7 @@ export function Effects({ q, composer }: { q: QualityConfig; composer: Ref<Compo
       const t = world.get(rig.target === 'center' ? 'sun' : rig.target)
       dof.current.target = world.relative(t.pos, dof.current.target ?? new THREE.Vector3())
       // Rango proporcional al cuerpo: él y sus lunas quedan nítidos y solo se suaviza el fondo.
-      dof.current.bokehScale += ((close ? q.bokeh : 0) - dof.current.bokehScale) * k
+      dof.current.bokehScale += ((close && rig.mode !== 'geo' ? q.bokeh : 0) - dof.current.bokehScale) * k
       dof.current.cocMaterial.focusRange = Math.max(t.radius * 45, t.camDist * 6)
     }
   }, -10)

@@ -48,6 +48,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Altura del relieve aumentada 3 veces; altura del aire, unas 5.
   - En calidad alta, la aurora de cerca llega a unos 17 ms (`PERFORMANCE.md`).
   - 116/116 pruebas. Revisado en 7 tamaños de pantalla y en muy baja, media, alta y cinematográfica. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 1.2, parte 3 de 6 (geografía de la Tierra): terminada.** Archivos nuevos: `engine/geo.ts`, `tiles.ts`, `satellites.ts`, `satLayer.ts`, `ground.ts` y `__tests__/geo.test.ts`; `scene/EarthLayers.tsx`, `EarthTiles.ts` y `shaders/ground.ts`; `ui/EarthPanel.tsx` y `Ground.tsx`; `scripts/build-geo.mjs`; `public/data/places.json` y `borders.bin`. Cambios en `camera`, `actions`, `BodyView`, `Engine`, `Pointer`, `Labels`, `TopBar`, `Explore`, `InfoPanel`, `SideMenu`, `useKeys`, `useApp`, `i18n` y sombreadores.
+  - Imágenes: Sentinel-2 cloudless **2016** (CC BY 4.0). La atribución debe verse siempre que haya imágenes en pantalla.
+  - EOX y CelesTrak son servicios ajenos y sin garantía. Si fallan, queda el mapa general y un aviso.
+  - Fronteras, retícula y satélites vienen apagados (`geoView` del estado, se guarda). `satellite.js` fijado en la versión 6: la 7 rompe la compilación.
+  - En Bogotá quedan nubes en las imágenes. La ficha lo avisa.
+  - 135/135 pruebas. Revisado en 8 tamaños de pantalla, en baja y alta, en las tres escalas y en inglés. Sin probar en un móvil real, con pellizco táctil sobre el suelo, Firefox ni Safari.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
@@ -160,4 +166,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión 1.2, **parte 3: geografía de la Tierra** (`ROADMAP.md`): fronteras, ciudades, coordenadas, buscador de lugares, satélites opcionales y zoom urbano con Sentinel-2. Antes de integrar nada, comprobar licencias y límites.
+Versión 1.2, **parte 4: Luna, Marte, Venus y Mercurio** (`ROADMAP.md`). Esperar el visto bueno del usuario antes de empezar.

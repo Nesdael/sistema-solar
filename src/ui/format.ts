@@ -50,3 +50,8 @@ export function approxDate(d: Date, precision: 'day' | 'month' | 'year' | 'none'
   return `≈ ${precision === 'month' ? `${new Intl.DateTimeFormat(loc(l), { month: 'short', timeZone: 'UTC' }).format(d)} ` : ''}${year}`
 }
 export const simTime = (d: Date): string => `${d.toISOString().slice(-13, -5)} UTC`
+/** Coordenadas geográficas con los decimales que se aprecian desde esa altura. */
+export function coords(lat: number, lon: number, l: Lang, digits = 2): string {
+  const f = (v: number): string => new Intl.NumberFormat(loc(l), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Math.abs(v))
+  return `${f(lat)}° ${lat < 0 ? 'S' : 'N'}, ${f(lon)}° ${lon < 0 ? (l === 'es' ? 'O' : 'W') : 'E'}`
+}

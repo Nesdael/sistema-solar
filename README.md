@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y las texturas ya están incluidas.
+Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y las texturas ya están incluidas. Solo las imágenes de cerca de la Tierra (EOX) y las órbitas de satélites (CelesTrak) se piden a otros servidores, y únicamente al usarlas.
 
 | Comando | Qué hace |
 |---|---|
@@ -34,6 +34,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Tiempo:** pausa, retroceso, de tiempo real a 10 años por segundo, fecha a elegir y momentos destacados.
 - **Órbitas:** sentido del movimiento, perihelio y afelio, inclinación, recorrido anterior y trayectoria futura, en el menú «Órbitas».
 - **Nombres:** tamaño, fondo y visibilidad por categorías o uno a uno, en el menú «Nombres».
+- **Tierra de cerca:** buscador de países, ciudades y coordenadas, con imágenes de satélite de unos 10 m por píxel. Fronteras, retícula y satélites artificiales, opcionales, en «Capas».
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Versión en texto:** todas las fichas sin 3D. Se abre con `?info` en la dirección o desde Configuración.
 - **Ajustes:** seis calidades gráficas y una automática, panel de diagnóstico, sonido opcional, movimiento reducido e idioma.
@@ -46,7 +47,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 | Rueda o pellizco | Acercar y alejar |
 | Botón derecho o dos dedos | Desplazarse |
 | Clic / doble clic | Viajar a un cuerpo / enfocarlo de cerca |
-| `Ctrl K` | Buscar |
+| `Ctrl K` | Buscar astros, ciudades, países o coordenadas (`10,97 -74,78`) |
 | `Espacio` | Pausar el tiempo |
 | `,` y `.` | Tiempo más lento o más rápido |
 | `1`–`8` / `0` | Planetas / vista general |
@@ -75,6 +76,8 @@ Las pruebas comparan los resultados con JPL Horizons. ORBITA es una herramienta 
 - A velocidades altas, los giros y las lunas se muestran más lentos que el tiempo simulado. La interfaz lo avisa.
 - El relieve de Mercurio, Venus, la Tierra, la Luna y Marte es real, con la altura aumentada entre 1,5 y 4 veces. En los demás mundos se deduce del brillo de los mapas.
 - La nieve, la vegetación y el hielo marino de la Tierra son los típicos de cada mes. Los huracanes, los relámpagos y las nubes no muestran el tiempo real.
+- Las imágenes del suelo de la Tierra son de 2016, siempre de día y a veces con nubes. No son en directo.
+- Los satélites artificiales son una selección y solo se muestran a menos de 15 días de la fecha de sus datos.
 - El grosor de las atmósferas, la densidad de los cinturones, las auroras y las nubes son aproximaciones.
 - La trayectoria futura es una predicción sin los tirones de otros planetas. Las fechas aproximadas llevan «≈».
 - Las zonas nunca fotografiadas (partes de Tritón, Plutón y las lunas de Urano) se rellenan con el color medio de su entorno.
@@ -114,6 +117,7 @@ node scripts/build-extras.mjs      # asteroides y decodificador Draco
 node scripts/build-sky.mjs         # Vía Láctea, nebulosas y estrellas (descarga unos 140 MB)
 node scripts/build-relief.mjs      # relieve (descarga unos 3,2 GB)
 node scripts/build-earth.mjs       # estaciones de la Tierra; necesita las texturas ya generadas
+node scripts/build-geo.mjs         # países, ciudades y fronteras (descarga unos 220 MB)
 node scripts/fetch-ephemeris.mjs   # datos orbitales de JPL Horizons
 ```
 

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { ChevronDown, ChevronLeft, ChevronRight, Radar, Rocket, Scale, ScanLine, Star, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Layers, Radar, Rocket, Scale, ScanLine, Star, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { apsides } from '@/astronomy/apsides'
@@ -27,6 +27,7 @@ export function InfoPanel() {
   const xray = useApp((s) => s.xray)
   const set = useApp((s) => s.set)
   const compact = useCompact()
+  const placed = useApp((s) => s.place !== null)
   const [tall, setTall] = useState(false)
   const drag = useDragControls()
   useEffect(() => setTall(false), [selected])
@@ -56,7 +57,8 @@ export function InfoPanel() {
           </motion.aside>
         )}
       </AnimatePresence>
-      {selected && !open && (
+      {/* En móvil, la ficha del lugar ocupa ese hueco. */}
+      {selected && !open && !(compact && placed) && (
         <motion.button type="button" className="glass pointer-events-auto fixed top-20 right-4 z-20 flex items-center gap-2.5 rounded-xl px-3 py-2 max-[899px]:top-auto max-[899px]:right-3 max-[899px]:bottom-42" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => { sfx('open'); set({ panelOpen: true }) }} aria-label={t('showPanel')}>
           <ChevronLeft size={16} className="text-mist" /><BodyIcon id={selected} size={24} /><PanelName id={selected} />
         </motion.button>
@@ -72,7 +74,7 @@ function PanelName({ id }: { id: string }) {
 function Content({ b }: { b: BodyData }) {
   const { t, l } = useT()
   const [tab, setTab] = useState<Tab>('tabGeneral')
-  const { favorites, compareIds, venusRadar, scale, set, toggleFavorite, toggleCompare } = useApp(useShallow((s) => ({ favorites: s.favorites, compareIds: s.compareIds, venusRadar: s.venusRadar, scale: s.scale, set: s.set, toggleFavorite: s.toggleFavorite, toggleCompare: s.toggleCompare })))
+  const { favorites, compareIds, venusRadar, scale, drawer, set, toggleFavorite, toggleCompare } = useApp(useShallow((s) => ({ favorites: s.favorites, compareIds: s.compareIds, venusRadar: s.venusRadar, scale: s.scale, drawer: s.drawer, set: s.set, toggleFavorite: s.toggleFavorite, toggleCompare: s.toggleCompare })))
   const fav = favorites.includes(b.id)
   const comparable = b.kind === 'planet' || b.kind === 'dwarf' || b.kind === 'moon' || b.kind === 'star'
   return (
@@ -91,6 +93,7 @@ function Content({ b }: { b: BodyData }) {
           <TravelMenu id={b.id} />
           {b.layers && <button type="button" className="chip" onClick={() => toggleXray(b.id)}><ScanLine size={15} />{t('xray')}</button>}
           {comparable && <button type="button" className="chip" onClick={() => { if (!compareIds.includes(b.id)) toggleCompare(b.id); changeScale('compare') }}><Scale size={15} />{t('addCompare')}</button>}
+          {b.id === 'earth' && <button type="button" className="chip" aria-pressed={drawer === 'earth'} onClick={() => { sfx('open'); set({ drawer: drawer === 'earth' ? null : 'earth', menuOpen: true }) }}><Layers size={15} />{t('layers')}</button>}
           {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => set({ venusRadar: !venusRadar })}><Radar size={15} />{t('radar')}</button>}
         </div>
       )}

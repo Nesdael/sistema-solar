@@ -54,6 +54,13 @@ NASA/JPL maps:
 
 **Changes made:** the twelve maps were downsampled, sea ice and sea color were added, and they were stored as differences from the Solar System Scope map, in WebP.
 
+### Satellite images of Earth (CC BY 4.0)
+
+[Sentinel-2 cloudless – https://cloudless.eox.at](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016). [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license.
+
+- Shown when you get close to the ground. The browser requests them directly from the EOX server, which receives the visitor's IP address, as any website does.
+- **Changes made:** projected onto the globe, with a slight light adjustment. ORBITA keeps no copies.
+
 ### Background sky
 
 - **Milky Way:** [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), by NASA/Goddard Space Flight Center Scientific Visualization Studio (Ernie Wright). Gaia DR2 data: ESA/Gaia/DPAC.
@@ -120,6 +127,12 @@ Use of this material follows the [NASA images and media guidelines](https://www.
 - **Fact sheets:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) and ESA.
 - **Moon counts for Jupiter and Saturn (2026):** [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), based on the Minor Planet Center.
 
+### Geography and artificial satellites
+
+- **Borders and countries:** [Natural Earth](https://www.naturalearthdata.com/), public domain. Borders follow its criterion, actual control: **they do not express a political position by ORBITA**. They were simplified and converted to a custom binary format, and some names were updated.
+- **Cities and regions:** [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license. Cities were selected, names were translated with GeoNames data and population figures were rounded.
+- **Artificial satellite orbits:** [CelesTrak](https://celestrak.org/). Downloaded when that layer is turned on and kept for 12 hours in the browser.
+
 ### Star catalog (3-clause BSD)
 
 Data from [d3-celestial](https://github.com/ofrohn/d3-celestial), converted to a binary list of position, magnitude and color index. It holds 41,411 stars, down to magnitude 8.
@@ -180,7 +193,7 @@ Space Grotesk and Inter, distributed by [Fontsource](https://fontsource.org/) un
 
 | Library | License |
 |---|---|
-| React, Three.js, React Three Fiber, Drei, React Three Postprocessing, Framer Motion, Zustand, Tailwind CSS | MIT |
+| React, Three.js, React Three Fiber, Drei, React Three Postprocessing, Framer Motion, Zustand, Tailwind CSS, satellite.js | MIT |
 | postprocessing | Zlib |
 | Lucide | ISC |
 | GSAP | [Standard “no charge” license](https://gsap.com/standard-license) |

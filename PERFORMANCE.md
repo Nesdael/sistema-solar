@@ -155,6 +155,19 @@ Servidor de desarrollo, 1366×768, versiones alternadas en la misma sesión. Med
 - **Tiempo rápido** (1 mes/s y 1 año/s, alta): 14–15 ms y 60 fps.
 - **Recursos publicados:** las texturas ocupan ahora 50 MB. Cada visita solo descarga los meses que ve.
 
+### Geografía de la parte 3 de la 1.2
+
+Servidor de desarrollo, con fronteras, retícula y 877 satélites activos. Fluidez en 4 s (60 fps es el máximo de la pantalla):
+
+| Tamaño | Calidad | Suelo: mediana / p95 | Órbita: mediana / p95 |
+|---|---|---|---|
+| 360×740 y 844×390 | Baja | 60 fps / 17 ms | 60 fps / 17 ms |
+| 768×1024 y 1024×768 | Alta | 60 fps / 17 ms | 60 fps / 17 ms |
+| 1920×1080 y 2560×1080 | Alta | 60 fps / 33 ms | 60 fps / 33 ms |
+
+- En las dos pantallas grandes se pierde algún fotograma suelto. No se ha comparado con la parte 2 en esos tamaños.
+- La carga inicial no cambia: lugares (627 KB comprimidos), fronteras (478 KB) y el cálculo de satélites (11 KB) se descargan al usarlos.
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:

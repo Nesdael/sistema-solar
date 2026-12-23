@@ -5,12 +5,15 @@
 import gsap from 'gsap'
 import * as THREE from 'three'
 import type { Vec3 } from '@/astronomy/constants'
+import { localDirection } from './cyclones'
 import { clearestYaw, fitOverview, ringDrop, type Fit } from './framing'
+import { arcBetween, lonLat, wrapLon } from './geo'
 import type { Box } from './labelLayout'
 import { REAL_AU, visualDistance } from './scale'
 import { world } from './world'
 
-export type RigMode = 'intro' | 'orbit' | 'flight' | 'free'
+/** `geo`: sobre la Tierra, unida a su superficie y mirando hacia abajo. */
+export type RigMode = 'intro' | 'orbit' | 'flight' | 'free' | 'geo'
 interface Spherical { yaw: number; pitch: number; dist: number }
 interface Flight {
   s: number
@@ -22,6 +25,9 @@ interface Flight {
   tween: gsap.core.Tween | null
   done?: () => void
 }
+/** Punto sobre la Tierra en grados y altura en radios terrestres. */
+export interface GeoSpot { lon: number; lat: number; alt: number }
+interface GeoFlight { s: number; from: GeoSpot; to: GeoSpot; peak: number; tween: gsap.core.Tween | null; done?: () => void }
 interface FlyOptions { travel?: boolean; duration?: number; zoom?: number; phase?: number; done?: () => void }
 
 const V = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z)
@@ -38,6 +44,10 @@ export const MOVE_KEYS = { forward: false, back: false, left: false, right: fals
 export const CENTER = 'center'
 /** Afelio de Neptuno, en UA: la vista general abarca hasta aquí. */
 const EDGE_AU = 30.4
+/** Alturas a las que la cámara se une al suelo al acercarse y se separa al alejarse, y mínima (5 km). */
+const GEO_IN = 0.8, GEO_OUT = 0.9
+export const GEO_MIN = 5 / 6371
+const MAX_LAT = 89
 const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, moon: 3.9, asteroid: 4.2, comet: 26, probe: 5, station: 5 } as const
 
 class CameraRig {
@@ -68,6 +78,13 @@ class CameraRig {
   private nearest = 1
   /** Volumen visible del fotograma, para no dibujar lo que queda fuera. */
   readonly frustum = new THREE.Frustum()
+  /** Permite pasar a la vista del suelo: se niega en rayos X, en el recorrido y en el comparador. */
+  canLand = true
+  geo: GeoSpot = { lon: 0, lat: 0, alt: 1 }
+  private geoGoal: GeoSpot = { lon: 0, lat: 0, alt: 1 }
+  private geoFlight: GeoFlight | null = null
+  private geoFrom = new THREE.Quaternion()
+  private geoBlend = 1
   private introTime = 0
   private flight: Flight | null = null
   private freePos: Vec3 = [0, 0, 0]
@@ -136,7 +153,12 @@ class CameraRig {
 
   /** Vuela a un cuerpo eligiendo un ángulo bien iluminado y con el mínimo rodeo. */
   flyTo(id: string, opts: FlyOptions = {}): void {
-    this.flight?.tween?.kill()
+    // Desde cerca del suelo, primero se gana altura en vertical.
+    if (this.mode === 'geo' && this.geo.alt < 0.45 && !this.reduced) {
+      this.geoFly({ ...this.geo, alt: 0.55 }, 0.5 + 0.12 * Math.log(0.55 / this.geo.alt), () => this.flyTo(id, opts))
+      return
+    }
+    this.stopFlights()
     const tp = this.targetPos(id)
     const cam = this.camera.position
     const rel = V(cam.x + world.origin[0] - tp[0], cam.y + world.origin[1] - tp[1], cam.z + world.origin[2] - tp[2])
@@ -185,6 +207,64 @@ class CameraRig {
     f.tween = gsap.to(f, { s: 1, duration, ease: opts.travel ? 'power2.inOut' : 'power3.inOut', onComplete: () => this.land(f) })
   }
 
+  private stopFlights(): void {
+    this.flight?.tween?.kill()
+    this.geoFlight?.tween?.kill()
+    this.flight = this.geoFlight = null
+  }
+
+  /** Vuela a un lugar de la Tierra. Desde otro mundo, primero llega al planeta. */
+  flyToGround(to: GeoSpot, done?: () => void, arrived = false): void {
+    const e = world.get('earth')
+    // En vertical la Tierra se encuadra desde más lejos: tras el primer vuelo se baja sin volver a medir.
+    if (!arrived && this.mode !== 'geo' && !(this.mode === 'orbit' && this.target === 'earth' && this.cur.dist < e.radius * 9)) {
+      this.flyTo('earth', { done: () => this.flyToGround(to, done, true) })
+      return
+    }
+    if (this.mode !== 'geo') this.enterGeo()
+    const arc = arcBetween(this.geo.lon, this.geo.lat, to.lon, to.lat)
+    this.geoFly(to, 2.4 + arc * 1.1 + Math.abs(Math.log(this.geo.alt / to.alt)) * 0.42, done)
+  }
+  private geoFly(to: GeoSpot, seconds: number, done?: () => void): void {
+    this.stopFlights()
+    const from = { ...this.geo }
+    // Entre lugares lejanos se sube lo suficiente para ver el recorrido.
+    const peak = Math.max(from.alt, to.alt, Math.min(1.3, arcBetween(from.lon, from.lat, to.lon, to.lat) * 0.6))
+    const f: GeoFlight = { s: 0, from, to: { ...to, lat: THREE.MathUtils.clamp(to.lat, -MAX_LAT, MAX_LAT) }, peak, tween: null, done }
+    this.geoFlight = f
+    f.tween = gsap.to(f, { s: 1, duration: this.reduced ? 0.01 : Math.min(8, seconds), ease: 'sine.inOut', onComplete: () => {
+      if (this.geoFlight !== f) return
+      this.geoFlight = null
+      this.geo = { ...f.to }
+      this.geoGoal = { ...f.to }
+      done?.()
+    } })
+  }
+  /** Une la cámara a la superficie sin que la imagen salte. */
+  private enterGeo(): void {
+    const e = world.get('earth')
+    const d = world.relative(e.pos, this.a).negate().add(this.camera.position).applyQuaternion(this.q.copy(e.quat).invert())
+    this.geo = { ...lonLat(d.x, d.y, d.z), alt: Math.max(GEO_MIN, d.length() / e.radius - 1) }
+    this.geoGoal = { ...this.geo, alt: Math.max(GEO_MIN, this.goal.dist / e.radius - 1) }
+    this.geoFrom.copy(this.camera.quaternion)
+    this.geoBlend = 0
+    this.pan.set(0, 0, 0)
+    this.panGoal.set(0, 0, 0)
+    this.drift = 0
+    this.mode = 'geo'
+  }
+  /** Lugar bajo un punto de la pantalla, o nulo si ahí no está la Tierra. */
+  groundAt(x: number, y: number): { lon: number; lat: number } | null {
+    const e = world.get('earth')
+    if (!e.visible) return null
+    const cam = this.camera, o = world.relative(e.pos, V()).negate().add(cam.position)
+    const d = V((x / this.width) * 2 - 1, 1 - (y / this.height) * 2, 0.5).applyMatrix4(cam.projectionMatrixInverse).transformDirection(cam.matrixWorld)
+    const b = o.dot(d), h = b * b - (o.lengthSq() - e.radius * e.radius)
+    if (h < 0 || -b - Math.sqrt(h) < 0) return null
+    o.addScaledVector(d, -b - Math.sqrt(h)).applyQuaternion(this.q.copy(e.quat).invert())
+    return lonLat(o.x, o.y, o.z)
+  }
+
   /** Gira la dirección de llegada lo mínimo para que ningún satélite tape el objetivo. */
   private clearView(id: string, dir: THREE.Vector3, dist: number): void {
     const R = this.targetRadius(id)
@@ -223,13 +303,12 @@ class CameraRig {
     return this.flight?.travel ? this.flight.s : 0
   }
   get flying(): boolean {
-    return this.flight !== null
+    return this.flight !== null || this.geoFlight !== null
   }
 
   /** Colocación instantánea (cambio de escala). */
   jumpTo(id: string, yaw = this.cur.yaw, pitch = this.cur.pitch): void {
-    this.flight?.tween?.kill()
-    this.flight = null
+    this.stopFlights()
     this.target = id
     this.framed = id === CENTER
     this.pan.set(0, 0, 0)
@@ -250,19 +329,44 @@ class CameraRig {
       this.freePitch = THREE.MathUtils.clamp(this.freePitch - dy, -1.5, 1.5)
       return
     }
+    if (this.mode === 'geo') {
+      this.slide(dx / 3.4, dy / 3.4)
+      return
+    }
     if (this.mode !== 'orbit') return
     this.framed = false
     const near = THREE.MathUtils.clamp((this.cur.dist - this.targetRadius()) / this.cur.dist + 0.12, 0.08, 1)
     this.goal.yaw -= dx * near
     this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + dy * near, -1.52, 1.52)
   }
-  zoom(f: number): void {
+  /** Desplaza el suelo lo mismo que el puntero, en fracciones de la altura de la pantalla. */
+  private slide(dx: number, dy: number): void {
+    if (this.geoFlight) return
+    const k = Math.min(1.1, this.geo.alt) * 2 * Math.tan((45 * Math.PI) / 360) * THREE.MathUtils.RAD2DEG
+    this.geoGoal.lon = wrapLon(this.geoGoal.lon - (dx * k) / Math.max(0.12, Math.cos(this.geo.lat * THREE.MathUtils.DEG2RAD)))
+    this.geoGoal.lat = THREE.MathUtils.clamp(this.geoGoal.lat + dy * k, -MAX_LAT, MAX_LAT)
+  }
+  /** `at`: punto de la pantalla hacia el que acercarse en la vista del suelo. */
+  zoom(f: number, at?: { x: number; y: number }): void {
+    if (this.mode === 'geo') {
+      if (this.geoFlight) return
+      const g = this.geoGoal, before = g.alt
+      g.alt = THREE.MathUtils.clamp(g.alt * f, GEO_MIN, 1.2)
+      const p = at && g.alt < before ? this.groundAt(at.x, at.y) : null
+      if (p) {
+        const k = 1 - g.alt / before
+        g.lon = wrapLon(g.lon + wrapLon(p.lon - this.geo.lon) * k)
+        g.lat = THREE.MathUtils.clamp(g.lat + (p.lat - this.geo.lat) * k, -MAX_LAT, MAX_LAT)
+      }
+      return
+    }
     if (this.mode !== 'orbit') return
     this.framed = false
     const min = this.minDist()
     this.goal.dist = THREE.MathUtils.clamp(min + (this.goal.dist - min) * f + (f > 1 ? min * 0.02 : 0), min, this.maxDist())
   }
   panBy(dx: number, dy: number): void {
+    if (this.mode === 'geo') this.slide(dx, dy)
     if (this.mode !== 'orbit') return
     this.framed = false
     const k = this.cur.dist * 0.9
@@ -273,6 +377,10 @@ class CameraRig {
     if (this.panGoal.length() > lim) this.panGoal.setLength(lim)
   }
   resetView(): void {
+    if (this.mode === 'geo') {
+      this.flyTo('earth')
+      return
+    }
     this.drift = 0
     this.panGoal.set(0, 0, 0)
     this.goal.dist = this.focusDist(this.target)
@@ -281,8 +389,7 @@ class CameraRig {
   }
 
   enterFree(): void {
-    this.flight?.tween?.kill()
-    this.flight = null
+    this.stopFlights()
     const p = this.camera.position
     this.freePos = [world.origin[0] + p.x, world.origin[1] + p.y, world.origin[2] + p.z]
     this.a.set(0, 0, -1).applyQuaternion(this.camera.quaternion)
@@ -302,6 +409,7 @@ class CameraRig {
     const cam = this.camera
     if (this.mode === 'intro') this.updateIntro(dt)
     else if (this.mode === 'free') this.updateFree(dt)
+    else if (this.mode === 'geo') this.updateGeo(dt)
     else if (this.mode === 'flight' && this.flight) this.updateFlight(this.flight)
     else this.updateOrbit(dt)
 
@@ -346,7 +454,10 @@ class CameraRig {
       s.px = (s.radius / Math.max(d, 1e-9)) * k
       clear = Math.min(clear, Math.max(d - s.radius * 1.03, s.radius * 0.02))
     }
+    // Sobre el suelo no hay más obstáculo que él.
+    if (this.mode === 'geo') clear = this.geo.alt * this.targetRadius('earth')
     this.clearance = this.nearest = clear
+    if (this.mode === 'geo') return
     // Sobre los anillos de Saturno manda la altura respecto a su plano, no la distancia al planeta.
     const s = world.get('saturn')
     if (!s.visible) return
@@ -376,6 +487,42 @@ class CameraRig {
     this.camera.position.copy(this.a)
     this.avoid(this.camera.position, this.target)
     this.look(this.pan, this.camera.quaternion)
+    if (this.canLand && this.target === 'earth' && this.goal.dist < (1 + GEO_IN) * this.targetRadius() && this.cur.dist < (1.1 + GEO_IN) * this.targetRadius()) this.enterGeo()
+  }
+
+  private updateGeo(dt: number): void {
+    const e = world.get('earth'), g = this.geo, to = this.geoGoal, f = this.geoFlight
+    if (f) {
+      const { s, from, peak } = f
+      const up = smooth(0, 0.45, s), down = smooth(0.28, 1, s), turn = smooth(0.06, 0.74, s)
+      g.alt = Math.exp(Math.log(from.alt) + Math.log(peak / from.alt) * up + Math.log(f.to.alt / peak) * down)
+      // Por el círculo máximo, como un avión.
+      const a = this.a.set(...localDirection(from.lon, from.lat)), b = this.b.set(...localDirection(f.to.lon, f.to.lat))
+      const ang = a.angleTo(b), sn = Math.sin(ang)
+      if (sn > 1e-4) a.multiplyScalar(Math.sin((1 - turn) * ang) / sn).addScaledVector(b, Math.sin(turn * ang) / sn)
+      else a.lerp(b, turn)
+      Object.assign(g, lonLat(a.x, a.y, a.z))
+      Object.assign(to, g)
+    } else {
+      const k = 1 - Math.exp(-dt * 8)
+      g.lon = wrapLon(g.lon + wrapLon(to.lon - g.lon) * k)
+      g.lat += (to.lat - g.lat) * k
+      g.alt *= Math.pow(to.alt / g.alt, k)
+    }
+    world.origin = [...e.pos]
+    const dist = (1 + g.alt) * e.radius
+    this.camera.position.set(...localDirection(g.lon, g.lat)).applyQuaternion(e.quat).multiplyScalar(dist)
+    // Lejos manda el norte de la eclíptica, como en el resto de vistas; cerca, el norte geográfico.
+    const up = this.b.set(0, 1, 0).applyQuaternion(e.quat).lerp(Y, smooth(0.3, 0.85, g.alt)).normalize()
+    this.look(this.a.set(0, 0, 0), this.camera.quaternion, up)
+    if (this.geoBlend < 1) {
+      this.geoBlend = Math.min(1, this.geoBlend + dt / 0.8)
+      this.camera.quaternion.slerpQuaternions(this.geoFrom, this.q.copy(this.camera.quaternion), smooth(0, 1, this.geoBlend))
+    }
+    // La órbita queda al día, para salir sin saltos.
+    this.cur = { ...anglesOf(this.a.copy(this.camera.position).divideScalar(dist)), dist }
+    this.goal = { ...this.cur, dist: (1 + to.alt) * e.radius }
+    if (!f && ((to.alt > GEO_OUT && g.alt > GEO_IN + 0.04) || !this.canLand)) this.mode = 'orbit'
   }
 
   private updateFlight(f: Flight): void {

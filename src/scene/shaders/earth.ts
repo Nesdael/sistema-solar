@@ -112,7 +112,7 @@ void main(){
  */
 export const AIR_FRAG = /* glsl */ `
 precision highp float;
-uniform vec3 uCam;uniform vec3 uSunLocal;uniform float uTop;uniform float uH;uniform float uGain;
+uniform vec3 uCam;uniform vec3 uSunLocal;uniform float uTop;uniform float uH;uniform float uGain;uniform float uAir;
 varying vec3 vPos;varying vec3 vW;
 ${CUT}
 const vec3 RAY=vec3(.046,.108,.265);const vec3 OZONE=vec3(.01,.028,.0013);const float MIE=.03;
@@ -149,5 +149,5 @@ void main(){
   // A contraluz, los rebotes sucesivos encienden el borde.
   float fwd=max(mu,0.);c*=1.+5.*pow(fwd,5.);c+=tw*vec3(.05,.085,.16)*(pow(fwd,24.)*12.+pow(fwd,5.)*1.6);
   float al=1.-exp(-dot(RAY+OZONE+MIE,vec3(.3333))*od);
-  gl_FragColor=vec4(c*uGain,clamp(al,0.,1.)*.85)*veil;
+  gl_FragColor=vec4(c*uGain,clamp(al,0.,1.)*.85)*veil*uAir;
 }`

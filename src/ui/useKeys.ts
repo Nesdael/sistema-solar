@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { MAJOR_IDS } from '@/data'
-import { cancelTravel, enterFree, exitFree, goOverview, selectBody, toggleXray } from '@/engine/actions'
+import { cancelTravel, enterFree, leaveGround, exitFree, goOverview, selectBody, toggleXray } from '@/engine/actions'
 import { MOVE_KEYS, rig } from '@/engine/camera'
 import { useApp } from '@/store/useApp'
 
@@ -18,6 +18,8 @@ function escape(): void {
   else if (s.travel) cancelTravel()
   else if (s.xray) toggleXray(s.xray.body)
   else if (s.drawer) s.set({ drawer: null })
+  else if (s.sat) s.set({ sat: null })
+  else if (rig.mode === 'geo') leaveGround()
   else if (s.tour || s.selected) goOverview()
 }
 
@@ -53,7 +55,8 @@ export function useKeys(): void {
       if (s.travel) return
       // Con el foco en un texto largo, las flechas lo desplazan.
       if (e.key.startsWith('Arrow') && el.closest('[data-scroll]')) return
-      const turn = 0.12
+      // Sobre el suelo, un paso igual de visible a cualquier altura.
+      const turn = rig.mode === 'geo' ? 0.5 : 0.12
       const act: Record<string, () => void> = {
         ArrowLeft: () => rig.rotate(turn, 0), ArrowRight: () => rig.rotate(-turn, 0), ArrowUp: () => rig.rotate(0, turn), ArrowDown: () => rig.rotate(0, -turn),
         '+': () => rig.zoom(0.85), '=': () => rig.zoom(0.85), '-': () => rig.zoom(1.18),

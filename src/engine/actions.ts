@@ -6,11 +6,13 @@ import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { CENTER, MOVE_KEYS, rig } from './camera'
 import { clock } from './clock'
+import { altitudeFor, loadAtlas, type Place } from './geo'
+import { satLayer } from './satLayer'
 import type { ScaleMode } from './scale'
 import { world } from './world'
 
 const S = useApp
-const clearModes = { xray: null, travel: null } as const
+const clearModes = { xray: null, travel: null, place: null, sat: null } as const
 const isCompact = (): boolean => innerWidth < 900
 
 function ensureExists(id: string): boolean {
@@ -155,7 +157,9 @@ export function goTourStep(i: number): void {
 
 export function toggleXray(id: string): void {
   const on = S.getState().xray
-  S.setState({ xray: on ? null : { body: id, layer: null, angle: 1.9 } })
+  // El corte se ve con el planeta entero en pantalla.
+  if (!on && rig.mode === 'geo') rig.flyTo('earth')
+  S.setState({ xray: on ? null : { body: id, layer: null, angle: 1.9 }, place: null })
   sfx(on ? 'back' : 'open')
 }
 
@@ -165,3 +169,51 @@ export function fireLight(target: string, speed: number): void {
   S.setState({ light: { target, speed, startedAt: clock.elapsed, seconds: 0, total } })
   sfx('warp')
 }
+
+/** Acerca la cámara a un lugar de la Tierra desde donde esté. */
+export function goToPlace(place: Place): void {
+  const s = S.getState()
+  if (s.free) exitFree(false)
+  if (world.mode === 'compare') {
+    changeScale(returnScale, 'earth')
+    setTimeout(() => goToPlace(place), 700)
+    return
+  }
+  // La ficha del lugar ocupa el sitio de la del planeta.
+  S.setState({ ...clearModes, tour: null, light: null, selected: 'earth', panelOpen: false, place, hovered: null, searchOpen: false, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  sfx('warp')
+  rig.canLand = true
+  rig.flyToGround({ lon: place.lon, lat: place.lat, alt: altitudeFor(place.span, rig.camera.aspect) }, () => sfx('arrive'))
+}
+/** Vuelve a ver la Tierra entera. */
+export function leaveGround(): void {
+  S.setState({ place: null, panelOpen: true })
+  sfx('back')
+  rig.flyTo('earth')
+}
+
+/** Carga lo que piden las capas activas de la Tierra. */
+let satRun = 0
+async function syncLayers(): Promise<void> {
+  const { geoView: g, phase } = S.getState()
+  if (phase !== 'explore') return
+  if (g.borders) loadAtlas().catch(() => S.getState().notify(t('geoError')))
+  if (!g.sats) return
+  const run = ++satRun
+  S.setState({ satStatus: 'loading' })
+  try {
+    const lib = await import('./satellites')
+    const got = await Promise.allSettled(g.groups.map((k) => lib.loadSats(k)))
+    if (run !== satRun) return
+    const seen = new Set<string>()
+    const sats = got.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).filter((x) => !seen.has(x.id) && seen.add(x.id))
+    satLayer.use(lib, sats)
+    S.setState({ satStatus: got.some((r) => r.status === 'rejected') ? 'error' : 'ready' })
+  } catch {
+    if (run === satRun) S.setState({ satStatus: 'error' })
+  }
+}
+S.subscribe((s, p) => {
+  const a = s.geoView, b = p.geoView
+  if (s.phase !== p.phase || a.borders !== b.borders || a.sats !== b.sats || a.groups !== b.groups) void syncLayers()
+})

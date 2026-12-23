@@ -2,11 +2,13 @@ import { create } from 'zustand'
 import type { PlanetId } from '@/astronomy/planets'
 import { clock, RATES } from '@/engine/clock'
 import type { LabelGroup } from '@/engine/labelLayout'
+import type { Place } from '@/engine/geo'
+import type { SatGroup } from '@/engine/satellites'
 import type { QualityName, QualitySetting } from '@/engine/quality'
 import type { ScaleMode } from '@/engine/scale'
 
 export type Lang = 'es' | 'en'
-export type Drawer = 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | null
+export type Drawer = 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | null
 export type Modal = 'settings' | 'help' | 'date' | 'credits' | null
 export type Lab = 'weight' | 'light' | 'align'
 
@@ -14,16 +16,18 @@ export type Lab = 'weight' | 'light' | 'align'
 export interface OrbitView { direction: boolean; incline: boolean; apsides: boolean; past: boolean; future: boolean; span: number }
 /** Aspecto de los nombres. `off`: categorías ocultas; `hidden`: cuerpos ocultos uno a uno. */
 export interface LabelView { size: number; backdrop: boolean; off: LabelGroup[]; hidden: string[] }
+/** Capas de la Tierra. `groups`: grupos de satélites artificiales visibles. */
+export interface GeoView { borders: boolean; cities: boolean; grid: boolean; sats: boolean; groups: SatGroup[] }
 export interface Travel { from: string; to: string; km: number; progress: number }
 export interface LightRun { target: string; speed: number; startedAt: number; seconds: number; total: number }
 export interface AudioPrefs { enabled: boolean; music: number; fx: number; voice: number }
 
 interface Persisted {
-  lang: Lang; quality: QualitySetting; favorites: string[]; showOrbits: boolean; orbitView: OrbitView; showLabels: boolean; labelView: LabelView; reducedMotion: boolean; audioLevels: Omit<AudioPrefs, 'enabled'>; weight: number
+  lang: Lang; quality: QualitySetting; favorites: string[]; showOrbits: boolean; orbitView: OrbitView; showLabels: boolean; labelView: LabelView; geoView: GeoView; reducedMotion: boolean; audioLevels: Omit<AudioPrefs, 'enabled'>; weight: number
 }
 const KEY = 'orbita:v1'
 const defaults: Persisted = {
-  lang: 'es', quality: 'auto', favorites: [], showOrbits: true, orbitView: { direction: true, incline: false, apsides: false, past: false, future: false, span: 365.25 }, showLabels: true, labelView: { size: 1, backdrop: true, off: [], hidden: [] }, audioLevels: { music: 0.6, fx: 0.5, voice: 1 }, weight: 70,
+  lang: 'es', quality: 'auto', favorites: [], showOrbits: true, orbitView: { direction: true, incline: false, apsides: false, past: false, future: false, span: 365.25 }, showLabels: true, labelView: { size: 1, backdrop: true, off: [], hidden: [] }, geoView: { borders: false, cities: true, grid: false, sats: false, groups: ['visual', 'gnss', 'weather', 'geo'] }, audioLevels: { music: 0.6, fx: 0.5, voice: 1 }, weight: 70,
   reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
 }
 function readPersisted(): Persisted {
@@ -71,6 +75,14 @@ export interface AppState extends Persisted {
   live: boolean
   limited: boolean
   camDistKm: number | null
+  /** Vista del suelo de la Tierra: punto central y altura. Nula fuera de ella. */
+  geo: { lon: number; lat: number; km: number; imagery: boolean; failed: boolean } | null
+  /** Lugar elegido en el buscador. */
+  place: Place | null
+  /** Satélite artificial elegido o señalado. */
+  sat: string | null
+  satHover: string | null
+  satStatus: 'idle' | 'loading' | 'ready' | 'error'
   audio: boolean
   toast: { id: number; text: string } | null
   alignIds: PlanetId[]
@@ -92,7 +104,7 @@ export const useApp = create<AppState>()((set, get) => ({
   compareData: false,
   selected: null, hovered: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
   free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, light: null,
-  rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, audio: false, toast: null,
+  rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, geo: null, place: null, sat: null, satHover: null, satStatus: 'idle', audio: false, toast: null,
   alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
 
   set: (p) => set(p),

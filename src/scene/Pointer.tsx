@@ -2,6 +2,7 @@ import { useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
 import { exitFree, selectBody } from '@/engine/actions'
 import { pick, rig } from '@/engine/camera'
+import { satLayer } from '@/engine/satLayer'
 import { useApp } from '@/store/useApp'
 
 /** Posición del puntero para la tarjeta flotante (sin pasar por React). */
@@ -24,7 +25,7 @@ export function Pointer() {
     const hover = (id: string | null): void => {
       pointer.dock = false
       if (useApp.getState().hovered !== id) useApp.setState({ hovered: id })
-      el.style.cursor = id ? 'pointer' : active.size ? 'grabbing' : 'grab'
+      el.style.cursor = id || useApp.getState().satHover ? 'pointer' : active.size ? 'grabbing' : 'grab'
     }
     const down = (e: PointerEvent): void => {
       if (useApp.getState().phase !== 'explore') return
@@ -44,7 +45,11 @@ export function Pointer() {
       }
       const prev = active.get(e.pointerId)
       if (!prev) {
-        if (still() && e.pointerType === 'mouse') hover(pick(p.x, p.y, 16))
+        if (!still() || e.pointerType !== 'mouse') return
+        const sat = satLayer.pick(p.x, p.y, 9)
+        if (s.satHover !== sat) useApp.setState({ satHover: sat })
+        // Sobre el suelo no hay nada que señalar salvo los rótulos.
+        hover(sat || rig.mode === 'geo' ? null : pick(p.x, p.y, 16))
         return
       }
       const dx = p.x - prev.x, dy = p.y - prev.y
@@ -69,6 +74,14 @@ export function Pointer() {
       const now = performance.now()
       // Durante el vuelo del primer clic el cuerpo se mueve: el doble clic recuerda el último.
       const double = now - lastTap.t < 380
+      const sat = satLayer.pick(p.x, p.y, e.pointerType === 'mouse' ? 9 : 18)
+      if (sat) { useApp.setState({ sat }); return }
+      if (rig.mode === 'geo') {
+        if (double) rig.zoom(0.35, p)
+        lastTap = { t: now, id: null }
+        if (useApp.getState().sat) useApp.setState({ sat: null })
+        return
+      }
       const id = double && lastTap.id ? lastTap.id : pick(p.x, p.y, e.pointerType === 'mouse' ? 16 : 28)
       lastTap = { t: now, id }
       if (!id || useApp.getState().xray) return
@@ -78,7 +91,7 @@ export function Pointer() {
       e.preventDefault()
       if (useApp.getState().phase !== 'explore') return
       const d = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY
-      rig.zoom(Math.exp(Math.max(-140, Math.min(140, d)) * 0.0021))
+      rig.zoom(Math.exp(Math.max(-140, Math.min(140, d)) * 0.0021), at(e))
     }
     // Al pasar del lienzo a un nombre, ese nombre ya ha marcado su cuerpo: no se borra.
     const leave = (e: PointerEvent): void => { if (!active.size && !(e.relatedTarget instanceof Element && e.relatedTarget.closest('.label'))) hover(null) }

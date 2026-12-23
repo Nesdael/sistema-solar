@@ -2,6 +2,13 @@
 
 ## 1.2.0: en desarrollo
 
+### Parte 3. Geografía de la Tierra (2026-12-23)
+- El buscador encuentra países, unas 31 700 ciudades y coordenadas, y la cámara baja desde el espacio hasta el lugar.
+- Imágenes de satélite de Sentinel-2 al acercarse, con unos 10 m por píxel.
+- Ficha de cada lugar: región, país, coordenadas, población y hora solar.
+- Capas opcionales: fronteras, coordenadas y unos 880 satélites artificiales con su nombre, altura y velocidad.
+- Cerca del suelo, la cámara gira con la Tierra y la rueda acerca al punto señalado.
+
 ### Parte 2. Aspecto de la Tierra (2026-12-23)
 - La nieve, la vegetación y el hielo marino cambian con el mes de la simulación, con mapas de la NASA y la NOAA.
 - Relieve medido (NOAA), con sombras del terreno.

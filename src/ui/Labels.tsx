@@ -1,10 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
 import { AU_KM } from '@/astronomy/constants'
 import { BODIES, getBody, type BodyData } from '@/data'
-import { selectBody } from '@/engine/actions'
+import { goToPlace, selectBody } from '@/engine/actions'
 import { project, projectPoint, rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
 import { depthScale, GROUP_OF, inside, overlaps, placeLabel, SLOT, type Anchor, type Box, type Disc, type Slot, type Spot } from '@/engine/labelLayout'
+import { localDirection } from '@/engine/cyclones'
+import { groundLabels, type GroundLabel } from '@/engine/ground'
 import { orbitMarks, type MarkKind } from '@/engine/orbitMarks'
 import { world } from '@/engine/world'
 import { useT } from '@/i18n'
@@ -25,6 +28,10 @@ const COVERS = '.glass:not([role=dialog]):not([data-card]), [data-cover]'
 
 interface Tag { text: HTMLElement; key: string; w: number; h: number; slot: Slot | null; on: boolean; dx: number; dy: number; box: Box }
 
+const spot = new THREE.Vector3()
+/** Rótulos geográficos a la vez, según el tamaño de la pantalla. */
+const placeLimit = (): number => (innerWidth < 900 ? 12 : 26)
+
 /** Nombres y marcadores en DOM, colocados sin pasar por React en cada fotograma. */
 export function Labels() {
   const { l, lang, t } = useT()
@@ -32,6 +39,9 @@ export function Labels() {
   const halo = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const backdrop = useApp((s) => s.labelView.backdrop)
+  const [places, setPlaces] = useState<GroundLabel[]>([])
+  const placesNow = useRef(places)
+  placesNow.current = places
   const hovered = useApp((s) => (s.hovered === s.selected ? null : s.hovered))
   useEffect(() => {
     const els = new Map([...root.current!.querySelectorAll<HTMLElement>('[data-id]')].map((e) => [e.dataset.id!, e]))
@@ -41,7 +51,8 @@ export function Labels() {
     const o = { x: 0, y: 0, z: 0 }
     // Colección viva: sigue a los rótulos que React pone y quita.
     const marks = root.current!.getElementsByClassName('orbit-mark') as HTMLCollectionOf<HTMLElement>
-    let raf = 0, last = 0, scanned = -Infinity, fonts = 0
+    const towns = root.current!.getElementsByClassName('place') as HTMLCollectionOf<HTMLElement>
+    let raf = 0, last = 0, listed = -Infinity, scanned = -Infinity, fonts = 0
     let panels: Box[] = []
     let fast = false
     void document.fonts?.ready.then(() => { fonts++ })
@@ -98,6 +109,7 @@ export function Labels() {
       const view = s.labelView
       fast = !clock.paused && Math.abs(clock.rate) >= 86400
       const on = s.showLabels && s.phase === 'explore' && !s.travel && !s.xray
+      const low = rig.mode === 'geo'
       if (s.phase === 'explore' && now - scanned > 150) {
         scanned = now
         panels = [...document.querySelectorAll(COVERS)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => ({ x: r.left - 3, y: r.top - 3, w: r.width + 6, h: r.height + 6 }))
@@ -121,7 +133,7 @@ export function Labels() {
       const list: { b: BodyData; a: Anchor; px: number; dist: number }[] = []
       for (const b of ORDER) {
         const w = world.get(b.id)
-        let show = on && w.visible && !view.off.includes(GROUP_OF[b.kind]) && !view.hidden.includes(b.id)
+        let show = on && !low && w.visible && !view.off.includes(GROUP_OF[b.kind]) && !view.hidden.includes(b.id)
         const sat = b.parent !== undefined && b.parent !== 'sun'
         if (show && b.id === focus) show = w.px < H * 0.3
         else if (show && sat) {
@@ -165,7 +177,7 @@ export function Labels() {
       // 4. Rótulos de la órbita: mismas reglas, pero ceden el sitio a los nombres.
       for (const el of marks) {
         const m = el.dataset.mark as MarkKind
-        let show = on && orbitMarks.show[m] && orbitMarks.id === el.dataset.body
+        let show = on && !low && orbitMarks.show[m] && orbitMarks.id === el.dataset.body
         if (show) {
           projectPoint(orbitMarks.pos[m], o)
           show = o.z > 0 && o.x > 0 && o.x < W && o.y > 0 && o.y < H && !blocked('') && !panels.some((q) => inside(q, o.x, o.y))
@@ -178,6 +190,39 @@ export function Labels() {
           if (spot) {
             taken.push(spot.box)
             put(el, g, a, spot, k)
+          }
+        }
+        toggle(el, show)
+      }
+
+      // 5. Lugares de la Tierra. La lista se renueva unas veces por segundo; la posición, en cada fotograma.
+      const e = world.get('earth')
+      const terra = s.phase === 'explore' && !s.travel && !s.xray && world.mode !== 'compare' && e.visible && e.px > 260 && (s.geoView.borders || s.geoView.grid || s.place !== null || low)
+      if (now - listed > 220) {
+        listed = now
+        const next = terra ? groundLabels(s.geoView, s.place, placeLimit()) : []
+        const cur = placesNow.current
+        for (const g of drawn) if (!g.text.isConnected) drawn.delete(g)
+        if (next.length !== cur.length || next.some((p, i) => p.key !== cur[i]!.key || p.kind === 'line')) setPlaces(next)
+      }
+      for (const el of towns) {
+        const p = placesNow.current[Number(el.dataset.i)]
+        let show = terra && p !== undefined && p.key === el.dataset.key
+        if (show && p) {
+          spot.set(...localDirection(p.place.lon, p.place.lat)).applyQuaternion(e.quat).multiplyScalar(e.radius)
+          projectPoint([e.pos[0] + spot.x, e.pos[1] + spot.y, e.pos[2] + spot.z], o)
+          show = o.z > 0 && o.x > 0 && o.x < W && o.y > 0 && o.y < H && !panels.some((b) => inside(b, o.x, o.y))
+        }
+        if (show && p) {
+          const free = p.kind === 'country' || p.kind === 'line'
+          const g = size(el, (p.kind === 'pin' ? 14.5 : p.kind === 'country' ? 12.5 : p.place.pop > 1e6 ? 13 : 11.5) * view.size)
+          // Países y paralelos no llevan punto: su nombre va centrado en el sitio.
+          const a = free ? { x: o.x - g.w / 2, y: o.y, r: 0, rx: 0 } : { x: o.x, y: o.y, r: 5, rx: 5 }
+          const at = placeLabel(a, g.w, g.h, SIDE, g.slot, area)
+          show = at !== null
+          if (at) {
+            taken.push(at.box)
+            put(el, g, a, at, k)
           }
         }
         toggle(el, show)
@@ -212,6 +257,9 @@ export function Labels() {
         </button>
       ))}
       <OrbitMarks />
+      {places.map((p, i) => p.kind === 'city'
+        ? <button key={p.key} type="button" tabIndex={-1} data-i={i} data-key={p.key} className="label minor place dot" onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021), { x: e.clientX, y: e.clientY })} onClick={() => goToPlace(p.place)}><i /><span className="tag">{l(p.place.name)}</span></button>
+        : <span key={p.key} data-i={i} data-key={p.key} className={`label place ${p.kind === 'pin' ? 'chosen dot' : `minor ${p.kind}`}`}>{p.kind === 'pin' && <i />}<span className="tag">{l(p.place.name)}</span></span>)}
       <div ref={halo} className="halo" />
       {b && (
         <div ref={card} data-card className="glass absolute top-0 left-0 w-56 rounded-xl px-3.5 py-3">

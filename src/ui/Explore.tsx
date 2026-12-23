@@ -9,6 +9,7 @@ import { useApp } from '@/store/useApp'
 import { Dock, Minimap, TimeBar } from './Bottom'
 import { IconButton, useCompact, useMedia } from './common'
 import { Dialogs } from './Dialogs'
+import { GeoHud, PlaceCard, SatCard } from './Ground'
 import { InfoPanel } from './InfoPanel'
 import { Labels } from './Labels'
 import { CompareBar, FreeHud, TourHud, TravelHud } from './Modes'
@@ -33,6 +34,8 @@ export function Explore() {
   const comparing = useApp((s) => s.scale === 'compare')
   const panel = useApp((s) => s.selected !== null && s.panelOpen)
   const table = useApp((s) => s.compareData)
+  const place = useApp((s) => s.place)
+  const geo = useApp((s) => s.geo !== null)
   const [map, setMap] = useState(false)
   useKeys()
 
@@ -54,7 +57,7 @@ export function Explore() {
     <>
       <Labels />
       {/* Los lectores de pantalla no ven el vuelo de la cámara: se anuncia el destino. */}
-      <p role="status" className="sr-only">{selected ? l(getBody(selected).name) : t('overview')}</p>
+      <p role="status" className="sr-only">{place ? l(place.name) : selected ? l(getBody(selected).name) : t('overview')}</p>
       <motion.div className="pointer-events-none fixed inset-0 z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.3 }}>
         {!travelling && (
           <header className="absolute inset-x-3 top-3 z-30 min-[900px]:inset-x-4 min-[900px]:top-4">
@@ -70,13 +73,15 @@ export function Explore() {
         {base && !comparing && (compact ? (
           <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2">
             {map && <Minimap />}
+            {!panel && <PlaceCard />}
+            <GeoHud />
             <div className="flex items-center gap-2"><TimeBar /><div className="glass pointer-events-auto rounded-xl p-0.5"><IconButton side="top" icon={MapIcon} label={t('showMap')} on={map} onClick={() => setMap(!map)} /></div></div>
-            <Dock />
+            <div className={geo ? 'contents short:hidden' : 'contents'}><Dock /></div>
           </footer>
         ) : (
           <footer className="absolute inset-x-4 bottom-4 grid grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(max-content,1fr)] items-end gap-3">
             <div className="justify-self-start"><TimeBar /></div>
-            <Dock />
+            <div className="flex min-w-0 flex-col items-center gap-2"><GeoHud /><Dock /></div>
             <div className="relative justify-self-end">
               {narrow ? (
                 <>
@@ -97,8 +102,10 @@ export function Explore() {
         {touring && <TourHud />}
       </motion.div>
       {base && <InfoPanel />}
+      {base && !comparing && !compact && !panel && place && <div className="pointer-events-none fixed top-33 right-4 z-20 w-[clamp(280px,22vw,340px)]"><PlaceCard /></div>}
+      {base && !comparing && <SatCard />}
       {diagnostics && (
-        <div className={`pointer-events-none fixed top-42 left-[60px] z-30 min-[900px]:top-21 ${drawer === null || !base ? 'min-[900px]:left-[68px]' : drawer === 'lab' || drawer === 'orbits' || drawer === 'labels' ? 'min-[900px]:left-[410px]' : 'min-[900px]:left-[350px]'}`}>
+        <div className={`pointer-events-none fixed top-42 left-[60px] z-30 min-[900px]:top-21 ${drawer === null || !base ? 'min-[900px]:left-[68px]' : drawer === 'lab' || drawer === 'orbits' || drawer === 'labels' || drawer === 'earth' ? 'min-[900px]:left-[410px]' : 'min-[900px]:left-[350px]'}`}>
           <Suspense fallback={null}><Diagnostics /></Suspense>
         </div>
       )}
