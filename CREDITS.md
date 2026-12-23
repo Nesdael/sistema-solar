@@ -177,6 +177,7 @@ El uso de este material sigue las [normas de imágenes y medios de la NASA](http
 
 - **Posiciones de los planetas:** elementos keplerianos aproximados de E. M. Standish, [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
 - **Lunas, asteroides, cometas y sondas:** [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). También aporta los valores de referencia de las pruebas.
+- **Troyanos y disco disperso:** [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html). Las fuentes de cada región están en su ficha.
 - **Posición de la Luna:** serie abreviada de Jean Meeus, *Astronomical Algorithms*.
 - **Fichas de los cuerpos:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) y ESA. Los planetas enanos, Sedna, las lunas de Plutón y los asteroides, además, artículos científicos enlazados en «Fuentes y certeza», dentro de cada ficha.
 - **Recuento de lunas de Júpiter y Saturno (2026):** [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), a partir del Minor Planet Center.

@@ -30,6 +30,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 ## Qué incluye
 
 - **Cuerpos:** el Sol, los ocho planetas, Plutón, Ceres, Eris, Haumea, Makemake y Sedna, lunas principales, diez asteroides, cinco cometas, los tres objetos interestelares conocidos, los cinturones de asteroides y de Kuiper, la Estación Espacial Internacional y las Voyager.
+- **Regiones:** troyanos, disco disperso, puntos de Lagrange, magnetosferas, cinturones de Van Allen, heliosfera y nube de Oort, entre otras, en el menú «Regiones». El Planeta Nueve, solo como hipótesis.
 - **Escalas:** visual (comprimida), real y comparativa.
 - **Tiempo:** pausa, retroceso, de tiempo real a 10 años por segundo, fecha a elegir y momentos destacados.
 - **Órbitas:** sentido del movimiento, perihelio y afelio, inclinación, recorrido anterior y trayectoria futura, en el menú «Órbitas».
@@ -37,7 +38,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Tierra de cerca:** buscador de países, ciudades y coordenadas, con imágenes de satélite de unos 10 m por píxel. Fronteras, retícula y satélites artificiales, opcionales, en «Capas».
 - **Luna, Marte, Venus y Mercurio de cerca:** imágenes de sus sondas, aterrizajes, regiones y nombres oficiales, en «Lugares» y en el buscador. Fases de la Luna y cielo de Marte.
 - **Gigantes y sus lunas:** Gran Mancha Roja, ciclones, hexágono de Saturno, auroras y paso a través de los anillos. Volcanes de Ío, géiseres de Encélado y Tritón, y mares de Titán.
-- **Sucesos:** el paso de Apofis junto a la Tierra en 2029 el impacto de DART contra Dimorphos en 2022 y los pasos de los cometas y objetos interestelares, con su brillo.
+- **Sucesos:** el paso de Apofis junto a la Tierra en 2029, el impacto de DART contra Dimorphos en 2022 y los pasos de los cometas y objetos interestelares, con su brillo.
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Versión en texto:** todas las fichas sin 3D. Se abre con `?info` en la dirección o desde Configuración.
 - **Ajustes:** seis calidades gráficas y una automática, panel de diagnóstico, sonido opcional, movimiento reducido e idioma.
@@ -71,6 +72,7 @@ En cámara libre, `Ctrl` + `W` es el atajo del navegador para cerrar la pestaña
 | Otras lunas | Elementos de JPL Horizons de 2026 | Menos de 5° en las fechas de prueba; orientativo lejos de 2026 |
 | Asteroides y sondas | Datos de JPL Horizons | Orientativo lejos de las fechas de los datos |
 | Cometas y objetos interestelares | Datos de JPL Horizons, uno por paso | Menos de 0,02 UA en las fechas comprobadas. Halley, 1607–2209; Encke, 1951–2056; 67P, 1956–2054 |
+| Troyanos y disco disperso | Catálogo de JPL (SBDB), diciembre de 2026 | Orientativo lejos de 2026: los troyanos se mueven a la par de Júpiter, sin su vaivén |
 
 Las pruebas comparan los resultados con JPL Horizons. ORBITA es una herramienta educativa: no sirve para navegación ni para planificar observaciones precisas.
 

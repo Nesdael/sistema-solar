@@ -2,6 +2,15 @@
 
 ## 1.3.0: en desarrollo
 
+### Parte 4. Regiones del sistema solar (2026-12-23)
+- Menú «Regiones» con doce lugares: cinturón principal, troyanos, cinturón de Kuiper, disco disperso, puntos de Lagrange, magnetosferas, cinturones de Van Allen, heliosfera, heliopausa, medio interestelar, nube de Oort y Planeta Nueve. También salen en el buscador.
+- Cada una tiene su ficha, con datos, grado de certeza, fuentes y varias vistas, y se puede dejar siempre visible.
+- Troyanos y disco disperso con las órbitas reales del catálogo de JPL.
+- Heliosfera con viento solar, choque de terminación y los puntos por donde salieron las dos Voyager.
+- Magnetosferas de los seis planetas que tienen campo magnético global, con su inclinación y su tamaño.
+- Planeta Nueve apagado por defecto, en «Hipótesis científicas»: solo órbitas propuestas, sin dibujar ningún planeta.
+- La cámara se aleja hasta ver entera la nube de Oort.
+
 ### Parte 3. Cometas y objetos interestelares (2026-12-23)
 - Cuatro cuerpos nuevos: el cometa NEOWISE y los tres visitantes interestelares confirmados, ʻOumuamua, Borisov y 3I/ATLAS, con su trayectoria abierta.
 - Colas nuevas: la de polvo se curva y se queda atrás; la de gas, azul y recta, apunta en contra del Sol. Hale-Bopp y NEOWISE llevan además la de sodio.

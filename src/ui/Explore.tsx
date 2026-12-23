@@ -14,6 +14,7 @@ import { GeoHud, PlaceCard, SatCard } from './Ground'
 import { InfoPanel } from './InfoPanel'
 import { Labels } from './Labels'
 import { CompareBar, FreeHud, TourHud, TravelHud } from './Modes'
+import { RegionCard } from './RegionCard'
 import { SideMenu, WIDE } from './SideMenu'
 import { SkyHud } from './SkyHud'
 import { Brand, ScaleNote, ScaleSwitch, SearchBox, TopActions } from './TopBar'
@@ -38,7 +39,8 @@ export function Explore() {
   const table = useApp((s) => s.compareData)
   const place = useApp((s) => s.place)
   const event = useApp((s) => s.event)
-  const placed = place !== null || event !== null
+  const region = useApp((s) => s.region)
+  const placed = place !== null || event !== null || region !== null
   const geo = useApp((s) => s.geo !== null)
   const sky = useApp((s) => s.sky)
   const standing = sky !== null
@@ -56,12 +58,12 @@ export function Explore() {
       const side = Math.min(430, Math.max(320, innerWidth * 0.25)) + 16
       const quiet = free || travelling
       rig.shift.gx = !quiet && panel && !compact ? side / 2 / innerWidth : 0
-      rig.shift.gy = quiet ? 0 : standing ? (innerHeight < 520 ? 0.24 : 0) : panel && compact ? 0.2 : compact && placed ? (event ? 0.18 : 0.12) : comparing ? (table ? (compact ? 0.16 : 0.24) : 0.07) : touring ? (compact ? 0.18 : 0.12) : 0
+      rig.shift.gy = quiet ? 0 : standing ? (innerHeight < 520 ? 0.24 : 0) : panel && compact ? 0.2 : compact && placed ? (event || region ? 0.18 : 0.12) : comparing ? (table ? (compact ? 0.16 : 0.24) : 0.07) : touring ? (compact ? 0.18 : 0.12) : 0
     }
     place()
     addEventListener('resize', place)
     return () => { removeEventListener('resize', place); rig.shift.gx = rig.shift.gy = 0 }
-  }, [panel, compact, free, travelling, touring, comparing, table, placed, event, standing])
+  }, [panel, compact, free, travelling, touring, comparing, table, placed, event, region, standing])
 
   const base = !free && !travelling && !touring && !sky
   return (
@@ -84,7 +86,7 @@ export function Explore() {
         {base && !comparing && (compact ? (
           <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2">
             {map && <Minimap />}
-            {!panel && (event ? <EncounterCard /> : <PlaceCard />)}
+            {!panel && (region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />)}
             <GeoHud />
             <div className="flex items-center gap-2"><TimeBar /><div className="glass pointer-events-auto rounded-xl p-0.5"><IconButton side="top" icon={MapIcon} label={t('showMap')} on={map} onClick={() => setMap(!map)} /></div></div>
             <div className={geo ? 'contents short:hidden' : 'contents'}><Dock /></div>
@@ -114,7 +116,7 @@ export function Explore() {
         {sky && <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 min-[900px]:inset-x-4 min-[900px]:bottom-4 min-[1300px]:grid min-[1300px]:grid-cols-[1fr_minmax(0,576px)_1fr] min-[1300px]:items-end"><div className="max-[1299px]:order-1 min-[1300px]:justify-self-start"><TimeBar /></div><SkyHud /></footer>}
       </motion.div>
       {base && <InfoPanel />}
-      {base && !comparing && !compact && !panel && placed && <div className="pointer-events-none fixed top-33 right-4 z-20 w-[clamp(280px,22vw,340px)]">{event ? <EncounterCard /> : <PlaceCard />}</div>}
+      {base && !comparing && !compact && !panel && placed && <div className="pointer-events-none fixed top-33 right-4 z-20 w-[clamp(280px,22vw,340px)]">{region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />}</div>}
       {base && !comparing && <SatCard />}
       {diagnostics && (
         <div className={`pointer-events-none fixed top-42 left-[60px] z-30 min-[900px]:top-21 ${drawer === null || !base ? 'min-[900px]:left-[68px]' : WIDE.includes(drawer) ? 'min-[900px]:left-[410px]' : 'min-[900px]:left-[350px]'}`}>

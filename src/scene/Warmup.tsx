@@ -30,7 +30,7 @@ function passMaterials(root: object): THREE.Material[] {
 
 type Late = THREE.Mesh<THREE.BufferGeometry, THREE.Material>
 /** Aplaza la compilación de una malla que no se ve al arrancar. No se dibuja hasta que está lista. */
-export function defer<T extends THREE.Mesh>(m: T): T {
+export function defer<T extends THREE.Mesh | THREE.Points>(m: T): T {
   m.userData.deferred = true
   ;(m.material as THREE.Material).visible = false
   return m

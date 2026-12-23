@@ -19,6 +19,7 @@ import { useApp } from '@/store/useApp'
 import { CometNow } from './CometNow'
 import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
 import { EncounterButton } from './EncounterCard'
+import { RegionButton } from './RegionCard'
 import { EvidenceNote } from './Evidence'
 import { approxDate, au, duration, km, num, sci } from './format'
 import { MoonPhase } from './MoonPhase'
@@ -36,7 +37,7 @@ export function InfoPanel() {
   const xray = useApp((s) => s.xray)
   const set = useApp((s) => s.set)
   const compact = useCompact()
-  const placed = useApp((s) => s.place !== null || s.event !== null)
+  const placed = useApp((s) => s.place !== null || s.event !== null || s.region !== null)
   const drawer = useApp((s) => s.drawer)
   const [tall, setTall] = useState(false)
   const drag = useDragControls()
@@ -108,7 +109,7 @@ function Content({ b }: { b: BodyData }) {
           {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => { sfx('click'); set({ venusRadar: !venusRadar }) }}>{venusRadar ? <CloudOff size={15} /> : <Cloud size={15} />}{t('noAir')}</button>}
           {b.id === 'titan' && <button type="button" className="chip" aria-pressed={titanClear} onClick={() => { sfx('click'); set({ titanClear: !titanClear }) }}>{titanClear ? <CloudOff size={15} /> : <Cloud size={15} />}{t('titanAir')}</button>}
           <WorldActions id={b.id} />
-          <EncounterButton id={b.id} />
+          <EncounterButton id={b.id} /><RegionButton id={b.id} />
           {b.id === 'mars' && <button type="button" className="chip" onClick={() => enterSky(SKY_PLACE)}><Sunrise size={15} />{t('marsSky')}</button>}
         </div>
       )}

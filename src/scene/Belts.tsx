@@ -7,6 +7,7 @@ import { clock } from '@/engine/clock'
 import type { QualityConfig } from '@/engine/quality'
 import { BELT_SCALE } from '@/engine/scale'
 import { world } from '@/engine/world'
+import { useApp } from '@/store/useApp'
 import { rockGeometry } from './geometry'
 import { BELT_FRAG, BELT_POINT_FRAG, BELT_POINT_VERT, BELT_VERT } from './shaders/space'
 
@@ -44,12 +45,13 @@ export function Belts({ q }: { q: QualityConfig }) {
     const orbit = { uDays: { value: 0 }, uScale: { value: new THREE.Vector2(60, 0.55) }, uSunRel: { value: new THREE.Vector3() } }
     const time = { value: 0 }, rock = { value: 0.07 }, fade = { value: 1 }
     const rockMat = new THREE.ShaderMaterial({ vertexShader: BELT_VERT, fragmentShader: BELT_FRAG, uniforms: { ...orbit, uTime: time, uRock: rock, uFade: fade } })
-    const KINDS = 4
+    const KINDS = 4, rocks = new THREE.Group()
+    root.add(rocks)
     for (let k = 0; k < KINDS; k++) {
       const n = Math.floor(q.asteroids / KINDS)
       const g = rockGeometry(k + 3, q.asteroids > 3000 ? 2 : 1, 0.42)
       attributes(g, n, mainBelt, true)
-      root.add(new THREE.InstancedMesh(g, rockMat, n))
+      rocks.add(new THREE.InstancedMesh(g, rockMat, n))
     }
     const points = (n: number, make: () => [number, number, number, number], a: number, colA: string, colB: string): THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial> => {
       const g = new THREE.BufferGeometry()
@@ -61,7 +63,7 @@ export function Belts({ q }: { q: QualityConfig }) {
     const ice = points(q.kuiper, kuiper, 0.42, '#5d7690', '#8d7f86')
     root.add(dust, ice)
     root.traverse((o) => { o.frustumCulled = false })
-    return { root, orbit, time, rock, dust, ice }
+    return { root, rocks, orbit, time, rock, dust, ice }
   }, [q])
 
   useEffect(() => () => v.root.traverse((o) => {
@@ -75,6 +77,9 @@ export function Belts({ q }: { q: QualityConfig }) {
   useFrame((st) => {
     v.root.visible = world.mode !== 'compare'
     if (!v.root.visible) return
+    const { region, regionView } = useApp.getState()
+    v.rocks.visible = v.dust.visible = region === 'mainbelt' || regionView.includes('mainbelt')
+    v.ice.visible = region === 'kuiper' || regionView.includes('kuiper')
     v.time.value = clock.elapsed
     v.orbit.uDays.value = clock.jd - J2000
     const real = world.mode === 'real'

@@ -177,6 +177,7 @@ Use of this material follows the [NASA images and media guidelines](https://www.
 
 - **Planet positions:** approximate Keplerian elements by E. M. Standish, [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
 - **Moons, asteroids, comets and probes:** [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), which also provides the reference values for the tests.
+- **Trojans and scattered disc:** [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html). The sources for each region are listed in its card.
 - **Position of the Moon:** abridged series by Jean Meeus, *Astronomical Algorithms*.
 - **Fact sheets:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) and ESA. For the dwarf planets, Sedna, Pluto’s moons and the asteroids, also the scientific papers linked under “Sources and certainty” in each entry.
 - **Moon counts for Jupiter and Saturn (2026):** [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), based on the Minor Planet Center.

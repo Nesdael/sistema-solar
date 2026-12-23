@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { FlaskConical, Globe, Home, Menu, Moon, Navigation, Orbit, Rocket, Route, Scale, Sparkles, Star, Tag, X, type LucideIcon } from 'lucide-react'
+import { FlaskConical, Globe, Home, Menu, Moon, Navigation, Orbit, Rocket, Route, Scale, Sparkles, Star, Tag, Waves, X, type LucideIcon } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { sfx } from '@/audio/audio'
 import { BODIES, byKind, childrenOf, getBody, WORLD_KINDS } from '@/data'
@@ -10,13 +10,14 @@ import { BodyIcon, IconButton } from './common'
 import { EarthPanel } from './EarthPanel'
 import { LabelPanel } from './LabelPanel'
 import { LabPanel } from './Lab'
+import { RegionPanel } from './RegionPanel'
 import { OrbitPanel } from './OrbitPanel'
 import { WorldPanel } from './WorldPanel'
 
-const DRAWERS: [Exclude<Drawer, null>, Key, LucideIcon][] = [['planets', 'planets', Globe], ['moons', 'moons', Moon], ['asteroids', 'asteroids', Sparkles], ['missions', 'missions', Rocket]]
+const DRAWERS: [Exclude<Drawer, null>, Key, LucideIcon][] = [['planets', 'planets', Globe], ['moons', 'moons', Moon], ['asteroids', 'asteroids', Sparkles], ['regions', 'regions', Waves], ['missions', 'missions', Rocket]]
 
 /** Cajones con texto, más anchos que las listas. */
-export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world']
+export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions']
 
 export function SideMenu() {
   const { t } = useT()
@@ -61,6 +62,7 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   if (drawer === 'orbits') return <OrbitPanel />
   if (drawer === 'labels') return <LabelPanel />
   if (drawer === 'earth') return <EarthPanel />
+  if (drawer === 'regions') return <RegionPanel />
   if (drawer === 'world') return <WorldPanel />
   const groups: [string | null, string[]][] =
     drawer === 'planets' ? [[null, byKind('star', 'planet', 'dwarf', 'tno').map((b) => b.id)]]

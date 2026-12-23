@@ -16,6 +16,8 @@ import { pointer } from '@/scene/Pointer'
 import { useApp } from '@/store/useApp'
 import { au, km } from './format'
 import { OrbitMarks } from './OrbitMarks'
+import { RegionMarks } from './RegionMarks'
+import { regionMarks } from '@/engine/regionMarks'
 import { SITE_COLOR } from './WorldPanel'
 
 const PRIORITY = { star: 0, planet: 1, dwarf: 2, tno: 2, moon: 3, station: 4, probe: 4, comet: 5, interstellar: 5, asteroid: 6 } as const
@@ -53,6 +55,7 @@ export function Labels() {
     const o = { x: 0, y: 0, z: 0 }
     // Colección viva: sigue a los rótulos que React pone y quita.
     const marks = root.current!.getElementsByClassName('orbit-mark') as HTMLCollectionOf<HTMLElement>
+    const spots = root.current!.getElementsByClassName('region-mark') as HTMLCollectionOf<HTMLElement>
     const towns = root.current!.getElementsByClassName('place') as HTMLCollectionOf<HTMLElement>
     let raf = 0, last = 0, listed = -Infinity, scanned = -Infinity, fonts = 0
     let panels: Box[] = []
@@ -198,6 +201,25 @@ export function Labels() {
         toggle(el, show)
       }
 
+      // Rótulos de la región visitada.
+      for (const el of spots) {
+        const at = regionMarks.get(el.dataset.key!)
+        let show = on && !low && at !== undefined
+        if (show) {
+          projectPoint(at!, o)
+          show = o.z > 0 && o.x > 0 && o.x < W && o.y > 0 && o.y < H && !panels.some((q) => inside(q, o.x, o.y))
+        }
+        if (show) {
+          const a = { x: o.x, y: o.y, r: 9, rx: 9 }, g = size(el, 12.5 * view.size), spot = placeLabel(a, g.w, g.h, SIDE, g.slot, area)
+          show = spot !== null
+          if (spot) {
+            taken.push(spot.box)
+            put(el, g, a, spot, k)
+          }
+        }
+        toggle(el, show)
+      }
+
       // 5. Lugares del mundo más próximo. La lista se renueva unas veces por segundo; la posición, en cada fotograma.
       const home = low ? rig.geoBody : canVisit(rig.target) ? rig.target : 'earth', e = world.get(home), [wide, tall] = shapeOf(home)
       const layers = home === 'earth' ? s.geoView.borders || s.geoView.grid : !isHidden(home, s) && (s.worldView.sites || s.worldView.names)
@@ -262,6 +284,7 @@ export function Labels() {
         </button>
       ))}
       <OrbitMarks />
+      <RegionMarks />
       {places.map((p, i) => p.kind === 'city' || p.kind === 'site' || p.kind === 'region'
         ? <button key={p.key} type="button" tabIndex={-1} data-i={i} data-key={p.key} className={`label minor place ${p.kind === 'region' ? 'region' : 'dot'}`} onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021), { x: e.clientX, y: e.clientY })} onClick={() => goToPlace(p.place)}>{p.kind !== 'region' && <i style={p.place.site && { color: SITE_COLOR[p.place.site.kind] }} />}<span className="tag">{l(p.place.name)}</span></button>
         : <span key={p.key} data-i={i} data-key={p.key} className={`label place ${p.kind === 'pin' ? 'chosen dot' : `minor ${p.kind}`}`}>{p.kind === 'pin' && <i />}<span className="tag">{l(p.place.name)}</span></span>)}

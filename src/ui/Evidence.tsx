@@ -4,7 +4,7 @@ import { evidenceOf, SOURCES, type Aspect, type Certainty } from '@/data/evidenc
 import { useT, type Key } from '@/i18n'
 
 const ASPECT: Record<Aspect, Key> = { look: 'evLook', position: 'evPosition', data: 'evData', interior: 'interior' }
-const CERTAINTY: Record<Certainty, [Key, string]> = {
+export const CERTAINTY: Record<Certainty, [Key, string]> = {
   observed: ['ceObserved', 'var(--color-cyan)'], calculated: ['ceCalculated', 'var(--color-electric)'], estimated: ['ceEstimated', '#fbbf24'],
   hypothesis: ['ceHypothesis', '#fb923c'], artistic: ['ceArtistic', '#a78bfa'], procedural: ['ceProcedural', '#a78bfa'], fiction: ['ceFiction', '#f472b6'],
 }

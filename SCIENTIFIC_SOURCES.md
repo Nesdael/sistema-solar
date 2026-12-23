@@ -73,6 +73,15 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | ʻOumuamua | [Mashchenko (2019)](https://arxiv.org/abs/1906.03696) | Disco de 115 × 111 × 19 m: la forma más probable de las propuestas, no una medida |
 | Borisov | [Jewitt y otros (2020)](https://arxiv.org/abs/1912.05422) | El radio, menos de 0,5 km, es un límite máximo |
 | 3I/ATLAS | [Hui y otros (2026)](https://arxiv.org/abs/2601.21569), [Gillan y otros (2026)](https://arxiv.org/abs/2603.01383) | Radio de 1,3 ± 0,2 km y giro de unas 16 h |
+| Troyanos y disco disperso | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html) | 7000 troyanos más brillantes de 17 008, y 807 objetos del disco con órbita fiable de 1658. Consultado el 2026-12-23 |
+| Dirección, velocidad y temperatura del viento interestelar | [McComas y otros (2015)](https://doi.org/10.1088/0067-0049/220/2/22) | Medido por IBEX |
+| Forma de la heliopausa | [Parker (1961)](https://doi.org/10.1086/147153) | Modelo sencillo, ajustado a los cruces de las Voyager con menos del 6 % de error |
+| Cruces de las Voyager | [NASA](https://science.nasa.gov/mission/voyager/interstellar-mission/), JPL Horizons | Fechas de la NASA y distancias calculadas con Horizons |
+| Magnetopausa | [Shue y otros (1997)](https://doi.org/10.1029/97JA00196) | Forma pensada para la Tierra y aplicada a los demás planetas |
+| Tamaño e inclinación de las magnetosferas | [LASP](https://lasp.colorado.edu/mop/), Wikipedia (resúmenes de Voyager, Cassini, Juno y MESSENGER) | Valores medios; cambian con el viento solar |
+| Cinturones de Van Allen | [NASA](https://science.nasa.gov/biological-physical/stories/van-allen-belts/), Wikipedia | Extensión media |
+| Nube de Oort y disco disperso, límites | [NASA, Oort](https://science.nasa.gov/solar-system/oort-cloud/facts/), [NASA, Kuiper](https://science.nasa.gov/solar-system/kuiper-belt/facts/) | Los de la nube de Oort son una hipótesis |
+| Planeta Nueve | [Brown y Batygin (2021)](https://arxiv.org/abs/2108.09868), [Siraj y otros (2025)](https://arxiv.org/abs/2410.18170), [Brown y otros (2024)](https://arxiv.org/abs/2401.17977) | Hipótesis. El nodo de la órbita de 2025 no está publicado: se usa el de 2021 |
 | Texturas | [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA, USGS | Detalle en `CREDITS.md` |
 
 ## Aproximaciones que deben seguir avisándose
@@ -110,6 +119,13 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - La hora de cada lugar es solar, no la oficial.
 - La trayectoria futura es una predicción con la órbita del momento, sin perturbaciones de otros planetas.
 - Fechas de perihelio y afelio: día en los planetas interiores y la Luna; «≈ mes» en Júpiter y los cuerpos menores; «≈ año» en Saturno y en fechas lejanas. Urano, Neptuno y las demás lunas no llevan fecha porque el modelo no la da con fiabilidad.
+- Las líneas de campo magnético siguen un dipolo encerrado en la magnetopausa. Son una ilustración: el campo es invisible. La orientación en longitud de los campos de Urano y Neptuno no es la real.
+- El centro del campo de Neptuno y de Urano está desplazado según los modelos de la Voyager 2.
+- La cola de la heliosfera se corta donde el dibujo se desvanece: su longitud real se desconoce. El viento solar se muestra acelerado.
+- La nube de Oort es inventada a partir de los modelos: nadie ha visto un cuerpo allí.
+- En la escala visual, L1 y L2 de la Tierra se alejan con la misma compresión que la Luna.
+- Los troyanos avanzan a la par de Júpiter, sin su vaivén de unos 150 años.
+- Los puntos tenues del disco disperso repiten órbitas reales en posiciones al azar.
 - Las sondas se extrapolan en línea recta después de 2030.
 
 ## Fuentes candidatas para la versión 2

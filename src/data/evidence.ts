@@ -51,6 +51,20 @@ export const SOURCES = {
   hui26: { name: 'Hui et al. 2026', url: 'https://arxiv.org/abs/2601.21569' },
   gillan26: { name: 'Gillan et al. 2026', url: 'https://arxiv.org/abs/2603.01383' },
   porter23: { name: 'Porter & Canup 2023', url: 'https://arxiv.org/abs/2306.08602' },
+  voyager: { name: 'NASA, Voyager', url: 'https://science.nasa.gov/mission/voyager/interstellar-mission/' },
+  mccomas12: { name: 'McComas et al. 2012', url: 'https://doi.org/10.1126/science.1221054' },
+  mccomas15: { name: 'McComas et al. 2015', url: 'https://doi.org/10.1088/0067-0049/220/2/22' },
+  parker61: { name: 'Parker 1961', url: 'https://doi.org/10.1086/147153' },
+  shue97: { name: 'Shue et al. 1997', url: 'https://doi.org/10.1029/97JA00196' },
+  bagenal: { name: 'LASP, Magnetospheres of the Outer Planets', url: 'https://lasp.colorado.edu/mop/' },
+  nasaVanAllen: { name: 'NASA, Van Allen belts', url: 'https://science.nasa.gov/biological-physical/stories/van-allen-belts/' },
+  nasaOort: { name: 'NASA, Oort cloud', url: 'https://science.nasa.gov/solar-system/oort-cloud/facts/' },
+  nasaKuiper: { name: 'NASA, Kuiper belt', url: 'https://science.nasa.gov/solar-system/kuiper-belt/facts/' },
+  nasaLagrange: { name: 'NASA, Lagrange points', url: 'https://science.nasa.gov/solar-system/resources/faq/what-are-lagrange-points/' },
+  imap: { name: 'NASA, IMAP', url: 'https://science.nasa.gov/blogs/imap/2026/01/12/nasas-imap-mission-reaches-its-destination' },
+  brown21: { name: 'Brown & Batygin 2021', url: 'https://arxiv.org/abs/2108.09868' },
+  brown24: { name: 'Brown et al. 2024', url: 'https://arxiv.org/abs/2401.17977' },
+  siraj25: { name: 'Siraj et al. 2025', url: 'https://arxiv.org/abs/2410.18170' },
 } as const satisfies Record<string, { name: string; url: string | null }>
 export type SourceId = keyof typeof SOURCES
 

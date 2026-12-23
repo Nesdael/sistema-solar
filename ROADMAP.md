@@ -10,7 +10,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 |---|---|---|
 | 1.1 | Estabilización visual | ✅ |
 | 1.2 | Realismo planetario | ✅ |
-| 1.3 | Expansión del sistema solar | 🟡 Parte 2 de 7 |
+| 1.3 | Expansión del sistema solar | 🟡 Parte 4 de 7 |
 | 1.4 | Experiencia de usuario | 🟡 Hay una base de la versión 1 |
 | 1.5 | Motor del universo | ⬜ |
 | 2.0 | Exploración interestelar | ⬜ |
@@ -142,15 +142,15 @@ El usuario quiere pensarlo antes. Lo recomendado, si se hace:
 ## 1.3 Expansión del sistema solar (§5, §22)
 - ✅ Existen: Plutón, Ceres, Eris, Haumea, Makemake, Sedna, Vesta, Pallas, Psyche, Eros, Bennu, Itokawa, Ryugu, Apofis, Didymos, Dimorphos, Halley, Encke, 67P, Hale-Bopp, los dos cinturones, la ISS y las Voyager.
 - ✅ Asteroides: Apofis, Pallas, Ryugu, Psyche, Didymos y Dimorphos. Cuando Hera publique las medidas del cráter y del giro de Dimorphos, sustituir la recreación.
-- ⬜ NEOWISE y objetos interestelares confirmados.
-- ⬜ Regiones: troyanos, disco disperso, nube de Oort, heliosfera, puntos de Lagrange, magnetosferas y Van Allen. Planeta Nueve, solo como hipótesis.
+- ✅ NEOWISE y objetos interestelares confirmados.
+- ✅ Regiones: troyanos, disco disperso, nube de Oort, heliosfera, puntos de Lagrange, magnetosferas y Van Allen. Planeta Nueve, solo como hipótesis.
 - ⬜ Las 20 misiones de §22, con trayectoria y cronología.
 
 ### Reparto aprobado (2026-12-23)
 1. ✅ **Base de datos y planetas enanos.** Fuente, fecha y certeza en cada ficha. Eris, Haumea, Makemake y Sedna, con sus lunas; las cuatro lunas menores de Plutón. Etiquetas y simulación preparadas para más cuerpos.
 2. ✅ **Asteroides.** Apofis, Pallas, Ryugu, Psyche, Didymos y Dimorphos. Paso de Apofis el 13 de abril de 2029 e impacto de DART.
 3. ✅ **Cometas y objetos interestelares.** NEOWISE, 1I, 2I y 3I/ATLAS, con órbitas hiperbólicas. Colas y brillo según la distancia al Sol.
-4. **Regiones.** Troyanos, disco disperso, nube de Oort, heliosfera y heliopausa, medio interestelar, puntos de Lagrange, magnetosferas y Van Allen. Planeta Nueve, apagado y como hipótesis.
+4. ✅ **Regiones.** Troyanos, disco disperso, nube de Oort, heliosfera y heliopausa, medio interestelar, puntos de Lagrange, magnetosferas y Van Allen. Planeta Nueve, apagado y como hipótesis.
 5. **Misiones, espacio profundo (9).** Sección de misiones, trayectoria, cronología y reproducción: Voyager 1 y 2, Pioneer 10 y 11, Galileo, Cassini-Huygens, New Horizons, Juno y Parker.
 6. **Misiones, Tierra, Luna y Marte (11).** Sputnik 1, Vostok 1, Apolo 11 y 13, Hubble, ISS, Webb, Curiosity, Perseverance, Ingenuity y Artemis.
 7. **Cierre.** Rendimiento, calidades, pantallas y documentos.
@@ -159,7 +159,7 @@ Comprobado en JPL Horizons el 2026-12-23:
 - Hay datos de todos los cuerpos nuevos salvo Hiʻiaka, Namaka y la luna de Makemake: sus órbitas saldrán de artículos científicos.
 - Hay trayectoria de las nueve sondas de la parte 5, Hubble, Webb, Curiosity, Perseverance, Apolo 11 y Artemis I y II. Falta ver qué tramos cubre cada una.
 - No se encontró la de Apolo 13; Sputnik 1 y Vostok 1, sin comprobar. Si no hay datos, recorrido esquemático y etiquetado así.
-- No aparece ningún 4I. Volver a comprobarlo en la parte 3.
+- No aparece ningún 4I. Comprobado otra vez en la parte 3.
 
 ## 1.4 Experiencia de usuario (§29, §31–33)
 - 🟡 Buscador Ctrl K, favoritos y menú: existen; faltan búsqueda aproximada, grupos, recientes y acciones.

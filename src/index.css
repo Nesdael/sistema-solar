@@ -116,7 +116,8 @@
 .label:hover .tag { background: rgb(13 27 52 / .88); }
 .label.minor { color: #c6d2e2; font-weight: 450; }
 .label.chosen { color: #a5f0fc; }
-.label.orbit-mark { pointer-events: none; }
+.label.orbit-mark, .label.region-mark { pointer-events: none; }
+.label.region-mark { color: #ffe3b8; }
 .label.place.country .tag { background: none; letter-spacing: .09em; text-transform: uppercase; color: #ffe9b8; }
 .label.place.region .tag { background: none; letter-spacing: .05em; color: #e8d9b8; }
 .label.place.region:hover .tag { background: rgb(13 27 52 / .88); }

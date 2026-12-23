@@ -160,7 +160,7 @@ class CameraRig {
     return s.radius * (s.data.kind === 'star' ? 1.35 : 1.18 * s.reach)
   }
   maxDist(): number {
-    return world.mode === 'real' ? 6e6 : world.mode === 'compare' ? 1500 : 4000
+    return world.mode === 'real' ? 4e9 : world.mode === 'compare' ? 1500 : 1.5e5
   }
   focusDist(id: string): number {
     if (id === CENTER) return this.overviewDist()
@@ -220,7 +220,7 @@ class CameraRig {
     const to = { ...anglesOf(end), dist: opts.from ? opts.from.dist * this.targetRadius(id) : Math.max(this.focusDist(id) * (opts.zoom ?? 1), this.targetRadius(id) * 1.4) }
     this.mode = 'flight'
     this.target = id
-    this.framed = id === CENTER
+    this.framed = id === CENTER && !opts.from
     this.face = opts.face ?? null
     this.pan.set(0, 0, 0)
     this.panGoal.set(0, 0, 0)
@@ -456,7 +456,7 @@ class CameraRig {
     this.a.set(1, 0, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(-dx * k)
     this.b.set(0, 1, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(dy * k)
     this.panGoal.add(this.a).add(this.b)
-    const lim = this.target === CENTER ? this.maxDist() * 0.4 : this.targetRadius() * 12
+    const lim = this.target === CENTER ? Math.max(world.mode === 'real' ? 2.4e6 : 1600, this.cur.dist) : this.targetRadius() * 12
     if (this.panGoal.length() > lim) this.panGoal.setLength(lim)
   }
   resetView(): void {
@@ -516,8 +516,9 @@ class CameraRig {
     else cam.clearViewOffset()
 
     this.measure()
-    cam.near = THREE.MathUtils.clamp(this.nearest * 0.25, 5e-5, world.mode === 'real' ? 50 : 1)
-    cam.far = world.mode === 'real' ? 1.2e7 : 9000
+    cam.near = THREE.MathUtils.clamp(this.nearest * 0.25, 5e-5, Math.max(world.mode === 'real' ? 50 : 1, this.cur.dist * 1e-3))
+    // Desde muy lejos, la nube de Oort debe caber entera.
+    cam.far = Math.max(world.mode === 'real' ? 1.2e7 : 9000, this.cur.dist * 4)
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
     this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse))

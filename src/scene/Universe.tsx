@@ -22,6 +22,7 @@ import { MarsSky } from './MarsSky'
 import { Orbits } from './Orbits'
 import { Plumes } from './Plumes'
 import { Pointer } from './Pointer'
+import { Regions } from './Regions'
 import { Sky } from './Sky'
 import { SmallBodies } from './SmallBodies'
 import { Sun } from './Sun'
@@ -59,6 +60,7 @@ export default function Universe() {
       <Plumes />
       <Beacons />
       <Belts q={q} />
+      <Regions q={q} />
       <Asteroids />
       <Comets q={q} />
       <SmallBodies />

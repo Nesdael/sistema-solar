@@ -21,6 +21,7 @@ function escape(): void {
   else if (s.drawer) s.set({ drawer: null })
   else if (s.sat) s.set({ sat: null })
   else if (rig.mode === 'geo') leaveGround()
+  else if (s.region) goOverview()
   else if (s.tour || s.selected) goOverview()
 }
 

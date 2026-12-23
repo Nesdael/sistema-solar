@@ -9,7 +9,9 @@ import { DART_VELOCITY, impactSite } from '@/astronomy/dart'
 import { activity, COMET_MODELS, motion } from '@/astronomy/comets'
 import { APOPHIS_CLOSEST, ENCOUNTERS, type EncounterId } from '@/data/encounters'
 import { PLUME_VIEW } from '@/data/plumes'
+import { REGIONS, type RegionId } from '@/data/regions'
 import { TOUR } from '@/data/tour'
+import { NOSE } from '@/astronomy/regions'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { CENTER, GEO_OUT, MOVE_KEYS, rig, type Face } from './camera'
@@ -17,12 +19,12 @@ import { clock } from './clock'
 import { deferred } from './deferred'
 import { altitudeFor, loadAtlas, type Place } from './geo'
 import { satLayer } from './satLayer'
-import { REAL_AU, toScene, type ScaleMode } from './scale'
+import { heliocentricToScene, REAL_AU, squeeze, toScene, type ScaleMode } from './scale'
 import { surfaceOf } from './surfaces'
 import { world } from './world'
 
 const S = useApp
-const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null } as const
+const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null, region: null } as const
 const isCompact = (): boolean => innerWidth < 900
 
 function ensureExists(id: string): boolean {
@@ -89,6 +91,8 @@ export function changeScale(mode: ScaleMode, focus?: string): void {
   if (S.getState().free) exitFree(false)
   if (world.mode === mode && !focus) return
   if (mode !== 'compare') returnScale = mode
+  // La región que se visita se vuelve a encuadrar en la escala nueva.
+  const { region, regionStep } = S.getState()
   S.setState({ ...clearModes, veil: true, tour: null, light: null, hovered: null })
   setTimeout(() => {
     world.mode = mode
@@ -102,6 +106,7 @@ export function changeScale(mode: ScaleMode, focus?: string): void {
       const d = world.get(sel).sunDir
       rig.jumpTo(sel, Math.atan2(-d.z, d.x) + 0.7, 0.18)
     }
+    if (region && !focus && mode !== 'compare') visitRegion(region, regionStep)
     setTimeout(() => S.setState({ veil: false }), 120)
   }, 340)
 }
@@ -269,6 +274,31 @@ export function leaveEncounter(): void {
   const id = S.getState().event
   if (id) selectBody(ENCOUNTERS[id].body)
 }
+
+/** Enseña una región: enciende su capa y coloca la cámara donde se entiende mejor. */
+export function visitRegion(id: RegionId, step = 0): void {
+  if (S.getState().free) exitFree(false)
+  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => visitRegion(id, step), 700); return }
+  const v = REGIONS[id].views[step] ?? REGIONS[id].views[0], again = S.getState().region === id
+  S.setState({ ...clearModes, tour: null, light: null, region: id, regionStep: step, selected: v.body ?? null, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  sfx(again ? 'select' : 'warp')
+  const to = v.body ?? CENTER, sun = v.body ? world.get(v.body).sunDir : null
+  const { yaw } = rig.cur, now = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), up = new Vector3(0, 1, 0)
+  // Desde arriba, con el planeta que manda a la izquierda: sus puntos de Lagrange quedan libres de paneles.
+  const lead = id === 'trojans' || (id === 'lagrange' && step === 3) ? 'jupiter' : id === 'lagrange' && step === 0 ? 'earth' : null
+  if (lead) now.set(...toScene(world.get(lead).au)).normalize().cross(up).negate()
+  // De lado, con el Sol a la izquierda: se ven a la vez la parte aplastada y la cola.
+  const side = (d: Vector3, lift: number): Vector3 => new Vector3().crossVectors(d, up).normalize().addScaledVector(up, lift)
+  const dir = v.from === 'above' ? up.clone().addScaledVector(now, 0.22) : v.from === 'nose' ? side(new Vector3(...toScene(NOSE)), 0.3) : v.from === 'side' ? side(sun!, 0.22).addScaledVector(sun!, 0.25) : now.addScaledVector(up, 0.42)
+  const reach = v.body ? (world.mode === 'real' ? v.span : squeeze(v.span)) : Math.hypot(...heliocentricToScene([v.span, 0, 0], world.mode)) / rig.targetRadius(CENTER)
+  rig.flyToView(to, dir, reach * (v.from === 'above' ? 3.25 : 3))
+}
+export function leaveRegion(): void {
+  const { selected } = S.getState()
+  if (selected) selectBody(selected)
+  else goOverview()
+}
+
 const craterDir = (): Vector3 => {
   const [x, y, z] = impactSite()
   return new Vector3(x, z, -y).applyQuaternion(world.get('dimorphos').quat)

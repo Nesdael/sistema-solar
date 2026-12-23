@@ -253,6 +253,24 @@ Tiempo de GPU por fotograma y fps, a 1366×768, en una sola pasada:
 | Dimorphos | 9,6 ms · 56 | 13,5 ms · 57 |
 | Ryugu | 10,4 ms · 56 | 12,1 ms · 56 |
 
+## Regiones (1.3, parte 4)
+
+Tiempo de GPU en 1366×768, unos 56 fps en todas las vistas (el límite de la pantalla en esta sesión).
+
+| Vista | Baja | Alta |
+|---|---|---|
+| Vista general | 1,5 ms | 11,8 ms |
+| Troyanos | 1,5 ms | 12,9 ms |
+| Heliosfera | 2,2 ms | 13,2 ms |
+| Medio interestelar | 2,0 ms | 13,0 ms |
+| Nube de Oort | 1,2 ms | 12,8 ms |
+| Puntos de Lagrange | 5,6 ms | 14,3 ms |
+| Magnetosfera de la Tierra | 6,3 ms | 15,2 ms |
+| Cinturones de Van Allen | 3,1 ms | 13,9 ms |
+
+- La vista general y la Tierra cuestan lo mismo que en la parte 3, medidas en la misma sesión: 11,8 y 11,7 ms, y 14,2 y 13,6 ms, en alta.
+- El catálogo pesa 94 KB y se descarga al entrar. Los sombreadores de las regiones se compilan después de arrancar.
+
 ## Cometas (1.3, parte 3)
 
 Tiempo de GPU por fotograma, a 1366×768, en una sola pasada. Todas las vistas, a 60 fps:

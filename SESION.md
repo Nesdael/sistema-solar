@@ -89,6 +89,11 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - El brillo es una estimación: Halley y Hale-Bopp salen algo más débiles de lo que se observó (2,8 frente a 2,1 y −0,7 frente a −1,8).
   - La forma medida de Halley está en una web que bloquea descargas automáticas: se recrea con sus dimensiones.
   - 210/210 pruebas. Revisado en 1366×768 (alta, en español) y 390×844 (en inglés), y la fluidez en baja y alta. Revisado también en escala real. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 1.3, parte 4 de 7 (regiones): terminada.** Archivos nuevos: `astronomy/regions.ts` (con pruebas), `data/regions.ts` y `regions.json`, `public/data/regions.bin`, `scripts/fetch-regions.mjs`, `scene/Regions.tsx`, `shaders/regions.ts`, `engine/regionMarks.ts`, `ui/RegionPanel.tsx`, `RegionCard.tsx` y `RegionMarks.tsx`. Cambios en `actions`, `camera`, `scale`, `Belts`, `Labels`, `Explore`, `SideMenu`, `TopBar`, `InfoPanel`, `useApp`, `evidence` e `i18n`.
+  - Encendidos por defecto: cinturón principal, troyanos y Kuiper. El Planeta Nueve viene apagado y no se dibuja ningún planeta.
+  - La cámara llega ahora hasta la nube de Oort (`maxDist` y `far` en `camera.ts`).
+  - Las fichas de las regiones aún no están en la versión en texto (`?info`).
+  - 225/225 pruebas. Revisado en 1366×768 (alta, en español) y 390×844 (baja, en inglés), en escala visual y real. Sin probar en un móvil real, Firefox ni Safari.
 - **Starlink:** el usuario quiere pensarlo. Opciones anotadas en `ROADMAP.md`.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.

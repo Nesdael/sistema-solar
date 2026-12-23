@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-23",
+  "epoch": 2461200.5,
+  "trojans": 7000,
+  "scattered": 807,
+  "known": {
+    "trojans": 17008,
+    "greeks": 10950,
+    "trojansL5": 6058,
+    "scattered": 1658
+  }
+}

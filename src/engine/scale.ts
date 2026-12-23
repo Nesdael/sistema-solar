@@ -96,3 +96,9 @@ export function compareLayout(ids: readonly string[]): { slots: CompareSlot[]; w
   const width = Math.max(0, x - gap)
   return { slots: slots.map((s) => ({ ...s, x: s.x - width / 2 })), width, maxR }
 }
+
+/**
+ * De radios reales a radios mostrados alrededor de un planeta, con la misma compresión que sus lunas.
+ * Cerca del planeta casi no cambia. El sombreador de las magnetosferas usa la misma fórmula.
+ */
+export const squeeze = (x: number): number => (x ** -6 + (1.7 * x ** 0.35) ** -6) ** (-1 / 6)
