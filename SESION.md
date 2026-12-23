@@ -67,6 +67,11 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Tritón y las lunas de Urano estaban boca abajo; al corregirlo, las de Urano muestran hoy iluminada la mitad que nadie ha fotografiado, casi lisa. La ficha lo explica.
   - Tritón: los penachos se ven mejor desde arriba (`above` en `PLUME_VIEW`). Si allí es de noche, no se distinguen.
   - 154/154 pruebas. Revisado en 1366×768, 1920×1080, 390×844 y 844×390, en baja, media y alta, en escala visual y real, en inglés y con las imágenes bloqueadas. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 1.2, parte 6 de 6 (cierre): terminada. Con ella se cierra la versión 1.2.** Archivo nuevo: `engine/deferred.ts`. Cambios en `Warmup`, `MarsSky`, `BodyView`, `Engine`, `quality`, `actions`, `Explore`, `SideMenu`, `InfoPanel`, `Dialogs`, `common`, `Bottom`, `TopBar`, `Lab` y `LabelPanel`.
+  - Un sombreador lento que no se vea al arrancar debe marcarse con `defer`: el del cielo de Marte tardaba 6 s y retrasaba la carga.
+  - La resolución dinámica usa también el tiempo de GPU para recuperarse.
+  - 155/155 pruebas. Revisado en 8 tamaños de pantalla (los de escritorio, antes de los últimos retoques de móvil) y en los seis niveles. Sin probar en un móvil real, Firefox ni Safari.
+  - Falta repetir la fluidez en ultra y cinematográfica con el equipo libre: otro programa ocupaba la GPU.
 - **Starlink:** el usuario quiere pensarlo. Opciones anotadas en `ROADMAP.md`.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
@@ -167,6 +172,8 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 - Para leer la consola en las pruebas hay que usar CDP (`Runtime.consoleAPICalled` y `Runtime.exceptionThrown`): `page.on('console')` no recibe nada con este navegador.
 - En esas pruebas `page.evaluate` corre en un mundo aislado, con otras copias de los módulos: para tocar el estado de la aplicación hay que usar CDP `Runtime.evaluate`.
 - Para comparar rendimiento entre versiones: extraer la antigua con `git archive`, compilarla con `--base=./` en una subcarpeta y alternarlas en la misma sesión. Medir en días distintos engaña.
+- Antes de medir, comprobar que ningún otro programa usa la GPU y que el portátil está enchufado: un juego abierto multiplicó los tiempos por 40.
+- Las pruebas largas del navegador, en tandas cortas: con poca memoria libre, el sistema las detiene.
 - `DepthOfField` debe quedar siempre montado; se apaga con `bokehScale`.
 - Ctrl+W cierra la pestaña y no se puede bloquear: en cámara libre con Ctrl pulsado el navegador pide confirmación.
 - Si no se puede reiniciar el servidor, el script debe importar la URL que cargó la página (con `?t=`), sacada de `performance.getEntriesByType('resource')`.
@@ -180,4 +187,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión 1.2, **parte 6: cierre** (rendimiento, calidades, tamaños de pantalla y documentos, `ROADMAP.md`). Esperar el visto bueno del usuario antes de empezar.
+**Versión 1.3: expansión del sistema solar** (`CLAUDE2.md` §5 y §22, `ROADMAP.md`). Primero, proponer al usuario el reparto en partes y esperar su aprobación. Antes de añadir cuerpos, ampliar `BodyData` con fuentes, fecha y nivel de certeza (`ARCHITECTURE.md`).

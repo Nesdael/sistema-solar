@@ -40,8 +40,13 @@ export function Explore() {
   const geo = useApp((s) => s.geo !== null)
   const sky = useApp((s) => s.sky)
   const standing = sky !== null
+  const menu = useApp((s) => s.menuOpen)
   const [map, setMap] = useState(false)
   useKeys()
+
+  // En pantallas estrechas la ficha taparía el menú y sus cajones: lo último que se abre cierra lo otro.
+  useEffect(() => { if (compact && menu) useApp.setState({ panelOpen: false }) }, [compact, menu])
+  useEffect(() => { if (compact && panel) useApp.setState({ menuOpen: false, drawer: null }) }, [compact, panel])
 
   // Desplaza el encuadre para que los paneles no tapen el cuerpo enfocado.
   useEffect(() => {

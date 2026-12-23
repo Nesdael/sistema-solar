@@ -71,6 +71,9 @@ export function detectQuality(): QualityName {
   return 'medium'
 }
 
+/** Fluidez sin tirones incluso en pantallas de 50 Hz, y tiempo de GPU con el que se puede recuperar resolución. */
+const MIN_STEADY = 48, RECOVER_MS = 12
+
 /**
  * Resolución dinámica: baja o sube la escala de píxeles según el tiempo medio
  * de fotograma, con histéresis para no oscilar.
@@ -83,8 +86,8 @@ export class DynamicResolution {
   private frames = 0
   private cooldown = 2
   private stalls = 0
-  /** Devuelve la nueva escala si cambió. */
-  sample(dt: number): number | null {
+  /** Devuelve la nueva escala si cambió. `gpu`: milisegundos medidos, o nulo si el navegador no los da. */
+  sample(dt: number, gpu: number | null = null): number | null {
     this.fps = null
     // Un salto suelto es una pestaña inactiva o una carga; varios seguidos, un equipo lento.
     if (dt > 0.25 && ++this.stalls < 4) return null
@@ -99,7 +102,8 @@ export class DynamicResolution {
     if (this.cooldown-- > 0) return null
     const prev = this.scale
     if (fps < 45) this.scale = Math.max(0.5, this.scale - (fps < 28 ? 0.2 : 0.1))
-    else if (fps > 57 && this.scale < 1) this.scale = Math.min(1, this.scale + 0.05)
+    // Una pantalla de 50 o 56 Hz nunca llega a 57 fps: ahí decide el tiempo de GPU.
+    else if ((fps > 57 || (fps > MIN_STEADY && gpu !== null && gpu < RECOVER_MS)) && this.scale < 1) this.scale = Math.min(1, this.scale + 0.05)
     if (this.scale === prev) return null
     this.cooldown = this.scale > prev ? 4 : 1
     return this.scale
@@ -129,7 +133,7 @@ export class AutoQuality {
   sample(level: QualityName, fps: number, scale: number, gpu: number | null, now: number): QualityName | null {
     const k = LEVELS.indexOf(level)
     this.slow = scale <= 0.6 && fps < 40 ? this.slow + 1 : 0
-    this.easy = scale >= 1 && fps > 55 && gpu !== null && gpu < HEADROOM_MS ? this.easy + 1 : 0
+    this.easy = scale >= 1 && fps > MIN_STEADY && gpu !== null && gpu < HEADROOM_MS ? this.easy + 1 : 0
     if (this.slow >= SLOW && k > 0) {
       if (this.raised) this.ceiling = k - 1
       return this.change(k - 1, false, now)

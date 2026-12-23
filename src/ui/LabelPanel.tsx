@@ -26,7 +26,7 @@ export function LabelPanel() {
       <Toggle label={t('nBackdrop')} on={on && view.backdrop} onChange={(v) => change({ backdrop: v })} />
       <p className="pt-2" aria-hidden>{t('nSize')}</p>
       <div className="mt-2 mb-3 grid grid-cols-4 gap-1.5" role="group" aria-label={t('nSize')}>
-        {SIZES.map(([v, k]) => <button key={v} type="button" className="chip justify-center px-1" aria-pressed={view.size === v} onClick={() => change({ size: v })}>{t(k)}</button>)}
+        {SIZES.map(([v, k]) => <button key={v} type="button" className="chip justify-center px-1 max-sm:text-xs" aria-pressed={view.size === v} onClick={() => change({ size: v })}>{t(k)}</button>)}
       </div>
       <div className="border-t border-white/10 pt-1">
         {GROUPS.map(([g, k]) => {

@@ -1,6 +1,13 @@
 # Registro de cambios
 
-## 1.2.0: en desarrollo
+## 1.2.0: 2026-12-23
+
+### Parte 6. Cierre (2026-12-23)
+- La primera visita carga antes: el cielo de Marte y las auroras de Júpiter y Saturno se preparan después, en segundo plano.
+- La resolución se recupera también en pantallas de 50 y 56 Hz. Antes, si bajaba una vez, se quedaba baja.
+- Móvil: la ventana de Configuración ya no se sale de la pantalla.
+- Móvil: el menú, «Lugares» y «Capas» ya no se abren debajo de la ficha.
+- Móvil de 360 px: la fecha cabe en su línea y el peso en el Sol se lee entero.
 
 ### Parte 5. Gigantes y sus lunas (2026-12-23)
 - Júpiter: nubes más turbulentas, Gran Mancha Roja que gira, ciclones en los polos, auroras y relámpagos en la noche.

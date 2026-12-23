@@ -106,7 +106,7 @@ export function Engine({ q }: { q: QualityConfig }) {
     const dt = Math.min(raw, 0.1)
     const s = useApp.getState()
     gl.info.reset()
-    metrics.begin(raw, s.diagnostics || automatic)
+    metrics.begin(raw, s.diagnostics || automatic || dyn.scale < 1)
     clock.tick(dt)
     world.compareIds = s.compareIds
     world.update(dt)
@@ -118,7 +118,7 @@ export function Engine({ q }: { q: QualityConfig }) {
 
     metrics.simulated()
 
-    const scale = q.adaptive ? dyn.sample(raw) : null
+    const scale = q.adaptive ? dyn.sample(raw, metrics.gpu) : null
     if (scale !== null) setDpr((metrics.dpr = pixelRatio(q) * (metrics.scale = scale)))
     // Los vuelos se miden igual, pero el nivel solo cambia con la cámara quieta.
     if (auto && dyn.fps !== null && s.phase === 'explore' && !rig.flying && !s.tour) {

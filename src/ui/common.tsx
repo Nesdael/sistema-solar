@@ -89,7 +89,7 @@ export function Dialog({ open, title, onClose, children, wide }: { open: boolean
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="pointer-events-auto fixed inset-0 z-50 grid place-items-center bg-void/55 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onPointerDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+        <motion.div className="pointer-events-auto fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] place-items-center bg-void/55 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onPointerDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={`glass flex max-h-[86dvh] w-full flex-col rounded-2xl ${wide ? 'max-w-3xl' : 'max-w-md'}`} initial={{ y: 18, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: 10, scale: 0.99 }} transition={{ type: 'spring', stiffness: 320, damping: 30 }}>
             <div className="flex items-center justify-between px-6 pt-5 pb-3">
               <h2 className="font-display text-lg font-medium">{title}</h2>

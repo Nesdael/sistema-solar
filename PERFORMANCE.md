@@ -196,6 +196,38 @@ GPU por fotograma en este equipo, calidad alta, 1920×1080, con la resolución d
 - En 390×844, calidad baja, los géiseres de Encélado van a 60 fps.
 - Los mapas de lunas ocupan 16 MB en total, pero cada uno se descarga solo al acercarse. Los nombres de los mundos pasan de 206 a 258 KB sin comprimir.
 
+## Cierre de la 1.2 frente a la 1.1
+
+Versiones compiladas, 1366×768, dos rondas alternadas en la misma sesión, resolución al 100 % salvo una ronda de la 1.2 en media, que bajó al 90 % (por el fallo corregido en esta parte). GPU en milisegundos, medida con F3:
+
+| Vista | Media, 1.1 | Media, 1.2 | Alta, 1.1 | Alta, 1.2 |
+|---|---|---|---|---|
+| General | sin medir | sin medir | 11,7–12,0 | 11,5–11,9 |
+| Luna | 6,5–7,2 | 6,8–7,2 | 12,8–13,3 | 12,8–13,1 |
+| Tierra | 6,2–7,9 | 7,2–8,1 | 13,2–13,6 | 13,0–13,6 |
+| Marte | 5,4–7,9 | 7,0–7,9 | 13,2 | 12,9–13,5 |
+| Júpiter | 6,3–6,5 | 6,2–6,9 | 12,8–13,1 | 12,3–13,0 |
+| Saturno | 5,9–6,6 | 5,6–6,2 | 12,8–13,0 | 11,7–12,9 |
+| Neptuno | 6,8–7,4 | 6,7–7,6 | 13,3–13,9 | 12,5–12,8 |
+
+- Sin diferencia clara. La fluidez fue de 56 fps en ambas, el tope de la pantalla en esa sesión.
+- Memoria de GPU estimada: entre 0 y 30 MB más en media, y hasta 78 MB más en alta (Júpiter).
+
+**Primer arranque, sin sombreadores guardados** (calidad media, 1.1 → 1.2 antes de esta parte → 1.2 final):
+
+| Medida | 1.1 | Antes | Final |
+|---|---|---|---|
+| Botón «Comenzar exploración» | 3,0–4,3 s | 8,9–10,0 s | 4,6–5,8 s |
+| Descarga inicial | 6,31 MB | 6,88 MB | 6,88 MB (+9 %) |
+
+- El cielo de Marte tardaba 6,1 s en compilar y las auroras de Júpiter y Saturno, unos 2 s cada una. Ahora se compilan tras el arranque.
+- La fluidez de la bienvenida mientras tanto es parecida en las dos versiones (de unos 17 a 36 fps, con el equipo cargado).
+- Tarea más larga: 0,25–0,63 s. Con el equipo cargado se supera el objetivo de 0,5 s; en la 1.1 pasó lo mismo.
+
+**Muchos viajes** (media, tres vueltas por 21 destinos, con aterrizajes): JavaScript 43 MB al final de cada vuelta; texturas y geometrías, iguales desde la primera. GPU estimada: 187–195 MB en reposo y 287 MB de pico.
+
+**Niveles:** los seis funcionan sin errores. En la 1.2 no hay cifras de fluidez válidas de ultra y cinematográfica: otro programa ocupaba la GPU durante la prueba.
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:

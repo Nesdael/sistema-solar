@@ -11,9 +11,9 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Datos observacionales | Fotografías, mapas de superficie, estrellas, Vía Láctea y nebulosas del fondo |
 | Datos calculados | Posiciones de los planetas en cada fecha |
 | Estimación científica | Capas internas, temperaturas de los núcleos |
-| Reconstrucción artística | Auroras, huracanes y relámpagos de la Tierra, grosor de las atmósferas, sonido, color y brillo de las nebulosas del fondo |
+| Reconstrucción artística | Auroras, huracanes y relámpagos de la Tierra; auroras, ciclones y penachos de los gigantes y sus lunas; terreno del cielo de Marte; grosor de las atmósferas, sonido, color y brillo de las nebulosas del fondo |
 | Generación procedural | Superficie del Sol, asteroides de los cinturones, polvo cercano |
-| Hipótesis | Aún no hay contenido |
+| Hipótesis | Relámpagos de Venus |
 | Ciencia ficción | Efecto visual del viaje espacial |
 
 ## Fuentes en uso

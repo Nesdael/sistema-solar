@@ -2,6 +2,7 @@ import { useThree } from '@react-three/fiber'
 import { Effect, type EffectComposer, Pass } from 'postprocessing'
 import { useEffect, type RefObject } from 'react'
 import * as THREE from 'three'
+import { deferred } from '@/engine/deferred'
 import type { QualityConfig } from '@/engine/quality'
 import { loadedTextures } from '@/engine/textures'
 import { useApp } from '@/store/useApp'
@@ -27,6 +28,20 @@ function passMaterials(root: object): THREE.Material[] {
   return [...out]
 }
 
+type Late = THREE.Mesh<THREE.BufferGeometry, THREE.Material>
+/** Aplaza la compilación de una malla que no se ve al arrancar. No se dibuja hasta que está lista. */
+export function defer<T extends THREE.Mesh>(m: T): T {
+  m.userData.deferred = true
+  ;(m.material as THREE.Material).visible = false
+  return m
+}
+/** Mallas aplazadas que siguen sin compilar. */
+function pending(root: THREE.Object3D): Late[] {
+  const out: Late[] = []
+  root.traverse((o) => { if (o.userData.deferred && !(o as Late).material.visible) out.push(o as Late) })
+  return out
+}
+
 /**
  * Compila los sombreadores en segundo plano y sube los mapas de uno en uno antes de dibujar. Sin
  * esto, el primer fotograma bloqueaba la página unos dos segundos. También detiene el dibujo
@@ -48,7 +63,11 @@ export function Warmup({ q, composer }: { q: QualityConfig; composer: RefObject<
       // El programa depende del destino: los cuerpos se dibujan en el búfer de la cadena, no en pantalla.
       const before = gl.getRenderTarget()
       gl.setRenderTarget(chain?.inputBuffer ?? null)
+      // Lo aplazado se aparta mientras tanto: `compile` recorre la escena entera.
+      const late = pending(scene).map((m) => [m, m.parent!] as const)
+      for (const [m] of late) m.removeFromParent()
       gl.compile(scene, camera)
+      for (const [m, parent] of late) parent.add(m)
       if (chain) {
         // Con los mismos atributos que el triángulo de los pases: forman parte de la clave del programa.
         const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).deleteAttribute('normal'))
@@ -79,12 +98,30 @@ export function Warmup({ q, composer }: { q: QualityConfig; composer: RefObject<
       }
     }
 
+    const compileLate = async (): Promise<void> => {
+      // De uno en uno, para no quitarle fluidez a lo que ya se ve.
+      for (const m of pending(scene)) {
+        if (!live) return
+        const known = new Set(gl.info.programs), before = gl.getRenderTarget()
+        gl.setRenderTarget(composer.current?.inputBuffer ?? null)
+        gl.compile(m, camera, scene)
+        gl.setRenderTarget(before)
+        const added = (gl.info.programs ?? []).filter((p) => !known.has(p)) as unknown as { isReady(): boolean }[]
+        const t0 = performance.now()
+        while (live && added.some((p) => !p.isReady()) && performance.now() - t0 < LIMIT) await wait(60)
+        if (live) m.material.visible = true
+      }
+      if (live) deferred.ready = true
+    }
+
+    deferred.ready = false
     loop()
     compile().catch(() => undefined).then(() => {
       if (!live) return
       ready = true
       loop()
       useApp.setState({ compiled: 1 })
+      return compileLate()
     })
     document.addEventListener('visibilitychange', loop)
     return () => {

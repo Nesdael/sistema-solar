@@ -43,12 +43,22 @@ describe('calidad automática', () => {
 })
 
 describe('resolución dinámica', () => {
-  const feed = (d: DynamicResolution, dt: number, seconds: number): void => { for (let t = 0; t < seconds; t += dt) d.sample(dt) }
+  const feed = (d: DynamicResolution, dt: number, seconds: number, gpu: number | null = null): void => { for (let t = 0; t < seconds; t += dt) d.sample(dt, gpu) }
   it('baja con pocos fps, sin pasar del mínimo, y se recupera', () => {
     const d = new DynamicResolution()
     feed(d, 1 / 25, 30)
     expect(d.scale).toBe(0.5)
     feed(d, 1 / 60, 120)
+    expect(d.scale).toBe(1)
+  })
+  it('en una pantalla de 56 Hz se recupera solo si la GPU va sobrada', () => {
+    const d = new DynamicResolution()
+    feed(d, 1 / 25, 30)
+    feed(d, 1 / 56, 120)
+    expect(d.scale).toBe(0.5)
+    feed(d, 1 / 56, 120, 15)
+    expect(d.scale).toBe(0.5)
+    feed(d, 1 / 56, 120, 7)
     expect(d.scale).toBe(1)
   })
   it('ignora el salto de volver a una pestaña inactiva', () => {

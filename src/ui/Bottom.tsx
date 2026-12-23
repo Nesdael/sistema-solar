@@ -61,9 +61,9 @@ export function TimeBar() {
   const d = dateFromJd(jd)
   const label = RATE_LABEL[rateIndex]![lang === 'es' ? 0 : 1]
   return (
-    <section className="glass pointer-events-auto rounded-2xl p-2.5 max-[899px]:flex max-[899px]:items-center max-[899px]:gap-1 max-[899px]:p-1" aria-label={t('dateTitle')}>
+    <section className="glass pointer-events-auto rounded-2xl p-2.5 max-[899px]:flex max-[899px]:items-center max-[899px]:gap-1 max-[899px]:p-1 max-[379px]:gap-0 max-[379px]:[&_.icon-btn]:w-7" aria-label={t('dateTitle')}>
       <div className="flex items-center justify-between gap-2 px-1.5">
-        <button type="button" className="text-left" onClick={() => set({ modal: 'date' })}>
+        <button type="button" className="text-left whitespace-nowrap" onClick={() => set({ modal: 'date' })}>
           <span className="tnum block font-display text-[17px] leading-tight max-[899px]:text-sm">{simDate(d, lang)}</span>
           {' '}<span className="tnum text-xs text-mist">{simTime(d)}</span><span className="sr-only">. {t('pickDate')}</span>
         </button>

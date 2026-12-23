@@ -47,9 +47,11 @@ astronomy → data → engine → scene
 - `satellite.js` se queda en la versión 6: la 7 incluye WebAssembly y rompe la compilación.
 - El cielo es una sola textura (`milky_way`) en coordenadas galácticas, preparada por `scripts/build-sky.mjs`. Las estrellas van en `public/data/stars.bin`, 6 bytes cada una y de más a menos brillante: la calidad decide cuántas se usan.
 - La escena 3D se descarga aparte (`Universe`), igual que los créditos y la versión en texto.
-- La resolución interna se adapta a los fps (`DynamicResolution`). En automático, `AutoQuality` cambia además el nivel; los vuelos y el recorrido no lo cambian.
+- La resolución interna se adapta a los fps (`DynamicResolution`). Para recuperarla mira también el tiempo de GPU: una pantalla de 50 o 56 Hz nunca llega a 57 fps. En automático, `AutoQuality` cambia además el nivel; los vuelos y el recorrido no lo cambian.
 - **Arranque:** `App` monta la escena, aún oculta, con los anillos y las estrellas (`stage`). `scene/Warmup.tsx` compila los sombreadores sin bloquear, espera a los mapas, los sube uno a uno y entonces pone en marcha el dibujo. Se repite al cambiar de calidad. El `Canvas` queda en `frameloop="never"`: solo `Warmup` lo cambia.
 - Un material nuevo debe estar en la escena al montarse para que se precompile. Los que llegan después (la ISS, los rayos X) compilan al aparecer.
+- Lo que no se ve al arrancar y tarda en compilar se marca con `defer` (`Warmup.tsx`): cielo de Marte y auroras de Júpiter y Saturno. Se compila después, de uno en uno, y no se dibuja hasta estar listo. Quien dependa de ello espera con `deferred.wait()`.
+- En pantallas de menos de 900 px, la ficha y el menú no conviven: `Explore` cierra uno al abrir el otro.
 - `engine/metrics.ts` mide cada fotograma. `gl.info` se reinicia a mano para sumar todos los pases.
 - Un punto o malla aditiva que deba quedar detrás de los planetas no puede ser `transparent`: Three dibuja lo transparente después de lo opaco, sin mirar `renderOrder` entre ambas colas.
 - Si se pierde el contexto WebGL, `ErrorBoundary` ofrece volver a cargar.

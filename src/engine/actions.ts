@@ -9,6 +9,7 @@ import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { CENTER, GEO_OUT, MOVE_KEYS, rig, type Face } from './camera'
 import { clock } from './clock'
+import { deferred } from './deferred'
 import { altitudeFor, loadAtlas, type Place } from './geo'
 import { satLayer } from './satLayer'
 import type { ScaleMode } from './scale'
@@ -241,7 +242,8 @@ export function enterSky(place: Place): void {
   }
   sfx('warp')
   S.setState({ veil: true })
-  setTimeout(() => { go(); setTimeout(() => S.setState({ veil: false }), 220) }, 340)
+  // Recién abierta la página, el cielo puede estar aún preparándose.
+  setTimeout(() => void deferred.wait().then(() => { go(); setTimeout(() => S.setState({ veil: false }), 220) }), 340)
 }
 export function leaveSky(): void {
   const place = S.getState().sky

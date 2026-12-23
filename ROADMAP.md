@@ -9,7 +9,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | Versión | Contenido | Estado |
 |---|---|---|
 | 1.1 | Estabilización visual | ✅ |
-| 1.2 | Realismo planetario | 🟡 Hay una base de la versión 1 |
+| 1.2 | Realismo planetario | ✅ |
 | 1.3 | Expansión del sistema solar | 🟡 Hay una base de la versión 1 |
 | 1.4 | Experiencia de usuario | 🟡 Hay una base de la versión 1 |
 | 1.5 | Motor del universo | ⬜ |
@@ -123,8 +123,14 @@ De la versión 1 ya existen: mapas de hasta 8K, atmósferas, nubes con sombra so
 - ✅ 65 regiones y el aterrizaje de Huygens con ficha, más unos 1600 nombres oficiales, en los cuatro planetas y 17 lunas.
 - Queda para la 1.3: relieve medido de estas lunas. Hoy sale del brillo del mapa.
 
-### Parte 6. Cierre ⬜
-- Rendimiento, calidades, tamaños de pantalla y documentos.
+### Parte 6. Cierre ✅
+- ✅ Comparada con la 1.1 en la misma sesión: el mismo tiempo de GPU en siete vistas, en media y en alta (`PERFORMANCE.md`).
+- ✅ Primer arranque: de 9–10 s a 4,6–5,8 s en este equipo.
+- ✅ Tres vueltas por 21 destinos sin que crezca la memoria.
+- ✅ Revisados ocho tamaños de pantalla y los seis niveles; corregidos cinco fallos, cuatro de ellos en móvil.
+- Queda para la 1.4: en un móvil apaisado, la ficha tapa media escena.
+- En los sobrevuelos cercanos, la calidad media pasa de 250 MB de GPU (pico de 287). Se revisará en la 1.5, con KTX2.
+- Los planetas enanos de §4 (Eris, Haumea y Makemake) van en la 1.3.
 
 ### Ideas por decidir: Starlink
 El usuario quiere pensarlo antes. Lo recomendado, si se hace:
@@ -178,6 +184,6 @@ El usuario quiere pensarlo antes. Lo recomendado, si se hace:
 - ⬜ Multijugador: necesita un servidor. **Consultar al usuario.**
 
 ## Transversal
-- 🟡 Pruebas (§39): 104 unitarias. Faltan interfaz, integración y extremo a extremo.
+- 🟡 Pruebas (§39): 155 unitarias. Faltan interfaz, integración y extremo a extremo.
 - 🟡 Etiquetas de certeza (§36): hay avisos por cuerpo; falta el sistema de categorías.
 - 🟡 Sonido (§30): existe; faltan ambientes por categoría nueva y sonificación de datos.

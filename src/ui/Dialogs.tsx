@@ -58,9 +58,9 @@ function Settings() {
       </Section>
       <Section title={t('sound')}>
         {SOUNDS.map(([k, n]) => (
-          <label key={k} className="grid grid-cols-[9.5rem_1fr_2.5rem] items-center gap-3 py-1">
+          <label key={k} className="grid grid-cols-[9.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 py-1 max-sm:grid-cols-[7.5rem_minmax(0,1fr)_2.5rem]">
             {t(n)}
-            <input type="range" min={0} max={1} step={0.05} value={levels[k]} onChange={(e) => set({ audioLevels: { ...levels, [k]: +e.target.value } })} />
+            <input type="range" className="w-full min-w-0" min={0} max={1} step={0.05} value={levels[k]} onChange={(e) => set({ audioLevels: { ...levels, [k]: +e.target.value } })} />
             <span className="tnum text-right text-xs text-mist">{Math.round(levels[k] * 100)} %</span>
           </label>
         ))}

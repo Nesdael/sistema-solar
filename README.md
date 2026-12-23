@@ -120,6 +120,8 @@ node scripts/build-sky.mjs         # Vía Láctea, nebulosas y estrellas (descar
 node scripts/build-relief.mjs      # relieve (descarga unos 3,2 GB)
 node scripts/build-earth.mjs       # estaciones de la Tierra; necesita las texturas ya generadas
 node scripts/build-geo.mjs         # países, ciudades y fronteras (descarga unos 220 MB)
+node scripts/build-worlds.mjs      # nombres, recorridos de los rovers y lugares de otros mundos
+node scripts/build-moons.mjs       # mapas de lunas y de Neptuno; después de build-assets.mjs
 node scripts/fetch-ephemeris.mjs   # datos orbitales de JPL Horizons
 ```
 

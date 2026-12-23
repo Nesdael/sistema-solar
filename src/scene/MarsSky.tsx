@@ -6,6 +6,7 @@ import { rig } from '@/engine/camera'
 import { toScene } from '@/engine/scale'
 import { world } from '@/engine/world'
 import { useApp } from '@/store/useApp'
+import { defer } from './Warmup'
 import { MARS_SKY_FRAG, MARS_SKY_VERT } from './shaders/mars-sky'
 
 const inv = new THREE.Matrix4(), m = new THREE.Matrix4(), v = new THREE.Vector3(), up = new THREE.Vector3()
@@ -29,7 +30,8 @@ export function MarsSky() {
     q.frustumCulled = false
     q.renderOrder = -90
     q.visible = false
-    return q
+    // Es el sombreador más lento de compilar y solo se usa de pie en Marte.
+    return defer(q)
   }, [])
   useEffect(() => () => { mesh.geometry.dispose(); mesh.material.dispose() }, [mesh])
   useFrame(() => {

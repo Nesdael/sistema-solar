@@ -31,6 +31,7 @@ export function InfoPanel() {
   const set = useApp((s) => s.set)
   const compact = useCompact()
   const placed = useApp((s) => s.place !== null)
+  const drawer = useApp((s) => s.drawer)
   const [tall, setTall] = useState(false)
   const drag = useDragControls()
   useEffect(() => setTall(false), [selected])
@@ -61,7 +62,7 @@ export function InfoPanel() {
         )}
       </AnimatePresence>
       {/* En móvil, la ficha del lugar ocupa ese hueco. */}
-      {selected && !open && !(compact && placed) && (
+      {selected && !open && !(compact && (placed || drawer)) && (
         <motion.button type="button" className="glass pointer-events-auto fixed top-20 right-4 z-20 flex items-center gap-2.5 rounded-xl px-3 py-2 max-[899px]:top-auto max-[899px]:right-3 max-[899px]:bottom-42" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => { sfx('open'); set({ panelOpen: true }) }} aria-label={t('showPanel')}>
           <ChevronLeft size={16} className="text-mist" /><BodyIcon id={selected} size={24} /><PanelName id={selected} />
         </motion.button>

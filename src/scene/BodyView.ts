@@ -13,6 +13,7 @@ import { toScene } from '@/engine/scale'
 import { world, type BodyState } from '@/engine/world'
 import { useApp } from '@/store/useApp'
 import { cutUniforms, updateCut } from './cut'
+import { defer } from './Warmup'
 import { bodySegments, rockGeometry, sphereLod } from './geometry'
 import { BODY_VERT } from './shaders/common'
 import { AIR_FRAG, AURORA_FRAG, AURORA_TOP } from './shaders/earth'
@@ -162,7 +163,7 @@ export class BodyView {
     if (id === 'earth') this.earthShells()
     if (id === 'venus') this.shell(1.012, VENUS_HAZE_FRAG, { uMap: this.map.uniform, uOpacity: { value: 1 } }, 1)
     if (ATMO[id]) this.atmosphere(ATMO[id])
-    if (AURORAS[id]) this.shell(AURORAS[id].top, giantAurora(AURORAS[id]), { uOpacity: { value: id === 'jupiter' ? 0.85 : 0.5 } }, 3, THREE.AdditiveBlending).material.defines = { LAYERS: String(Math.max(3, Math.round(q.atmosphereSteps * 0.5))) }
+    if (AURORAS[id]) defer(this.shell(AURORAS[id].top, giantAurora(AURORAS[id]), { uOpacity: { value: id === 'jupiter' ? 0.85 : 0.5 } }, 3, THREE.AdditiveBlending)).material.defines = { LAYERS: String(Math.max(3, Math.round(q.atmosphereSteps * 0.5))) }
     if (id === 'mercury') this.exosphere()
     if (id === 'saturn') this.saturnRings()
     if (NARROW[id]) this.narrowRings(NARROW[id])

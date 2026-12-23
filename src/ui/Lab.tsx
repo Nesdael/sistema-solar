@@ -49,10 +49,10 @@ function Weight() {
       <input type="range" min={1} max={200} value={Math.min(200, w)} aria-label={t('yourMass')} onChange={(e) => set({ weight: +e.target.value })} className="mt-2 w-full" />
       <ul className="mt-3 space-y-2.5">
         {rows.map(({ id, g }, i) => (
-          <li key={id} className="grid grid-cols-[24px_1fr] items-center gap-x-2.5">
+          <li key={id} className="grid grid-cols-[24px_minmax(0,1fr)] items-center gap-x-2.5">
             <BodyIcon id={id} size={24} />
             <div>
-              <div className="mb-1 flex items-baseline justify-between gap-2 whitespace-nowrap"><span>{l(getBody(id).name)}{id === 'sun' && <span className="ml-1.5 text-[11px] text-mist">{t('offScale')}</span>}</span><span className="text-xs text-mist"><b className="text-sm font-medium text-snow"><Counter value={w * g} format={(v) => num(v, lang)} /> N</b> · {num((w * g) / 9.81, lang)} kg*</span></div>
+              <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 whitespace-nowrap"><span>{l(getBody(id).name)}{id === 'sun' && <span className="ml-1.5 text-[11px] text-mist">{t('offScale')}</span>}</span><span className="ml-auto text-xs text-mist"><b className="text-sm font-medium text-snow"><Counter value={w * g} format={(v) => num(v, lang)} /> N</b> · {num((w * g) / 9.81, lang)} kg*</span></div>
               <Bar value={id === 'sun' ? 1 : g / 27} color={id === 'sun' ? 'linear-gradient(90deg,#ffcf7a 55%,transparent)' : id === 'earth' ? 'var(--color-cyan)' : getBody(id).color} delay={i * 0.03} />
             </div>
           </li>

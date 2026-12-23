@@ -25,7 +25,7 @@ export function SideMenu() {
   const item = (d: Exclude<Drawer, null>, k: Key, I: LucideIcon) => <IconButton key={d} icon={I} label={t(k)} side="right" on={drawer === d} onClick={() => toggle(d)} />
   return (
     <div className="pointer-events-auto flex items-start gap-3">
-      <nav className="side-nav glass flex flex-col rounded-xl p-0.5 max-[899px]:max-h-[calc(100dvh-250px)] max-[899px]:overflow-y-auto max-[899px]:[scrollbar-width:none]" aria-label={t('menu')}>
+      <nav className="side-nav glass flex flex-col rounded-xl p-0.5 max-[899px]:max-h-[calc(100dvh-330px)] short:max-h-[calc(100dvh-215px)] max-[899px]:overflow-y-auto max-[899px]:[scrollbar-width:none]" aria-label={t('menu')}>
         <IconButton icon={menuOpen ? X : Menu} label={menuOpen ? t('close') : t('menu')} side="right" expanded={menuOpen} onClick={() => set({ menuOpen: !menuOpen, ...(menuOpen ? { drawer: null } : {}) })} />
         <AnimatePresence initial={false}>
           {menuOpen && (
@@ -45,7 +45,7 @@ export function SideMenu() {
       </nav>
       <AnimatePresence mode="wait">
         {drawer && (
-          <motion.aside key={drawer} className={`glass flex flex-col rounded-2xl ${WIDE.includes(drawer) && drawer !== 'lab' ? 'max-h-[max(62dvh,min(100dvh-265px,620px))] max-[899px]:max-h-[calc(100dvh-325px)] short:max-h-[calc(100dvh-180px)]' : 'max-h-[min(62dvh,560px)]'} ${WIDE.includes(drawer) ? 'w-[min(330px,calc(100vw-84px))]' : 'w-[min(270px,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
+          <motion.aside key={drawer} className={`glass flex flex-col rounded-2xl ${WIDE.includes(drawer) && drawer !== 'lab' ? 'max-h-[max(62dvh,min(100dvh-265px,620px))] max-[899px]:max-h-[calc(100dvh-325px)] short:max-h-[calc(100dvh-180px)]' : 'max-h-[min(62dvh,560px)] max-[899px]:max-h-[min(62dvh,560px,calc(100dvh-325px))] short:max-h-[calc(100dvh-180px)]'} ${WIDE.includes(drawer) ? 'w-[min(330px,calc(100vw-84px))]' : 'w-[min(270px,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
             <DrawerBody drawer={drawer} />
           </motion.aside>
         )}
