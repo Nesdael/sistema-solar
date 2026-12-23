@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion'
-import { Map as MapIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Home, Map as MapIcon, RotateCcw } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { getBody } from '@/data'
+import { goOverview } from '@/engine/actions'
 import { rig } from '@/engine/camera'
 import { useT } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { Dock, Minimap, TimeBar } from './Bottom'
-import { IconButton, useCompact } from './common'
+import { IconButton, useCompact, useMedia } from './common'
 import { Dialogs } from './Dialogs'
 import { InfoPanel } from './InfoPanel'
 import { Labels } from './Labels'
@@ -15,11 +16,17 @@ import { SideMenu } from './SideMenu'
 import { Brand, ScaleNote, ScaleSwitch, SearchBox, TopActions } from './TopBar'
 import { useKeys } from './useKeys'
 
+const Diagnostics = lazy(() => import('./Diagnostics'))
+
 /** Interfaz de exploración: decide qué se muestra en cada modo. */
 export function Explore() {
   const { t, l } = useT()
   const selected = useApp((s) => s.selected)
   const compact = useCompact()
+  // Entre tableta y portátil el minimapa se pliega para que quepa la barra de planetas.
+  const narrow = useMedia('(max-width: 1179px)')
+  const diagnostics = useApp((s) => s.diagnostics)
+  const drawer = useApp((s) => s.drawer)
   const free = useApp((s) => s.free)
   const travelling = useApp((s) => s.travel !== null)
   const touring = useApp((s) => s.tour !== null)
@@ -70,7 +77,18 @@ export function Explore() {
           <footer className="absolute inset-x-4 bottom-4 grid grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(max-content,1fr)] items-end gap-3">
             <div className="justify-self-start"><TimeBar /></div>
             <Dock />
-            <div className="justify-self-end"><Minimap /></div>
+            <div className="relative justify-self-end">
+              {narrow ? (
+                <>
+                  {map && <div className={`absolute bottom-full mb-12 ${panel ? 'right-[330px]' : 'right-0'}`}><Minimap /></div>}
+                  <div className="glass pointer-events-auto flex rounded-xl p-0.5">
+                    <IconButton side="top" icon={Home} label={t('overview')} onClick={goOverview} />
+                    <IconButton side="top" icon={RotateCcw} label={t('resetCam')} onClick={() => rig.resetView()} />
+                    <IconButton side="top" icon={MapIcon} label={t('showMap')} on={map} onClick={() => setMap(!map)} />
+                  </div>
+                </>
+              ) : <Minimap />}
+            </div>
           </footer>
         ))}
         {base && comparing && <footer className="absolute inset-x-3 min-[900px]:inset-x-20 bottom-[max(12px,env(safe-area-inset-bottom))]"><CompareBar /></footer>}
@@ -79,6 +97,11 @@ export function Explore() {
         {touring && <TourHud />}
       </motion.div>
       {base && <InfoPanel />}
+      {diagnostics && (
+        <div className={`pointer-events-none fixed top-42 left-[60px] z-30 min-[900px]:top-21 ${drawer === null || !base ? 'min-[900px]:left-[68px]' : drawer === 'lab' || drawer === 'orbits' || drawer === 'labels' ? 'min-[900px]:left-[410px]' : 'min-[900px]:left-[350px]'}`}>
+          <Suspense fallback={null}><Diagnostics /></Suspense>
+        </div>
+      )}
       <Dialogs />
     </>
   )

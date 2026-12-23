@@ -20,7 +20,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Comprueba los tipos y genera la versión final en `dist/` |
 | `npm run preview` | Sirve `dist/` en local |
-| `npm test` | Pruebas de los cálculos astronómicos |
+| `npm test` | Pruebas de los cálculos, los datos y el motor |
 | `npm run typecheck` | Solo comprueba los tipos |
 
 `dist/` es un sitio estático: sirve cualquier alojamiento de archivos. Si no va a estar en la raíz del dominio, compila con `npx vite build --base=./`.
@@ -36,7 +36,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Nombres:** tamaño, fondo y visibilidad por categorías o uno a uno, en el menú «Nombres».
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Versión en texto:** todas las fichas sin 3D. Se abre con `?info` en la dirección o desde Configuración.
-- **Ajustes:** cinco calidades gráficas, sonido opcional, movimiento reducido e idioma.
+- **Ajustes:** seis calidades gráficas y una automática, panel de diagnóstico, sonido opcional, movimiento reducido e idioma.
 
 ## Controles
 
@@ -53,6 +53,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 | Flechas, `+`, `−`, `R` | Girar, acercar, alejar, restablecer |
 | `O` / `N` | Órbitas / nombres |
 | `F` | Cámara libre: `W A S D`, `Espacio`, `C`, `Mayús`, `Ctrl` |
+| `F3` | Panel de diagnóstico |
 | `?` / `Esc` | Ayuda / cerrar o salir |
 
 En cámara libre, `Ctrl` + `W` es el atajo del navegador para cerrar la pestaña. No se puede bloquear, así que en ese caso se pide confirmación.
@@ -83,9 +84,9 @@ Las pruebas comparan los resultados con JPL Horizons. ORBITA es una herramienta 
 
 ## Rendimiento
 
-La calidad automática se elige según el equipo, y la resolución baja o sube para mantener la fluidez. Los asteroides usan instancias y las texturas se cargan por niveles, de 1k a 8k.
+La calidad automática se elige según el equipo y después sube o baja según lo que mide. La resolución también se adapta, salvo en «Cinematográfica», que prima la imagen sobre la fluidez. `F3` muestra las medidas. Los asteroides usan instancias y las texturas se cargan por niveles, de 1k a 8k.
 
-Las texturas están en WebP, no en KTX2. WebP reduce la descarga, pero no la memoria de la tarjeta gráfica. Si el equipo va justo, usa la calidad baja o media.
+Las texturas están en WebP, no en KTX2. WebP reduce la descarga, pero no la memoria de la tarjeta gráfica. Si el equipo va justo, usa la calidad muy baja o baja.
 
 ## Estructura
 

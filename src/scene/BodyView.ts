@@ -7,7 +7,7 @@ import { adaptive, shared, type AdaptiveTexture } from '@/engine/textures'
 import { world, type BodyState } from '@/engine/world'
 import { useApp } from '@/store/useApp'
 import { cutUniforms, updateCut } from './cut'
-import { rockGeometry, sphereLod } from './geometry'
+import { bodySegments, rockGeometry, sphereLod } from './geometry'
 import { BODY_VERT } from './shaders/common'
 import { ATMO_FRAG, ATMO_VERT, AURORA_FRAG, CLOUDS_FRAG, NARROW_RING_FRAG, PLANET_FRAG, RING_FRAG, RING_VERT, VENUS_HAZE_FRAG } from './shaders/planet'
 import { RING_ROCK_FRAG, RING_ROCK_VERT } from './shaders/space'
@@ -213,7 +213,7 @@ export class BodyView {
     const app = useApp.getState()
     updateCut(this.cut, s, app.xray)
 
-    const geo = sphereLod(s.px > 420 ? this.q.segments : s.px > 90 ? 64 : 24)
+    const geo = sphereLod(bodySegments(s.px, this.q.segments))
     if (this.surface.geometry !== geo) {
       this.surface.geometry = geo
       for (const m of this.shells) m.geometry = geo

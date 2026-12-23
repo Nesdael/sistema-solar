@@ -80,6 +80,39 @@ Vista general, calidad media, densidad de píxeles 1,25, cinco rondas alternadas
 - **Descarga posterior:** 1,9 MB en calidad media y alta (4K) y 8,7 MB en ultra (8K), a los 2,5 s de entrar. Antes, menos de 0,3 MB.
 - **Memoria de GPU en media:** el cielo pasa de 2K a 4K, unos 33 MB más (calculado, no medido).
 
+### Cierre de la 1.1 frente a la versión 1
+
+Mismo equipo, versiones compiladas, 1366×768, densidad 1. Se alternaron la versión 1 y la actual tres veces en la misma sesión, con el temporizador de GPU del navegador en ambas. Mediana de GPU, en milisegundos:
+
+| Vista | Media, v1 | Media, 1.1 | Alta, v1 | Alta, 1.1 |
+|---|---|---|---|---|
+| General | 8,7 | 4,7 | 17,4 | 13,1 |
+| Tierra | 9,9 | 6,9 | 19,2 | 15,0 |
+| Saturno | 8,9 | 4,5 | 17,4 | 12,5 |
+
+JavaScript por fotograma: de 2,4 a 4,3 ms en las dos; en la Tierra, entre 0,2 y 0,8 ms más ahora. Estas cifras no se comparan con las de «Coste real por fotograma», medidas con otro método.
+
+**Arranque en frío** (perfil de navegador nuevo, sin red):
+
+| Medida | Antes | Ahora |
+|---|---|---|
+| Tarea más larga | 2,17 s | 0,17–0,23 s |
+| Botón «Comenzar exploración» | 0,3 s, pero la página quedaba bloqueada hasta los 3,0 s | 2,7–2,8 s, sin bloqueo |
+| Botón en la segunda visita | — | 1,2–1,3 s |
+
+**Niveles**, con el panel F3 en la vista general, densidad 1:
+
+| Nivel | GPU | fps | Triángulos | Memoria de GPU (estimada) |
+|---|---|---|---|---|
+| Muy baja | 0,8 ms | 60 | 71 000 | 133 MB |
+| Baja | 1,3 ms | 60 | 114 000 | 126 MB |
+| Media | 3,8 ms | 60 | 245 000 | 164 MB |
+| Alta | 11,9 ms | 60 | 952 000 | 229 MB |
+| Ultra | 12,9 ms | 48 | 1 676 000 | 406 MB |
+| Cinematográfica | 24,0 ms | 38 | 2 576 000 | 579 MB |
+
+«Muy baja» y «Baja» comparten mapas; la diferencia de memoria depende de lo que ya estuviera cargado. «Cinematográfica» supera el presupuesto de 500 MB a propósito.
+
 ### Memoria con uso prolongado (medida al cerrar la versión 1)
 
 En ultra, 446 MB de texturas de pico y 306 MB en reposo. No creció tras visitar dos veces todos los planetas. Prueba de minutos, no de horas.

@@ -32,6 +32,8 @@ export function useKeys(): void {
         return
       }
       if (e.key === 'Escape') { escape(); return }
+      // F3 vale en todos los modos; hay que evitar la búsqueda del navegador.
+      if (e.key === 'F3') { e.preventDefault(); if (!e.repeat) s.set({ diagnostics: !s.diagnostics }); return }
       if (s.modal || s.searchOpen) return
       if (s.free) {
         const m = MOVES[e.code]

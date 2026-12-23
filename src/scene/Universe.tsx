@@ -1,7 +1,10 @@
 import { Canvas } from '@react-three/fiber'
+import type { EffectComposer } from 'postprocessing'
+import { useRef } from 'react'
 import * as THREE from 'three'
 import { rig } from '@/engine/camera'
-import { QUALITY } from '@/engine/quality'
+import { metrics } from '@/engine/metrics'
+import { pixelRatio, QUALITY } from '@/engine/quality'
 import { useApp } from '@/store/useApp'
 import { t } from '@/i18n'
 import { Beacons } from './Beacons'
@@ -15,15 +18,19 @@ import { Pointer } from './Pointer'
 import { Sky } from './Sky'
 import { SmallBodies } from './SmallBodies'
 import { Sun } from './Sun'
+import { Warmup } from './Warmup'
 import { XRay } from './XRay'
 
 export default function Universe() {
   const q = QUALITY[useApp((s) => s.resolved)]
+  const composer = useRef<EffectComposer>(null)
   useApp((s) => s.lang)
   return (
     <Canvas
       camera={rig.camera as THREE.PerspectiveCamera & { manual?: boolean }}
-      dpr={Math.min(devicePixelRatio, q.dpr)}
+      dpr={metrics.dpr || pixelRatio(q)}
+      // `Warmup` lo pone en marcha cuando los sombreadores están compilados.
+      frameloop="never"
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NoToneMapping
@@ -43,7 +50,8 @@ export default function Universe() {
       <Orbits />
       <LightRay />
       <XRay />
-      <Effects q={q} />
+      <Effects q={q} composer={composer} />
+      <Warmup q={q} composer={composer} />
     </Canvas>
   )
 }

@@ -36,7 +36,13 @@ function readPersisted(): Persisted {
 
 export interface AppState extends Persisted {
   phase: 'loading' | 'welcome' | 'explore'
+  /** Descarga inicial y sombreadores compilados, de 0 a 1. */
   progress: number
+  compiled: number
+  /** Hay datos suficientes para montar la escena 3D. */
+  stage: boolean
+  /** Panel de diagnóstico (F3). */
+  diagnostics: boolean
   resolved: QualityName
   scale: ScaleMode
   compareIds: string[]
@@ -81,7 +87,7 @@ let toastId = 0
 
 export const useApp = create<AppState>()((set, get) => ({
   ...readPersisted(),
-  phase: 'loading', progress: 0, resolved: 'medium', scale: 'visual',
+  phase: 'loading', progress: 0, compiled: 0, stage: false, diagnostics: false, resolved: 'medium', scale: 'visual',
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   compareData: false,
   selected: null, hovered: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,

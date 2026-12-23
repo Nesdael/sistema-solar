@@ -51,6 +51,7 @@ export async function loadTexture(url: string, linear = false, onProgress?: (f: 
   const blob = await fetchWithRetry(url, onProgress)
   const bmp = await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
   const t = new THREE.Texture(bmp as unknown as HTMLImageElement)
+  t.userData.size = [bmp.width, bmp.height]
   t.flipY = false
   t.colorSpace = linear ? THREE.NoColorSpace : THREE.SRGBColorSpace
   t.wrapS = THREE.RepeatWrapping
@@ -149,10 +150,26 @@ export function adaptive(name: string): AdaptiveTexture {
 /** Recursos sin nivel adaptativo compartidos por la escena. */
 export const shared: { ring: THREE.Texture | null; stars: DataView | null } = { ring: null, stars: null }
 
-/** Precarga con progreso real (fracción de bytes recibidos por archivo). */
-export async function preload(onProgress: (f: number) => void): Promise<void> {
-  const fr: number[] = []
-  const report = (i: number) => (f: number) => { fr[i] = f; onProgress(fr.reduce((a, b) => a + b, 0) / fr.length) }
+/** Mapas en la GPU con su tamaño aproximado (4 bytes por píxel y un tercio más de niveles reducidos). */
+export function textureBytes(): number {
+  let sum = 0
+  for (const t of [...[...cache.values()].filter((a) => a.ready).map((a) => a.uniform.value), shared.ring]) {
+    const im = t?.source.data as { width: number; height: number } | null | undefined
+    // El mapa de bits se cierra al subirlo y pierde sus medidas: se guardan al cargar.
+    const [w, h] = (t?.userData.size as [number, number] | undefined) ?? [im?.width ?? 0, im?.height ?? 0]
+    sum += w * h * 4 * 1.333
+  }
+  return sum
+}
+
+/** Texturas ya descargadas, para subirlas a la GPU de una en una antes de mostrar la escena. */
+export const loadedTextures = (): THREE.Texture[] => [...[...cache.values()].filter((a) => a.ready).map((a) => a.uniform.value), ...(shared.ring ? [shared.ring] : [])]
+
+/**
+ * Precarga con progreso real (fracción de bytes recibidos por archivo). `base` se cumple con lo
+ * imprescindible para montar la escena; `all`, con todos los mapas iniciales.
+ */
+export function preload(onProgress: (f: number) => void): { base: Promise<unknown>; all: Promise<unknown> } {
   const jobs: ((p: (f: number) => void) => Promise<void>)[] = [
     async (p) => { shared.ring = await loadTexture(`${BASE}textures/saturn_ring.png`, false, p); shared.ring.wrapS = THREE.ClampToEdgeWrapping },
     async (p) => { shared.stars = new DataView(await (await fetchWithRetry(`${BASE}data/stars.bin`, p)).arrayBuffer()) },
@@ -160,9 +177,11 @@ export async function preload(onProgress: (f: number) => void): Promise<void> {
     ...['earth', 'earth_clouds', 'earth_night', 'earth_normal', 'earth_specular'].map((n) => (p: (f: number) => void) => adaptive(n).load(1, p)),
     ...['mercury', 'venus_atmosphere', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon', 'pluto'].map((n) => (p: (f: number) => void) => adaptive(n).load(0, p)),
   ]
-  jobs.forEach((_, i) => { fr[i] = 0 })
-  await Promise.all(jobs.map(async (job, i) => {
+  const fr = jobs.map(() => 0)
+  const report = (i: number) => (f: number) => { fr[i] = f; onProgress(fr.reduce((a, b) => a + b, 0) / fr.length) }
+  const runs = jobs.map(async (job, i) => {
     try { await job(report(i)) } catch { for (const f of errorListeners) f('recurso') }
     report(i)(1)
-  }))
+  })
+  return { base: Promise.all(runs.slice(0, 2)), all: Promise.all(runs) }
 }

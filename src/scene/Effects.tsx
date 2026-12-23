@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { Bloom, DepthOfField, EffectComposer, Noise, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
-import { BlendFunction, type BloomEffect, DepthOfFieldEffect, ToneMappingMode } from 'postprocessing'
-import { useEffect, useMemo, useRef } from 'react'
+import { BlendFunction, type BloomEffect, DepthOfFieldEffect, type EffectComposer as Composer, ToneMappingMode } from 'postprocessing'
+import { useEffect, useMemo, useRef, type Ref } from 'react'
 import * as THREE from 'three'
 import { project, rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
@@ -35,7 +35,7 @@ function sunVisibility(): number {
   return vis
 }
 
-export function Effects({ q }: { q: QualityConfig }) {
+export function Effects({ q, composer }: { q: QualityConfig; composer: Ref<Composer> }) {
   const flare = useMemo(() => new SunFlareEffect(q.maxTexture >= 4096 ? 36 : 20), [q.maxTexture])
   useEffect(() => () => flare.dispose(), [flare])
   const dof = useRef<DepthOfFieldEffect>(null)
@@ -76,7 +76,7 @@ export function Effects({ q }: { q: QualityConfig }) {
       const t = world.get(rig.target === 'center' ? 'sun' : rig.target)
       dof.current.target = world.relative(t.pos, dof.current.target ?? new THREE.Vector3())
       // Rango proporcional al cuerpo: él y sus lunas quedan nítidos y solo se suaviza el fondo.
-      dof.current.bokehScale += ((close ? 0.8 : 0) - dof.current.bokehScale) * k
+      dof.current.bokehScale += ((close ? q.bokeh : 0) - dof.current.bokehScale) * k
       dof.current.cocMaterial.focusRange = Math.max(t.radius * 45, t.camDist * 6)
     }
   }, -10)
@@ -84,13 +84,13 @@ export function Effects({ q }: { q: QualityConfig }) {
   return (
     // El desenfoque queda siempre montado: quitarlo con MSAA activo invalida el búfer de
     // profundidad y congela la imagen. Al cambiar de calidad se reconstruye toda la cadena.
-    <EffectComposer key={`${q.msaa}-${q.dof}`} multisampling={q.msaa} frameBufferType={THREE.HalfFloatType} enableNormalPass={false}>
+    <EffectComposer ref={composer} key={`${q.msaa}-${q.dof}`} multisampling={q.msaa} frameBufferType={THREE.HalfFloatType} enableNormalPass={false}>
       {q.dof ? <DepthOfField ref={dof} target={ORIGIN} focusRange={100} bokehScale={0} height={720} /> : <></>}
       {q.flare ? <primitive object={flare} /> : <></>}
       {q.bloom ? <Bloom ref={bloom} mipmapBlur intensity={0.62} luminanceThreshold={0.92} luminanceSmoothing={0.35} radius={0.72} /> : <></>}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      <Vignette eskil={false} offset={0.22} darkness={0.62} />
-      <Noise blendFunction={BlendFunction.OVERLAY} opacity={0.045} />
+      {q.film ? <Vignette eskil={false} offset={0.22} darkness={0.62} /> : <></>}
+      {q.film ? <Noise blendFunction={BlendFunction.OVERLAY} opacity={0.045} /> : <></>}
       {q.msaa === 0 && q.bloom ? <SMAA /> : <></>}
     </EffectComposer>
   )

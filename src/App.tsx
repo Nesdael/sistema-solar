@@ -1,7 +1,7 @@
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { rig } from '@/engine/camera'
-import { detectQuality, hasWebGL } from '@/engine/quality'
+import { detectQuality, hasWebGL, isLite } from '@/engine/quality'
 import { onTextureError, preload } from '@/engine/textures'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
@@ -25,7 +25,15 @@ function boot(): Promise<void> {
       warned = true
       useApp.getState().notify(t('textureError'))
     })
-    await Promise.all([preload((f) => useApp.setState({ progress: f })), loadUniverse()])
+    const maps = preload((f) => useApp.setState({ progress: f }))
+    // La escena se monta oculta cuanto antes: compila mientras llegan los mapas.
+    void Promise.all([maps.base, loadUniverse()]).then(() => useApp.setState({ stage: true }))
+    await maps.all
+    await new Promise<void>((done) => {
+      const check = (): void => { if (useApp.getState().compiled >= 1) { stop(); done() } }
+      const stop = useApp.subscribe(check)
+      check()
+    })
   })())
 }
 
@@ -35,12 +43,13 @@ export function App() {
   const reduced = useApp((s) => s.reducedMotion)
   const lang = useApp((s) => s.lang)
   const veil = useApp((s) => s.veil)
+  const stage = useApp((s) => s.stage)
   const [webgl] = useState(hasWebGL)
   const use3d = webgl && !wantsInfo
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   useEffect(() => { rig.reduced = reduced; document.documentElement.classList.toggle('reduced', reduced) }, [reduced])
-  const lite = useApp((s) => s.resolved === 'low')
+  const lite = useApp((s) => isLite(s.resolved))
   useEffect(() => { document.documentElement.classList.toggle('lite', use3d && lite) }, [use3d, lite])
   useEffect(() => { if (use3d) useApp.setState({ resolved: quality === 'auto' ? detectQuality() : quality }) }, [quality, use3d])
   useEffect(() => {
@@ -50,7 +59,7 @@ export function App() {
   if (!use3d) return <Suspense fallback={null}><InfoView webgl={webgl} /></Suspense>
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-      {phase !== 'loading' && <div role={phase === 'explore' ? 'main' : 'region'} aria-label="ORBITA 3D" className="fixed inset-0"><Suspense fallback={null}><Universe /></Suspense></div>}
+      {stage && <div role={phase === 'explore' ? 'main' : 'region'} aria-label="ORBITA 3D" className="fixed inset-0"><Suspense fallback={null}><Universe /></Suspense></div>}
       {phase === 'explore' && <Explore />}
       <Toast />
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-40 bg-void transition-opacity duration-300 ${veil ? 'opacity-100' : 'opacity-0'}`} />

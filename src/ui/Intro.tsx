@@ -19,14 +19,14 @@ export function Logo({ size = 32, animate = false }: { size?: number; animate?: 
 
 export function Loading() {
   const { t, l } = useT()
-  const p = useApp((s) => s.progress)
+  const p = useApp((s) => s.progress * 0.85 + s.compiled * 0.15)
   const facts = useMemo(() => byKind('star', 'planet', 'dwarf').flatMap((b) => b.facts).sort(() => Math.random() - 0.5), [])
   const [i, setI] = useState(0)
   useEffect(() => {
     const id = setInterval(() => setI((x) => x + 1), 5200)
     return () => clearInterval(id)
   }, [])
-  const pct = Math.round(p * 100)
+  const pct = Math.floor(p * 100)
   return (
     <motion.div className="fixed inset-0 z-60 grid place-items-center bg-void px-6" exit={{ opacity: 0 }} transition={{ duration: 1.1 }}>
       <div className="flex w-full max-w-sm flex-col items-center text-center">

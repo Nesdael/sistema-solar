@@ -48,7 +48,8 @@ export function Sky({ q }: { q: QualityConfig }) {
     g.setAttribute('aColor', new THREE.BufferAttribute(col, 3))
     g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1))
     const add = { transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending } as const
-    const stars = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: STAR_VERT, fragmentShader: STAR_FRAG, uniforms: { uPx: px, uDim: dim }, ...add }))
+    const stars = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: STAR_VERT, fragmentShader: STAR_FRAG, uniforms: { uPx: px, uDim: dim }, ...add, transparent: false }))
+    // Sin `transparent` van en la cola opaca, antes que los planetas: si no, se verían a través de ellos.
     stars.renderOrder = -99
 
     const dg = new THREE.BufferGeometry()

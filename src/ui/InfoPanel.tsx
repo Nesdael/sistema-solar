@@ -93,7 +93,7 @@ function Content({ b }: { b: BodyData }) {
           {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => set({ venusRadar: !venusRadar })}><Radar size={15} />{t('radar')}</button>}
         </div>
       )}
-      <div role="tablist" aria-label={l(b.name)} onKeyDown={arrowNav} className="flex justify-between gap-2.5 overflow-x-auto border-b border-white/10 px-5 [scrollbar-width:none]">
+      <div role="tablist" aria-label={l(b.name)} onKeyDown={arrowNav} className="flex justify-between gap-2.5 overflow-x-auto border-b border-white/10 px-5 min-[900px]:max-[1359px]:gap-1.5 min-[900px]:max-[1359px]:px-4 [scrollbar-width:none]">
         {TABS.map((k) => (
           <button key={k} type="button" role="tab" id={`tab-${k}`} aria-controls="info-tab" tabIndex={tab === k ? 0 : -1} aria-selected={tab === k} onClick={() => { sfx('click'); setTab(k) }} className={`relative shrink-0 pt-1 pb-2.5 text-[12.5px] tracking-tight transition-colors ${tab === k ? 'text-snow' : 'text-mist hover:text-snow'}`}>
             {t(k)}{tab === k && <motion.span layoutId="tab" className="absolute inset-x-0 -bottom-px h-0.5 rounded bg-cyan" />}

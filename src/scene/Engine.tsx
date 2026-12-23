@@ -1,15 +1,18 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import * as THREE from 'three'
 import { AU_KM } from '@/astronomy/constants'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
-import { DynamicResolution, lowerQuality, type QualityConfig } from '@/engine/quality'
+import { metrics, type SceneProbe } from '@/engine/metrics'
+import { AutoQuality, detectQuality, DynamicResolution, LEVELS, pixelRatio, type QualityConfig } from '@/engine/quality'
 import { KM_TO_REAL } from '@/engine/scale'
-import { releaseUnused } from '@/engine/textures'
+import { adaptive, releaseUnused, textureBytes, TIERS } from '@/engine/textures'
 import { world } from '@/engine/world'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { stepCut } from './cut'
+import { bodySegments } from './geometry'
 
 /** Distancia física aproximada de la cámara a la superficie del objetivo. */
 function cameraKm(): number | null {
@@ -22,6 +25,38 @@ function cameraKm(): number | null {
   return Math.max(0, s.camDist / s.radius - 1) * s.data.radiusKm
 }
 
+/** Datos de la escena para el diagnóstico. Recorre todos los objetos: solo se llama con el panel abierto. */
+function probe(gl: THREE.WebGLRenderer, scene: THREE.Scene, q: QualityConfig): SceneProbe {
+  let active = 0, objects = 0, buffers = 0
+  const seen = new Set<THREE.BufferGeometry>()
+  const visit = (o: THREE.Object3D, shown: boolean): void => {
+    shown &&= o.visible
+    if (o instanceof THREE.Mesh || o instanceof THREE.Points) {
+      objects++
+      if (shown) active++
+      const g = o.geometry as THREE.BufferGeometry
+      if (!seen.has(g)) {
+        seen.add(g)
+        for (const a of Object.values(g.attributes)) buffers += a.array.byteLength
+        buffers += g.index?.array.byteLength ?? 0
+      }
+    }
+    for (const c of o.children) visit(c, shown)
+  }
+  visit(scene, true)
+  const { width, height } = gl.domElement
+  // Dos búferes de color de 8 bytes, profundidad de 4, copias por muestra y la cadena del resplandor.
+  const target = width * height * (8 + 8 + 4 + q.msaa * 12 + (q.bloom ? 5.4 : 0) + (q.dof ? 16 : 0))
+  const s = world.get(rig.target === 'center' ? 'sun' : rig.target)
+  const heap = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory
+  const map = s.data.id in TIERS ? adaptive(s.data.id === 'venus' && !useApp.getState().venusRadar ? 'venus_atmosphere' : s.data.id) : null
+  return {
+    width, height, dpr: gl.getPixelRatio(), geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0,
+    active, objects, gpuBytes: textureBytes() + buffers + target, heap: heap?.usedJSHeapSize ?? null,
+    detail: { id: s.data.id, map: map?.ready ? Math.round(1 / map.texelSize) : null, segments: s.data.id === 'sun' ? Math.min(128, q.segments) : bodySegments(s.px, q.segments) },
+  }
+}
+
 /** Orden por fotograma: reloj → universo → cámara → (objetos) → composición. */
 export function Engine({ q }: { q: QualityConfig }) {
   const { size, set } = useThree()
@@ -29,7 +64,11 @@ export function Engine({ q }: { q: QualityConfig }) {
   const dyn = useMemo(() => new DynamicResolution(), [q])
   const ui = useRef(0)
   const sweep = useRef(0)
-  const canvas = useThree((s) => s.gl.domElement)
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const canvas = gl.domElement
+  const automatic = useApp((s) => s.quality === 'auto')
+  const auto = useMemo(() => (automatic ? new AutoQuality(detectQuality()) : null), [automatic])
   const [lost, setLost] = useState(false)
 
   // Las texturas ya no están en RAM: si la GPU pierde el contexto hay que volver a cargar.
@@ -42,11 +81,28 @@ export function Engine({ q }: { q: QualityConfig }) {
 
   useEffect(() => { set({ camera: rig.camera }) }, [set])
   useEffect(() => { rig.resize(size.width, size.height) }, [size])
-  useEffect(() => { setDpr(Math.min(devicePixelRatio, q.dpr)) }, [q, setDpr])
+  useEffect(() => {
+    const apply = (): void => setDpr((metrics.dpr = pixelRatio(q) * dyn.scale))
+    metrics.scale = 1
+    metrics.reset()
+    apply()
+    // El zoom del navegador y el cambio de monitor alteran la densidad de la pantalla.
+    addEventListener('resize', apply)
+    return () => removeEventListener('resize', apply)
+  }, [q, dyn, setDpr])
+  useEffect(() => {
+    // Cada fotograma tiene muchos pases: el recuento se reinicia a mano para sumarlos todos.
+    gl.info.autoReset = false
+    metrics.attach(gl.getContext() as WebGL2RenderingContext)
+    metrics.probe = () => probe(gl, scene, q)
+    return () => { metrics.probe = null }
+  }, [gl, scene, q])
 
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.1)
     const s = useApp.getState()
+    gl.info.reset()
+    metrics.begin(raw, s.diagnostics || automatic)
     clock.tick(dt)
     world.compareIds = s.compareIds
     world.update(dt)
@@ -54,11 +110,17 @@ export function Engine({ q }: { q: QualityConfig }) {
     // Los vectores relativos dependen del origen recién actualizado.
     stepCut(s.xray, dt)
 
-    const scale = dyn.sample(raw)
-    if (scale !== null) setDpr(Math.min(devicePixelRatio, q.dpr) * scale)
-    if (dyn.struggling && s.quality === 'auto' && s.resolved !== 'low') {
-      useApp.setState({ resolved: lowerQuality(s.resolved) })
-      s.notify(t('autoLower'))
+    metrics.simulated()
+
+    const scale = q.adaptive ? dyn.sample(raw) : null
+    if (scale !== null) setDpr((metrics.dpr = pixelRatio(q) * (metrics.scale = scale)))
+    // Los vuelos se miden igual, pero el nivel solo cambia con la cámara quieta.
+    if (auto && dyn.fps !== null && s.phase === 'explore' && !rig.flying && !s.tour) {
+      const next = auto.sample(s.resolved, dyn.fps, dyn.scale, metrics.gpu, clock.elapsed)
+      if (next) {
+        s.notify(t(LEVELS.indexOf(next) < LEVELS.indexOf(s.resolved) ? 'autoLower' : 'autoHigher'))
+        useApp.setState({ resolved: next })
+      }
     }
     if ((sweep.current += dt) > 2) { sweep.current = 0; releaseUnused(clock.elapsed) }
 
@@ -74,5 +136,6 @@ export function Engine({ q }: { q: QualityConfig }) {
     if (s.selected && !world.get(s.selected).exists) { patch.selected = null; rig.flyTo('center') }
     useApp.setState(patch)
   }, -100)
+  useFrame(() => metrics.end(gl.info.render.calls, gl.info.render.triangles), 2)
   return null
 }

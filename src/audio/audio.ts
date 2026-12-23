@@ -194,6 +194,12 @@ useApp.subscribe((s, p) => {
   if (s.selected !== p.selected || s.audio !== p.audio) applyMood(s.selected)
 })
 
+// Sin la pestaña a la vista no se sintetiza música; vuelve al regresar.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) void g?.ctx.suspend()
+  else if (useApp.getState().audio) void g?.ctx.resume()
+})
+
 /** Referencia viva: sin ella el navegador puede descartar la locución y no avisar del final. */
 export let current: SpeechSynthesisUtterance | null = null
 

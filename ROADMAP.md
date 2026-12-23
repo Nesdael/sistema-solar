@@ -8,7 +8,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 
 | Versión | Contenido | Estado |
 |---|---|---|
-| 1.1 | Estabilización visual | 🟡 En curso (partes 1 a 5 de 6 hechas) |
+| 1.1 | Estabilización visual | ✅ |
 | 1.2 | Realismo planetario | 🟡 Hay una base de la versión 1 |
 | 1.3 | Expansión del sistema solar | 🟡 Hay una base de la versión 1 |
 | 1.4 | Experiencia de usuario | 🟡 Hay una base de la versión 1 |
@@ -57,13 +57,14 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 - ✅ Punto de color para los planetas diminutos. Señalar uno en la barra inferior lo resalta en la escena.
 - En la escala real, Mercurio, Venus, la Tierra y Marte quedan muy juntos al Sol: es la proporción verdadera.
 
-### Parte 6. Rendimiento y cierre (§35, §37)
-- ⬜ Panel de diagnóstico F3 con medidas reales.
-- 🟡 Niveles: hay baja, media, alta, ultra y automática. Faltan muy baja y cinematográfica.
-- 🟡 Automático: baja de nivel, pero no vuelve a subir.
-- ⬜ Trabajo reducido en pestañas inactivas (hoy solo lo hace el navegador).
-- ⬜ Bloqueo inicial de ~2 s (A8). Barra de planetas cortada a 1024 px (A9). Reflejo del Sol en el océano demasiado grande (A10).
-- ⬜ Comparar con la línea base de `PERFORMANCE.md`.
+### Parte 6. Rendimiento y cierre (§35, §37) ✅
+- ✅ Panel de diagnóstico F3 con medidas reales. La memoria de GPU es una estimación: WebGL no permite medirla.
+- ✅ Seis niveles, de muy baja a cinematográfica, más el automático.
+- ✅ El automático baja y sube según la GPU medida. Donde el navegador no la mide (Firefox y Safari, por confirmar), solo baja.
+- ✅ Con la pestaña oculta no se dibuja ni se sintetiza música.
+- ✅ A8, A9 y A10 corregidos.
+- ✅ Comparado con la versión 1: menos tiempo de GPU en todas las vistas medidas (`PERFORMANCE.md`).
+- ⬜ De §35 quedan KTX2, Web Workers, octrees y cancelación de cargas: se verán en la 1.5, cuando haya catálogos grandes. El tamaño de letra (§37) va en la 1.4.
 
 ## Problemas encontrados en la auditoría
 
@@ -76,9 +77,9 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | A5 | Nombres bajo los paneles o cortados por el borde (Neptuno, Titán, ISS, Júpiter) | Escritorio y móvil | ✅ Corregido (parte 4) |
 | A6 | La franja del destello cruza toda la pantalla | Vista general | ✅ Corregido (parte 2) |
 | A7 | Las motas de polvo cercanas parecen manchas borrosas (eran sobre todo estrellas brillantes mal dibujadas) | General | ✅ Corregido (parte 5) |
-| A8 | Una tarea de ~2 s bloquea la página al arrancar | Carga | 1.1 parte 6 |
-| A9 | La barra de planetas se corta en Urano (se puede desplazar) y la pestaña «Curiosidades» roza el borde | 1024×768 | 1.1 parte 6 |
-| A10 | El reflejo solar del océano es un disco blanco enorme | Tierra de día | 1.1 parte 6; dispersión atmosférica en 1.2 |
+| A8 | Una tarea de ~2 s bloquea la página al arrancar | Carga | ✅ Corregido (parte 6) |
+| A9 | La barra de planetas se corta en Urano (se puede desplazar) y la pestaña «Curiosidades» roza el borde | 1024×768 | ✅ Corregido (parte 6) |
+| A10 | El reflejo solar del océano es un disco blanco enorme | Tierra de día | ✅ Corregido (parte 6); dispersión atmosférica en 1.2 |
 
 No hubo errores de consola, peticiones fallidas ni desbordes horizontales en ninguna resolución.
 
@@ -135,6 +136,6 @@ No hubo errores de consola, peticiones fallidas ni desbordes horizontales en nin
 - ⬜ Multijugador: necesita un servidor. **Consultar al usuario.**
 
 ## Transversal
-- 🟡 Pruebas (§39): 89 unitarias. Faltan interfaz, integración y extremo a extremo.
+- 🟡 Pruebas (§39): 98 unitarias. Faltan interfaz, integración y extremo a extremo.
 - 🟡 Etiquetas de certeza (§36): hay avisos por cuerpo; falta el sistema de categorías.
 - 🟡 Sonido (§30): existe; faltan ambientes por categoría nueva y sonificación de datos.

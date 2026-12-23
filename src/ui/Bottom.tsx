@@ -23,12 +23,12 @@ export function Dock() {
   const { l } = useT()
   const selected = useApp((s) => s.selected)
   return (
-    <nav className="glass pointer-events-auto flex max-w-full items-end min-w-0 overflow-x-auto rounded-2xl px-1.5 min-[1180px]:overflow-visible py-1.5 [scrollbar-width:none]" aria-label={l(['Planetas', 'Planets'])}>
+    <nav className="glass pointer-events-auto flex max-w-full items-end min-w-0 overflow-x-auto rounded-2xl px-1.5 min-[900px]:overflow-visible py-1.5 [scrollbar-width:none]" aria-label={l(['Planetas', 'Planets'])}>
       {DOCK_IDS.map((id) => {
         const on = selected === id
         const big = id === 'saturn' ? 1.45 : 1
         return (
-          <button key={id} type="button" aria-pressed={on} onClick={() => selectBody(id)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') point(id) }} onPointerLeave={() => point(null)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) point(id) }} onBlur={() => point(null)} className="group relative flex w-[58px] shrink-0 flex-col items-center gap-1.5 rounded-xl pt-1.5 pb-2 max-[1180px]:w-[52px]">
+          <button key={id} type="button" aria-pressed={on} onClick={() => selectBody(id)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') point(id) }} onPointerLeave={() => point(null)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) point(id) }} onBlur={() => point(null)} className="group relative flex w-[58px] shrink-0 flex-col items-center gap-1.5 rounded-xl pt-1.5 pb-2 max-[1179px]:w-[52px] max-[1179px]:shrink max-[1179px]:min-w-11">
             <motion.span className="grid h-9 place-items-center" animate={{ scale: on ? 1.16 : 1, y: on ? -2 : 0 }} whileHover={{ scale: 1.2, y: -4 }} transition={{ type: 'spring', stiffness: 420, damping: 22 }}><BodyIcon id={id} size={32 * big} /></motion.span>
             <span className={`text-[11px] leading-none transition-colors ${on ? 'text-snow' : 'text-mist group-hover:text-snow'}`}>{l(getBody(id).name)}</span>
             {on && <motion.span layoutId="dock" className="absolute bottom-0 h-0.5 w-6 rounded-full bg-cyan" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}

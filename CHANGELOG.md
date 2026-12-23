@@ -1,6 +1,16 @@
 # Registro de cambios
 
-## 1.1.0: en desarrollo
+## 1.1.0: 2026-12-22
+
+### Parte 6. Rendimiento y cierre (2026-12-22)
+- La página ya no se bloquea unos dos segundos al arrancar: los sombreadores se compilan en segundo plano y la barra de carga lo refleja.
+- Panel de diagnóstico con F3 o desde Configuración: fps, tiempos de CPU y GPU, llamadas de dibujo, triángulos, memoria, resolución y nivel de detalle.
+- Dos calidades nuevas: «Muy baja» y «Cinematográfica».
+- La calidad automática también sube cuando a la GPU le sobra margen, y no repite un nivel que ya falló.
+- Con la pestaña oculta no se dibuja ni suena la música.
+- Entre 900 y 1179 px de ancho, el minimapa se pliega en un botón y la barra muestra los diez cuerpos. Las pestañas de la ficha ya no rozan el borde.
+- El reflejo del Sol en el mar es una mancha suave entre nubes, no un disco blanco.
+- Corregido: las estrellas se veían a través de los planetas (desde la versión 1).
 
 ### Parte 5. Fondo y vista general (2026-12-22)
 - La vista general muestra los ocho planetas en cualquier pantalla, sin que los paneles los tapen, y se reajusta sola hasta que se mueve la cámara.

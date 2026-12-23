@@ -31,6 +31,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - `rig.framed` mantiene el encuadre automático hasta que el usuario gira, acerca o desplaza la cámara. «Restablecer» o «Vista general» lo recuperan.
   - El encuadre se calcula con la órbita completa de Neptuno, así que vale para cualquier fecha. Plutón puede quedar fuera.
   - 89/89 pruebas. Los ocho planetas, visibles en 7 resoluciones y durante unos 80 años de simulación acelerada. Sin probar en un móvil real.
+- **Parte 6 de 6 (rendimiento y cierre, §35 y §37): terminada. Con ella se cierra la versión 1.1.** Corrige A8, A9 y A10. Archivos: `engine/metrics.ts`, `scene/Warmup.tsx`, `ui/Diagnostics.tsx` y `engine/__tests__/quality.test.ts` (nuevos), y cambios en `quality`, `textures`, `Engine`, `Universe`, `Effects`, `Sky`, `planet.ts`, `App`, `Explore`, `Bottom`, `InfoPanel`, `Dialogs`, `useKeys`, `audio`, `useApp` e `i18n`.
+  - El bloqueo inicial era la compilación de sombreadores. Ahora se compilan en paralelo antes de mostrar la escena (`Warmup`).
+  - La calidad automática sube si la GPU tarda menos de 6,5 ms durante unos 15 s, como mucho un nivel sobre el detectado. Nunca elige «Cinematográfica».
+  - «Cinematográfica» no reduce la resolución: en este equipo va a unos 38 fps.
+  - Se corrigió un fallo de la versión 1: las estrellas se veían a través de los planetas.
+  - 98/98 pruebas. Revisado en 8 tamaños de pantalla. Sin probar en un móvil real, Firefox ni Safari.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
 - Revisado en 7 resoluciones: 10 problemas (A1–A10) en `ROADMAP.md`. Sin errores de consola.
@@ -88,7 +94,7 @@ Los commits los hace el usuario; antes de empezar otra parte, comprobar con `git
 
 ## Errores sin resolver
 
-Los problemas A8, A9 y A10 de `ROADMAP.md`. Ninguno impide usar la aplicación.
+Ninguno conocido. Los problemas A1–A10 de la auditoría están corregidos.
 
 ## Decisiones tomadas
 
@@ -128,6 +134,7 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 - Un navegador sin interfaz puede usar render por software y elegir calidad baja; para las capturas conviene forzar la calidad en localStorage.
 - Para leer la consola en las pruebas hay que usar CDP (`Runtime.consoleAPICalled` y `Runtime.exceptionThrown`): `page.on('console')` no recibe nada con este navegador.
 - En esas pruebas `page.evaluate` corre en un mundo aislado, con otras copias de los módulos: para tocar el estado de la aplicación hay que usar CDP `Runtime.evaluate`.
+- Para comparar rendimiento entre versiones: extraer la antigua con `git archive`, compilarla con `--base=./` en una subcarpeta y alternarlas en la misma sesión. Medir en días distintos engaña.
 - `DepthOfField` debe quedar siempre montado; se apaga con `bokehScale`.
 - Ctrl+W cierra la pestaña y no se puede bloquear: en cámara libre con Ctrl pulsado el navegador pide confirmación.
 - Si no se puede reiniciar el servidor, el script debe importar la URL que cargó la página (con `?t=`), sacada de `performance.getEntriesByType('resource')`.
@@ -139,4 +146,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión 1.1, **parte 6: rendimiento y cierre** (`CLAUDE2.md` §35 y §37): panel de diagnóstico F3, niveles «muy baja» y «cinematográfica», calidad automática que también suba, menos trabajo en pestañas inactivas, y los problemas A8 (bloqueo inicial de ~2 s), A9 (barra de planetas cortada a 1024 px) y A10 (reflejo del Sol en el océano). Terminar comparando con la línea base de `PERFORMANCE.md`.
+Versión 1.2, **realismo planetario** (`CLAUDE2.md` §4 y `ROADMAP.md`). Al empezar, dividirla en partes y proponer el orden. El zoom urbano necesita un servicio externo: **consultarlo antes con el usuario**.

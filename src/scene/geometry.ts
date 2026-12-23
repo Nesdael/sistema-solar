@@ -10,6 +10,9 @@ export function sphereLod(segments: number): THREE.SphereGeometry {
   return g
 }
 
+/** Segmentos de la malla de un cuerpo según los píxeles que ocupa. */
+export const bodySegments = (px: number, max: number): number => (px > 420 ? max : px > 90 ? Math.min(64, max) : 24)
+
 /** Roca irregular: icosaedro deformado con varias octavas senoidales. */
 export function rockGeometry(seed: number, detail: number, rough = 0.32): THREE.BufferGeometry {
   let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, detail)

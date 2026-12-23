@@ -5,7 +5,7 @@ import { sfx } from '@/audio/audio'
 import type { L } from '@/data/types'
 import { selectBody } from '@/engine/actions'
 import { clock } from '@/engine/clock'
-import type { QualitySetting } from '@/engine/quality'
+import { LEVELS, type QualitySetting } from '@/engine/quality'
 import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp, type AudioPrefs } from '@/store/useApp'
@@ -29,8 +29,8 @@ export function Dialogs() {
   )
 }
 
-const QUALITIES: QualitySetting[] = ['auto', 'low', 'medium', 'high', 'ultra']
-const LEVELS: [keyof Omit<AudioPrefs, 'enabled'>, Key][] = [['music', 'music'], ['fx', 'fx'], ['voice', 'voice']]
+const QUALITIES: QualitySetting[] = ['auto', ...LEVELS]
+const SOUNDS: [keyof Omit<AudioPrefs, 'enabled'>, Key][] = [['music', 'music'], ['fx', 'fx'], ['voice', 'voice']]
 
 function Settings() {
   const { t } = useT()
@@ -39,6 +39,7 @@ function Settings() {
   const orbits = useApp((s) => s.showOrbits)
   const labels = useApp((s) => s.showLabels)
   const motion = useApp((s) => s.reducedMotion)
+  const diagnostics = useApp((s) => s.diagnostics)
   const levels = useApp((s) => s.audioLevels)
   const set = useApp((s) => s.set)
   return (
@@ -48,14 +49,16 @@ function Settings() {
           {QUALITIES.map((q) => <button key={q} type="button" className="chip" aria-pressed={quality === q} onClick={() => { sfx('click'); set({ quality: q }) }}>{t(q)}</button>)}
         </div>
         {quality === 'auto' && <p className="mt-2 text-xs text-mist">{t('detected')}: {t(resolved)}</p>}
+        {quality === 'cinematic' && <p className="mt-2 text-xs text-mist">{t('cinematicNote')}</p>}
       </Section>
       <Section title={t('display')}>
         <Toggle label={t('orbits')} on={orbits} onChange={(v) => set({ showOrbits: v })} />
         <Toggle label={t('labels')} on={labels} onChange={(v) => set({ showLabels: v })} />
         <Toggle label={t('motion')} note={t('motionNote')} on={motion} onChange={(v) => set({ reducedMotion: v })} />
+        <Toggle label={t('diagnostics')} note={t('diagnosticsNote')} on={diagnostics} onChange={(v) => set({ diagnostics: v })} />
       </Section>
       <Section title={t('sound')}>
-        {LEVELS.map(([k, n]) => (
+        {SOUNDS.map(([k, n]) => (
           <label key={k} className="grid grid-cols-[9.5rem_1fr_2.5rem] items-center gap-3 py-1">
             {t(n)}
             <input type="range" min={0} max={1} step={0.05} value={levels[k]} onChange={(e) => set({ audioLevels: { ...levels, [k]: +e.target.value } })} />
@@ -79,7 +82,7 @@ function Settings() {
 }
 
 const MOUSE: [Key, Key][] = [['hDrag', 'hDragT'], ['hWheel', 'hWheelT'], ['hPan', 'hPanT'], ['hClick', 'hClickT'], ['hDbl', 'hDblT']]
-const KEYS: [string, Key][] = [['Ctrl K', 'kSearch'], ['space', 'kSpace'], ['1 – 8', 'kNums'], ['0', 'kOver'], ['← ↑ ↓ →', 'kArrows'], ['+ −', 'kZoom'], ['R', 'kReset'], [', .', 'kTime'], ['O', 'orbits'], ['N', 'labels'], ['F', 'free'], ['?', 'kHelp'], ['Esc', 'kEsc']]
+const KEYS: [string, Key][] = [['Ctrl K', 'kSearch'], ['space', 'kSpace'], ['1 – 8', 'kNums'], ['0', 'kOver'], ['← ↑ ↓ →', 'kArrows'], ['+ −', 'kZoom'], ['R', 'kReset'], [', .', 'kTime'], ['O', 'orbits'], ['N', 'labels'], ['F', 'free'], ['F3', 'diagnostics'], ['?', 'kHelp'], ['Esc', 'kEsc']]
 
 function Help() {
   const { t } = useT()

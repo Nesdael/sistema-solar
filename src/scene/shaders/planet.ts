@@ -122,8 +122,11 @@ void main(){
   vec3 lit=col*d*warm*(1.-cl*.42)*sh;
   vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);
   float fres=pow(1.-max(dot(H,V),0.),5.);
-  float spec=(pow(nh,160.)*1.4+pow(nh,28.)*.1)*(.35+fres)*water*(1.-cl*.8);
-  lit+=spec*warm*day*sh*1.5;
+  // Destello del mar según la pendiente de las olas (Cox y Munk): una mancha amplia y suave, no un espejo.
+  float slope=(1.-nh*nh)/max(nh*nh,1e-3);
+  float gust=.8+.2*snoise(vLocal*7.+vec3(0.,uTime*.01,0.));
+  float spec=(exp(-slope/(.024*gust))*.2+exp(-slope/.0045)*.16)*(1.+min(fres*9.,2.2))*water*(1.-min(cl*1.5,1.)*.9);
+  lit+=spec*warm*day*sh;
   vec3 night=texture2D(uNight,uv).rgb;
   float city=smoothstep(.03,.38,lum(night));
   vec3 lights=night*vec3(1.35,1.,.62)*city*3.4;
