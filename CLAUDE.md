@@ -612,3 +612,15 @@ Cuando termines una parte del trabajo:
 - Sí puedes crear ramas. Si hay cambios sin commit, dame primero los comandos y espera mi confirmación antes de crear la rama.
 - La rama `v1` conserva la versión 1. Se crea sin cambiarse a ella; la versión 2 se hace en `main`.
 - Muéstrame el plan de la versión 2 y espera mi aprobación antes de cambiar código.
+
+
+# 19. NAVEGADOR PARA LAS PRUEBAS
+
+Con un perfil nuevo, Chromium comprueba si la cuenta de Windows tiene la contraseña vacía intentando iniciar sesión sin ella. Cada perfil nuevo suma un intento fallido, y con 10 en 10 minutos Windows bloquea la cuenta.
+
+- Abre el navegador siempre con `node ~/.claude/skills/browser-automation/run.mjs` (mismas opciones que `browser.mjs`). Reutiliza el perfil `~/.codegpt/browser-profile` y borra antes de cada prueba las cookies, la caché y los datos del sitio que se abre.
+- Nunca llames directamente a `browser.mjs`, ni uses `chromium.launch()`, `npx playwright` o un MCP de navegador con perfil temporal. `headless` sin `channel` no basta: lo que importa es no estrenar perfil.
+- Los navegadores van de uno en uno. Con sesiones, usa solo `--session unica`.
+- No borres ese perfil. Si hay que recrearlo o cambias la contraseña de Windows, el primer arranque puede sumar 1.
+- Si se añaden pruebas end-to-end con Playwright, deben usar `launchPersistentContext` con un perfil fijo y un solo worker.
+- Para comprobarlo, lee el contador antes y después de abrir un solo navegador, desde el segundo arranque: `([ADSI]"WinNT://$env:COMPUTERNAME/$env:USERNAME,user").BadPasswordAttempts`. Si sube, detente y avísame; no lo repitas más de 3 veces.
