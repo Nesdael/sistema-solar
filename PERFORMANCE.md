@@ -182,6 +182,20 @@ GPU por fotograma en este equipo, calidad alta, 1920×1080, con la resolución d
 - Son medidas sueltas: la diferencia de Mercurio es ruido. No se han comparado con la parte 3.
 - Al usarlos se descargan los nombres (206 KB) y los recorridos (7,6 KB), tamaños sin comprimir.
 
+## Versión 1.2, parte 5: gigantes y sus lunas
+
+| Vista | 1366×768, alta | 1920×1080, alta |
+|---|---|---|
+| Júpiter | 60 fps / 17 ms | 56 fps / 18 ms |
+| Gran Mancha Roja de cerca | sin medir | 56 fps / 35 ms |
+| Ío, erupciones | sin medir | 56 fps / 18 ms |
+| Encélado, géiseres | 60 fps / 17 ms | sin medir |
+| Saturno / cruce de los anillos | sin medir / 60 fps, 17 ms | 56 fps / 18 ms, los dos |
+
+- Mediana de fps y percentil 95 del fotograma en un navegador sin ventana. No se ha medido el tiempo de GPU ni se ha comparado con la parte 4.
+- En 390×844, calidad baja, los géiseres de Encélado van a 60 fps.
+- Los mapas de lunas ocupan 16 MB en total, pero cada uno se descarga solo al acercarse. Los nombres de los mundos pasan de 206 a 258 KB sin comprimir.
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:

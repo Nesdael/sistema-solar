@@ -41,7 +41,13 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Suelo de Marte | [Viking MDIM 2.1](https://trek.nasa.gov/mars/), NASA/JPL/USGS | Unos 230 m por píxel |
 | Suelo de Mercurio | [MESSENGER MDIS](https://trek.nasa.gov/mercury/), NASA/JHUAPL/Carnegie | Unos 230 m por píxel |
 | Suelo de Venus | [Magallanes](https://trek.nasa.gov/venus/), radar, NASA/JPL/USGS | Unos 150 m por píxel. Mide rugosidad, no luz; tiene huecos |
-| Nombres del terreno | [Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/), UAI y USGS | Unos 6400: de mayor a menor tamaño |
+| Suelo de Ío, Europa y Calisto | [Galileo y Voyager](https://trek.nasa.gov/), NASA/JPL/USGS | De 500 m a 1 km por píxel, con zonas mucho más borrosas |
+| Suelo de Ganimedes | Juno, Galileo y Voyager, NASA/JPL/USGS | Unos 360 m por píxel en gris; el color, de otro mosaico |
+| Suelo de Titán | Radar de Cassini, NASA/JPL-Caltech/ASI/USGS | Unos 350 m por píxel, en franjas. Mide rugosidad, no luz |
+| Suelo de Encélado | Cassini, NASA/JPL-Caltech/SSI | Unos 100 m por píxel, con el color realzado |
+| Color de Neptuno | Irwin y otros (2024), *MNRAS* 527, 11521 | Ajuste a ojo de un mapa de Voyager 2 |
+| Volcanes de Ío y géiseres | Nomenclatura de la UAI; sobrevuelos de Voyager, Galileo, Cassini y New Horizons | Alturas aproximadas; ni la fecha ni la actividad de cada uno son reales |
+| Nombres del terreno | [Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/), UAI y USGS | Unos 8000: de mayor a menor tamaño |
 | Lugares de aterrizaje | [NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/), LROC, HiRISE | Venus, con unos 150 km de error. Luna 2 y Mars 3, aproximados |
 | Recorridos de Curiosity y Perseverance | [NASA/JPL](https://science.nasa.gov/mission/msl-curiosity/location-map/) | Hasta el 20 y el 18 de diciembre de 2026. Simplificados |
 | Fases de la Luna | Posiciones de Meeus y Standish | Error menor de 20 minutos en las fechas comprobadas |
@@ -65,12 +71,17 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - En la vista general, los planetas diminutos se marcan con un punto de tamaño fijo y se aclara su cara nocturna.
 - Los fragmentos de los anillos de Saturno están ampliados.
 - Las imágenes del suelo son de 2016 y siempre de día. No son en directo.
-- Las imágenes de la Luna, Marte, Mercurio y Venus se ven siempre iluminadas. En ellas no se distinguen las naves.
+- Las imágenes de cerca de otros mundos se ven siempre iluminadas. En ellas no se distinguen las naves.
 - La luz cenicienta de la Luna es cientos de veces más intensa que la real respecto a la cara iluminada.
 - El cielo de Marte es una aproximación de cómo dispersa la luz el polvo, con una cantidad fija. La posición del Sol, la Tierra, Fobos y Deimos sale de la simulación. **El paisaje es inventado.**
 - Los relámpagos de Venus son una hipótesis: no están confirmados.
 - La exosfera de Mercurio existe, pero no se ve a simple vista. El brillo está aumentado y la cola, acortada.
-- Sin atmósfera, el color de Venus es artificial.
+- Sin atmósfera, los colores de Venus y de Titán son artificiales.
+- El giro de las nubes de los gigantes, los ciclones polares de Júpiter, el hexágono de Saturno y las nubes de Urano y Neptuno son una recreación, situada donde se han observado.
+- Las auroras de Júpiter y Saturno brillan sobre todo en ultravioleta e infrarrojo: su color y su altura son artificiales.
+- La Gran Mancha Oscura de Neptuno es la de 1989 y ya no existe.
+- Los penachos de Ío y Encélado son mucho más visibles que los reales. Los de Tritón, además, unas diez veces más altos.
+- Voyager 2 fotografió solo el sur de las lunas de Urano. El Sol ilumina ahora sobre todo el norte, que se rellena con un color medio.
 - Los satélites artificiales se dibujan como puntos mucho mayores que su tamaño real. En escala visual, la Luna queda más cerca de lo debido respecto a ellos.
 - La hora de cada lugar es solar, no la oficial.
 - La trayectoria futura es una predicción con la órbita del momento, sin perturbaciones de otros planetas.

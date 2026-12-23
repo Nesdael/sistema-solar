@@ -146,7 +146,9 @@ class World {
       const next = relativePosition(s.data.id, s.orbitJd + s.period * 0.05)
       const n = toScene(next ?? [0, 1, 0])
       vy.set(r[0], r[1], r[2]).cross(va.set(n[0], n[1], n[2])).normalize()
-      if (s.period < 0) vy.negate()
+      // El norte de una luna es el de su planeta, gire hacia donde gire: así son los mapas de Tritón y de las lunas de Urano.
+      const north = frames.get(s.data.parent!)?.pole
+      if (north && vy.dot(north) < 0) vy.negate()
     } else {
       const spin = s.data.rotationH ? (clock.elapsed * 0.08) : s.data.id === 'iss' ? 0 : 0.4
       if (s.data.id === 'iss') {

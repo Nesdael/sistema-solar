@@ -12,15 +12,14 @@ Textures from [Solar System Scope](https://www.solarsystemscope.com/textures/) (
 - **Earth**: surface, clouds, night lights and reflections.
 - **Moon**.
 
-**Changes made:** resized to several levels; the maps were converted to WebP and the rings reduced to a radial PNG profile. The color of Mars and Neptune was adjusted. Thumbnails were generated from these maps.
+**Changes made:** resized to several levels; the maps were converted to WebP and the rings reduced to a radial PNG profile. The color of Mars was adjusted. Neptune was brought to its true, paler tone, following Irwin and others (2024). Thumbnails were generated from these maps.
 
 ### NASA (no copyright, according to the repository)
 
 From [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources):
 
 - **Mars:** Phobos and Deimos.
-- **Jupiter:** Io, Europa, Ganymede and Callisto.
-- **Saturn:** Mimas, Tethys, Dione, Rhea, Titan and Iapetus.
+- **Saturn:** Titan (with its haze).
 - **Uranus:** Miranda, Ariel, Umbriel, Titania and Oberon.
 - **Pluto:** Charon.
 
@@ -30,10 +29,21 @@ NASA/JPL maps:
 |---|---|---|
 | Pluto | [PIA11707](https://photojournal.jpl.nasa.gov/catalog/PIA11707) | NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute |
 | Ceres | [PIA20354](https://photojournal.jpl.nasa.gov/catalog/PIA20354) | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
-| Triton | [PIA18668](https://photojournal.jpl.nasa.gov/catalog/PIA18668) | NASA/JPL-Caltech/Lunar & Planetary Institute |
 | Enceladus | [PIA18435](https://photojournal.jpl.nasa.gov/catalog/PIA18435), in the [modified version from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Color_map_of_Enceladus_PIA18435_(modified).jpg) (public domain) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute |
 
-**Changes made:** resized, converted to WebP, and several were color-adjusted. On Io, Triton, Pluto and the moons of Uranus, areas without imagery were filled with the average color of the neighboring terrain: **that fill does not represent observed terrain**.
+**Changes made:** resized, converted to WebP, and several were color-adjusted. On Pluto and the moons of Uranus, areas without imagery were filled with the average color of the neighboring terrain: **that fill does not represent observed terrain**.
+
+### Moon maps from the USGS (public domain)
+
+From [USGS Astrogeology Science Center](https://astrogeology.usgs.gov/search):
+
+- **Io, Europa, Ganymede and Callisto:** Voyager and Galileo mosaics. NASA/JPL/USGS. Europa's color comes from NASA Solar System Treks.
+- **Mimas:** Cassini mosaic. NASA/JPL-Caltech/Space Science Institute/DLR.
+- **Tethys, Dione, Rhea and Iapetus:** Cassini and Voyager mosaics. NASA/JPL-Caltech/Space Science Institute/USGS.
+- **Triton:** Voyager 2 color mosaic. NASA/JPL/USGS.
+- **Titan:** ground and seas, from Cassini mosaics. NASA/JPL-Caltech/Space Science Institute/ASI/USGS.
+
+They replace the earlier maps of those moons. **Changes made:** reduced in size, brightness and color adjusted, and areas without imagery filled with the average surrounding color: **that fill does not represent observed terrain**. Titan's color is artificial.
 
 ### Relief
 
@@ -61,7 +71,7 @@ NASA/JPL maps:
 - Shown when you get close to the ground. The browser requests them directly from the EOX server, which receives the visitor's IP address, as any website does.
 - **Changes made:** projected onto the globe, with a slight light adjustment. ORBITA keeps no copies.
 
-### Images of the Moon, Mars, Mercury and Venus (public domain)
+### Close-up images of other worlds (public domain)
 
 From [NASA Solar System Treks](https://trek.nasa.gov/):
 
@@ -69,8 +79,12 @@ From [NASA Solar System Treks](https://trek.nasa.gov/):
 - **Mars:** Viking MDIM 2.1 in color. NASA/JPL/USGS.
 - **Mercury:** MESSENGER MDIS. NASA/Johns Hopkins APL/Carnegie Institution of Washington.
 - **Venus:** Magellan radar. NASA/JPL/USGS.
+- **Io, Europa and Callisto:** Galileo and Voyager. NASA/JPL/USGS.
+- **Ganymede:** Juno, Galileo and Voyager. NASA/JPL/USGS.
+- **Titan:** Cassini radar. NASA/JPL-Caltech/ASI/USGS.
+- **Enceladus:** Cassini. NASA/JPL-Caltech/Space Science Institute.
 
-The browser requests them directly from NASA's server when you get close, which receives the visitor's IP address. **Changes made:** projected onto the globe, dark areas brightened and Venus tinted. ORBITA keeps no copies.
+The browser requests them directly from NASA's server when you get close, which receives the visitor's IP address. **Changes made:** projected onto the globe, dark areas brightened, Venus and Titan tinted, and Europa, Ganymede and Callisto colored from their general map. ORBITA keeps no copies.
 
 ### Places on other worlds
 

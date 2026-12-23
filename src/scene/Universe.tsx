@@ -16,6 +16,7 @@ import { Engine } from './Engine'
 import { LightRay } from './LightRay'
 import { MarsSky } from './MarsSky'
 import { Orbits } from './Orbits'
+import { Plumes } from './Plumes'
 import { Pointer } from './Pointer'
 import { Sky } from './Sky'
 import { SmallBodies } from './SmallBodies'
@@ -50,6 +51,7 @@ export default function Universe() {
       <EarthLayers />
       <WorldLayers />
       <MarsSky />
+      <Plumes />
       <Beacons />
       <Belts q={q} />
       <SmallBodies />

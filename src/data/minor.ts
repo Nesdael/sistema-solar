@@ -9,7 +9,8 @@ const moon = (
   subtitle: ['Satélite natural', 'Natural satellite'], discovery, desc, facts, ...extra,
 })
 
-const UNSEEN: L = ['Voyager 2 solo fotografió parte de esta luna; el resto se rellena con un color medio.', 'Voyager 2 imaged only part of this moon; the rest is filled with an average color.']
+const UNSEEN: L = ['Voyager 2 solo fotografió parte de esta luna; el resto se rellena con un color medio. Desde entonces el Sol ha ido pasando a iluminar la mitad sin fotografiar.', 'Voyager 2 imaged only part of this moon; the rest is filled with an average color. Since then sunlight has been moving to the half never photographed.']
+const SEEN_PART: L = ['Voyager 2 solo fotografió parte de esta luna; el resto se rellena con un color medio.', 'Voyager 2 imaged only part of this moon; the rest is filled with an average color.']
 
 export const MOONS: readonly BodyData[] = [
   moon('moon', 'earth', ['Luna', 'Moon'], '#C9C7C2', 1737.4, 7.346e22, 384400, 27.3217, ['Conocida desde la Prehistoria', 'Known since prehistory'],
@@ -110,7 +111,7 @@ export const MOONS: readonly BodyData[] = [
   moon('triton', 'neptune', ['Tritón', 'Triton'], '#D6C9C0', 1353.4, 2.139e22, 354759, -5.876854, ['1846, William Lassell', '1846, William Lassell'],
     ['La única luna grande que orbita en sentido contrario a la rotación de su planeta: casi con seguridad fue capturada del cinturón de Kuiper.', 'The only large moon orbiting opposite to its planet’s spin: almost certainly captured from the Kuiper Belt.'],
     [['Voyager 2 vio géiseres de nitrógeno en 1989.', 'Voyager 2 saw nitrogen geysers in 1989.'], ['Con −235 °C, es uno de los lugares más fríos medidos.', 'At −235 °C it is one of the coldest places measured.'], ['Dentro de unos 3600 millones de años Neptuno podría destrozarla.', 'In about 3.6 billion years Neptune may tear it apart.']],
-    { tempC: [-235, -235], ecc: 0.00002, photos: [{ id: 'PIA02246', caption: ['Tritón en color (Voyager 2, 1989)', 'Triton in color (Voyager 2, 1989)'], credit: 'NASA/JPL' }], caveat: UNSEEN }),
+    { tempC: [-235, -235], ecc: 0.00002, photos: [{ id: 'PIA02246', caption: ['Tritón en color (Voyager 2, 1989)', 'Triton in color (Voyager 2, 1989)'], credit: 'NASA/JPL' }], caveat: SEEN_PART }),
   moon('charon', 'pluto', ['Caronte', 'Charon'], '#A79C92', 606, 1.586e21, 19591, 6.38723, ['1978, James Christy', '1978, James Christy'],
     ['Tan grande respecto a Plutón que ambos giran alrededor de un punto situado en el espacio entre los dos.', 'So large relative to Pluto that both circle a point in the space between them.'],
     [['Su polo norte rojizo está teñido por metano escapado de Plutón.', 'Its reddish north pole is stained by methane escaping from Pluto.'], ['Tiene la mitad del diámetro de Plutón.', 'It is half the diameter of Pluto.'], ['Un sistema de cañones lo recorre a lo largo de más de 1600 km.', 'A canyon system stretches across it for more than 1,600 km.']],

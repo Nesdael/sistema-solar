@@ -10,7 +10,7 @@ import { monthMap, seasonAt } from './seasons'
 const BASE = import.meta.env.BASE_URL
 const TIER_NAME: Record<number, string> = { 1024: '1k', 2048: '2k', 4096: '4k', 8192: '8k' }
 
-const SLOPES = [1024, 2048, 4096] as const
+const SLOPES = [1024, 2048, 4096] as const, MOON = SLOPES
 /** Niveles publicados en /textures (ver scripts/build-assets.mjs). */
 export const TIERS: Record<string, readonly number[]> = {
   earth: [1024, 2048, 4096, 8192], earth_clouds: [1024, 2048, 4096], earth_night: [1024, 2048, 4096], earth_specular: [1024, 2048],
@@ -18,14 +18,15 @@ export const TIERS: Record<string, readonly number[]> = {
   ...Object.fromEntries(Array.from({ length: 12 }, (_, m) => [monthMap(m), [1024, 2048]])),
   mercury: [1024, 2048, 4096], venus: [1024, 2048, 4096], venus_atmosphere: [1024, 2048, 4096], mars: [1024, 2048, 4096, 8192], jupiter: [1024, 2048, 4096, 8192], saturn: [1024, 2048, 4096],
   uranus: [1024, 2048], neptune: [1024, 2048], moon: [1024, 2048, 4096, 8192], milky_way: [2048, 4096, 8192], pluto: [1024, 2048], enceladus: [1024, 2048], ceres: [1024, 2048],
-  charon: [1024], io: [1024, 2048], europa: [1024, 2048], ganymede: [1024, 2048], callisto: [1024, 2048], titan: [1024], rhea: [1024, 2048], iapetus: [1024, 2048], dione: [1024, 2048],
+  charon: [1024], io: MOON, europa: MOON, ganymede: MOON, callisto: MOON, titan: [1024], titan_surface: [1024, 2048], titan_lakes: [1024, 2048], rhea: MOON, iapetus: MOON, dione: MOON,
   earth_slopes: SLOPES, earth_height: [1024], mercury_slopes: SLOPES, venus_slopes: SLOPES, moon_slopes: SLOPES, mars_slopes: SLOPES, mercury_height: [1024], venus_height: [1024], moon_height: [1024], mars_height: [1024],
-  tethys: [1024, 2048], mimas: [1024, 2048], titania: [1024], oberon: [1024], umbriel: [1024], ariel: [1024], miranda: [1024], triton: [1024, 2048], phobos: [1024], deimos: [1024],
+  tethys: MOON, mimas: MOON, titania: [1024], oberon: [1024], umbriel: [1024], ariel: [1024], miranda: [1024], triton: MOON, phobos: [1024], deimos: [1024],
 }
 const LINEAR = new Set(['earth_specular', 'earth_clouds', ...Array.from({ length: 12 }, (_, m) => monthMap(m))])
 
-/** Mapas de relieve: un solo canal, que ocupa en la GPU la cuarta parte que uno de color. */
 const isRelief = (name: string): boolean => name.endsWith('_slopes') || name.endsWith('_height')
+/** Un solo canal, que ocupa en la GPU la cuarta parte que uno de color. */
+const isSingle = (name: string): boolean => isRelief(name) || name === 'titan_lakes'
 
 const isMonth = (name: string): boolean => name.startsWith('earth_m')
 /** Mapas cuyo gris medio significa «sin cambio». */
@@ -88,7 +89,7 @@ function solid(r: number, g: number, b: number, linear = false): THREE.DataTextu
   t.needsUpdate = true
   return t
 }
-const FALLBACK: Record<string, THREE.Texture> = { earth_specular: solid(0, 0, 0, true), earth_clouds: solid(0, 0, 0, true), earth_night: solid(0, 0, 0), milky_way: solid(0, 0, 0) }
+const FALLBACK: Record<string, THREE.Texture> = { earth_specular: solid(0, 0, 0, true), earth_clouds: solid(0, 0, 0, true), earth_night: solid(0, 0, 0), milky_way: solid(0, 0, 0), titan_lakes: solid(0, 0, 0, true) }
 const GREY = solid(110, 110, 112)
 const FLAT = solid(128, 128, 128, true)
 
@@ -112,7 +113,7 @@ export class AdaptiveTexture {
     if (this.loading || level === this.level) return
     this.loading = true
     try {
-      const t = await loadTexture(`${BASE}textures/${this.name}_${TIER_NAME[this.tiers[level]!]}.webp`, LINEAR.has(this.name) || isRelief(this.name), onProgress, isRelief(this.name) ? THREE.RedFormat : THREE.RGBAFormat)
+      const t = await loadTexture(`${BASE}textures/${this.name}_${TIER_NAME[this.tiers[level]!]}.webp`, LINEAR.has(this.name) || isSingle(this.name), onProgress, isSingle(this.name) ? THREE.RedFormat : THREE.RGBAFormat)
       const old = this.uniform.value
       this.uniform.value = t
       if (this.level >= 0) old.dispose()

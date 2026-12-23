@@ -9,7 +9,7 @@ import { clock } from '@/engine/clock'
 import { metrics, type SceneProbe } from '@/engine/metrics'
 import { AutoQuality, detectQuality, DynamicResolution, LEVELS, pixelRatio, type QualityConfig } from '@/engine/quality'
 import { KM_TO_REAL } from '@/engine/scale'
-import { surfaceOf } from '@/engine/surfaces'
+import { isHidden, surfaceOf } from '@/engine/surfaces'
 import { adaptive, releaseUnused, textureBytes, TIERS } from '@/engine/textures'
 import { world } from '@/engine/world'
 import { loadFeatures } from '@/engine/worlds'
@@ -110,8 +110,8 @@ export function Engine({ q }: { q: QualityConfig }) {
     clock.tick(dt)
     world.compareIds = s.compareIds
     world.update(dt)
-    // Bajo las nubes de Venus no se ve el suelo: solo se baja sin atmósfera.
-    rig.canLand = !s.xray && !s.tour && world.mode !== 'compare' && (rig.target !== 'venus' || s.venusRadar)
+    // Bajo las nubes de Venus y de Titán no se ve el suelo: solo se baja sin atmósfera.
+    rig.canLand = !s.xray && !s.tour && world.mode !== 'compare' && !rig.hold && !isHidden(rig.target, s)
     rig.update(dt)
     // Los vectores relativos dependen del origen recién actualizado.
     stepCut(s.xray, dt)

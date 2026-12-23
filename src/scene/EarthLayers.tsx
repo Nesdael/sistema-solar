@@ -72,7 +72,7 @@ export function EarthLayers() {
   const v = useMemo(() => {
     const uniforms = { uSunLocal: { value: new THREE.Vector3(1, 0, 0) }, uFlat: { value: 0 }, uPull: { value: 0 }, uTint: { value: new THREE.Vector4(1, 1, 1, 1) }, uCam: { value: cam }, uView: { value: new THREE.Vector2(1, 1) }, uNow: { value: 0 }, uPx: { value: 4 } }
     const root = new THREE.Group()
-    const tiles = new GroundTiles(uniforms, lite ? 110 : 200, SURFACES.earth!, { AIR: '' })
+    const tiles = new GroundTiles(uniforms, lite ? 110 : 200, { url: SURFACES.earth!.url!, maxZ: SURFACES.earth!.maxZ }, { AIR: '' })
     const line = (color: string, width: number, dash: number, order: number): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> => {
       const m = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...uniforms, uColor: { value: new THREE.Color(color) }, uOpacity: { value: 0 }, uWidth: { value: width }, uDash: { value: dash } } }))
       m.renderOrder = order

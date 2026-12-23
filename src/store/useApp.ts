@@ -68,6 +68,8 @@ export interface AppState extends Persisted {
   narration: boolean
   xray: { body: string; layer: number | null; angle: number } | null
   venusRadar: boolean
+  /** Titán sin su bruma. */
+  titanClear: boolean
   /** Relámpagos hipotéticos de Venus y exosfera realzada de Mercurio. */
   venusBolts: boolean
   exosphere: boolean
@@ -110,7 +112,7 @@ export const useApp = create<AppState>()((set, get) => ({
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   compareData: false,
   selected: null, hovered: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
-  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, venusBolts: false, exosphere: false, sky: null, light: null,
+  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null,
   rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, geo: null, place: null, sat: null, satHover: null, satStatus: 'idle', audio: false, toast: null,
   alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
 

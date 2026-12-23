@@ -1,8 +1,9 @@
 /**
- * Lugares de la Luna, Marte, Venus y Mercurio: aterrizajes y regiones notables.
+ * Lugares de otros mundos: aterrizajes y regiones notables. Los de los gigantes, en `sites-outer.ts`.
  * Coordenadas en grados, longitud este y latitud planetocéntrica. Aterrizajes: NSSDCA, LROC,
  * HiRISE y NASA; regiones: nomenclatura de la UAI. Fuentes en SCIENTIFIC_SOURCES.md.
  */
+import { OUTER } from './sites-outer'
 import type { L } from './types'
 
 export type SiteKind = 'crewed' | 'rover' | 'lander' | 'impact' | 'region'
@@ -145,7 +146,7 @@ const MERCURY: Site[] = [
   inner('prokofiev', ['Cráter Prokófiev', 'Prokofiev crater'], 62.92, 85.77, 112, ['Junto al polo norte, guarda hielo de agua en zonas donde nunca da el Sol.', 'Near the north pole, it holds water ice in places sunlight never reaches.']),
 ]
 
-export const SITES: readonly Site[] = [...MOON, ...MARS, ...VENUS, ...MERCURY]
+export const SITES: readonly Site[] = [...MOON, ...MARS, ...VENUS, ...MERCURY, ...OUTER]
 export const sitesOf = (body: string): Site[] => SITES.filter((s) => s.body === body)
 
 /** Fin de los recorridos publicados por la NASA que dibuja la aplicación (scripts/build-worlds.mjs). */

@@ -1,5 +1,5 @@
 /**
- * Topónimos oficiales y recorridos de los rovers.
+ * Topónimos oficiales de los mundos que se pueden recorrer y recorridos de los rovers.
  *   node scripts/build-worlds.mjs
  * - Nomenclatura: Unión Astronómica Internacional / USGS (dominio público).
  * - Recorridos de Curiosity y Perseverance: NASA/JPL-Caltech (MMGIS).
@@ -44,11 +44,13 @@ function dbf(b) {
 
 // Los cráteres satélite («Buch E») son 7000 y las manchas de albedo, nombres históricos: fuera.
 const SKIP = new Set(['Satellite Feature', 'Albedo Feature', 'Astronaut-named features', 'Statio'])
+// En las lunas de los gigantes, algunos nombres no traen tamaño: se guardan con 0.
+const NEW = new Set(['io', 'iapetus', 'triton'])
 const types = [], bodies = {}
-for (const id of ['moon', 'mars', 'venus', 'mercury']) {
+for (const id of ['moon', 'mars', 'venus', 'mercury', 'io', 'europa', 'ganymede', 'callisto', 'mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'iapetus', 'miranda', 'ariel', 'umbriel', 'titania', 'oberon', 'triton']) {
   const name = id.toUpperCase()
   const rows = dbf(unzip(await get(`https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/${name}_nomenclature_center_pts.zip`, `${name}.zip`), '.dbf'))
-  bodies[id] = rows.filter((r) => !SKIP.has(r.type) && /Adopted/.test(r.approval) && +r.diameter > 0).sort((a, b) => b.diameter - a.diameter).map((r) => {
+  bodies[id] = rows.filter((r) => !SKIP.has(r.type) && /Adopted/.test(r.approval) && (+r.diameter > 0 || NEW.has(id))).sort((a, b) => b.diameter - a.diameter).map((r) => {
     const type = r.type.split(',')[0]
     if (!types.includes(type)) types.push(type)
     const lon = ((+r.center_lon + 540) % 360) - 180

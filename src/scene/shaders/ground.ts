@@ -10,21 +10,31 @@ vec4 pulled(vec4 v){
 }`
 
 export const GROUND_VERT = /* glsl */ `
-varying vec2 vUv;varying float vSun;uniform vec3 uSunLocal;
+varying vec2 vUv;varying float vSun;varying vec3 vDir;uniform vec3 uSunLocal;
 ${PULL}
 void main(){
-  vUv=uv;vSun=dot(normal,uSunLocal);
+  vUv=uv;vDir=normal;vSun=dot(normal,uSunLocal);
   gl_Position=pulled(modelViewMatrix*vec4(position,1.));
 }`
 /** De lejos sigue el día y la noche; de cerca, luz uniforme para que siempre se vea el lugar. */
 export const GROUND_FRAG = /* glsl */ `
 precision highp float;
 uniform sampler2D uMap;uniform float uAlpha;uniform float uFlat;uniform vec4 uTint;
-varying vec2 vUv;varying float vSun;
+varying vec2 vUv;varying float vSun;varying vec3 vDir;
+#ifdef HUE
+uniform sampler2D uBase;
+#endif
 ${SUNLIGHT}
 void main(){
   // uTint.w aclara los tonos oscuros sin quemar los claros.
-  vec4 t=texture2D(uMap,vUv);vec3 c=t.rgb*uTint.xyz;c*=uTint.w/(1.+(uTint.w-1.)*c);
+  vec4 t=texture2D(uMap,vUv);
+  // Los huecos del mosaico son negros: al interpolar oscurecerían sus bordes.
+  vec3 c=t.rgb/max(t.a,.25)*uTint.xyz;c*=uTint.w/(1.+(uTint.w-1.)*c);
+#ifdef HUE
+  // Mosaico en blanco y negro: el color, y nada más, sale del mapa general.
+  vec3 n=normalize(vDir);vec3 b=textureLod(uBase,vec2(atan(n.z,-n.x)/6.2831853,asin(clamp(n.y,-1.,1.))/3.1415927+.5),3.).rgb;
+  c*=b/max(dot(b,vec3(.299,.587,.114)),.02);
+#endif
 #ifdef AIR
   vec3 sun=sunlight(vSun);
 #else

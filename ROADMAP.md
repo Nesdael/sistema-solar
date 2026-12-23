@@ -114,8 +114,14 @@ De la versión 1 ya existen: mapas de hasta 8K, atmósferas, nubes con sombra so
 - ✅ Venus: se quita la atmósfera entera; relámpagos opcionales, marcados como hipótesis.
 - ✅ Mercurio: exosfera de sodio opcional, con el brillo realzado.
 
-### Parte 5. Gigantes y sus lunas ⬜
-- Turbulencia y auroras en Júpiter, hexágono de Saturno, paso a través de los anillos, tormentas en Urano y Neptuno, volcanes de Ío, géiseres de Encélado, lagos de Titán y actividad de Tritón.
+### Parte 5. Gigantes y sus lunas ✅
+- ✅ Júpiter: turbulencia, Gran Mancha Roja que gira, ciclones polares, auroras y relámpagos.
+- ✅ Saturno: hexágono y vórtices polares, auroras y «Cruzar los anillos».
+- ✅ Urano: bandas, casquete polar y nubes tenues. Neptuno: color real, nubes con viento y dos manchas.
+- ✅ Mapas nuevos de diez lunas (USGS, hasta 4096 px) e imágenes de cerca en Ío, Europa, Ganimedes, Calisto, Titán y Encélado.
+- ✅ Volcanes de Ío, géiseres de Encélado y Tritón, y suelo y mares de Titán sin la bruma.
+- ✅ 65 regiones y el aterrizaje de Huygens con ficha, más unos 1600 nombres oficiales, en los cuatro planetas y 17 lunas.
+- Queda para la 1.3: relieve medido de estas lunas. Hoy sale del brillo del mapa.
 
 ### Parte 6. Cierre ⬜
 - Rendimiento, calidades, tamaños de pantalla y documentos.

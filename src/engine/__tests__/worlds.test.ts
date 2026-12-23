@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { PLUMES } from '@/data/plumes'
 import { SITES } from '@/data/sites'
-import { groundView, SURFACES } from '../surfaces'
+import { canVisit, groundView, SURFACES } from '../surfaces'
 import { FEATURE_TYPES, parseFeatures, placesOf, searchWorlds, type RawFeatures } from '../worlds'
 
 const file = (f: string): string => readFileSync(new URL(`../../../public/data/${f}`, import.meta.url), 'utf8')
@@ -23,12 +24,13 @@ describe('lugares de otros mundos', () => {
   it('la nomenclatura tiene traducción y coordenadas válidas', () => {
     for (const t of raw.types) expect(FEATURE_TYPES).toContain(t)
     for (const [body, list] of Object.entries(features)) {
-      expect(list.length, body).toBeGreaterThan(500)
-      expect(list.every((p) => Math.abs(p.lon) <= 180 && Math.abs(p.lat) <= 90 && p.km! > 0)).toBe(true)
+      expect(list.length, body).toBeGreaterThan(['moon', 'mars', 'venus', 'mercury'].includes(body) ? 500 : 3)
+      expect(canVisit(body), body).toBe(true)
+      expect(list.every((p) => Math.abs(p.lon) <= 180 && Math.abs(p.lat) <= 90 && (p.km ?? 1) > 0), body).toBe(true)
     }
   })
   it('las regiones con ficha no se repiten', () => {
-    for (const body of ['moon', 'mars', 'venus', 'mercury']) for (const p of placesOf(body).filter((x) => x.site!.kind === 'region')) expect(features[body]!.some((f) => f.name[1] === p.name[1]), p.id).toBe(false)
+    for (const body of Object.keys(features)) for (const p of placesOf(body).filter((x) => x.site!.kind === 'region')) expect(features[body]!.some((f) => f.name[1] === p.name[1]), p.id).toBe(false)
   })
   it('se buscan sin acentos, en ambos idiomas', () => {
     expect(first('apolo 11')).toBe('moon-apollo11')
@@ -37,6 +39,9 @@ describe('lugares de otros mundos', () => {
     expect(first('change 4')).toBe('moon-change4')
     expect(first('tycho')).toBe('moon-tycho')
     expect(first('curiosity')).toBe('mars-curiosity')
+    expect(first('mancha roja')).toBe('jupiter-redspot')
+    expect(first('kraken')).toBe('titan-kraken')
+    expect(first('huygens')).toBe('titan-huygens')
     expect(searchWorlds('x', features)).toEqual([])
   })
   it('los recorridos de los rovers empiezan junto a su aterrizaje', () => {
@@ -49,7 +54,20 @@ describe('lugares de otros mundos', () => {
   it('de lejos no cambia nada y a la altura mínima solo quedan las imágenes', () => {
     for (const [id, s] of Object.entries(SURFACES)) {
       expect(groundView(2, id)).toEqual({ tiles: 0, flat: 0, clouds: 1, air: 1, relief: 1 })
-      expect(groundView(s.minKm / s.km, id)).toMatchObject({ tiles: 1, flat: 1, relief: 0 })
+      // Sin imágenes de cerca, el mapa general se queda como está.
+      expect(groundView(s.minKm / s.km, id)).toMatchObject(s.url ? { tiles: 1, flat: 1, relief: s.relief[1] > 0 ? 0 : 1 } : { tiles: 0, flat: 0, relief: 1 })
     }
+  })
+  it('el mosaico de Titán empieza en el meridiano 0', () => {
+    expect(SURFACES.titan!.url!({ z: 1, x: 2, y: 0 })).toMatch(/\/1\/0\/0\.png$/)
+    expect(SURFACES.titan!.url!({ z: 1, x: 0, y: 1 })).toMatch(/\/1\/1\/2\.png$/)
+  })
+  it('los penachos están en su mundo y los de Encélado, en el polo sur', () => {
+    for (const [body, list] of Object.entries(PLUMES)) for (const p of list) {
+      expect(canVisit(body)).toBe(true)
+      expect(Math.abs(p.lon)).toBeLessThanOrEqual(180)
+      expect(p.h * p.w * p.k).toBeGreaterThan(0)
+    }
+    expect(PLUMES.enceladus!.every((p) => p.lat < -65)).toBe(true)
   })
 })

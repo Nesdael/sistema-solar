@@ -3,6 +3,7 @@ import { AU_KM, LIGHT_KM_S } from '@/astronomy/constants'
 import { moonPhase } from '@/astronomy/phases'
 import { nextCrossing, subsolar } from '@/astronomy/sunlight'
 import { sfx } from '@/audio/audio'
+import { PLUME_VIEW } from '@/data/plumes'
 import { TOUR } from '@/data/tour'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
@@ -183,7 +184,7 @@ export function goToPlace(place: Place): void {
     return
   }
   // La ficha del lugar ocupa el sitio de la del planeta.
-  S.setState({ ...clearModes, tour: null, light: null, selected: body, panelOpen: false, place, ...(body === 'venus' ? { venusRadar: true } : {}), hovered: null, searchOpen: false, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  S.setState({ ...clearModes, tour: null, light: null, selected: body, panelOpen: false, place, ...(body === 'venus' ? { venusRadar: true } : body === 'titan' ? { titanClear: true } : {}), hovered: null, searchOpen: false, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
   sfx('warp')
   rig.canLand = true
   const { km, minKm } = surfaceOf(body)
@@ -194,6 +195,24 @@ export function leaveGround(): void {
   S.setState({ place: null, panelOpen: true })
   sfx('back')
   rig.flyTo(rig.geoBody)
+}
+
+/** Se coloca junto a los volcanes o géiseres más activos, con ellos en el borde y a contraluz. */
+export function viewPlumes(id: string): void {
+  const p = PLUME_VIEW[id]
+  if (!p) return
+  if (world.mode === 'compare') { changeScale(returnScale, id); setTimeout(() => viewPlumes(id), 700); return }
+  S.setState({ ...clearModes, tour: null, selected: id, panelOpen: !isCompact(), hovered: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  sfx('warp')
+  rig.flyToLimb(id, p.lon, p.lat, p.dist, p.above)
+}
+
+/** Atraviesa el plano de los anillos de Saturno, entre sus fragmentos. */
+export function crossRings(): void {
+  if (world.mode === 'compare') { changeScale(returnScale, 'saturn'); setTimeout(crossRings, 700); return }
+  S.setState({ ...clearModes, tour: null, selected: 'saturn', panelOpen: false, hovered: null, drawer: null, ...(isCompact() ? { menuOpen: false } : {}) })
+  sfx('warp')
+  rig.crossRings()
 }
 
 /** Lleva la simulación a una fecha y la deja a tiempo real. */

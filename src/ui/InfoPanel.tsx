@@ -17,7 +17,7 @@ import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './comm
 import { approxDate, au, duration, km, num, sci } from './format'
 import { MoonPhase } from './MoonPhase'
 import { apsisNames, inclinationOf } from './OrbitMarks'
-import { SKY_PLACE } from './WorldPanel'
+import { SKY_PLACE, WorldActions } from './WorldPanel'
 import { XrayPanel } from './XrayPanel'
 
 type Tab = 'tabGeneral' | 'tabPhysical' | 'tabOrbit' | 'tabExplore' | 'tabFacts'
@@ -77,7 +77,7 @@ function PanelName({ id }: { id: string }) {
 function Content({ b }: { b: BodyData }) {
   const { t, l } = useT()
   const [tab, setTab] = useState<Tab>('tabGeneral')
-  const { favorites, compareIds, venusRadar, scale, drawer, set, toggleFavorite, toggleCompare } = useApp(useShallow((s) => ({ favorites: s.favorites, compareIds: s.compareIds, venusRadar: s.venusRadar, scale: s.scale, drawer: s.drawer, set: s.set, toggleFavorite: s.toggleFavorite, toggleCompare: s.toggleCompare })))
+  const { favorites, compareIds, venusRadar, titanClear, scale, drawer, set, toggleFavorite, toggleCompare } = useApp(useShallow((s) => ({ favorites: s.favorites, compareIds: s.compareIds, venusRadar: s.venusRadar, titanClear: s.titanClear, scale: s.scale, drawer: s.drawer, set: s.set, toggleFavorite: s.toggleFavorite, toggleCompare: s.toggleCompare })))
   const fav = favorites.includes(b.id)
   const comparable = b.kind === 'planet' || b.kind === 'dwarf' || b.kind === 'moon' || b.kind === 'star'
   return (
@@ -99,6 +99,8 @@ function Content({ b }: { b: BodyData }) {
           {b.id === 'earth' && <button type="button" className="chip" aria-pressed={drawer === 'earth'} onClick={() => { sfx('open'); set({ drawer: drawer === 'earth' ? null : 'earth', menuOpen: true }) }}><Layers size={15} />{t('layers')}</button>}
           {b.id !== 'earth' && canVisit(b.id) && <button type="button" className="chip" aria-pressed={drawer === 'world'} onClick={() => { sfx('open'); set({ drawer: drawer === 'world' ? null : 'world', menuOpen: true }) }}><MapPin size={15} />{t('places')}</button>}
           {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => { sfx('click'); set({ venusRadar: !venusRadar }) }}>{venusRadar ? <CloudOff size={15} /> : <Cloud size={15} />}{t('noAir')}</button>}
+          {b.id === 'titan' && <button type="button" className="chip" aria-pressed={titanClear} onClick={() => { sfx('click'); set({ titanClear: !titanClear }) }}>{titanClear ? <CloudOff size={15} /> : <Cloud size={15} />}{t('titanAir')}</button>}
+          <WorldActions id={b.id} />
           {b.id === 'mars' && <button type="button" className="chip" onClick={() => enterSky(SKY_PLACE)}><Sunrise size={15} />{t('marsSky')}</button>}
         </div>
       )}

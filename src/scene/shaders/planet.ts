@@ -1,9 +1,11 @@
 import { CUT, ECLIPSE, NOISE, RELIEF } from './common'
 import { CYCLONES, SUNLIGHT } from './earth'
+import { GIANT } from './giants'
 
 /**
  * Superficie planetaria. Variantes por `defines`:
- * ROCKY, EARTH, MARS, VENUS, GAS, STORMS (Neptuno), RINGS (sombra de anillos), RELIEF (elevación medida).
+ * ROCKY, EARTH, MARS, VENUS, GAS (con JUPITER, SATURN, URANUS, STORMS para Neptuno o TITAN), RINGS (sombra de
+ * anillos), RELIEF (elevación medida).
  */
 export const PLANET_FRAG = /* glsl */ `
 precision highp float;
@@ -16,13 +18,24 @@ uniform sampler2D uMonthA;uniform sampler2D uMonthB;uniform float uSeason;
 uniform float uCloudK;uniform float uFlat;
 #endif
 #ifdef VENUS
-uniform sampler2D uSurface;uniform float uRadar;uniform float uBolts;uniform float uTiles;uniform float uFlat;
+uniform sampler2D uSurface;uniform float uRadar;uniform float uTiles;
+#endif
+#ifdef TITAN
+// Suelo de Titán, con sus lagos, cuando se quita la bruma.
+uniform sampler2D uSurface;uniform sampler2D uLakes;uniform float uClear;
+#endif
+#if defined(VENUS)||defined(ROCKY)||defined(GAS)
+// Luz uniforme sobre un lugar elegido, para verlo también de noche.
+uniform float uFlat;
+#endif
+#if defined(VENUS)||defined(JUPITER)
+uniform float uBolts;
 #endif
 #ifdef SHINE
 /** Luz que llega reflejada desde la Tierra: dirección e intensidad. */
 uniform vec4 uShine;
 #endif
-#if defined(RINGS)||defined(RELIEF)
+#if defined(RINGS)||defined(RELIEF)||defined(URANUS)
 uniform vec3 uSunLocal;
 #endif
 #ifdef RINGS
@@ -37,18 +50,18 @@ ${SUNLIGHT}
 ${CYCLONES}
 #endif
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
-
-#ifdef VENUS
+${GIANT}
+#if defined(VENUS)||defined(JUPITER)
 float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-/** Relámpagos hipotéticos: un fulgor difuso bajo las nubes, sin rayo visible. */
-float bolts(vec2 uv,vec3 dir){
-  vec2 q=uv*vec2(40.,20.),id=floor(q);
+/** Relámpagos: un fulgor difuso bajo las nubes, sin rayo visible. Hipotéticos en Venus, reales en Júpiter. */
+float bolts(vec2 uv,vec3 dir,float fine){
+  vec2 q=uv*vec2(40.,20.)*fine,id=floor(q);
   float t=uTime*.55+hash(vec3(id,1.))*30.,slot=floor(t);t-=slot;
   if(hash(vec3(id,slot+7.))>.045)return 0.;
   vec2 c=.35+.3*vec2(hash(vec3(id,slot+3.)),hash(vec3(id,slot+5.)));
   vec2 p=(q-id-c)*vec2(cos((uv.y-.5)*3.14159),1.);
   float k=exp(-t*11.)+.7*step(.16,t)*exp(-(t-.16)*13.)+.4*step(.3,t)*exp(-(t-.3)*15.);
-  return k*exp(-dot(p,p)*22.)*(.65+.5*snoise(dir*46.+slot));
+  return k*exp(-dot(p,p)*22.)*(.65+.5*snoise(dir*46.*fine+slot));
 }
 #endif
 void main(){
@@ -64,25 +77,84 @@ void main(){
   float t=uTime*.035;float f1=fract(t),f2=fract(t+.5);float w=abs(f1-.5)*2.;
   vec3 q=vLocal*vec3(5.,16.,5.);
   vec2 curl=vec2(snoise(q+vec3(0.,0.,uTime*.02)),snoise(q*1.7+vec3(9.,uTime*.015,3.)))*vec2(.0035,.0011)*edge;
+#ifdef JUPITER
+  // Flujo turbulento en los bordes de las bandas: remolinos que el viento estira.
+  vec3 q2=vLocal*vec3(15.,46.,15.)+vec3(curl.x*160.,0.,uTime*.03);
+  curl+=vec2(snoise(q2),snoise(q2.zxy+7.))*vec2(.0011,.00055)*edge;
+#endif
   vec2 a=uv+vec2(wind*(f1-.5)*.02*edge,0.)+curl;vec2 b=uv+vec2(wind*(f2-.5)*.02*edge,0.)+curl*1.1;
+#ifdef JUPITER
+  {
+    // Gran Mancha Roja: gira en sentido contrario a las agujas del reloj sin moverse del sitio.
+    vec2 c=vec2(.3674,.3872),rad=vec2(.031,.032);
+    vec2 d=uv-c;d.x=fract(d.x+.5)-.5;float hold=smoothstep(1.25,.8,length(d/rad));
+    a=mix(a,uv+whirl(uv,c,rad,(f1-.5)*2.1),hold);b=mix(b,uv+whirl(uv,c,rad,(f2-.5)*2.1),hold);
+    // Óvalos blancos del sur, cada uno con su giro.
+    for(int i=0;i<5;i++){
+      vec2 o=vec2(fract(.198+float(i)*.0555),.268);
+      a+=whirl(uv,o,vec2(.011,.017),(f1-.5)*2.6);b+=whirl(uv,o,vec2(.011,.017),(f2-.5)*2.6);
+    }
+  }
+#endif
   // Derivadas explícitas: evita la costura en el meridiano 180.
   vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x=abs(dx.x)>.5?0.:dx.x;dy.x=abs(dy.x)>.5?0.:dy.x;
   col=mix(textureGrad(uMap,a,dx,dy).rgb,textureGrad(uMap,b,dx,dy).rgb,w);
   if(uDetail>.01){
     float n=fbm(vLocal*vec3(26.,90.,26.)+vec3(wind*uTime*.05,0.,0.),4);
     float n2=snoise(vLocal*vec3(60.,170.,60.)+n*1.5);
+#ifdef JUPITER
+    // Filamentos plegados sobre sí mismos, con el contraste de las propias nubes.
+    float n3=fbm(vLocal*vec3(44.,120.,44.)+vec3(n,n2,-n)*1.9+vec3(0.,0.,uTime*.02),4);
+    float busy=smoothstep(.05,.3,abs(col.r-col.b));
+    col*=1.+uDetail*(n*.13+n3*mix(.12,.26,busy)+n2*.04)*edge;
+    col=mix(col,vec3(.93,.9,.85),uDetail*smoothstep(.3,.75,n3)*.35*edge);
+#else
     col*=1.+uDetail*(n*.16+n2*.05)*edge;
+#endif
   }
+  #ifdef JUPITER
+  col=jovianPoles(col,vLocal);
+  #endif
+  #ifdef SATURN
+  col=saturnPoles(col,vLocal);
+  #endif
+  #ifdef URANUS
+  {
+    // Bandas tenues, casquete brillante en el polo que mira al Sol y nubes altas de metano.
+    float s=vLocal.y*sign(uSunLocal.y);
+    col*=1.+sin(lat*13.+1.)*.018+sin(lat*29.)*.01;
+    col=mix(col,vec3(.86,.95,.95),smoothstep(.62,.9,s)*.42)*(1.+.05*exp(-pow((s-.7)/.05,2.)));
+    float c=fbm(vec3(vLocal.x*6.-uTime*.008,vLocal.y*40.,vLocal.z*6.),4);
+    float where=exp(-pow((s-.52)/.08,2.))+.6*exp(-pow((s+.5)/.07,2.));
+    col=mix(col,vec3(.97,1.,1.),smoothstep(.34,.7,c)*where*.55);
+    // Una mancha oscura pequeña, como la que vio el Hubble en 2006.
+    float lon=atan(vLocal.z,vLocal.x);vec2 d=vec2(mod(lon-uTime*.006-1.,6.28318)-3.14159,(asin(clamp(s,-1.,1.))-.47)*2.);
+    col*=1.-.2*smoothstep(.09,.03,length(d));
+  }
+  #endif
+  #ifdef TITAN
+  float lake=0.;
+  if(uClear>.001){
+    vec3 g0=textureGrad(uSurface,uv,dx,dy).rgb;lake=textureGrad(uLakes,uv,dx,dy).r*uClear;
+    col=mix(col,g0*1.12,uClear);
+  }
+  #endif
   #ifdef STORMS
   {
     float lon=atan(vLocal.z,vLocal.x);
-    vec2 s1=vec2(mod(lon-uTime*.012+3.14159,6.28318)-3.14159,(lat+.36)*1.9);
-    float spot=smoothstep(.2,.05,length(s1+.012*snoise(vLocal*18.+uTime*.05)));
-    col*=mix(vec3(1.),vec3(.52,.6,.74),spot*.8);
+    vec2 s1=vec2(mod(lon-uTime*.012+3.14159,6.28318)-3.14159,(lat+.96)*1.5);
+    // Mancha Oscura 2, más al sur. La grande está en el mapa.
+    float spot=smoothstep(.15,.04,length(s1+.012*snoise(vLocal*18.+uTime*.05)));
+    col*=mix(vec3(1.),vec3(.62,.7,.8),spot*.7);
     float c=fbm(vec3(vLocal.x*5.-uTime*.01,vLocal.y*34.,vLocal.z*5.),5);
     float band=smoothstep(.75,.3,abs(lat));
-    col=mix(col,vec3(.86,.92,1.),smoothstep(.2,1.,c)*band*.3);
-    col=mix(col,vec3(.9,.95,1.),smoothstep(.26,.2,length(s1-vec2(.02,-.17)))*smoothstep(-.4,.6,c)*.3);
+    col=mix(col,vec3(.93,.97,1.),smoothstep(.2,1.,c)*band*.4);
+    // Cirros que el viento, el más rápido del Sistema Solar, estira en hilos a lo largo de los paralelos.
+    float run=uTime*(.05-.09*lat*lat);vec3 h=vec3(cos(lon+run),0.,sin(lon+run));
+    float st=fbm(vec3(h.x*3.2,lat*26.+snoise(h*2.+lat)*.7,h.z*3.2),4)*1.25;
+    float belt=exp(-pow((lat+.52)/.1,2.))+.8*exp(-pow((lat-.45)/.09,2.))+.5*exp(-pow((lat+1.18)/.07,2.));
+    col=mix(col,vec3(1.),smoothstep(.12,.85,st)*belt*(.45+.55*snoise(h*1.7+vec3(0.,lat*3.,4.)))*.7);
+    col=mix(col,vec3(1.),smoothstep(.05,.0,length(s1-vec2(.01,.0)))*.35);
   }
   #endif
 #elif defined(VENUS)
@@ -156,6 +228,12 @@ void main(){
 #ifdef SHINE
   lit+=col*vec3(.78,.9,1.12)*max(dot(N,uShine.xyz),0.)*uShine.w*(1.-smoothstep(-.02,.12,g)*.6);
 #endif
+#ifdef DARK
+  // Jápeto es negro como el carbón: con luz propia se aclara para distinguir el relieve.
+  lit=mix(lit,col*4./(1.+3.*col),uFlat);
+#else
+  lit=mix(lit,col*.95,uFlat);
+#endif
 #elif defined(EARTH)
   float day=smoothstep(-.08,.2,g);
   float d=max(nl,0.)*mix(smoothstep(-.06,.08,g),edge0,.6);
@@ -193,8 +271,18 @@ void main(){
 #endif
   vec3 lit=col*d*sh;
 #endif
+#ifdef GAS
+  lit=mix(lit,col*mix(.52,.74,pow(nv,.5)),uFlat);
+#ifdef TITAN
+  // Los lagos son lisos como espejos: Cassini vio en ellos el reflejo del Sol.
+  if(lake>.01){float nh=max(dot(N,normalize(L+V)),0.);lit+=vec3(1.,.8,.5)*(pow(nh,900.)*2.4+pow(nh,60.)*.12)*lake*step(0.,g)*sh;}
+#endif
+#ifdef JUPITER
+  if(uBolts>0.&&g<0.)lit+=vec3(.8,.9,1.)*max(bolts(vUv,vLocal,3.),0.)*uBolts*smoothstep(0.,-.14,g)*smoothstep(.25,.7,abs(vLocal.y))*.9;
+#endif
+#endif
 #ifdef VENUS
-  if(uBolts>0.&&g<0.)lit+=vec3(1.,.95,.86)*max(bolts(vUv,vLocal),0.)*uBolts*smoothstep(0.,-.14,g)*(1.-uRadar)*2.4;
+  if(uBolts>0.&&g<0.)lit+=vec3(1.,.95,.86)*max(bolts(vUv,vLocal,1.),0.)*uBolts*smoothstep(0.,-.14,g)*(1.-uRadar)*2.4;
   lit=mix(lit,col*1.05,uFlat*uRadar);
 #endif
   lit+=col*uAmbient;

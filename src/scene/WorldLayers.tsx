@@ -6,8 +6,8 @@ import { clock } from '@/engine/clock'
 import { altitudeFor } from '@/engine/geo'
 import { altitudeOver, cameraOver, groundOf } from '@/engine/ground'
 import { isLite } from '@/engine/quality'
-import { groundView, SURFACES } from '@/engine/surfaces'
-import { fetchWithRetry } from '@/engine/textures'
+import { groundView, isHidden, SURFACES } from '@/engine/surfaces'
+import { adaptive, fetchWithRetry } from '@/engine/textures'
 import { TILE_PX } from '@/engine/tiles'
 import { world } from '@/engine/world'
 import { useApp } from '@/store/useApp'
@@ -15,16 +15,16 @@ import { gridGeometry, lineGeometry } from './EarthLayers'
 import { GroundTiles } from './GroundTiles'
 import { LINE_FRAG, LINE_VERT } from './shaders/ground'
 
-const IDS = ['moon', 'mars', 'mercury', 'venus']
+const IDS = Object.keys(SURFACES).filter((id) => id !== 'earth')
 const cam = new THREE.Vector3(), inv = new THREE.Matrix4(), ball = new THREE.Sphere()
 type Lines = THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>
 
-/** Imágenes de cerca, coordenadas y recorridos de los rovers en la Luna, Marte, Mercurio y Venus. Una a la vez. */
+/** Imágenes de cerca, coordenadas y recorridos de los rovers en los mundos a los que se puede bajar, menos la Tierra. Uno a la vez. */
 export function WorldLayers() {
   const dpr = useThree((s) => s.viewport.dpr)
   const lite = isLite(useApp((s) => s.resolved))
   const v = useMemo(() => {
-    const uniforms = { uSunLocal: { value: new THREE.Vector3(1, 0, 0) }, uFlat: { value: 0 }, uPull: { value: 0 }, uTint: { value: new THREE.Vector4(1, 1, 1, 1) }, uCam: { value: cam }, uView: { value: new THREE.Vector2(1, 1) } }
+    const uniforms = { uSunLocal: { value: new THREE.Vector3(1, 0, 0) }, uFlat: { value: 0 }, uPull: { value: 0 }, uTint: { value: new THREE.Vector4(1, 1, 1, 1) }, uCam: { value: cam }, uView: { value: new THREE.Vector2(1, 1) }, uBase: { value: null as THREE.Texture | null } }
     const root = new THREE.Group()
     const line = (color: string, width: number, order: number): Lines => {
       const m: Lines = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...uniforms, uColor: { value: new THREE.Color(color) }, uOpacity: { value: 0 }, uWidth: { value: width }, uDash: { value: 1 } } }))
@@ -53,17 +53,18 @@ export function WorldLayers() {
     v.root.visible = on && e.visible && e.px > 30
     if (!v.root.visible) { g.covered = g.imagery = false; g.lamp = 0; return }
     let tiles = v.tiles.get(id)
-    if (!tiles) {
-      tiles = new GroundTiles(uniforms, lite ? 80 : 160, SURFACES[id]!)
+    const src = SURFACES[id]!
+    if (!tiles && src.url) {
+      tiles = new GroundTiles(uniforms, lite ? 80 : 160, { url: src.url, maxZ: src.maxZ }, src.hue ? { HUE: '' } : {})
       v.tiles.set(id, tiles)
       v.root.add(tiles.group)
     }
-    tiles.group.visible = true
+    if (tiles) tiles.group.visible = true
     world.relative(e.pos, v.root.position)
     v.root.quaternion.copy(e.quat)
     v.root.scale.setScalar(e.radius)
     v.root.updateMatrixWorld(true)
-    const alt = altitudeOver(id), view = groundView(alt, id), k = Math.min(1, dt * 6), src = SURFACES[id]!
+    const alt = altitudeOver(id), view = groundView(alt, id), k = Math.min(1, dt * 6)
     // Un lugar elegido se ve iluminado aunque sea de noche y tan grande que haya que mirarlo de lejos.
     g.lamp += ((s.place?.body === id && rig.mode === 'geo' ? 1 : 0) - g.lamp) * Math.min(1, dt * 1.6)
     if (g.lamp > 0.995) g.lamp = 1
@@ -78,21 +79,22 @@ export function WorldLayers() {
     uniforms.uPull.value = Math.min(0.03, alt * 0.4) * e.radius
     uniforms.uView.value.set(rig.width, rig.height)
 
-    const clear = id !== 'venus' || s.venusRadar
+    if (src.hue) uniforms.uBase.value = adaptive(id).uniform.value
+    const clear = !isHidden(id, s)
     const focal = (rig.height * Math.min(1.6, dpr)) / (2 * Math.tan((rig.camera.fov * Math.PI) / 360))
     const to = s.place && rig.flying && s.place.body === id ? s.place : null
     const goal = to ? Math.max(src.minKm / src.km, altitudeFor(to.span, rig.camera.aspect, src.km)) : 0
     const z = to ? Math.min(src.maxZ, Math.round(Math.log2((Math.PI * focal) / (TILE_PX * goal * 1.4)))) : 0
-    tiles.update({
+    tiles?.update({
       cam: [cam.x, cam.y, cam.z], focal, coarse: lite ? 2 : 1.4, limit: 90,
       sees: (x, y, zz, r) => rig.frustum.intersectsSphere(ball.set(ball.center.set(x, y, zz).applyMatrix4(v.root.matrixWorld), r * e.radius)),
     }, clear ? view.tiles : 0, clock.elapsed, dt, rig.flying, to && goal < 0.4 && rig.mode === 'geo' ? { lon: to.lon, lat: to.lat, z } : null)
-    // El mosaico de Venus tiene huecos: ahí se ve el mapa de debajo.
-    g.covered = tiles.covered && id !== 'venus'
-    g.imagery = tiles.shown
-    g.bytes = tiles.bytes
-    if (tiles.failures > 6) g.failed = true
-    else if (tiles.failures === 0) g.failed = false
+    // En los huecos del mosaico se ve el mapa de debajo.
+    g.covered = !!tiles?.covered && !src.gaps
+    g.imagery = !!tiles?.shown
+    g.bytes = tiles?.bytes ?? 0
+    if (tiles && tiles.failures > 6) g.failed = true
+    else if (!tiles?.failures) g.failed = false
 
     const fade = (m: Lines, want: number): void => {
       const u = m.material.uniforms.uOpacity!

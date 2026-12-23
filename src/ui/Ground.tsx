@@ -21,6 +21,12 @@ const IMAGERY: Record<string, { credit: string; note: Key }> = {
   mars: { credit: 'Viking MDIM 2.1 · NASA/JPL/USGS', note: 'imMars' },
   mercury: { credit: 'MESSENGER MDIS · NASA/JHUAPL/Carnegie Institution', note: 'imMercury' },
   venus: { credit: 'Magellan · NASA/JPL/USGS', note: 'imVenus' },
+  io: { credit: 'Galileo, Voyager · NASA/JPL/USGS', note: 'imGalileo' },
+  europa: { credit: 'Galileo, Voyager · NASA/JPL/USGS', note: 'imGalileo' },
+  ganymede: { credit: 'Juno, Galileo, Voyager · NASA/JPL/USGS', note: 'imJuno' },
+  callisto: { credit: 'Galileo, Voyager · NASA/JPL/USGS', note: 'imGalileo' },
+  titan: { credit: 'Cassini RADAR · NASA/JPL-Caltech/ASI/USGS', note: 'imTitan' },
+  enceladus: { credit: 'Cassini ISS · NASA/JPL-Caltech/SSI', note: 'imEnceladus' },
 }
 const day = (iso: string): Date => new Date(`${iso}T00:00Z`)
 
@@ -36,7 +42,7 @@ export function GeoHud() {
     <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="glass pointer-events-auto max-w-full rounded-xl px-1.5 py-1" aria-label={t('groundView')}>
       <div className="flex items-center gap-1">
         <span className="tnum px-2 text-[13px] leading-tight whitespace-nowrap max-[899px]:text-xs">{coords(geo.lat, geo.lon, lang, geo.km < 150 ? 3 : 1)}<span className="ml-2.5 text-mist"><span className="max-sm:hidden">{t('altitude')} </span>{km(geo.km < 100 ? Math.round(geo.km * 10) / 10 : Math.round(geo.km), lang)}</span></span>
-        <button type="button" className="chip ml-auto h-8 border-0 px-2.5 text-xs" aria-pressed={open} onClick={() => { sfx('open'); set({ drawer: open ? null : mine }) }}><Layers size={14} />{t(source ? 'places' : 'layers')}</button>
+        <button type="button" className="chip ml-auto h-8 border-0 px-2.5 text-xs" aria-pressed={open} onClick={() => { sfx('open'); set({ drawer: open ? null : mine }) }}><Layers size={14} />{t(mine === 'world' ? 'places' : 'layers')}</button>
         <button type="button" className="chip h-8 border-0 px-2.5 text-xs" onClick={leaveGround} aria-label={t('leaveGround')}><Rocket size={14} /><span className="max-sm:hidden">{t('leaveGround')}</span></button>
       </div>
       {geo.failed && !geo.imagery && <p role="status" className="px-2 pb-1 text-xs text-[#fcd9a0]">{t('tilesError')}</p>}

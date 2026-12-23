@@ -61,6 +61,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Las cifras de los rovers (`ROVER_STATUS` en `sites.ts`) son de diciembre de 2026. Para renovarlas: `node scripts/build-worlds.mjs` y copiar los kilómetros y las fechas.
   - En los comentarios de los sombreadores no se pueden usar comillas invertidas: cortan la cadena.
   - 151/151 pruebas. Revisado en 1366×768, 1920×1080, 390×844 y 844×390, en baja, media y alta, en escala visual y real, y en inglés. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 1.2, parte 5 de 6 (gigantes y sus lunas): terminada.** Archivos nuevos: `scripts/build-moons.mjs` y `thumb.mjs` (miniaturas, separado de `build-assets.mjs`), `data/plumes.ts` y `sites-outer.ts`, `scene/Plumes.tsx`, `shaders/giants.ts` y `engine/__tests__/orient.test.ts`; mapas nuevos de diez lunas, `titan_surface`, `titan_lakes` y Neptuno. Cambios en `surfaces`, `worlds`, `ground`, `camera`, `actions`, `world`, `textures`, `BodyView`, `WorldLayers`, `planet.ts`, `ground.ts`, `Labels`, `WorldPanel`, `InfoPanel`, `Ground`, `useApp` e `i18n`.
+  - `node scripts/build-moons.mjs` acepta nombres (`io neptune`) y se ejecuta **después** de `build-assets.mjs`, que pisaría sus mapas. Los originales están en `.assets-raw/moons/`, incluidos los mapas anteriores (`*_antes.webp`), que necesita para Dione, Jápeto y Neptuno.
+  - El mosaico de Titán en Treks empieza en el meridiano 0, y los demás, en el 180.
+  - Tritón y las lunas de Urano estaban boca abajo; al corregirlo, las de Urano muestran hoy iluminada la mitad que nadie ha fotografiado, casi lisa. La ficha lo explica.
+  - Tritón: los penachos se ven mejor desde arriba (`above` en `PLUME_VIEW`). Si allí es de noche, no se distinguen.
+  - 154/154 pruebas. Revisado en 1366×768, 1920×1080, 390×844 y 844×390, en baja, media y alta, en escala visual y real, en inglés y con las imágenes bloqueadas. Sin probar en un móvil real, Firefox ni Safari.
 - **Starlink:** el usuario quiere pensarlo. Opciones anotadas en `ROADMAP.md`.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
@@ -146,7 +152,7 @@ Ninguno conocido. Los problemas A1–A10 de la auditoría están corregidos.
 ### Honestidad de los datos (indicar en la aplicación o el README)
 - Las zonas nunca fotografiadas (lunas de Urano, Tritón, sur de Plutón) se rellenan con el color medio.
 - El relieve es aproximado: sale del brillo del mapa.
-- Algunos colores están calibrados (Marte, Neptuno, Titán, Tritón, Plutón, lunas).
+- Algunos colores están calibrados (Marte, Titán, Tritón, Plutón, lunas); el de Neptuno sigue a Irwin y otros (2024).
 - El mapa de Ceres (PIA20354) es nominalmente Mercator y se usa como equirectangular.
 - Lunas conocidas en los datos: Júpiter 115, Saturno 292, Urano 29, Neptuno 16.
 
@@ -174,4 +180,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-Versión 1.2, **parte 5: gigantes y sus lunas** (`ROADMAP.md`). Esperar el visto bueno del usuario antes de empezar.
+Versión 1.2, **parte 6: cierre** (rendimiento, calidades, tamaños de pantalla y documentos, `ROADMAP.md`). Esperar el visto bueno del usuario antes de empezar.

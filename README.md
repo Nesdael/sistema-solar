@@ -36,6 +36,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Nombres:** tamaño, fondo y visibilidad por categorías o uno a uno, en el menú «Nombres».
 - **Tierra de cerca:** buscador de países, ciudades y coordenadas, con imágenes de satélite de unos 10 m por píxel. Fronteras, retícula y satélites artificiales, opcionales, en «Capas».
 - **Luna, Marte, Venus y Mercurio de cerca:** imágenes de sus sondas, aterrizajes, regiones y nombres oficiales, en «Lugares» y en el buscador. Fases de la Luna y cielo de Marte.
+- **Gigantes y sus lunas:** Gran Mancha Roja, ciclones, hexágono de Saturno, auroras y paso a través de los anillos. Volcanes de Ío, géiseres de Encélado y Tritón, y mares de Titán.
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Versión en texto:** todas las fichas sin 3D. Se abre con `?info` en la dirección o desde Configuración.
 - **Ajustes:** seis calidades gráficas y una automática, panel de diagnóstico, sonido opcional, movimiento reducido e idioma.

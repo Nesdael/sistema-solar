@@ -2,6 +2,17 @@
 
 ## 1.2.0: en desarrollo
 
+### Parte 5. Gigantes y sus lunas (2026-12-23)
+- Júpiter: nubes más turbulentas, Gran Mancha Roja que gira, ciclones en los polos, auroras y relámpagos en la noche.
+- Saturno: hexágono polar, auroras y el botón «Cruzar los anillos», que pasa entre sus fragmentos.
+- Neptuno pasa a su color real, más pálido, con nubes que arrastra el viento. Urano gana bandas y un casquete polar claro.
+- Ío: penachos volcánicos y lava que brilla de noche. Encélado y Tritón: géiseres. Un botón lleva a la mejor vista.
+- Titán: «Quitar la bruma» deja ver el suelo y los mares de metano.
+- Mapas más nítidos de diez lunas e imágenes de sonda al acercarse a seis de ellas.
+- «Lugares» y nombres oficiales en los cuatro gigantes y 17 lunas, también en el buscador.
+- Corregido: Tritón y las lunas de Urano estaban boca abajo respecto a su planeta.
+- Corregido: los rótulos de Júpiter y Saturno no tenían en cuenta que están achatados.
+
 ### Parte 4. Luna, Marte, Venus y Mercurio (2026-12-23)
 - La cámara baja hasta la superficie de los cuatro mundos, con imágenes de LRO, Viking, MESSENGER y Magallanes.
 - Aterrizajes, impactos y regiones con su ficha, y miles de nombres oficiales que aparecen al acercarse. También en el buscador.

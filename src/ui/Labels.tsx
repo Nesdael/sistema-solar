@@ -9,7 +9,7 @@ import { depthScale, GROUP_OF, inside, overlaps, placeLabel, SLOT, type Anchor, 
 import { localDirection } from '@/engine/cyclones'
 import { groundLabels, worldLabels, type GroundLabel } from '@/engine/ground'
 import { orbitMarks, type MarkKind } from '@/engine/orbitMarks'
-import { canVisit } from '@/engine/surfaces'
+import { canVisit, isHidden, shapeOf } from '@/engine/surfaces'
 import { world } from '@/engine/world'
 import { useT } from '@/i18n'
 import { pointer } from '@/scene/Pointer'
@@ -198,8 +198,8 @@ export function Labels() {
       }
 
       // 5. Lugares del mundo más próximo. La lista se renueva unas veces por segundo; la posición, en cada fotograma.
-      const home = low ? rig.geoBody : canVisit(rig.target) ? rig.target : 'earth', e = world.get(home)
-      const layers = home === 'earth' ? s.geoView.borders || s.geoView.grid : (home !== 'venus' || s.venusRadar) && (s.worldView.sites || s.worldView.names)
+      const home = low ? rig.geoBody : canVisit(rig.target) ? rig.target : 'earth', e = world.get(home), [wide, tall] = shapeOf(home)
+      const layers = home === 'earth' ? s.geoView.borders || s.geoView.grid : !isHidden(home, s) && (s.worldView.sites || s.worldView.names)
       const terra = s.phase === 'explore' && !s.travel && !s.xray && world.mode !== 'compare' && e.visible && e.px > (home === 'earth' ? 260 : 190) && !s.sky && (layers || s.place !== null || (low && home === 'earth'))
       if (now - listed > 220) {
         listed = now
@@ -212,7 +212,8 @@ export function Labels() {
         const p = placesNow.current[Number(el.dataset.i)]
         let show = terra && p !== undefined && p.key === el.dataset.key
         if (show && p) {
-          spot.set(...localDirection(p.place.lon, p.place.lat)).applyQuaternion(e.quat).multiplyScalar(e.radius)
+          const [x, y, z] = localDirection(p.place.lon, p.place.lat)
+          spot.set(x * wide, y * tall, z * wide).applyQuaternion(e.quat).multiplyScalar(e.radius)
           projectPoint([e.pos[0] + spot.x, e.pos[1] + spot.y, e.pos[2] + spot.z], o)
           show = o.z > 0 && o.x > 0 && o.x < W && o.y > 0 && o.y < H && !panels.some((b) => inside(b, o.x, o.y))
         }

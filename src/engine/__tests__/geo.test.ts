@@ -101,7 +101,7 @@ describe('teselas', () => {
     expect(-74.78).toBeLessThan(b.west + b.size)
     expect(10.97).toBeLessThanOrEqual(b.north)
     expect(10.97).toBeGreaterThan(b.north - b.size)
-    expect(SURFACES.earth!.url(t)).toMatch(/WGS84\/13\/\d+\/\d+\.jpg$/)
+    expect(SURFACES.earth!.url!(t)).toMatch(/WGS84\/13\/\d+\/\d+\.jpg$/)
   })
   it('más cerca, más detalle, sin pasar del máximo', () => {
     const z = (alt: number): number => selectTiles(view(-74.78, 10.97, alt))[0]!.z

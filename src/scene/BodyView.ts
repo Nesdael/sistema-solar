@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
 import { altitudeOver, groundOf } from '@/engine/ground'
-import { canVisit, groundView, type GroundView } from '@/engine/surfaces'
+import { canVisit, groundView, shapeOf, type GroundView } from '@/engine/surfaces'
 import { cyclonesAt, localDirection, MAX_CYCLONES } from '@/engine/cyclones'
 import type { QualityConfig } from '@/engine/quality'
 import { RELIEF, type Relief } from '@/engine/relief'
@@ -16,6 +16,7 @@ import { cutUniforms, updateCut } from './cut'
 import { bodySegments, rockGeometry, sphereLod } from './geometry'
 import { BODY_VERT } from './shaders/common'
 import { AIR_FRAG, AURORA_FRAG, AURORA_TOP } from './shaders/earth'
+import { giantAurora } from './shaders/giants'
 import { ATMO_FRAG, ATMO_VERT, CLOUDS_FRAG, EXO_FRAG, NARROW_RING_FRAG, PLANET_FRAG, RING_FRAG, RING_VERT, VENUS_HAZE_FRAG } from './shaders/planet'
 import { RING_ROCK_FRAG, RING_ROCK_VERT } from './shaders/space'
 
@@ -27,13 +28,12 @@ const ATMO: Record<string, Atmo> = {
   jupiter: { beta: [2.4, 2.2, 2.1], mie: 0.6, top: 1.022, h: 0.006, gain: 0.8 },
   saturn: { beta: [2.8, 2.4, 1.7], mie: 0.6, top: 1.022, h: 0.006, gain: 0.8 },
   uranus: { beta: [1.8, 4.6, 5.2], mie: 0.7, top: 1.035, h: 0.009, gain: 0.9 },
-  neptune: { beta: [1.4, 3.4, 7.4], mie: 0.7, top: 1.035, h: 0.009, gain: 0.9 },
+  neptune: { beta: [1.6, 3.9, 6], mie: 0.7, top: 1.035, h: 0.009, gain: 0.9 },
   titan: { beta: [6.4, 4.2, 1.9], mie: 2.2, top: 1.09, h: 0.022, gain: 1 },
   pluto: { beta: [0.5, 0.9, 1.7], mie: 0.15, top: 1.06, h: 0.014, gain: 0.45 },
   triton: { beta: [0.3, 0.45, 0.7], mie: 0.05, top: 1.03, h: 0.008, gain: 1 },
 }
 /** Achatamiento: factores ecuatorial y polar respecto al radio medio. */
-const OBLATE: Record<string, [number, number]> = { jupiter: [1.0226, 0.9563], saturn: [1.035, 0.9336], uranus: [1.0078, 0.9847], neptune: [1.0058, 0.9886] }
 
 /** Anillos estrechos: [radio km, anchura km, opacidad]. Fuente: NSSDCA. */
 const NARROW: Record<string, { color: [number, number, number]; rings: [number, number, number][] }> = {
@@ -49,6 +49,12 @@ const AIR = { h: 0.0064, top: 1.046, gain: 0.95 }
 
 /** Luz cenicienta: cientos de veces la real, para que se aprecie junto a la cara iluminada. */
 const EARTHSHINE = 0.13
+
+/** Auroras de Júpiter, en torno a un eje magnético inclinado unos 10°, y de Saturno, casi alineado. */
+const AURORAS: Record<string, Parameters<typeof giantAurora>[0]> = {
+  jupiter: { pole: [-0.1736, 0.9848, 0], oval: 14, width: 0.75, top: 1.03, low: [0.42, 0.62, 1], high: [0.62, 0.3, 1] },
+  saturn: { pole: [0, 1, 0], oval: 15, width: 0.9, top: 1.03, low: [1, 0.42, 0.62], high: [0.55, 0.3, 1] },
+}
 
 const GAS = new Set(['jupiter', 'saturn', 'uranus', 'neptune', 'titan'])
 /** Relieve deducido del brillo, para los mundos sin mapa de elevación. */
@@ -93,6 +99,8 @@ export class BodyView {
   /** Cámara en radios medios: el plano de los anillos no se achata. */
   private readonly ringCam = { value: new THREE.Vector3() }
   private radar = { value: 0 }
+  /** Titán: de 0, con bruma, a 1, sin ella. */
+  private readonly clear = { value: 0 }
   private readonly bolts = { value: 0 }
   private readonly tilesK = { value: 0 }
   /** Luz de la Tierra sobre la noche lunar. */
@@ -107,7 +115,7 @@ export class BodyView {
   constructor(readonly id: string, private readonly q: QualityConfig) {
     this.state = world.get(id)
     this.sun = { value: this.state.sunDir }
-    ;[this.equator, this.polar] = OBLATE[id] ?? [1, 1]
+    ;[this.equator, this.polar] = shapeOf(id)
     this.map = adaptive(id === 'venus' ? 'venus_atmosphere' : id)
     const defines: Record<string, string> = {}
     const uniforms: Record<string, THREE.IUniform> = {
@@ -124,13 +132,17 @@ export class BodyView {
     } else if (id === 'mars') defines.MARS = ''
     else if (GAS.has(id)) {
       defines.GAS = ''
-      if (id === 'neptune') defines.STORMS = ''
+      defines[id === 'neptune' ? 'STORMS' : id.toUpperCase()] = ''
+      Object.assign(uniforms, { uFlat: this.flat, uBolts: this.bolts })
+      if (id === 'titan') Object.assign(uniforms, { uSurface: { value: this.map.uniform.value }, uLakes: { value: adaptive('titan_lakes').uniform.value }, uClear: this.clear })
       if (id === 'saturn') {
         defines.RINGS = ''
         Object.assign(uniforms, { uRing: { value: shared.ring }, uRingR: { value: new THREE.Vector2(SATURN_RING[0] / this.equator, SATURN_RING[1] / this.equator) } })
       }
     } else {
       defines.ROCKY = ''
+      if (id === 'iapetus') defines.DARK = ''
+      uniforms.uFlat = this.flat
       if (id === 'moon') { defines.SHINE = ''; uniforms.uShine = this.shine }
     }
     this.relief = RELIEF[id] ?? null
@@ -150,6 +162,7 @@ export class BodyView {
     if (id === 'earth') this.earthShells()
     if (id === 'venus') this.shell(1.012, VENUS_HAZE_FRAG, { uMap: this.map.uniform, uOpacity: { value: 1 } }, 1)
     if (ATMO[id]) this.atmosphere(ATMO[id])
+    if (AURORAS[id]) this.shell(AURORAS[id].top, giantAurora(AURORAS[id]), { uOpacity: { value: id === 'jupiter' ? 0.85 : 0.5 } }, 3, THREE.AdditiveBlending).material.defines = { LAYERS: String(Math.max(3, Math.round(q.atmosphereSteps * 0.5))) }
     if (id === 'mercury') this.exosphere()
     if (id === 'saturn') this.saturnRings()
     if (NARROW[id]) this.narrowRings(NARROW[id])
@@ -291,6 +304,17 @@ export class BodyView {
     this.surface.material.uniforms.uAmbient!.value = world.mode === 'compare' ? 0.006 : THREE.MathUtils.lerp(0.2, 0.006, THREE.MathUtils.smoothstep(s.px, 14, 50))
 
     if (this.id === 'earth') this.updateEarth(px, app.reducedMotion)
+    if (this.near && this.id !== 'earth' && this.id !== 'venus') this.flat.value = groundOf(this.id).lamp
+    if (this.id === 'jupiter') this.bolts.value = app.reducedMotion || app.xray ? 0 : 1
+    if (GAS.has(this.id)) this.air.value = 1 - this.flat.value * 0.8
+    if (this.id === 'titan') {
+      const ground = adaptive('titan_surface'), lakes = adaptive('titan_lakes'), u = this.surface.material.uniforms
+      if (app.titanClear || this.clear.value > 0.01) for (const t of [ground, lakes]) t.request(px, this.q.maxTexture, clock.elapsed)
+      u.uSurface!.value = ground.uniform.value
+      u.uLakes!.value = lakes.uniform.value
+      this.clear.value += ((app.titanClear && ground.ready && !app.xray ? 1 : 0) - this.clear.value) * Math.min(1, dt * 2.5)
+      this.air.value *= 1 - this.clear.value * 0.88
+    }
     if (this.id === 'mars') {
       this.air.value = this.near!.air
       this.shells[0]!.visible &&= this.near!.air > 0

@@ -10,7 +10,7 @@ import { clearestYaw, fitOverview, ringDrop, type Fit } from './framing'
 import { arcBetween, lonLat, wrapLon } from './geo'
 import type { Box } from './labelLayout'
 import { REAL_AU, visualDistance } from './scale'
-import { canVisit, surfaceOf } from './surfaces'
+import { autoLand, surfaceOf } from './surfaces'
 import { world } from './world'
 
 /** `geo`: sobre un mundo, unida a su superficie y mirando hacia abajo. `sky`: de pie en Marte. */
@@ -30,7 +30,7 @@ interface Flight {
 export interface GeoSpot { lon: number; lat: number; alt: number }
 interface GeoFlight { s: number; from: GeoSpot; to: GeoSpot; peak: number; tween: gsap.core.Tween | null; done?: () => void }
 export type Face = 'near' | 'far'
-interface FlyOptions { travel?: boolean; duration?: number; zoom?: number; phase?: number; /** Desde la Tierra o desde el lado contrario, siguiendo su movimiento. */ face?: Face; done?: () => void }
+interface FlyOptions { travel?: boolean; duration?: number; zoom?: number; phase?: number; /** Desde la Tierra o desde el lado contrario, siguiendo su movimiento. */ face?: Face; /** Dirección de llegada en la escena y distancia en radios. */ from?: { dir: THREE.Vector3; dist: number }; done?: () => void }
 
 const V = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z)
 const Y = V(0, 1, 0)
@@ -52,6 +52,8 @@ export const GEO_OUT = 0.9
 /** Altura mínima, en radios del mundo. */
 const lowest = (id: string): number => surfaceOf(id).minKm / surfaceOf(id).km
 const MAX_LAT = 89
+/** Altura sobre los anillos, en radianes, a la que empieza y termina el paso, y lo que dura en segundos. */
+const CROSS = 0.2, CROSS_S = 24
 const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, moon: 3.9, asteroid: 4.2, comet: 26, probe: 5, station: 5 } as const
 
 class CameraRig {
@@ -82,6 +84,10 @@ class CameraRig {
   private nearest = 1
   /** Volumen visible del fotograma, para no dibujar lo que queda fuera. */
   readonly frustum = new THREE.Frustum()
+  /** Impide bajar al suelo mientras se miran géiseres o anillos. */
+  hold = false
+  /** Paso a través de los anillos en marcha. */
+  private sweep: { t: number; at: (h: number, out: THREE.Vector3) => THREE.Vector3 } | null = null
   /** Permite pasar a la vista del suelo: se niega en rayos X, en el recorrido y en el comparador. */
   canLand = true
   /** Mundo al que está unida la vista del suelo. */
@@ -161,6 +167,8 @@ class CameraRig {
 
   /** Vuela a un cuerpo eligiendo un ángulo bien iluminado y con el mínimo rodeo. */
   flyTo(id: string, opts: FlyOptions = {}): void {
+    this.hold = false
+    this.sweep = null
     // Desde cerca del suelo, primero se gana altura en vertical.
     if (this.mode === 'geo' && this.geo.alt < 0.45 && !this.reduced) {
       this.geoFly({ ...this.geo, alt: 0.55 }, 0.5 + 0.12 * Math.log(0.55 / this.geo.alt), () => this.flyTo(id, opts))
@@ -173,7 +181,8 @@ class CameraRig {
     const fromDist = Math.max(rel.length(), 1e-6)
     const fromDir = rel.clone().divideScalar(fromDist)
     const end = fromDir.clone()
-    if (opts.face) this.faceDir(id, opts.face, end)
+    if (opts.from) end.copy(opts.from.dir).normalize()
+    else if (opts.face) this.faceDir(id, opts.face, end)
     else if (id === CENTER || id === 'sun') {
       end.y = 0
       if (end.lengthSq() < 1e-6) end.set(1, 0, 0)
@@ -202,7 +211,7 @@ class CameraRig {
       }
       this.clearView(id, end, this.focusDist(id) * (opts.zoom ?? 1))
     }
-    const to = { ...anglesOf(end), dist: Math.max(this.focusDist(id) * (opts.zoom ?? 1), this.targetRadius(id) * 1.4) }
+    const to = { ...anglesOf(end), dist: opts.from ? opts.from.dist * this.targetRadius(id) : Math.max(this.focusDist(id) * (opts.zoom ?? 1), this.targetRadius(id) * 1.4) }
     this.mode = 'flight'
     this.target = id
     this.framed = id === CENTER
@@ -215,6 +224,37 @@ class CameraRig {
     const f: Flight = { s: 0, fromDir, fromDist, fromQuat: this.camera.quaternion.clone(), to, travel: !!opts.travel && !this.reduced, done: opts.done, tween: null }
     this.flight = f
     f.tween = gsap.to(f, { s: 1, duration, ease: opts.travel ? 'power2.inOut' : 'power3.inOut', onComplete: () => this.land(f) })
+  }
+
+  /**
+   * Vuela hasta tener un punto de la superficie en el borde del disco, con el Sol detrás y a un lado.
+   * Con `above` se mira desde arriba y con el Sol a la espalda: para penachos oscuros sobre suelo claro.
+   */
+  flyToLimb(id: string, lon: number, lat: number, dist: number, above = false): void {
+    const e = world.get(id), p = V(...localDirection(lon, lat)).applyQuaternion(e.quat), s = e.sunDir
+    if (above) {
+      // Desde el norte o el sur, porque el viento sopla hacia el este.
+      const n = V(0, 1, 0).applyQuaternion(e.quat)
+      n.addScaledVector(p, -n.dot(p)).normalize().multiplyScalar(n.dot(s) < 0 ? -1 : 1)
+      this.flyTo(id, { from: { dir: n.multiplyScalar(Math.sin(0.12)).addScaledVector(p, Math.cos(0.12)), dist: dist * this.aspectFit } })
+      this.hold = true
+      return
+    }
+    const back = s.clone().negate().addScaledVector(p, s.dot(p))
+    if (back.lengthSq() < 1e-4) back.crossVectors(p, Y)
+    back.normalize()
+    const side = V().crossVectors(p, back)
+    this.flyTo(id, { from: { dir: back.multiplyScalar(Math.cos(1)).addScaledVector(side, Math.sin(1)).addScaledVector(p, 0.12), dist: dist * this.aspectFit } })
+    this.hold = true
+  }
+
+  /** Se acerca a los anillos de Saturno por su cara iluminada y los cruza despacio. */
+  crossRings(): void {
+    const e = world.get('saturn'), pole = V(0, 1, 0).applyQuaternion(e.quat), side = pole.dot(e.sunDir) < 0 ? -1 : 1
+    const flat = e.sunDir.clone().addScaledVector(pole, -pole.dot(e.sunDir)).normalize().applyAxisAngle(pole, 0.95)
+    const at = (h: number, out: THREE.Vector3): THREE.Vector3 => out.copy(flat).multiplyScalar(Math.cos(h)).addScaledVector(pole, side * Math.sin(h))
+    this.flyTo('saturn', { from: { dir: at(this.reduced ? 0.03 : CROSS, V()), dist: 1.93 }, done: () => { if (!this.reduced) this.sweep = { t: 0, at } } })
+    this.hold = true
   }
 
   private faceDir(id: string, face: Face, out: THREE.Vector3): void {
@@ -237,6 +277,8 @@ class CameraRig {
       this.flyTo(id, { done: () => this.flyToGround(id, to, done, true) })
       return
     }
+    this.hold = false
+    this.sweep = null
     if (!low) this.enterGeo(id)
     const arc = arcBetween(this.geo.lon, this.geo.lat, to.lon, to.lat)
     this.geoFly(to, 2.4 + arc * 1.1 + Math.abs(Math.log(this.geo.alt / to.alt)) * 0.42, done)
@@ -361,6 +403,7 @@ class CameraRig {
     if (this.mode !== 'orbit') return
     this.framed = false
     this.face = null
+    this.sweep = null
     const near = THREE.MathUtils.clamp((this.cur.dist - this.targetRadius()) / this.cur.dist + 0.12, 0.08, 1)
     this.goal.yaw -= dx * near
     this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + dy * near, -1.52, 1.52)
@@ -389,6 +432,7 @@ class CameraRig {
     }
     if (this.mode !== 'orbit') return
     this.framed = false
+    this.sweep = null
     const min = this.minDist()
     this.goal.dist = THREE.MathUtils.clamp(min + (this.goal.dist - min) * f + (f > 1 ? min * 0.02 : 0), min, this.maxDist())
   }
@@ -511,6 +555,14 @@ class CameraRig {
       // Por el camino corto: el giro acumulado puede pasar de una vuelta.
       this.goal.yaw += Math.atan2(Math.sin(an.yaw - this.goal.yaw), Math.cos(an.yaw - this.goal.yaw))
     }
+    if (this.sweep) {
+      const w = this.sweep, x = 1 - (2 * (w.t += dt)) / CROSS_S
+      // Más despacio cerca del plano, para ver pasar los fragmentos.
+      const an = anglesOf(w.at(CROSS * (0.1 * x + 0.9 * x ** 3), this.a))
+      this.goal.pitch = an.pitch
+      this.goal.yaw += Math.atan2(Math.sin(an.yaw - this.goal.yaw), Math.cos(an.yaw - this.goal.yaw))
+      if (w.t >= CROSS_S) this.sweep = null
+    }
     const k = 1 - Math.exp(-dt * 7)
     this.goal.dist = Math.max(this.goal.dist, this.minDist())
     this.cur.yaw += (this.goal.yaw - this.cur.yaw) * k
@@ -522,7 +574,7 @@ class CameraRig {
     this.camera.position.copy(this.a)
     this.avoid(this.camera.position, this.target)
     this.look(this.pan, this.camera.quaternion)
-    if (this.canLand && !this.face && canVisit(this.target) && this.goal.dist < (1 + GEO_IN) * this.targetRadius() && this.cur.dist < (1.1 + GEO_IN) * this.targetRadius()) this.enterGeo(this.target)
+    if (this.canLand && !this.face && autoLand(this.target) && this.goal.dist < (1 + GEO_IN) * this.targetRadius() && this.cur.dist < (1.1 + GEO_IN) * this.targetRadius()) this.enterGeo(this.target)
   }
 
   private updateGeo(dt: number): void {

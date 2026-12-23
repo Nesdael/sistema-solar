@@ -41,19 +41,21 @@ function sight(id: string): { c: THREE.Vector3; alt: number; seen: number; inVie
   return { c, alt, seen, inView: (p) => { const [x, y, z] = localDirection(p.lon, p.lat); return x * c.x + y * c.y + z * c.z > min } }
 }
 
-/** Rótulos de la Luna, Marte, Venus y Mercurio: aterrizajes, regiones y, de cerca, la nomenclatura oficial. */
+/** Rótulos de los demás mundos: aterrizajes, regiones y, de cerca, la nomenclatura oficial. */
 export function worldLabels(body: string, view: { sites: boolean; names: boolean }, chosen: Place | null, limit: number): GroundLabel[] {
   const out: GroundLabel[] = []
   if (chosen) out.push({ key: chosen.id, place: chosen, kind: 'pin' })
   const { alt, inView } = sight(body), h = alt * surfaceOf(body).km, all = placesOf(body)
   if (view.sites) for (const p of all) if (p.id !== chosen?.id && p.site!.kind !== 'region' && inView(p)) out.push({ key: p.id, place: p, kind: 'site' })
-  if (!view.names) return out.slice(0, limit)
   // Un accidente se nombra cuando ocupa una parte apreciable de la vista, pero no toda.
   const fits = (km: number, least: number): boolean => km > h * least && km < h * 9
-  for (const p of all) if (p.id !== chosen?.id && p.site!.kind === 'region' && fits(p.site!.km!, 0.012) && inView(p)) out.push({ key: p.id, place: p, kind: 'region' })
-  if (alt < 0.8) for (const p of featuresNow()?.[body] ?? []) {
-    if (out.length >= limit || p.km! < h * 0.05) break
-    if (p.id !== chosen?.id && fits(p.km!, 0.05) && inView(p)) out.push({ key: p.id, place: p, kind: 'region' })
+  // En los mundos sin aterrizajes, el primer interruptor muestra los lugares con reseña.
+  const landed = all.some((p) => p.site!.kind !== 'region')
+  if (landed ? view.names : view.sites) for (const p of all) if (p.id !== chosen?.id && p.site!.kind === 'region' && fits(p.site!.km!, 0.012) && inView(p)) out.push({ key: p.id, place: p, kind: 'region' })
+  if (view.names && alt < 0.8) for (const p of featuresNow()?.[body] ?? []) {
+    if (out.length >= limit) break
+    // Unas pocas lunas no traen el tamaño de sus accidentes.
+    if (p.id !== chosen?.id && fits(p.km ?? 90, 0.05) && inView(p)) out.push({ key: p.id, place: p, kind: 'region' })
   }
   return out.slice(0, limit)
 }
