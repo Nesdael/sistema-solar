@@ -34,6 +34,11 @@ export const ROTATION: Record<string, RotationModel> = {
   vesta: { ra: 309.031, dec: 42.235, w0: 285.39, w1: 1617.3329428 },
   eros: { ra: 11.35, dec: 17.22, w0: 326.07, w1: 1639.38864745 },
   bennu: { ra: 85.65, dec: -60.17, w0: 140.63, w1: 2011.2 },
+  // Meridiano de origen arbitrario en Ryugu. Didymos: solución de la misión DART. Pallas y Psyche: DAMIT.
+  ryugu: { ra: 96.3956, dec: -66.3937, w0: 0, w1: 360 / (7.63262 / 24) },
+  didymos: { ra: 69.3269, dec: -72.7246, w0: 0, w1: 360 / (2.26 / 24) },
+  pallas: { ra: 44, dec: 1, w0: 41.7, w1: 1105.818241 },
+  psyche: { ra: 37, dec: 4, w0: 267.8, w1: 2059.129427 },
   itokawa: { ra: 90.53, dec: -66.3, w0: 0, w1: 712.143 },
 }
 

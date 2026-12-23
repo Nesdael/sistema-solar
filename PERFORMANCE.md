@@ -241,6 +241,18 @@ GPU integrada Intel, 1366×768, enchufado y sin otros programas usando la GPU. T
 
 La simulación pasa de 0,040 a 0,048 ms por fotograma con doce cuerpos más. Memoria de GPU estimada: 291 MB de pico en alta, 469 en ultra y 646 en cinematográfica.
 
+## Asteroides (1.3, parte 2)
+
+Tiempo de GPU por fotograma y fps, a 1366×768, en una sola pasada:
+
+| Vista | Media | Alta |
+|---|---|---|
+| General | 5,1 ms · 59 | 9,5 ms · 57 |
+| Marte | 6,4 ms · 56 | 10,5 ms · 56 |
+| Psyche | 8,8 ms · 56 | 10,9 ms · 56 |
+| Dimorphos | 9,6 ms · 56 | 13,5 ms · 57 |
+| Ryugu | 10,4 ms · 56 | 12,1 ms · 56 |
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:

@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { apsides, helioElements } from '@/astronomy/apsides'
 import { DEG, type Vec3 } from '@/astronomy/constants'
-import { relativePosition } from '@/astronomy/ephemeris'
+import { orbitChange, relativePosition } from '@/astronomy/ephemeris'
 import { positionFromEccentric, solveKepler } from '@/astronomy/kepler'
 import { probeSamples } from '@/astronomy/probes'
 import { BODIES } from '@/data'
@@ -215,8 +215,9 @@ class OrbitLine {
     // Con pasado y futuro a la vez, cada tramo ocupa como mucho media órbita.
     const days = Math.min(view.span || Infinity, P * (view.past && view.future && this.kind !== 'probe' ? 0.5 : 0.999))
     const probeSpan = this.kind === 'probe' && view.future ? days : 0
+    const change = orbitChange(data.id)
     const stale = this.kind === 'moon' ? P * 0.2 : this.kind === 'probe' ? PROBE_STALE : 3650
-    if (this.builtMode !== world.mode || this.span !== probeSpan || Math.abs(jd - this.builtJd) > stale) this.rebuild(jd, probeSpan)
+    if (this.builtMode !== world.mode || this.span !== probeSpan || Math.abs(jd - this.builtJd) > stale || (change !== undefined && jd >= change !== this.builtJd >= change)) this.rebuild(jd, probeSpan)
 
     const head = this.param(jd)
     const arc = (dir: 1 | -1): number => {

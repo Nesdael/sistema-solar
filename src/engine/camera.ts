@@ -252,6 +252,12 @@ class CameraRig {
     this.hold = true
   }
 
+  /** Vuela a un cuerpo mirándolo desde una dirección fija; `dist` en radios. */
+  flyToView(id: string, dir: THREE.Vector3, dist: number): void {
+    this.flyTo(id, { from: { dir, dist: dist * this.aspectFit } })
+    this.hold = true
+  }
+
   /** Se acerca a los anillos de Saturno por su cara iluminada y los cruza despacio. */
   crossRings(): void {
     const e = world.get('saturn'), pole = V(0, 1, 0).applyQuaternion(e.quat), side = pole.dot(e.sunDir) < 0 ? -1 : 1

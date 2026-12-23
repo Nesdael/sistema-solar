@@ -4,12 +4,15 @@
  * lo que evita temblores de precisión a distancias astronómicas.
  */
 import * as THREE from 'three'
+import { apophisFromEarth, flybyWeight } from '@/astronomy/flyby'
+import { APOPHIS, Tumble } from '@/astronomy/tumbling'
+import { DART_IMPACT } from '@/astronomy/dart'
 import { AU_KM, J2000, type Vec3 } from '@/astronomy/constants'
 import { orbitalPeriod, relativePosition } from '@/astronomy/ephemeris'
 import { meridianAngle, poleFrame, ROTATION } from '@/astronomy/rotation'
 import { BODIES, childrenOf, reachOf, type BodyData } from '@/data'
 import { clock } from './clock'
-import { bodyRadius, compareLayout, heliocentricToScene, satelliteToScene, toScene, type ScaleMode } from './scale'
+import { bodyRadius, compareLayout, heliocentricToScene, nearEarthToScene, satelliteToScene, toScene, type ScaleMode } from './scale'
 
 export interface Occluder { center: THREE.Vector3; radius: number; penumbra: number }
 
@@ -48,6 +51,9 @@ const frames = new Map(Object.entries(ROTATION).map(([id, m]) => {
   const pole = new THREE.Vector3(...toScene(f.pole)), node = new THREE.Vector3(...toScene(f.node))
   return [id, { m, pole, node, side: new THREE.Vector3().crossVectors(pole, node) }] as const
 }))
+
+const apophisSpin = new Tumble(APOPHIS)
+const wobble = new THREE.Quaternion()
 
 const vx = new THREE.Vector3(), vy = new THREE.Vector3(), vz = new THREE.Vector3(), va = new THREE.Vector3()
 const mat = new THREE.Matrix4()
@@ -125,6 +131,13 @@ class World {
       } else {
         s.au = rel
         s.pos = heliocentricToScene(rel, this.mode)
+        const near = data.id === 'apophis' && this.mode === 'visual' ? apophisFromEarth(jd) : null
+        if (near) {
+          const e = this.get('earth'), o = nearEarthToScene(near, e.au, this.mode)
+          // Lejos de la Tierra vuelve sin saltos a su sitio en la órbita.
+          const w = flybyWeight(jd)
+          s.pos = [0, 1, 2].map((k) => s.pos[k]! + (e.pos[k]! + o[k]! - s.pos[k]!) * w) as unknown as Vec3
+        }
       }
       s.visible = s.exists
       const sd = toScene(s.au)
@@ -143,7 +156,12 @@ class World {
       const w = meridianAngle(f.m, s.spinJd) % TAU
       vx.copy(f.node).multiplyScalar(Math.cos(w)).addScaledVector(f.side, Math.sin(w))
       vy.copy(f.pole)
-    } else if (s.data.tidallyLocked) {
+    } else if (s.data.id === 'apophis') {
+      s.spinJd = this.follow(s.spinJd, APOPHIS.precessionH / 24, MAX_SPIN, dt, jumped)
+      const { long, short } = apophisSpin.axes(s.spinJd)
+      vx.set(...toScene(long))
+      vy.set(...toScene(short))
+    } else if (s.data.tidallyLocked || s.data.id === 'dimorphos') {
       const r = toScene(s.rel)
       vx.set(-r[0], -r[1], -r[2]).normalize()
       const next = relativePosition(s.data.id, s.orbitJd + s.period * 0.05)
@@ -169,6 +187,13 @@ class World {
     }
     vz.crossVectors(vx, vy)
     s.quat.setFromRotationMatrix(mat.makeBasis(vx, vy, vz))
+    if (s.data.id === 'dimorphos' && s.orbitJd > DART_IMPACT) this.tumble(s)
+  }
+
+  /** Tambaleo de Dimorphos desde el choque. Es ilustrativo: la ESA lo ha visto, pero no ha publicado el giro. */
+  private tumble(s: BodyState): void {
+    const d = s.orbitJd - DART_IMPACT, k = 1 - Math.exp(-d / 1.5)
+    s.quat.multiply(wobble.setFromAxisAngle(vx.set(1, 0, 0), k * d * TAU * 0.83)).multiply(wobble.setFromAxisAngle(vx.set(0, 0, 1), k * 0.6 * Math.sin(d * TAU * 1.31)))
   }
 
   /**
@@ -178,7 +203,7 @@ class World {
   private computeOccluders(s: BodyState): void {
     s.occluders.length = 0
     if (s.data.id === 'sun' || !s.exists) return
-    const candidates = s.data.parent && s.data.parent !== 'sun' ? [this.get(s.data.parent)] : childrenOf(s.data.id).filter((c) => c.kind === 'moon').map((c) => this.get(c.id))
+    const candidates = s.data.parent && s.data.parent !== 'sun' ? [this.get(s.data.parent)] : childrenOf(s.data.id).filter((c) => c.kind !== 'station').map((c) => this.get(c.id))
     const sunDist = Math.hypot(...s.au)
     for (const o of candidates) {
       const dx = (o.au[0] - s.au[0]) * AU_KM, dy = (o.au[1] - s.au[1]) * AU_KM, dz = (o.au[2] - s.au[2]) * AU_KM

@@ -1,4 +1,5 @@
 import { AU_KM } from '@/astronomy/constants'
+import { ASTEROIDS } from './asteroids'
 import { DWARF_MOONS, DWARFS } from './dwarfs'
 import { CRAFT, MOONS, SMALL_BODIES } from './minor'
 import { PLANETS } from './planets'
@@ -6,7 +7,7 @@ import type { BodyData, BodyKind } from './types'
 
 export type { BodyData, BodyKind, L, Layer } from './types'
 
-export const BODIES: readonly BodyData[] = [...PLANETS, ...DWARFS, ...MOONS, ...DWARF_MOONS, ...SMALL_BODIES, ...CRAFT]
+export const BODIES: readonly BodyData[] = [...PLANETS, ...DWARFS, ...MOONS, ...DWARF_MOONS, ...ASTEROIDS, ...SMALL_BODIES, ...CRAFT]
 const INDEX = new Map(BODIES.map((b) => [b.id, b]))
 
 export const findBody = (id: string | null | undefined): BodyData | undefined => (id ? INDEX.get(id) : undefined)

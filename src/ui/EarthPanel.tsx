@@ -13,7 +13,7 @@ export function EarthPanel() {
   const { t } = useT()
   const view = useApp((s) => s.geoView)
   const status = useApp((s) => s.satStatus)
-  const fast = useApp((s) => !s.paused && s.rateIndex > 2)
+  const fast = useApp((s) => !s.paused && s.rateIndex > 3)
   const set = useApp((s) => s.set)
   const change = (p: Partial<GeoView>): void => { sfx('click'); set({ geoView: { ...view, ...p } }) }
   const pick = (g: SatGroup): void => {

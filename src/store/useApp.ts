@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { PlanetId } from '@/astronomy/planets'
 import { clock, RATES } from '@/engine/clock'
+import type { EncounterId } from '@/data/encounters'
 import type { LabelGroup } from '@/engine/labelLayout'
 import type { Place } from '@/engine/geo'
 import type { SatGroup } from '@/engine/satellites'
@@ -76,6 +77,10 @@ export interface AppState extends Persisted {
   /** Lugar de Marte desde el que se mira el cielo. */
   sky: Place | null
   light: LightRun | null
+  /** Suceso que se está viendo: el paso de Apofis o el impacto de DART. */
+  event: EncounterId | null
+  /** El suceso muestra el cráter de cerca. */
+  closeUp: boolean
   rateIndex: number
   reverse: boolean
   paused: boolean
@@ -112,7 +117,7 @@ export const useApp = create<AppState>()((set, get) => ({
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   compareData: false,
   selected: null, hovered: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
-  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null,
+  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, closeUp: false,
   rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, geo: null, place: null, sat: null, satHover: null, satStatus: 'idle', audio: false, toast: null,
   alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
 

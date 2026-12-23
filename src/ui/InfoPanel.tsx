@@ -14,6 +14,7 @@ import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
+import { EncounterButton } from './EncounterCard'
 import { EvidenceNote } from './Evidence'
 import { approxDate, au, duration, km, num, sci } from './format'
 import { MoonPhase } from './MoonPhase'
@@ -31,7 +32,7 @@ export function InfoPanel() {
   const xray = useApp((s) => s.xray)
   const set = useApp((s) => s.set)
   const compact = useCompact()
-  const placed = useApp((s) => s.place !== null)
+  const placed = useApp((s) => s.place !== null || s.event !== null)
   const drawer = useApp((s) => s.drawer)
   const [tall, setTall] = useState(false)
   const drag = useDragControls()
@@ -103,6 +104,7 @@ function Content({ b }: { b: BodyData }) {
           {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => { sfx('click'); set({ venusRadar: !venusRadar }) }}>{venusRadar ? <CloudOff size={15} /> : <Cloud size={15} />}{t('noAir')}</button>}
           {b.id === 'titan' && <button type="button" className="chip" aria-pressed={titanClear} onClick={() => { sfx('click'); set({ titanClear: !titanClear }) }}>{titanClear ? <CloudOff size={15} /> : <Cloud size={15} />}{t('titanAir')}</button>}
           <WorldActions id={b.id} />
+          <EncounterButton id={b.id} />
           {b.id === 'mars' && <button type="button" className="chip" onClick={() => enterSky(SKY_PLACE)}><Sunrise size={15} />{t('marsSky')}</button>}
         </div>
       )}
@@ -266,7 +268,7 @@ export function ExploreTab({ b }: { b: BodyData }) {
   return (
     <>
       {b.discovery && <><H>{t('discovery')}</H><p>{l(b.discovery)}</p></>}
-      {photos.length > 0 && <><H>{t('photos')}</H><div className="space-y-4">{photos.map((p) => <figure key={p.id}><img src={`${import.meta.env.BASE_URL}photos/${p.id}.webp`} alt={l(p.caption)} loading="lazy" onError={() => setBroken((x) => [...x, p.id])} className="max-h-72 w-full rounded-xl bg-black object-contain" /><figcaption className="mt-1.5 text-[13px]">{l(p.caption)}<span className="block text-xs text-mist">{p.credit}</span></figcaption></figure>)}</div></>}
+      {photos.length > 0 && <><H>{t(photos.every((p) => p.drawing) ? 'illustration' : 'photos')}</H><div className="space-y-4">{photos.map((p) => <figure key={p.id}><img src={`${import.meta.env.BASE_URL}photos/${p.id}.webp`} alt={l(p.caption)} loading="lazy" onError={() => setBroken((x) => [...x, p.id])} className="max-h-72 w-full rounded-xl bg-black object-contain" /><figcaption className="mt-1.5 text-[13px]">{l(p.caption)}<span className="block text-xs text-mist">{p.credit}</span></figcaption></figure>)}</div></>}
       {b.missions && <><H>{t('timeline')}</H><ol className="relative ml-1 border-l border-white/15">{b.missions.map((m) => <li key={m.name} className="relative pb-4 pl-5 last:pb-0"><span className="absolute top-1.5 -left-[4.5px] h-2 w-2 rounded-full bg-cyan" /><span className="tnum text-xs text-cyan">{m.year}</span><div className="font-medium">{m.name}</div><div className="text-mist">{l(m.note)}</div></li>)}</ol></>}
       {b.findings && <><H>{t('findings')}</H><ul className="space-y-2">{b.findings.map((f, i) => <li key={i} className="text-snow/85">{l(f)}</li>)}</ul></>}
     </>

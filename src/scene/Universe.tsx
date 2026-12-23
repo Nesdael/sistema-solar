@@ -7,11 +7,13 @@ import { metrics } from '@/engine/metrics'
 import { pixelRatio, QUALITY } from '@/engine/quality'
 import { useApp } from '@/store/useApp'
 import { t } from '@/i18n'
+import { Asteroids } from './Asteroids'
 import { Beacons } from './Beacons'
 import { Belts } from './Belts'
 import { Bodies } from './Bodies'
 import { EarthLayers } from './EarthLayers'
 import { Effects } from './Effects'
+import { Encounters } from './Encounters'
 import { Engine } from './Engine'
 import { IceWorlds } from './IceWorlds'
 import { LightRay } from './LightRay'
@@ -56,7 +58,9 @@ export default function Universe() {
       <Plumes />
       <Beacons />
       <Belts q={q} />
+      <Asteroids />
       <SmallBodies />
+      <Encounters />
       <Orbits />
       <LightRay />
       <XRay />

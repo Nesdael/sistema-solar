@@ -10,7 +10,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 |---|---|---|
 | 1.1 | Estabilización visual | ✅ |
 | 1.2 | Realismo planetario | ✅ |
-| 1.3 | Expansión del sistema solar | 🟡 Parte 1 de 7 |
+| 1.3 | Expansión del sistema solar | 🟡 Parte 2 de 7 |
 | 1.4 | Experiencia de usuario | 🟡 Hay una base de la versión 1 |
 | 1.5 | Motor del universo | ⬜ |
 | 2.0 | Exploración interestelar | ⬜ |
@@ -140,15 +140,15 @@ El usuario quiere pensarlo antes. Lo recomendado, si se hace:
 - Las órbitas caducan: habría que renovar la copia cada pocos días, a mano o con una tarea programada.
 
 ## 1.3 Expansión del sistema solar (§5, §22)
-- ✅ Existen: Plutón, Ceres, Eris, Haumea, Makemake, Sedna, Vesta, Eros, Bennu, Itokawa, Halley, Encke, 67P, Hale-Bopp, los dos cinturones, la ISS y las Voyager.
-- ⬜ Asteroides: Apofis, Pallas, Ryugu, Psyche, Didymos y Dimorphos.
+- ✅ Existen: Plutón, Ceres, Eris, Haumea, Makemake, Sedna, Vesta, Pallas, Psyche, Eros, Bennu, Itokawa, Ryugu, Apofis, Didymos, Dimorphos, Halley, Encke, 67P, Hale-Bopp, los dos cinturones, la ISS y las Voyager.
+- ✅ Asteroides: Apofis, Pallas, Ryugu, Psyche, Didymos y Dimorphos. Cuando Hera publique las medidas del cráter y del giro de Dimorphos, sustituir la recreación.
 - ⬜ NEOWISE y objetos interestelares confirmados.
 - ⬜ Regiones: troyanos, disco disperso, nube de Oort, heliosfera, puntos de Lagrange, magnetosferas y Van Allen. Planeta Nueve, solo como hipótesis.
 - ⬜ Las 20 misiones de §22, con trayectoria y cronología.
 
 ### Reparto aprobado (2026-12-23)
 1. ✅ **Base de datos y planetas enanos.** Fuente, fecha y certeza en cada ficha. Eris, Haumea, Makemake y Sedna, con sus lunas; las cuatro lunas menores de Plutón. Etiquetas y simulación preparadas para más cuerpos.
-2. **Asteroides.** Apofis, Pallas, Ryugu, Psyche, Didymos y Dimorphos. Paso de Apofis el 13 de abril de 2029 e impacto de DART.
+2. ✅ **Asteroides.** Apofis, Pallas, Ryugu, Psyche, Didymos y Dimorphos. Paso de Apofis el 13 de abril de 2029 e impacto de DART.
 3. **Cometas y objetos interestelares.** NEOWISE, 1I, 2I y 3I/ATLAS, con órbitas hiperbólicas. Colas y brillo según la distancia al Sol.
 4. **Regiones.** Troyanos, disco disperso, nube de Oort, heliosfera y heliopausa, medio interestelar, puntos de Lagrange, magnetosferas y Van Allen. Planeta Nueve, apagado y como hipótesis.
 5. **Misiones, espacio profundo (9).** Sección de misiones, trayectoria, cronología y reproducción: Voyager 1 y 2, Pioneer 10 y 11, Galileo, Cassini-Huygens, New Horizons, Juno y Parker.
@@ -198,6 +198,6 @@ Comprobado en JPL Horizons el 2026-12-23:
 - ⬜ Multijugador: necesita un servidor. **Consultar al usuario.**
 
 ## Transversal
-- 🟡 Pruebas (§39): 171 unitarias. Faltan interfaz, integración y extremo a extremo.
+- 🟡 Pruebas (§39): 181 unitarias. Faltan interfaz, integración y extremo a extremo.
 - ✅ Etiquetas de certeza (§36): «Fuentes y certeza» en cada ficha. Los lugares y efectos nuevos deben seguirlas.
 - 🟡 Sonido (§30): existe; faltan ambientes por categoría nueva y sonificación de datos.

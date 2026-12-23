@@ -17,7 +17,7 @@ import { sfx } from '@/audio/audio'
 import { BodyIcon, IconButton, useCompact } from './common'
 import { au, km, simDate, simTime } from './format'
 
-const RATE_LABEL: [string, string][] = [['Tiempo real', 'Real time'], ['1 min/s', '1 min/s'], ['1 hora/s', '1 hour/s'], ['1 día/s', '1 day/s'], ['1 semana/s', '1 week/s'], ['1 mes/s', '1 month/s'], ['1 año/s', '1 year/s'], ['10 años/s', '10 years/s']]
+const RATE_LABEL: [string, string][] = [['Tiempo real', 'Real time'], ['1 min/s', '1 min/s'], ['10 min/s', '10 min/s'], ['1 hora/s', '1 hour/s'], ['1 día/s', '1 day/s'], ['1 semana/s', '1 week/s'], ['1 mes/s', '1 month/s'], ['1 año/s', '1 year/s'], ['10 años/s', '10 years/s']]
 
 export function Dock() {
   const { l } = useT()
@@ -48,7 +48,7 @@ const point = (id: string | null): void => {
 
 /** Paso manual proporcional a la velocidad elegida. */
 const step = (dir: 1 | -1): void => {
-  const k = Math.max(3, useApp.getState().rateIndex)
+  const k = Math.max(4, useApp.getState().rateIndex)
   clock.set(clock.jd + (dir * RATES[k]!) / 86400)
   useApp.setState({ jd: clock.jd, live: false })
   sfx('click')

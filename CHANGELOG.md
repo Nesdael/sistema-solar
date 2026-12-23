@@ -2,6 +2,15 @@
 
 ## 1.3.0: en desarrollo
 
+### Parte 2. Asteroides (2026-12-23)
+- Seis cuerpos nuevos: Apofis, Pallas, Ryugu, Psyche, Didymos y su luna Dimorphos, con la forma medida por sondas o telescopios.
+- «Ver el paso de 2029»: Apofis cruza por dentro del anillo de los satélites geoestacionarios, con distancia y velocidad en vivo.
+- «Ver el impacto de DART»: los últimos 30 segundos de la nave, el choque, los escombros y el cráter que fotografió Hera en noviembre de 2026.
+- Los diez asteroides tienen ahora rocas, cráteres y materiales distintos. Antes eran de un solo color.
+- Apofis se tambalea al girar, como en la realidad, y su órbita cambia tras 2029. La de Dimorphos cambia tras el choque.
+- Nueva velocidad del tiempo: 10 minutos por segundo.
+- Corregido: Eros e Itokawa se veían partidos en dos mitades sueltas, y Eros, a la mitad de su tamaño.
+
 ### Parte 1. Base de datos y planetas enanos (2026-12-23)
 - Cuatro mundos nuevos: Eris, Haumea (alargada y con su anillo), Makemake y Sedna.
 - Ocho lunas nuevas: Dysnomia, Hiʻiaka, Namaka, MK2 y las cuatro menores de Plutón (Styx, Nix, Kerberos e Hydra).

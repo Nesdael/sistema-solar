@@ -19,8 +19,13 @@ export const visualDistance = (au: number): number => VISUAL_K * Math.pow(au, VI
 /** Exponente y factor usados también por los shaders de los cinturones. */
 export const BELT_SCALE = { visual: [VISUAL_K, VISUAL_P], real: [REAL_AU, 1] } as const
 
+/** Luna de un asteroide: son tan pequeños que se amplían juntos, sin alterar sus proporciones. */
+const asteroidMoon = (b: BodyData): BodyData | null => (b.kind === 'asteroid' && b.parent !== undefined && b.parent !== 'sun' ? getBody(b.parent) : null)
+
 export function bodyRadius(b: BodyData, mode: ScaleMode): number {
   if (mode === 'compare') return b.radiusKm / EARTH_R
+  const main = asteroidMoon(b)
+  if (main) return (bodyRadius(main, mode) * b.radiusKm) / main.radiusKm
   if (mode === 'real') return Math.max(MIN_REAL, b.radiusKm * KM_TO_REAL)
   if (b.kind === 'star') return 11
   if (b.kind === 'station') return 0.035
@@ -41,6 +46,11 @@ export function heliocentricToScene(au: Vec3, mode: ScaleMode): Vec3 {
 
 /** Vector relativo de un satélite (UA) a unidades de escena. */
 export function satelliteToScene(rel: Vec3, b: BodyData, mode: ScaleMode): Vec3 {
+  const main = asteroidMoon(b)
+  if (main) {
+    const k = (bodyRadius(main, mode) * AU_KM) / main.radiusKm
+    return toScene([rel[0] * k, rel[1] * k, rel[2] * k])
+  }
   if (mode !== 'visual') return toScene([rel[0] * REAL_AU, rel[1] * REAL_AU, rel[2] * REAL_AU])
   const parent = getBody(b.parent!)
   const d = Math.hypot(rel[0], rel[1], rel[2])
@@ -48,6 +58,26 @@ export function satelliteToScene(rel: Vec3, b: BodyData, mode: ScaleMode): Vec3 
   const g = b.id === 'iss' ? 1.16 : 1.7 * Math.pow(x, 0.35)
   const k = (bodyRadius(parent, mode) * g) / d
   return toScene([rel[0] * k, rel[1] * k, rel[2] * k])
+}
+
+/**
+ * Posición, respecto a la Tierra, de algo que pasa cerca de ella. En la escala visual la Tierra está
+ * ampliada: con las distancias al Sol, quedaría dentro. Hasta la Luna se usa la escala de los satélites
+ * y más allá se pasa poco a poco a la del resto del sistema solar.
+ */
+export function nearEarthToScene(rel: Vec3, earth: Vec3, mode: ScaleMode): Vec3 {
+  const a = heliocentricToScene([earth[0] + rel[0], earth[1] + rel[1], earth[2] + rel[2]], mode), b = heliocentricToScene(earth, mode)
+  const far: Vec3 = [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+  if (mode !== 'visual') return far
+  const d = Math.hypot(...rel), x = (d * AU_KM) / EARTH_R, L = Math.hypot(...far)
+  if (d === 0 || L === 0) return far
+  const base = 1.7 * Math.pow(Math.min(x, 60), 0.35)
+  const fade = Math.max(0, Math.min(1, (d - 0.12) / 0.28)), w = 1 - fade * fade * (3 - 2 * fade)
+  const len = x <= 60 ? base : L + (Math.hypot(base, L) - L) * w
+  const dir = toScene([rel[0] / d, rel[1] / d, rel[2] / d])
+  // La escala visual comprime más en la dirección del Sol: de cerca manda la dirección real.
+  const mix = [0, 1, 2].map((k) => dir[k]! * w + (far[k]! / L) * (1 - w)), m = Math.hypot(...mix)
+  return mix.map((v) => (v / m) * len) as unknown as Vec3
 }
 
 export interface CompareSlot { id: string; x: number }

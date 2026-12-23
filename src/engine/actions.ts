@@ -1,8 +1,12 @@
 /** Acciones de alto nivel: coordinan estado, cámara y sonido. */
+import { Vector3 } from 'three'
 import { AU_KM, LIGHT_KM_S } from '@/astronomy/constants'
 import { moonPhase } from '@/astronomy/phases'
 import { nextCrossing, subsolar } from '@/astronomy/sunlight'
 import { sfx } from '@/audio/audio'
+import { apophisFromEarth } from '@/astronomy/flyby'
+import { DART_VELOCITY, impactSite } from '@/astronomy/dart'
+import { APOPHIS_CLOSEST, ENCOUNTERS, type EncounterId } from '@/data/encounters'
 import { PLUME_VIEW } from '@/data/plumes'
 import { TOUR } from '@/data/tour'
 import { t } from '@/i18n'
@@ -12,12 +16,12 @@ import { clock } from './clock'
 import { deferred } from './deferred'
 import { altitudeFor, loadAtlas, type Place } from './geo'
 import { satLayer } from './satLayer'
-import type { ScaleMode } from './scale'
+import { toScene, type ScaleMode } from './scale'
 import { surfaceOf } from './surfaces'
 import { world } from './world'
 
 const S = useApp
-const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null } as const
+const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null } as const
 const isCompact = (): boolean => innerWidth < 900
 
 function ensureExists(id: string): boolean {
@@ -222,6 +226,55 @@ export function jumpTo(jd: number): void {
   world.update(0)
   S.getState().setRate(0, false)
   S.setState({ jd: clock.jd, live: false })
+}
+
+/** Coloca reloj y cámara en un momento del paso de Apofis o del impacto de DART. */
+export function playEncounter(id: EncounterId, moment = 0): void {
+  if (S.getState().free) exitFree(false)
+  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => playEncounter(id, moment), 700); return }
+  const e = ENCOUNTERS[id], m = e.moments[moment] ?? e.moments[0], again = S.getState().event === id
+  const last = S.getState().closeUp
+  S.setState({ ...clearModes, tour: null, light: null, event: id, closeUp: m.crater === true, selected: id === 'apophis' ? 'earth' : e.body, panelOpen: false, hovered: null, searchOpen: false, modal: null, drawer: null, ...(isCompact() ? { menuOpen: false } : {}) })
+  sfx('warp')
+  jumpTo(m.crater ? craterNoon(m.jd) : m.jd)
+  S.getState().setRate(m.rate, false)
+  // Al cambiar de momento se respeta el ángulo elegido por el usuario.
+  if (again && !m.crater && !last) return
+  if (id === 'apophis') {
+    // Desde un lado de la trayectoria, para que se vea entera, y con la Tierra más bien iluminada.
+    const p = new Vector3(...toScene(apophisFromEarth(APOPHIS_CLOSEST)!)), q = new Vector3(...toScene(apophisFromEarth(APOPHIS_CLOSEST + 0.02)!)), sun = world.get('earth').sunDir
+    const n = p.clone().cross(q).normalize()
+    rig.flyToView('earth', n.multiplyScalar(n.dot(sun) < 0 ? -1 : 1).addScaledVector(sun, 0.45), world.mode === 'real' ? 26 : 13)
+  } else {
+    const s = world.get('dimorphos')
+    const u = m.crater ? craterDir() : new Vector3(...toScene(DART_VELOCITY)).negate().normalize()
+    const side = s.sunDir.clone().addScaledVector(u, -s.sunDir.dot(u)).normalize()
+    if (m.crater) rig.flyToView('dimorphos', u.multiplyScalar(0.8).add(side.multiplyScalar(0.6)), 4.4)
+    else {
+      // Algo por encima de la órbita, para que Didymos no quede detrás de la nave.
+      const pole = new Vector3(0, 1, 0).applyQuaternion(world.get('didymos').quat)
+      rig.flyToView('dimorphos', side.addScaledVector(pole, side.dot(pole) < 0 ? -0.9 : 0.9).addScaledVector(u, 0.25), 9)
+    }
+  }
+}
+export function leaveEncounter(): void {
+  const id = S.getState().event
+  if (id) selectBody(ENCOUNTERS[id].body)
+}
+const craterDir = (): Vector3 => {
+  const [x, y, z] = impactSite()
+  return new Vector3(x, z, -y).applyQuaternion(world.get('dimorphos').quat)
+}
+/** Hora cercana en la que el Sol ilumina de lado la cara del cráter, para que se aprecie. */
+function craterNoon(jd: number): number {
+  let best = jd, off = Infinity
+  for (let i = 0; i < 80; i++) {
+    clock.set(jd + i * 0.0125)
+    world.update(0)
+    const d = Math.abs(craterDir().dot(world.get('dimorphos').sunDir) - 0.5)
+    if (d < off) { off = d; best = clock.jd }
+  }
+  return best
 }
 
 /** La Luna vista desde la Tierra o desde el lado contrario. */

@@ -143,6 +143,7 @@ export function Labels() {
           show = p.px > (b.id === 'moon' ? 34 : 70) && w.camDist < p.camDist * 3 && w.px < H * 0.4
         } else if (show && (b.kind === 'asteroid' || b.kind === 'comet')) show = s.drawer === 'asteroids' || w.px > 4 || w.camDist < rig.cur.dist * 0.6
         if (show && b.id !== focus && !sat && front && world.mode === 'visual' && rig.mode === 'orbit' && rig.cur.dist < front.radius * 14 && b.kind !== 'planet' && b.kind !== 'star') show = false
+        if (s.event === 'apophis' && b.id === 'apophis') show = on && w.visible
         if (show) {
           project(b.id, o)
           show = o.z > 0 && o.x > 0 && o.x < W && o.y > 0 && o.y < H && w.px < H * 0.7 && !blocked(b.id) && !(w.px < 26 && panels.some((q) => inside(q, o.x, o.y)))

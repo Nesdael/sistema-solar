@@ -55,7 +55,7 @@ function scan(id: string, jd: number, sign: 1 | -1): Apsis {
 /** Elementos heliocéntricos osculadores en una fecha, o `null` si el cuerpo no gira en torno al Sol. */
 export function helioElements(id: string, jd: number): OrbitalElements | null {
   if (isPlanetId(id)) return planetElements(id, jd)
-  const sb = smallBodyElements(id)
+  const sb = smallBodyElements(id, jd)
   return sb ? propagate(sb, jd) : null
 }
 

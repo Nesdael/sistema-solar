@@ -103,7 +103,17 @@ El navegador las pide directamente al servidor de la NASA al acercarse, que reci
 De [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources):
 
 - **Estación Espacial Internacional** y **Voyager**: sin modificar.
-- **Bennu, Itokawa, Eros y Vesta**: centrados, normalizados, simplificados y convertidos a un formato binario propio.
+- **Bennu y Vesta**: formas de OSIRIS-REx y Dawn.
+
+De otras fuentes:
+
+- **Eros**: modelo de R. Gaskell (2008) a partir de NEAR Shoemaker, [NASA Planetary Data System](https://sbn.psi.edu/pds/resource/erosshape.html).
+- **Itokawa**: modelo de R. Gaskell y otros a partir de Hayabusa. [ISAS/JAXA](https://data.darts.isas.jaxa.jp/pub/hayabusa/shape/).
+- **Ryugu**: modelo de S. Watanabe y otros (2019) a partir de Hayabusa2. [ISAS/JAXA](https://data.darts.isas.jaxa.jp/pub/hayabusa2/).
+- **Didymos y Dimorphos**: modelos de la misión DART, [NASA NAIF](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/dart/dart_spice/).
+- **Pallas, Psyche y Apofis**: [DAMIT](https://damit.cuni.cz/projects/damit/), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Marsset y otros (2020), Viikinkoski y otros (2018) y Ďurech y otros (2026), respectivamente.
+
+**Cambios realizados en los asteroides:** se centraron, normalizaron, simplificaron y convirtieron a un formato binario propio. Las rocas, los cráteres pequeños y los tonos se añaden al dibujarlos y son inventados. El cráter de Dimorphos es una recreación.
 
 ## 3. Fotografías
 
@@ -126,6 +136,8 @@ Obtenidas de la [NASA Image and Video Library](https://images.nasa.gov/). Se rec
 | Deimos | PIA11826 | NASA/JPL-Caltech/University of Arizona |
 | Ceres | PIA21906, PIA21078 | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
 | Vesta | PIA14894 | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
+| Apofis | PIA24168 | NASA/JPL-Caltech, NSF/AUI/GBO |
+| Didymos y Dimorphos (ilustración) | PIA25329 | NASA/Johns Hopkins APL/Steve Gribben |
 | Júpiter | PIA21775, PIA21641, PIA21985 | NASA/JPL-Caltech/SwRI/MSSS |
 | Ío | PIA02308 | NASA/JPL/University of Arizona |
 | Europa | PIA19048 | NASA/JPL-Caltech/SETI Institute |
@@ -159,7 +171,7 @@ El uso de este material sigue las [normas de imágenes y medios de la NASA](http
 - **Posiciones de los planetas:** elementos keplerianos aproximados de E. M. Standish, [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
 - **Lunas, asteroides, cometas y sondas:** [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). También aporta los valores de referencia de las pruebas.
 - **Posición de la Luna:** serie abreviada de Jean Meeus, *Astronomical Algorithms*.
-- **Fichas de los cuerpos:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) y ESA. Los planetas enanos, Sedna y las lunas de Plutón, además, artículos científicos enlazados en «Fuentes y certeza», dentro de cada ficha.
+- **Fichas de los cuerpos:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) y ESA. Los planetas enanos, Sedna, las lunas de Plutón y los asteroides, además, artículos científicos enlazados en «Fuentes y certeza», dentro de cada ficha.
 - **Recuento de lunas de Júpiter y Saturno (2026):** [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), a partir del Minor Planet Center.
 
 ### Geografía y satélites artificiales

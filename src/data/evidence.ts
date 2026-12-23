@@ -34,6 +34,16 @@ export const SOURCES = {
   bamberger25: { name: 'Bamberger 2025', url: 'https://arxiv.org/abs/2509.05880' },
   pal12: { name: 'Pál et al. 2012', url: 'https://arxiv.org/abs/1204.0899' },
   weaver16: { name: 'Weaver et al. 2016', url: 'https://doi.org/10.1126/science.aae0030' },
+  naif: { name: 'NASA NAIF, DART', url: 'https://naif.jpl.nasa.gov/pub/naif/pds/pds4/dart/dart_spice/' },
+  jaxa: { name: 'ISAS/JAXA', url: 'https://data.darts.isas.jaxa.jp/pub/hayabusa2/' },
+  jaxaItokawa: { name: 'ISAS/JAXA', url: 'https://data.darts.isas.jaxa.jp/pub/hayabusa/shape/' },
+  gaskell: { name: 'Gaskell 2008, NASA PDS', url: 'https://sbn.psi.edu/pds/resource/erosshape.html' },
+  damit: { name: 'DAMIT', url: 'https://damit.cuni.cz/projects/damit/' },
+  durech26: { name: 'Ďurech et al. 2026', url: 'https://arxiv.org/abs/2604.24566' },
+  marsset20: { name: 'Marsset et al. 2020', url: 'https://doi.org/10.1038/s41550-019-1007-5' },
+  thomas23: { name: 'Thomas et al. 2023', url: 'https://arxiv.org/abs/2303.02077' },
+  daly23: { name: 'Daly et al. 2023', url: 'https://arxiv.org/abs/2303.02248' },
+  hera26: { name: 'ESA, Hera', url: 'https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact' },
   porter23: { name: 'Porter & Canup 2023', url: 'https://arxiv.org/abs/2306.08602' },
 } as const satisfies Record<string, { name: string; url: string | null }>
 export type SourceId = keyof typeof SOURCES
@@ -67,6 +77,12 @@ const SPECIFIC: Record<string, Partial<Record<Aspect, Part>>> = {
   namaka: { data: p('estimated', ['proudfoot24']), position: p('estimated', ['proudfoot24'], DAYS_OFF) },
   makemake: { data: p('observed', ['ortiz12', 'protopapa25']) },
   mk2: { data: p('estimated', ['bamberger25']), position: p('estimated', ['bamberger25'], ['orientación y fase ilustrativas', 'orientation and phase are illustrative']) },
+  apophis: { position: p('calculated', ['horizons'], ['incluye el paso de 2029; después de esa fecha pierde precisión con los años', 'includes the 2029 flyby; beyond it, precision fades over the years']) },
+  dimorphos: {
+    look: p('artistic', ['naif', 'hera26'], ['forma medida hasta el choque; cráter y tambaleo recreados', 'measured shape until the impact; recreated crater and tumbling']),
+    position: p('calculated', ['horizons', 'thomas23'], ['órbita simplificada a un círculo, con el cambio de 2022', 'orbit simplified to a circle, with the 2022 change']),
+    data: p('estimated', ['daly23', 'hera26'], ['la masa supone la misma densidad que Didymos', 'mass assumes the same density as Didymos']),
+  },
   sedna: { data: p('estimated', ['pal12', 'sbdb'], ['tamaño incierto y masa desconocida', 'uncertain size and unknown mass']) },
 }
 for (const id of ['styx', 'nix', 'kerberos', 'hydra']) {
@@ -77,9 +93,18 @@ for (const id of ['styx', 'nix', 'kerberos', 'hydra']) {
   }
 }
 
+/** Asteroides: la forma está medida; el grano y los tonos de la superficie, no. */
+const PROBED: L = ['forma medida por una sonda; detalle fino y color recreados', 'shape measured by a probe; recreated fine detail and color']
+const REMOTE: L = ['forma obtenida con telescopios; detalle y color recreados', 'shape obtained with telescopes; recreated detail and color']
+const SHAPE: Record<string, Part> = {
+  vesta: p('observed', ['models'], PROBED), bennu: p('observed', ['models'], PROBED), eros: p('observed', ['gaskell'], PROBED), itokawa: p('observed', ['jaxaItokawa'], PROBED),
+  ryugu: p('observed', ['jaxa'], PROBED), didymos: p('observed', ['naif'], PROBED),
+  pallas: p('estimated', ['damit', 'marsset20'], REMOTE), psyche: p('estimated', ['damit'], REMOTE), apophis: p('estimated', ['damit', 'durech26'], REMOTE),
+}
+
 function look(b: BodyData): Part {
   if (b.noMap) return p('artistic', [], INVENTED)
-  if (b.kind === 'asteroid') return p('observed', ['models'], ['forma medida por una sonda; color uniforme', 'shape measured by a probe; uniform color'])
+  if (b.kind === 'asteroid') return SHAPE[b.id]!
   if (b.kind === 'comet') return p('artistic', [], ['núcleo y colas recreados', 'recreated nucleus and tails'])
   if (b.kind === 'probe' || b.kind === 'station') return p('observed', ['models'], ['modelo de la NASA, ampliado', 'NASA model, enlarged'])
   return LOOK[b.id]!
@@ -94,5 +119,5 @@ export function evidenceOf(b: BodyData): EvidenceSheet {
   const small = b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'tno'
   items.push(item('data', p('observed', small ? ['sbdb', 'nasa'] : b.kind === 'moon' ? ['sats', 'nasa'] : b.kind === 'probe' || b.kind === 'station' ? ['nasa'] : ['nssdc', 'nasa'])))
   if (b.layers) items.push(item('interior', p('estimated', ['nasa'], ['modelos indirectos: nadie ha visto el interior', 'indirect models: nobody has seen the inside'])))
-  return { reviewed: b.noMap ? '2026-12-23' : '2026-12-22', items }
+  return { reviewed: b.noMap || b.kind === 'asteroid' ? '2026-12-23' : '2026-12-22', items }
 }

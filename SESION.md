@@ -77,6 +77,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - El comparador no reajustaba la vista al cambiar de mundos. Corregido (`rig.refitCompare`).
   - Fluidez medida también en ultra y cinematográfica, lo que faltaba de la 1.2 (`PERFORMANCE.md`).
   - 171/171 pruebas. Revisado en 1366×768 y 390×844, en calidad alta, en las tres escalas, en inglés y en la versión de lectura. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 1.3, parte 2 de 7 (asteroides): terminada.** Archivos nuevos: `data/asteroids.ts` y `encounters.ts`, `astronomy/flyby.ts`, `tumbling.ts` y `dart.ts`, `scene/Asteroids.tsx` y `Encounters.tsx`, `shaders/rock.ts`, `ui/EncounterCard.tsx`, `scripts/dsk-to-obj.py`, seis formas y dos fotos.
+  - Corregido un fallo que venía de la versión 1: Eros e Itokawa se veían en dos mitades sueltas.
+  - Los `.bin` de `public/models` tienen formato nuevo, con la escala en la cabecera.
+  - El cráter y el tambaleo de Dimorphos son una recreación: Hera llegó en noviembre de 2026 y aún no hay medidas publicadas.
+  - Las fotos de la ESA se enlazan, no se copian: su licencia es más estricta.
+  - 181/181 pruebas. Revisado en 1366×768 y 390×844, en alta y media, en las escalas visual y real y en inglés. Sin probar en un móvil real, Firefox ni Safari.
 - **Starlink:** el usuario quiere pensarlo. Opciones anotadas en `ROADMAP.md`.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
 - Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
@@ -192,4 +198,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 1.3, parte 2: asteroides** (Apofis, Pallas, Ryugu, Psyche, Didymos y Dimorphos), cuando el usuario lo apruebe. El reparto completo está en `ROADMAP.md`. Cada cuerpo nuevo necesita su entrada en `data/evidence.ts` si no le vale la regla de su tipo.
+**Versión 1.3, parte 3: cometas y objetos interestelares** (NEOWISE, 1I, 2I y 3I/ATLAS), cuando el usuario lo apruebe. El reparto completo está en `ROADMAP.md`. Cada cuerpo nuevo necesita su entrada en `data/evidence.ts` si no le vale la regla de su tipo.

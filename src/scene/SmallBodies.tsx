@@ -6,7 +6,7 @@ import { byKind } from '@/data'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
 import { world } from '@/engine/world'
-import { loadShape, rockGeometry } from './geometry'
+import { rockGeometry } from './geometry'
 import { COMA_FRAG, CORONA_VERT, TAIL_FRAG, TAIL_VERT } from './shaders/space'
 
 const BASE = import.meta.env.BASE_URL
@@ -27,26 +27,6 @@ function usePlacement(id: string, minPx: number, onFrame?: (g: THREE.Group, px: 
     onFrame?.(g, s.px)
   })
   return ref
-}
-
-/** Asteroide con la forma real medida por la sonda que lo visitó. */
-function Asteroid({ id, color }: { id: string; color: string }) {
-  const [geo, setGeo] = useState<THREE.BufferGeometry | null>(null)
-  const requested = useRef(false)
-  const ref = usePlacement(id, 1, (_, px) => {
-    if (px < 6 || requested.current) return
-    requested.current = true
-    loadShape(id).then(setGeo).catch(() => setGeo(rockGeometry(id.length, 3)))
-  })
-  useEffect(() => () => geo?.dispose(), [geo])
-  const placeholder = useMemo(() => rockGeometry(id.length * 3, 2), [id])
-  return (
-    <group ref={ref}>
-      <mesh geometry={geo ?? placeholder} frustumCulled={false}>
-        <meshStandardMaterial color={color} roughness={1} metalness={0} />
-      </mesh>
-    </group>
-  )
 }
 
 function Comet({ id, color }: { id: string; color: string }) {
@@ -146,7 +126,6 @@ export function SmallBodies() {
     <>
       <directionalLight ref={light} intensity={3.6} />
       <ambientLight intensity={0.05} />
-      {byKind('asteroid').map((b) => <Asteroid key={b.id} id={b.id} color={b.color} />)}
       {byKind('comet').map((b) => <Comet key={b.id} id={b.id} color={b.color} />)}
       <LazyModel id="iss" file="iss" boost={1} />
       <LazyModel id="voyager1" file="voyager" boost={1.3} />

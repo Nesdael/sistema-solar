@@ -72,13 +72,43 @@ if (!out.mk2) {
   }
   out.mk2 = { epoch: 2457140.5, a: 22250, e: 0, i, node: +best[1].toFixed(2), peri: 0, M: 0, n: +(360 / 18.023).toFixed(8) }
 }
+// Dimorphos, antes y después de DART: órbita circular con el radio medio y la fase de Horizons.
+const LATER = 'src/astronomy/data/later.json', later = read(LATER)
+/** Impacto de DART: 26 de septiembre de 2022, 23:14:24 UTC. */
+const IMPACT = 2459849.468333
+if (!out.dimorphos || !later.dimorphos) {
+  const at = async (date) => {
+    const r = await elements(120065803, '500@920065803', date)
+    return { ...r, u: mod(r.peri + r.M) }
+  }
+  const fit = async (from, to, hours) => {
+    const a = await at(from), b = await at(to), dt = b.epoch - a.epoch
+    // Órbita retrógrada: el argumento de latitud crece igual, así que basta con contar vueltas.
+    const turns = Math.round((dt * 24) / hours - mod(b.u - a.u) / 360)
+    const n = (turns * 360 + mod(b.u - a.u)) / dt
+    console.log('dimorphos', from, 'período', (360 / n) * 24, 'h')
+    return { epoch: a.epoch, i: a.i, node: a.node, e: 0, peri: 0, M: +a.u.toFixed(4), n: +n.toFixed(8) }
+  }
+  out.dimorphos = { ...(await fit('2022-09-20', '2022-09-26', 11.921487)), a: 1.189 }
+  later.dimorphos = { from: IMPACT, ...(await fit('2022-10-20', '2026-12-01', 11.3674)), a: 1.152 }
+}
 fs.writeFileSync(MOONS, JSON.stringify(out, null, 1))
 
-const small = { pluto: '999', ceres: '1;', vesta: '4;', eros: '433;', itokawa: '25143;', bennu: '101955;', halley: 'DES=1P;CAP;', encke: 'DES=2P;CAP;', churyumov: 'DES=67P;CAP;', halebopp: 'DES=C/1995 O1;CAP;', eris: '136199;', haumea: '136108;', makemake: '136472;', sedna: '90377;' }
+const small = { pluto: '999', ceres: '1;', vesta: '4;', eros: '433;', itokawa: '25143;', bennu: '101955;', halley: 'DES=1P;CAP;', encke: 'DES=2P;CAP;', churyumov: 'DES=67P;CAP;', halebopp: 'DES=C/1995 O1;CAP;', eris: '136199;', haumea: '136108;', makemake: '136472;', sedna: '90377;', apophis: '99942;', pallas: '2;', ryugu: '162173;', psyche: '16;', didymos: '65803;' }
 const sm = read(SMALL)
 // Sedna, respecto al centro de masas del sistema solar: tan lejos, los elementos heliocéntricos falsean el afelio y el período.
 for (const [id, cmd] of Object.entries(small)) sm[id] ??= await elements(cmd, id === 'sedna' ? '500@0' : '500@10', '2026-12-01')
 fs.writeFileSync(SMALL, JSON.stringify(sm, null, 1))
+// Apofis cambia de órbita el 13 de abril de 2029: otros elementos después, y vectores respecto a la Tierra durante el paso.
+const FLYBY = 'src/astronomy/data/apophis-2029.json', PASS = 2462240.407
+later.apophis ??= { from: PASS, ...(await elements('99942;', '500@10', '2029-08-01')) }
+fs.writeFileSync(LATER, JSON.stringify(later, null, 1))
+if (ALL || !fs.existsSync(FLYBY)) {
+  const rows = []
+  for (const [a, b, step] of [['2029-03-14', '2029-04-10', '3d'], ['2029-04-11', '2029-04-13 06:00', '3h'], ['2029-04-13 08:00', '2029-04-14 12:00', '20m'], ['2029-04-14 15:00', '2029-04-17', '3h'], ['2029-04-18', '2029-05-15', '3d']])
+    rows.push(...(await vectors('99942;', '500@399', { START_TIME: `'${a}'`, STOP_TIME: `'${b}'`, STEP_SIZE: `'${step}'` })))
+  fs.writeFileSync(FLYBY, JSON.stringify(rows.map((r) => r.map((v, k) => (k ? +v.toPrecision(8) : +v.toFixed(6))))))
+}
 
 const probes = read(PROBES)
 for (const [id, cmd, start] of [['voyager1', -31, '1977-09-07'], ['voyager2', -32, '1977-08-22']]) {
@@ -95,6 +125,9 @@ for (const [id, cmd, c] of [['mercury', 199, '500@10'], ['venus', 299, '500@10']
   fx[id] ??= (await vectors(cmd, c, { TLIST })).map((r) => r.slice(0, 4))
 const mt = "'2461200.5 2461400.5'"
 for (const [id, [cmd, c]] of Object.entries({ ...moons, styx: [905, 9], nix: [902, 9], kerberos: [904, 9], hydra: [903, 9] })) fx[id] ??= (await vectors(cmd, `500@${c}`, { TLIST: mt })).map((r) => r.slice(0, 4))
-for (const [id, cmd] of [['eris', '136199;'], ['haumea', '136108;'], ['makemake', '136472;'], ['sedna', '90377;']]) fx[id] ??= (await vectors(cmd, '500@10', { TLIST: "'2451545.0 2461400.5'" })).map((r) => r.slice(0, 4))
+for (const [id, cmd] of [['eris', '136199;'], ['haumea', '136108;'], ['makemake', '136472;'], ['sedna', '90377;'], ['pallas', '2;'], ['psyche', '16;'], ['ryugu', '162173;'], ['didymos', '65803;']]) fx[id] ??= (await vectors(cmd, '500@10', { TLIST: "'2451545.0 2461400.5'" })).map((r) => r.slice(0, 4))
+// Apofis respecto a la Tierra: un mes antes del paso, en el punto más próximo y dos días después. Dimorphos, antes y después de DART.
+fx.apophisEarth ??= (await vectors('99942;', '500@399', { TLIST: "'2462215.7 2462240.40625 2462242.6'" })).map((r) => r.slice(0, 4))
+fx.dimorphos ??= (await vectors(120065803, '500@920065803', { TLIST: "'2459848.0 2459849.4 2460000.5 2460600.5 2461375.5'" })).map((r) => r.slice(0, 4))
 fs.writeFileSync(FIXTURES, JSON.stringify(fx, null, 1))
 console.log('ok')

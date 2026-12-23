@@ -45,18 +45,38 @@ export async function loadShape(id: string): Promise<THREE.BufferGeometry> {
   if (!r.ok) throw new Error(`${r.status} ${id}`)
   const b = await r.arrayBuffer()
   const [nv, ni] = new Uint32Array(b, 0, 2) as unknown as [number, number]
-  const q = new Int16Array(b, 8, nv * 3)
+  const k = new Float32Array(b, 8, 1)[0]! / 32767
+  const q = new Int16Array(b, 12, nv * 3)
   const pos = new Float32Array(nv * 3)
-  // STL usa +Z como eje de rotación; la escena usa +Y.
+  // Los modelos usan +Z como eje de rotación; la escena usa +Y. Quedan medidos en radios medios.
   for (let i = 0; i < nv; i++) {
-    pos[i * 3] = q[i * 3]! / 32767
-    pos[i * 3 + 1] = q[i * 3 + 2]! / 32767
-    pos[i * 3 + 2] = -q[i * 3 + 1]! / 32767
+    pos[i * 3] = q[i * 3]! * k
+    pos[i * 3 + 1] = q[i * 3 + 2]! * k
+    pos[i * 3 + 2] = -q[i * 3 + 1]! * k
   }
-  const off = 8 + Math.ceil((nv * 6) / 4) * 4
+  const off = 12 + Math.ceil((nv * 6) / 4) * 4
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(b.slice(off, off + ni * 4)), 1))
+  g.computeVertexNormals()
+  return g
+}
+
+/** Copia de una forma con la cara que mira hacia `dir` aplanada en un gran cráter, como el que dejó DART. */
+export function crater(shape: THREE.BufferGeometry, dir: THREE.Vector3): THREE.BufferGeometry {
+  const g = shape.clone(), p = g.getAttribute('position') as THREE.BufferAttribute
+  const n = dir.clone().normalize(), v = new THREE.Vector3(), side = new THREE.Vector3(0, 1, 0).cross(n).normalize(), up = n.clone().cross(side)
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i)
+    const h = v.dot(n), x = v.dot(side), y = v.dot(up), r2 = x * x + y * y
+    // Cuenco poco hondo con un resalte alargado en el centro.
+    const floor = 0.6 + 0.24 * r2 + 0.05 * Math.exp(-((x / 0.34) ** 2) - (y / 0.12) ** 2)
+    // Mínimo suave: el borde del cráter queda redondeado.
+    const k = 0.05, t = Math.max(0, Math.min(1, 0.5 + (h - floor) / (2 * k)))
+    const to = h + (floor - h) * t - k * t * (1 - t)
+    if (to < h) v.addScaledVector(n, to - h)
+    p.setXYZ(i, v.x, v.y, v.z)
+  }
   g.computeVertexNormals()
   return g
 }

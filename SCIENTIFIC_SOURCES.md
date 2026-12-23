@@ -12,7 +12,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Datos calculados | Posiciones de los planetas en cada fecha |
 | Estimación científica | Capas internas, temperaturas de los núcleos |
 | Reconstrucción artística | Auroras, huracanes y relámpagos de la Tierra; auroras, ciclones y penachos de los gigantes y sus lunas; terreno del cielo de Marte; grosor de las atmósferas, sonido, color y brillo de las nebulosas del fondo |
-| Reconstrucción artística (superficies) | Eris, Haumea, Makemake, Sedna y sus lunas; forma y color de las lunas menores de Plutón |
+| Reconstrucción artística (superficies) | Eris, Haumea, Makemake, Sedna y sus lunas; forma y color de las lunas menores de Plutón; rocas, cráteres pequeños y tonos de los asteroides; cráter, giro y escombros de Dimorphos |
 | Generación procedural | Superficie del Sol, asteroides de los cinturones, polvo cercano |
 | Hipótesis | Relámpagos de Venus |
 | Ciencia ficción | Efecto visual del viaje espacial |
@@ -60,6 +60,11 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Makemake y MK2 | [Ortiz y otros (2012)](https://doi.org/10.1038/nature11597), [Protopapa y otros (2025)](https://arxiv.org/abs/2509.06772), [Bamberger (2025)](https://arxiv.org/abs/2509.05880) | De la luna solo se conocen distancia, período e inclinación respecto a la visual |
 | Sedna | [Pál y otros (2012)](https://arxiv.org/abs/1204.0899), JPL Horizons | Tamaño incierto y masa desconocida |
 | Lunas menores de Plutón | [Weaver y otros (2016)](https://doi.org/10.1126/science.aae0030), [Porter y Canup (2023)](https://arxiv.org/abs/2306.08602), JPL Horizons | Órbitas simplificadas a un círculo |
+| Paso de Apofis en 2029 | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Tabla de marzo a mayo de 2029, a menos de 150 km de los valores de Horizons. El reloj va en UTC y la tabla en tiempo dinámico: hasta unos 500 km más |
+| Tamaño y giro de Apofis | [Brozović y otros (2018)](https://doi.org/10.1016/j.icarus.2017.08.032), [Ďurech y otros (2026)](https://arxiv.org/abs/2604.24566) | 340 m según el radar y 417 m según su luz: se usa el primero. El cambio de giro de 2029 no se representa |
+| Órbita de Dimorphos | JPL Horizons, [Thomas y otros (2023)](https://arxiv.org/abs/2303.02077) | Círculo, con unos 6° de error después del choque |
+| Dimorphos tras el choque | [ESA, Hera (2026)](https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact) | Solo una descripción: las medidas aún no se han publicado |
+| Forma de los asteroides | NASA, JAXA, PDS, NAIF y DAMIT | De sondas, salvo Pallas, Psyche y Apofis, vistos con telescopios |
 | Texturas | [Solar System Scope](https://www.solarsystemscope.com/textures/), NASA, USGS | Detalle en `CREDITS.md` |
 
 ## Aproximaciones que deben seguir avisándose
@@ -71,6 +76,9 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - Las zonas de Venus sin altimetría se rellenan con una superficie lisa.
 - Las zonas nunca fotografiadas se rellenan con el color medio.
 - La superficie de Eris, Haumea, Makemake, Sedna y sus lunas es inventada. La inclinación del eje de Makemake y de Sedna, también.
+- Pallas y Ryugu usan una órbita fija tomada en fechas actuales: en el año 2000 se desvían unos 6° y 12°.
+- Didymos y Dimorphos se amplían juntos, sin alterar la proporción entre sus tamaños y su distancia.
+- La nave DART se dibuja diez veces mayor y mucho más cerca de lo que estaba.
 - El giro de las lunas menores de Plutón es caótico: su orientación es ilustrativa.
 - Los colores de Marte, Neptuno, Titán, Tritón, Plutón y varias lunas están calibrados.
 - El mapa de Ceres se usa como equirectangular, aunque es Mercator.

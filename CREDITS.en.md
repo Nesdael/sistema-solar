@@ -103,7 +103,17 @@ The browser requests them directly from NASA's server when you get close, which 
 From [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources):
 
 - **International Space Station** and **Voyager**: unmodified.
-- **Bennu, Itokawa, Eros and Vesta**: centered, normalized, simplified and converted to a custom binary format.
+- **Bennu and Vesta**: shapes from OSIRIS-REx and Dawn.
+
+From other sources:
+
+- **Eros**: model by R. Gaskell (2008) from NEAR Shoemaker data, [NASA Planetary Data System](https://sbn.psi.edu/pds/resource/erosshape.html).
+- **Itokawa**: model by R. Gaskell and others from Hayabusa data. [ISAS/JAXA](https://data.darts.isas.jaxa.jp/pub/hayabusa/shape/).
+- **Ryugu**: model by S. Watanabe and others (2019) from Hayabusa2 data. [ISAS/JAXA](https://data.darts.isas.jaxa.jp/pub/hayabusa2/).
+- **Didymos and Dimorphos**: models from the DART mission, [NASA NAIF](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/dart/dart_spice/).
+- **Pallas, Psyche and Apophis**: [DAMIT](https://damit.cuni.cz/projects/damit/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license. Marsset and others (2020), Viikinkoski and others (2018) and Ďurech and others (2026), respectively.
+
+**Changes made to the asteroids:** centered, normalized, simplified and converted to a custom binary format. Boulders, small craters and tones are added when drawing them and are invented. The crater on Dimorphos is a recreation.
 
 ## 3. Photographs
 
@@ -126,6 +136,8 @@ From the [NASA Image and Video Library](https://images.nasa.gov/). Uniform borde
 | Deimos | PIA11826 | NASA/JPL-Caltech/University of Arizona |
 | Ceres | PIA21906, PIA21078 | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
 | Vesta | PIA14894 | NASA/JPL-Caltech/UCLA/MPS/DLR/IDA |
+| Apophis | PIA24168 | NASA/JPL-Caltech, NSF/AUI/GBO |
+| Didymos and Dimorphos (illustration) | PIA25329 | NASA/Johns Hopkins APL/Steve Gribben |
 | Jupiter | PIA21775, PIA21641, PIA21985 | NASA/JPL-Caltech/SwRI/MSSS |
 | Io | PIA02308 | NASA/JPL/University of Arizona |
 | Europa | PIA19048 | NASA/JPL-Caltech/SETI Institute |
@@ -159,7 +171,7 @@ Use of this material follows the [NASA images and media guidelines](https://www.
 - **Planet positions:** approximate Keplerian elements by E. M. Standish, [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
 - **Moons, asteroids, comets and probes:** [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), which also provides the reference values for the tests.
 - **Position of the Moon:** abridged series by Jean Meeus, *Astronomical Algorithms*.
-- **Fact sheets:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) and ESA. For the dwarf planets, Sedna and Pluto’s moons, also the scientific papers linked under “Sources and certainty” in each entry.
+- **Fact sheets:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) and ESA. For the dwarf planets, Sedna, Pluto’s moons and the asteroids, also the scientific papers linked under “Sources and certainty” in each entry.
 - **Moon counts for Jupiter and Saturn (2026):** [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), based on the Minor Planet Center.
 
 ### Geography and artificial satellites

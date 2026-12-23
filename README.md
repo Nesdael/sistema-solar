@@ -29,7 +29,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 
 ## Qué incluye
 
-- **Cuerpos:** el Sol, los ocho planetas, Plutón, Ceres, Eris, Haumea, Makemake y Sedna, lunas principales, asteroides, cometas, los cinturones de asteroides y de Kuiper, la Estación Espacial Internacional y las Voyager.
+- **Cuerpos:** el Sol, los ocho planetas, Plutón, Ceres, Eris, Haumea, Makemake y Sedna, lunas principales, diez asteroides, cometas, los cinturones de asteroides y de Kuiper, la Estación Espacial Internacional y las Voyager.
 - **Escalas:** visual (comprimida), real y comparativa.
 - **Tiempo:** pausa, retroceso, de tiempo real a 10 años por segundo, fecha a elegir y momentos destacados.
 - **Órbitas:** sentido del movimiento, perihelio y afelio, inclinación, recorrido anterior y trayectoria futura, en el menú «Órbitas».
@@ -37,6 +37,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Tierra de cerca:** buscador de países, ciudades y coordenadas, con imágenes de satélite de unos 10 m por píxel. Fronteras, retícula y satélites artificiales, opcionales, en «Capas».
 - **Luna, Marte, Venus y Mercurio de cerca:** imágenes de sus sondas, aterrizajes, regiones y nombres oficiales, en «Lugares» y en el buscador. Fases de la Luna y cielo de Marte.
 - **Gigantes y sus lunas:** Gran Mancha Roja, ciclones, hexágono de Saturno, auroras y paso a través de los anillos. Volcanes de Ío, géiseres de Encélado y Tritón, y mares de Titán.
+- **Sucesos:** el paso de Apofis junto a la Tierra en 2029 y el impacto de DART contra Dimorphos en 2022.
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Versión en texto:** todas las fichas sin 3D. Se abre con `?info` en la dirección o desde Configuración.
 - **Ajustes:** seis calidades gráficas y una automática, panel de diagnóstico, sonido opcional, movimiento reducido e idioma.

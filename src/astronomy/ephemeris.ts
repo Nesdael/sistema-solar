@@ -1,7 +1,9 @@
 /** Fachada única del modelo astronómico. No depende de Three.js ni de React. */
 import { AU_KM, DEG, type Vec3 } from './constants'
+import laterRaw from './data/later.json'
 import moonsRaw from './data/moons.json'
 import smallRaw from './data/small-bodies.json'
+import { apophisFromEarth, flybyWeight } from './flyby'
 import { positionFromElements, propagate, type EpochElements, type OrbitalElements } from './kepler'
 import { moonGeocentric } from './moon'
 import { isPlanetId, planetElements, planetPosition } from './planets'
@@ -9,16 +11,21 @@ import { probePosition } from './probes'
 
 const MOONS = moonsRaw as Record<string, EpochElements>
 const SMALL = smallRaw as Record<string, EpochElements>
+/** Órbitas que cambian de golpe: Dimorphos tras DART y Apofis tras rozar la Tierra. */
+const LATER = laterRaw as Record<string, EpochElements & { from: number }>
+const current = (id: string, el: EpochElements | undefined, jd: number): EpochElements | undefined => { const l = el && LATER[id]; return l && jd >= l.from ? l : el }
+/** Fecha en la que la órbita de un cuerpo cambia, si lo hace. */
+export const orbitChange = (id: string): number | undefined => LATER[id]?.from
 
 /** Órbita media de la ISS: 51,64° e ≈ 92,9 min. La fase es ilustrativa (los TLE caducan en días). */
 const ISS: EpochElements = { epoch: 2461041.5, a: 6791, e: 0.0004, i: 51.64, node: 0, peri: 0, M: 0, n: 360 / (92.9 / 1440) }
 
 export const isMoon = (id: string): boolean => id === 'moon' || id === 'iss' || id in MOONS
-export const smallBodyElements = (id: string): EpochElements | undefined => SMALL[id]
+export const smallBodyElements = (id: string, jd: number): EpochElements | undefined => current(id, SMALL[id], jd)
 
 /** Elementos de un satélite (km); la Luna no tiene: usa una serie propia. */
 export function moonElements(id: string, jd: number): OrbitalElements | null {
-  const m = id === 'iss' ? ISS : MOONS[id]
+  const m = id === 'iss' ? ISS : current(id, MOONS[id], jd)
   return m ? propagate(m, jd) : null
 }
 
@@ -27,7 +34,7 @@ export function relativePosition(id: string, jd: number): Vec3 | null {
   if (id === 'sun') return [0, 0, 0]
   if (isPlanetId(id)) return planetPosition(id, jd)
   if (id === 'moon') return moonGeocentric(jd)
-  const m = id === 'iss' ? ISS : MOONS[id]
+  const m = id === 'iss' ? ISS : current(id, MOONS[id], jd)
   if (m) {
     const p = positionFromElements(propagate(m, jd))
     if (id === 'iss') {
@@ -37,8 +44,15 @@ export function relativePosition(id: string, jd: number): Vec3 | null {
     }
     return [p[0] / AU_KM, p[1] / AU_KM, p[2] / AU_KM]
   }
-  const sb = SMALL[id]
-  if (sb) return positionFromElements(propagate(sb, jd))
+  const sb = current(id, SMALL[id], jd)
+  if (sb) {
+    const p = positionFromElements(propagate(sb, jd))
+    const near = id === 'apophis' ? apophisFromEarth(jd) : null
+    if (!near) return p
+    // Durante el paso, la posición se da respecto a la Tierra: es lo que tiene que ser exacto.
+    const e = planetPosition('earth', jd), w = flybyWeight(jd)
+    return [0, 1, 2].map((k) => p[k]! + (e[k]! + near[k]! - p[k]!) * w) as unknown as Vec3
+  }
   return probePosition(id, jd)
 }
 

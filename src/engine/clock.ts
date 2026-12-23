@@ -1,7 +1,7 @@
 import { clampJd, nowJd } from '@/astronomy/time'
 
 /** Segundos simulados por segundo real. */
-export const RATES = [1, 60, 3600, 86400, 604800, 2629800, 31557600, 315576000] as const
+export const RATES = [1, 60, 600, 3600, 86400, 604800, 2629800, 31557600, 315576000] as const
 
 /** Reloj de la simulación: integra tiempo real, no fotogramas. */
 export const clock = {
