@@ -14,8 +14,8 @@ import { au, duration, km, num, simDate } from './format'
 export const STATUS: Record<MissionStatus, [Key, string]> = { active: ['msActive', 'var(--color-cyan)'], silent: ['msSilent', 'var(--color-mist)'], ended: ['msEnded', '#fbbf24'] }
 /** Años de actividad: «1997–2017», o «Desde 2011» si sigue. */
 export const yearsOf = (x: DeepMission, since: string): string => {
-  const last = x.status === 'ended' ? yearOf(probeEnd(x.id)) : x.id === 'pioneer10' ? '2003' : x.id === 'pioneer11' ? '1995' : ''
-  return last ? `${yearOf(x.launch)}–${last}` : since.replace('{y}', yearOf(x.launch))
+  const last = x.last ?? (x.status === 'ended' ? yearOf(probeEnd(x.id)) : ''), from = yearOf(x.launch)
+  return last ? (last === from ? from : `${from}–${last}`) : since.replace('{y}', yearOf(x.launch))
 }
 
 /** Botón de la ficha para las sondas con misión reproducible. */
@@ -49,13 +49,22 @@ export function MissionFacts({ id }: { id: string }) {
 function rows(id: DeepMission['id'], jd: number, launch: number, t: (k: Key) => string, lang: Lang): [string, string][] {
   const p = probeState(id, jd)
   if (!p) return []
-  const near = p.near && p.near.w > 0.5 ? p.near : null, speed = probeSpeed(id, jd, near !== null)!
+  const near = p.near && p.near.w > 0.5 ? p.near : null, speed = probeSpeed(id, jd, near !== null) ?? 0
   const earth = distance(p.au, relativePosition('earth', jd)!), out: [string, string][] = [[t('msElapsed'), duration(Math.max(0, jd - launch), lang)]]
+  const far = (): [string, string][] => (earth > 0.01 ? [[t('evEarth'), au(earth, lang)], [t('msSignal'), duration((earth * AU_KM) / LIGHT_KM_S / 86400, lang)]] : [[t('evEarth'), km(Math.round((earth * AU_KM) / 1000) * 1000, lang)]])
+  if (p.ground && p.ground.w === 1) {
+    const { lat, lon } = p.ground, at = (v: number, a: string, b: string): string => `${num(Math.abs(v), lang, 2)}° ${v < 0 ? b : a}`
+    return [...out, [t('msGround'), `${at(lat, 'N', 'S')}, ${at(lon, 'E', lang === 'es' ? 'O' : 'W')}`], ...far()]
+  }
+  if (near?.moon && near.moon.w > 0.5) {
+    const h = Math.max(0, Math.hypot(...near.moon.rel) * AU_KM - getBody('moon').radiusKm)
+    return [...out, [t('msAboveMoon'), km(Math.round(h), lang)], [t('evEarth'), km(Math.round(earth * AU_KM / 1000) * 1000, lang)], [t('evSpeed'), `${num((speed * AU_KM) / 86400, lang)} km/s`]]
+  }
   if (near) {
     const b = getBody(near.planet), h = Math.max(0, Math.hypot(...near.rel) * AU_KM - b.radiusKm)
     out.push([t('msAbove'), km(h > 1e5 ? Math.round(h / 1000) * 1000 : Math.round(h / 10) * 10, lang)])
   } else out.push([t('evSun'), au(Math.hypot(...p.au), lang)])
-  if (near?.planet !== 'earth') out.push([t('evEarth'), au(earth, lang)], [t('msSignal'), duration((earth * AU_KM) / LIGHT_KM_S / 86400, lang)])
+  if (near?.planet !== 'earth') out.push(...far())
   out.push([t('evSpeed'), `${num((speed * AU_KM) / 86400, lang)} km/s`])
   return out
 }

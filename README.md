@@ -30,7 +30,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 ## Qué incluye
 
 - **Cuerpos:** el Sol, los ocho planetas, Plutón, Ceres, Eris, Haumea, Makemake y Sedna, lunas principales, diez asteroides, cinco cometas, los tres objetos interestelares conocidos, los cinturones de asteroides y de Kuiper, la Estación Espacial Internacional y nueve sondas.
-- **Misiones:** Voyager 1 y 2, Pioneer 10 y 11, Galileo, Cassini-Huygens, New Horizons, Juno y Parker, con su trayectoria real y sus momentos históricos, que se pueden reproducir desde el menú «Misiones espaciales».
+- **Misiones:** 21, de Sputnik 1 a Artemis II, con sus momentos históricos, que se pueden reproducir desde el menú «Misiones espaciales». Cerca de casa: Vostok 1, Hubble, la ISS, James Webb, Apolo 11 y 13, Artemis I y los exploradores de Marte. En el espacio profundo: Voyager 1 y 2, Pioneer 10 y 11, Galileo, Cassini-Huygens, New Horizons, Juno y Parker.
 - **Regiones:** troyanos, disco disperso, puntos de Lagrange, magnetosferas, cinturones de Van Allen, heliosfera y nube de Oort, entre otras, en el menú «Regiones». El Planeta Nueve, solo como hipótesis.
 - **Escalas:** visual (comprimida), real y comparativa.
 - **Tiempo:** pausa, retroceso, de tiempo real a 10 años por segundo, fecha a elegir y momentos destacados.
@@ -73,6 +73,8 @@ En cámara libre, `Ctrl` + `W` es el atajo del navegador para cerrar la pestaña
 | Otras lunas | Elementos de JPL Horizons de 2026 | Menos de 5° en las fechas de prueba; orientativo lejos de 2026 |
 | Asteroides | Datos de JPL Horizons | Orientativo lejos de las fechas de los datos |
 | Sondas | Trayectorias de JPL Horizons, resumidas en puntos | De su lanzamiento al final de los datos; fuera de esas fechas no se muestran |
+| Apolo 11 y 13 | Integración de la gravedad de la Tierra, la Luna y el Sol entre los datos de la NASA | Reconstrucción: hace falta corregir la velocidad entre 50 y 80 m/s para que encaje |
+| Hubble, ISS, Sputnik 1 y Vostok 1 | Órbita y altura publicadas | El punto exacto de la vuelta es ilustrativo, salvo en Vostok 1, que es aproximado |
 | Cometas y objetos interestelares | Datos de JPL Horizons, uno por paso | Menos de 0,02 UA en las fechas comprobadas. Halley, 1607–2209; Encke, 1951–2056; 67P, 1956–2054 |
 | Troyanos y disco disperso | Catálogo de JPL (SBDB), diciembre de 2026 | Orientativo lejos de 2026: los troyanos se mueven a la par de Júpiter, sin su vaivén |
 
@@ -130,6 +132,8 @@ node scripts/build-geo.mjs         # países, ciudades y fronteras (descarga uno
 node scripts/build-worlds.mjs      # nombres, recorridos de los rovers y lugares de otros mundos
 node scripts/build-moons.mjs       # mapas de lunas y de Neptuno; después de build-assets.mjs
 node scripts/fetch-ephemeris.mjs   # datos orbitales de JPL Horizons
+node scripts/fetch-missions.mjs    # trayectorias de las sondas del espacio profundo
+node scripts/fetch-near.mjs        # Apolo, Artemis, Webb, róveres y órbitas bajas
 ```
 
 ## Créditos

@@ -109,6 +109,7 @@ class CameraRig {
   private b = V()
   private m = new THREE.Matrix4()
   private q = new THREE.Quaternion()
+  private qf = new THREE.Quaternion()
   private e = new THREE.Euler(0, 0, 0, 'YXZ')
 
   targetPos(id = this.target): Vec3 {
@@ -188,7 +189,15 @@ class CameraRig {
     const fromDir = rel.clone().divideScalar(fromDist)
     const end = fromDir.clone()
     if (opts.from) end.copy(opts.from.dir).normalize()
+    else if (world.get(id === CENTER ? 'sun' : id).host) {
+      // Posada en el suelo: de lado, algo por encima y con el Sol a un costado.
+      const s = world.get(id), up = V(0, 1, 0).applyQuaternion(s.quat)
+      end.copy(s.sunDir).addScaledVector(up, -up.dot(s.sunDir))
+      if (end.lengthSq() < 1e-4) end.set(1, 0, 0).applyQuaternion(s.quat)
+      end.normalize().applyAxisAngle(up, 0.8).addScaledVector(up, 0.3).normalize()
+    }
     else if (opts.face) this.faceDir(id, opts.face, end)
+    else if (id === 'webb') end.set(0.45, -0.38, -0.85).applyQuaternion(world.get(id).quat).normalize() // Su espejo da siempre la espalda al Sol.
     else if (id === CENTER || id === 'sun') {
       end.y = 0
       if (end.lengthSq() < 1e-6) end.set(1, 0, 0)
@@ -217,7 +226,7 @@ class CameraRig {
       }
       this.clearView(id, end, this.focusDist(id) * (opts.zoom ?? 1))
     }
-    const to = { ...anglesOf(end), dist: opts.from ? opts.from.dist * this.targetRadius(id) : Math.max(this.focusDist(id) * (opts.zoom ?? 1), this.targetRadius(id) * 1.4) }
+    const to = { ...anglesOf(end.applyQuaternion(this.frameOf(id, this.q).invert())), dist: opts.from ? opts.from.dist * this.targetRadius(id) : Math.max(this.focusDist(id) * (opts.zoom ?? 1), this.targetRadius(id) * 1.4) }
     this.mode = 'flight'
     this.target = id
     this.framed = id === CENTER && !opts.from
@@ -267,6 +276,12 @@ class CameraRig {
     const at = (h: number, out: THREE.Vector3): THREE.Vector3 => out.copy(flat).multiplyScalar(Math.cos(h)).addScaledVector(pole, side * Math.sin(h))
     this.flyTo('saturn', { from: { dir: at(this.reduced ? 0.03 : CROSS, V()), dist: 1.93 }, done: () => { if (!this.reduced) this.sweep = { t: 0, at } } })
     this.hold = true
+  }
+
+  /** Ejes en los que se mide el giro: los del suelo si la nave está posada, para que su horizonte quede recto. */
+  private frameOf(id: string, out: THREE.Quaternion): THREE.Quaternion {
+    const s = id === CENTER ? null : world.get(id)
+    return s?.host && world.mode !== 'compare' ? out.copy(s.quat) : out.identity()
   }
 
   private faceDir(id: string, face: Face, out: THREE.Vector3): void {
@@ -418,7 +433,7 @@ class CameraRig {
     this.sweep = null
     const near = THREE.MathUtils.clamp((this.cur.dist - this.targetRadius()) / this.cur.dist + 0.12, 0.08, 1)
     this.goal.yaw -= dx * near
-    this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + dy * near, -1.52, 1.52)
+    this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + dy * near, this.target !== CENTER && world.get(this.target).host ? 0.05 : -1.52, 1.52)
   }
   /** Desplaza el suelo lo mismo que el puntero, en fracciones de la altura de la pantalla. */
   private slide(dx: number, dy: number): void {
@@ -583,10 +598,11 @@ class CameraRig {
     this.cur.dist *= Math.pow(this.goal.dist / this.cur.dist, k)
     this.pan.lerp(this.panGoal, k)
     world.origin = [...this.targetPos()]
-    dirOf(this.cur.yaw, this.cur.pitch, this.a).multiplyScalar(this.cur.dist).add(this.pan)
+    const frame = this.frameOf(this.target, this.qf)
+    dirOf(this.cur.yaw, this.cur.pitch, this.a).applyQuaternion(frame).multiplyScalar(this.cur.dist).add(this.pan)
     this.camera.position.copy(this.a)
     this.avoid(this.camera.position, this.target)
-    this.look(this.pan, this.camera.quaternion)
+    this.look(this.pan, this.camera.quaternion, this.b.set(0, 1, 0).applyQuaternion(frame))
     if (this.canLand && !this.face && autoLand(this.target) && this.goal.dist < (1 + GEO_IN) * this.targetRadius() && this.cur.dist < (1.1 + GEO_IN) * this.targetRadius()) this.enterGeo(this.target)
   }
 
@@ -661,7 +677,7 @@ class CameraRig {
       f.to.dist = o.dist
       f.to.pitch = o.pitch
     }
-    const end = dirOf(f.to.yaw, f.to.pitch, this.a)
+    const frame = this.frameOf(this.target, this.qf), end = dirOf(f.to.yaw, f.to.pitch, this.a).applyQuaternion(frame)
     // Interpolación esférica de la dirección y logarítmica de la distancia.
     const ang = f.fromDir.angleTo(end)
     const dir = this.b.copy(f.fromDir)
@@ -674,7 +690,7 @@ class CameraRig {
     const dist = Math.exp(THREE.MathUtils.lerp(Math.log(f.fromDist), Math.log(f.to.dist), s))
     this.camera.position.copy(dir).multiplyScalar(dist)
     this.avoid(this.camera.position, this.target)
-    this.look(this.a.set(0, 0, 0), this.q)
+    this.look(this.a.set(0, 0, 0), this.q, this.b.set(0, 1, 0).applyQuaternion(frame))
     this.camera.quaternion.copy(f.fromQuat).slerp(this.q, smooth(0, 0.5, s))
   }
 
@@ -726,12 +742,12 @@ class CameraRig {
 
   /** Empuja la cámara fuera de cualquier cuerpo que se interponga. */
   private avoid(p: THREE.Vector3, except: string): void {
-    const c = V()
+    const c = V(), under = except && except !== CENTER ? world.get(except).over : undefined
     for (const s of world.bodies) {
       if (!s.visible) continue
       world.relative(s.pos, c)
       const own = s.data.id === except
-      const lim = s.radius * s.reach * (own ? 1.12 : s.data.kind === 'star' ? 1.7 : 1.45)
+      const lim = s.radius * s.reach * (s.data.id === under ? 1.008 : own ? 1.12 : s.data.kind === 'star' ? 1.7 : 1.45)
       const d2 = c.distanceToSquared(p)
       if (d2 >= lim * lim) continue
       const d = Math.sqrt(d2)

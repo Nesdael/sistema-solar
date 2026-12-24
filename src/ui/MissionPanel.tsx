@@ -1,8 +1,8 @@
 import { Play } from 'lucide-react'
-import { byKind, getBody } from '@/data'
-import { MISSION_IDS, MISSIONS, type MissionId } from '@/data/missions'
+import { getBody } from '@/data'
+import { MISSION_GROUPS, MISSIONS, type MissionId } from '@/data/missions'
 import { playMission, selectBody } from '@/engine/actions'
-import { useT } from '@/i18n'
+import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { BodyIcon } from './common'
 import { STATUS, yearsOf } from './MissionCard'
@@ -22,20 +22,19 @@ function Row({ id }: { id: MissionId }) {
   )
 }
 
-/** Misiones de espacio profundo y estaciones. Al abrirlo se dibujan todas las trayectorias. */
+const TITLES: Record<keyof typeof MISSION_GROUPS, Key> = { earth: 'msNearEarth', moon: 'msToMoon', mars: 'msToMars', deep: 'msDeep' }
+
+/** Todas las misiones, por el lugar en el que trabajan. Al abrirlo se dibujan sus trayectorias. */
 export function MissionPanel() {
-  const { l, t } = useT()
-  const selected = useApp((s) => s.selected)
+  const { t } = useT()
   return (
     <>
       <p className="px-2 pb-1 text-xs leading-relaxed text-mist">{t('msNote')}</p>
-      <h3 className="px-2 pt-2.5 pb-1 text-xs text-mist">{t('msDeep')}</h3>
-      {MISSION_IDS.map((id) => <Row key={id} id={id} />)}
-      <h3 className="px-2 pt-2.5 pb-1 text-xs text-mist">{t('msEarthOrbit')}</h3>
-      {byKind('station').map((b) => (
-        <button key={b.id} type="button" onClick={() => selectBody(b.id)} className={`flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/8 ${selected === b.id ? 'bg-electric/20' : ''}`}>
-          <BodyIcon id={b.id} size={26} /><span className="min-w-0"><span className="block truncate">{l(b.name)}</span><span className="block truncate text-xs text-mist">{l(b.subtitle)}</span></span>
-        </button>
+      {(Object.keys(TITLES) as (keyof typeof TITLES)[]).map((k) => (
+        <section key={k} aria-label={t(TITLES[k])}>
+          <h3 className="px-2 pt-2.5 pb-1 text-xs text-mist">{t(TITLES[k])}</h3>
+          {MISSION_GROUPS[k].map((id) => <Row key={id} id={id} />)}
+        </section>
       ))}
     </>
   )

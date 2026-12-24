@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { apsides, helioElements } from '@/astronomy/apsides'
 import type { Vec3 } from '@/astronomy/constants'
 import { orbitEpoch, relativePosition } from '@/astronomy/ephemeris'
+import { isLoop, loopSpan } from '@/astronomy/loops'
 import { eccentricAnomaly, positionFromEccentric } from '@/astronomy/kepler'
 import { BODIES } from '@/data'
 import { rig } from '@/engine/camera'
@@ -127,7 +128,9 @@ class OrbitLine {
       this.aph = this.open ? this.peri : at(Math.PI)
       this.size = Math.hypot(...heliocentricToScene([this.open ? reach : el.a, 0, 0], mode))
     } else {
-      const at = (t: number): Vec3 => satelliteToScene(relativePosition(data.id, t)!, data, mode)
+      // Una nave que ya cayó, o que acaba de subir, no tiene la vuelta entera.
+      const span = isLoop(data.id) ? loopSpan(data.id) : null
+      const at = (t: number): Vec3 => satelliteToScene(relativePosition(data.id, span ? Math.min(span.to, Math.max(span.from, t)) : t)!, data, mode)
       for (let i = 0; i <= n; i++) put(i, at(jd + (i / n - 0.5) * this.s.period))
       const a = apsides(data.id, jd)
       this.hasApsides = a !== null

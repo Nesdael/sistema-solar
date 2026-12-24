@@ -5,6 +5,7 @@
  * resultados optimizados en `public/`. Fuentes y licencias: ver CREDITS.md.
  */
 import fs from 'node:fs'
+import { execSync } from 'node:child_process'
 import path from 'node:path'
 import sharp from 'sharp'
 import { paintGlb, slimGlb } from './glb.mjs'
@@ -161,19 +162,25 @@ const photos = ['PIA21906', 'PIA21078', 'PIA11411', 'PIA10359', 'S91-50688', 'PI
   'PIA20213', 'PIA19856', 'PIA19968', 'PIA22661', 'GSFC_20171208_Archive_e001953', '6900937', '6901250', 'PIA19048', 'PIA02308', 'PIA00716', 'PIA03456', 'PIA06230', 'PIA07232', 'PIA20016',
   'PIA17198', 'PIA02246', 'PIA10368', 'PIA11826', 's132e013215', 'iss066e080651', 'PIA21741', 'PIA14894', 'PIA20287', 'PIA20034', 'PIA20033', 'PIA03034', 'PIA05568', 'PIA24168', 'PIA25329',
   'PIA07222', 'PIA22357', 'KSC-97pc472', 'sts083-507-023', 'iss063e040094', 'AFRC2020-0073-1', 'hubble-borisov', 'hubble-atlas',
-  'PIA21746', 'PIA23645', 'ARC-1972-AC72-2135', 'ARC-1972-AC72-1338', 'ARC-2000-80-HC-251', 's34-72-070', 'PIA00342', 'PIA00139', 'PIA04603', 'KSC-05pd2460', 'PIA13905', 'PIA21390', 'PIA26234', 'KSC-20180419-PH_KLS01_0054', 'KSC-20180812-PH_GEB01_0033']
-/** Imágenes del Hubble que solo están en science.nasa.gov. */
+  'PIA21746', 'PIA23645', 'ARC-1972-AC72-2135', 'ARC-1972-AC72-1338', 'ARC-2000-80-HC-251', 's34-72-070', 'PIA00342', 'PIA00139', 'PIA04603', 'KSC-05pd2460', 'PIA13905', 'PIA21390', 'PIA26234', 's125e011768', 'PIA12110', 'as11-44-6642', '7010516', 'as13-62-8929', 'art001e000672', 'art001e002092', 'art002e009288', 'art002e012279', 'PIA15980', 'PIA26344', 'PIA24547', 'PIA26243', 'GSFC_20171208_Archive_e000357',
+  'sputnik_replica', 'vostok_capsule', 'webb_deep_field', 'KSC-20180419-PH_KLS01_0054', 'KSC-20180812-PH_GEB01_0033']
+/** Imágenes que no están en images.nasa.gov. */
 const SCIENCE = 'https://assets.science.nasa.gov/'
-const HUBBLE = {
+const ELSEWHERE = {
+  sputnik_replica: `${COMMONS}Sputnik_asm.jpg`,
+  vostok_capsule: `${COMMONS}Gagarin_Capsule.jpg`,
+  webb_deep_field: `${COMMONS}Webb's_First_Deep_Field.jpg?width=1600`,
   'hubble-borisov': `${SCIENCE}content/dam/science/missions/hubble/releases/2019/12/STScI-01EVSV44XP7NYJYRPV2X0RJEW9.tif/jcr:content/renditions/Full%20res.png`,
   'hubble-atlas': `${SCIENCE}dynamicimage/assets/science/astro/universe/news-images/STSCI-H-atlas-B-f-3437x2598.jpg`,
 }
 for (const id of photos) {
-  const f = await raw(`${id}.jpg`, HUBBLE[id] ?? PJ(id))
-  await sharp(f).trim({ threshold: id === 'PIA07232' ? 20 : id === 'KSC-97pc472' ? 60 : 0 }).resize(1280, 1280, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(`${OUT}/photos/${id}.webp`)
+  const f = await raw(`${id}.jpg`, ELSEWHERE[id] ?? PJ(id))
+  // La del Hubble lleva una franja blanca con su número.
+  const src = id === 's125e011768' ? await sharp(f).metadata().then((m) => sharp(f).extract({ left: 0, top: 0, width: m.width, height: Math.round(m.height * 0.965) }).png().toBuffer()) : f
+  await sharp(src).trim({ threshold: id === 'PIA07232' ? 20 : id === 'KSC-97pc472' ? 60 : 0 }).resize(1280, 1280, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(`${OUT}/photos/${id}.webp`)
 }
 
-const model = async (out, p) => fs.writeFileSync(`${OUT}/models/${out}`, await slimGlb(fs.readFileSync(await raw(out, p.startsWith('http') ? p : encodeURI(N3D + p)))))
+const model = async (out, p, side) => fs.writeFileSync(`${OUT}/models/${out}`, await slimGlb(fs.readFileSync(await raw(out, p.startsWith('http') ? p : encodeURI(N3D + p))), side))
 await model('iss.glb', '3D Models/International Space Station (ISS) (B)/International Space Station (ISS) (B).glb')
 await model('voyager.glb', '3D Models/Voyager Probe (B)/Voyager Probe (B).glb')
 await model('pioneer.glb', '3D Models/Pioneer 10/Pioneer 10.glb')
@@ -184,4 +191,12 @@ await model('cassini.glb', '3D Models/Cassini-Huygens (B)/Cassini-Huygens (B).gl
 await model('juno.glb', '3D Models/Juno (B)/Juno (B).glb')
 await model('parker.glb', '3D Models/Parker Solar Probe/Parker Solar Probe.glb')
 await model('newhorizons.glb', `${SCIENCE}content/dam/science/psd/solar/2023/09/n/New_Horizons.glb`)
+await model('hubble.glb', '3D Models/Hubble Space Telescope (A)/Hubble Space Telescope (A).glb')
+await model('webb.glb', '3D Models/James Webb Space Telescope (B)/James Webb Space Telescope (B).glb')
+await model('lm.glb', '3D Models/Apollo Lunar Module/Apollo Lunar Module.glb', 512)
+await model('ingenuity.glb', '3D Models/Ingenuity Mars Helicopter/Ingenuity Mars Helicopter.glb', 512)
+await model('perseverance.glb', '3D Models/Mars 2020 Perseverance Rover/Mars 2020 Perseverance Rover.glb', 512)
+await model('curiosity.glb', `${SCIENCE}content/dam/science/psd/mars/resources/gltf_files/24584_Curiosity_static.glb`, 512)
+// Traen mucho más detalle del que se llega a ver.
+for (const [n, error] of [['curiosity', 0], ['perseverance', 0.003], ['lm', 0.001], ['webb', 0.001]]) execSync(`npx --yes @gltf-transform/cli@4 optimize ${OUT}/models/${n}.glb ${OUT}/models/${n}.glb --compress draco --texture-compress webp --texture-size 512 --simplify ${error > 0} --simplify-ratio 0.2 --simplify-error ${error}`, { stdio: 'inherit' })
 console.log('Listo')

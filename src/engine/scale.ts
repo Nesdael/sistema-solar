@@ -3,6 +3,7 @@
  * unidades de escena. Marco de escena: +Y = norte de la eclíptica.
  */
 import { AU_KM, type Vec3 } from '@/astronomy/constants'
+import { moonGeocentric } from '@/astronomy/moon'
 import { planetAt, type ProbeState } from '@/astronomy/probes'
 import { getBody, reachOf, type BodyData } from '@/data'
 
@@ -23,13 +24,17 @@ export const BELT_SCALE = { visual: [VISUAL_K, VISUAL_P], real: [REAL_AU, 1] } a
 /** Luna de un asteroide: son tan pequeños que se amplían juntos, sin alterar sus proporciones. */
 const asteroidMoon = (b: BodyData): BodyData | null => (b.kind === 'asteroid' && b.parent !== undefined && b.parent !== 'sun' ? getBody(b.parent) : null)
 
+/** Las que se quedan junto a la Tierra, la Luna o Marte se dibujan menores: allí las otras taparían medio mundo. */
+const SMALL_CRAFT = new Set(['webb', 'vostok1', 'apollo11', 'apollo13', 'artemis1', 'artemis2', 'curiosity', 'perseverance', 'ingenuity'])
+export const isSmallCraft = (id: string): boolean => SMALL_CRAFT.has(id)
+
 export function bodyRadius(b: BodyData, mode: ScaleMode): number {
   if (mode === 'compare') return b.radiusKm / EARTH_R
   const main = asteroidMoon(b)
   if (main) return (bodyRadius(main, mode) * b.radiusKm) / main.radiusKm
   if (mode === 'real') return Math.max(MIN_REAL, b.radiusKm * KM_TO_REAL)
   if (b.kind === 'star') return 11
-  if (b.kind === 'station') return 0.035
+  if (b.kind === 'station' || (b.kind === 'probe' && isSmallCraft(b.id))) return b.id === 'ingenuity' ? 0.02 : 0.035
   if (b.kind === 'probe') return 0.16
   if (b.kind === 'comet' || b.kind === 'interstellar') return 0.12
   return Math.max(0.07, Math.pow(b.radiusKm / EARTH_R, 0.6))
@@ -56,7 +61,7 @@ export function satelliteToScene(rel: Vec3, b: BodyData, mode: ScaleMode): Vec3 
   const parent = getBody(b.parent!)
   const d = Math.hypot(rel[0], rel[1], rel[2])
   const x = (d * AU_KM) / parent.radiusKm
-  const g = b.id === 'iss' ? 1.16 : 1.7 * Math.pow(x, 0.35)
+  const g = b.kind === 'station' ? lifted(x) : 1.7 * Math.pow(x, 0.35)
   const k = (bodyRadius(parent, mode) * g) / d
   return toScene([rel[0] * k, rel[1] * k, rel[2] * k])
 }
@@ -95,11 +100,25 @@ export function probeToScene(st: ProbeState, jd: number, mode: ScaleMode): Vec3 
   if (!st.near) return free
   const { planet, rel, w, stay } = st.near, c = heliocentricToScene(planetAt(planet, jd), mode), b = getBody(planet)
   const far = [free[0] - c[0], free[1] - c[1], free[2] - c[2]], L = Math.hypot(...far), d = Math.hypot(...rel)
-  const x = (d * AU_KM) / b.radiusKm, base = bodyRadius(b, mode) * squeeze(stay ? x : 1 / Math.hypot(1 / x, 1 / FLYBY_REACH))
+  const x = (d * AU_KM) / b.radiusKm, low = stay && planet === 'earth', base = bodyRadius(b, mode) * (low ? lifted(x) : squeeze(stay ? x : 1 / Math.hypot(1 / x, 1 / FLYBY_REACH)))
   const len = Math.hypot(base * w, stay ? L * (1 - w) : L), dir = toScene([rel[0] / d, rel[1] / d, rel[2] / d])
   // La escala visual comprime más en la dirección del Sol: de cerca manda la dirección real.
   const mix = [0, 1, 2].map((i) => dir[i]! * w + (far[i]! / L) * (1 - w)), m = Math.hypot(...mix)
+  const at = [0, 1, 2].map((i) => c[i]! + (mix[i]! / m) * len) as unknown as Vec3, { moon } = st.near
+  return moon && moon.w > 0 ? byMoon(at, c, moon, jd) : at
+}
+/** Junto a la Luna, que también está ampliada, manda la distancia a ella. */
+const MOON_REACH = 12
+function byMoon(at: Vec3, earth: Vec3, { rel, w }: { rel: Vec3; w: number }, jd: number): Vec3 {
+  const b = getBody('moon'), o = satelliteToScene(moonGeocentric(jd), b, 'visual'), c: Vec3 = [earth[0] + o[0], earth[1] + o[1], earth[2] + o[2]]
+  const far = [at[0] - c[0], at[1] - c[1], at[2] - c[2]], L = Math.hypot(...far) || 1e-9, near = moonToScene(rel, 'visual'), d = Math.hypot(...near), x = (Math.hypot(...rel) * AU_KM) / b.radiusKm
+  const len = Math.hypot(bodyRadius(b, 'visual') * lifted(1 / Math.hypot(1 / x, 1 / MOON_REACH)) * w, L), mix = [0, 1, 2].map((i) => (near[i]! / d) * w + (far[i]! / L) * (1 - w)), m = Math.hypot(...mix)
   return [0, 1, 2].map((i) => c[i]! + (mix[i]! / m) * len) as unknown as Vec3
+}
+/** Vector respecto a la Luna, para dibujar las vueltas que se le dan. */
+export function moonToScene(rel: Vec3, mode: ScaleMode): Vec3 {
+  const b = getBody('moon'), d = Math.hypot(...rel), k = mode === 'visual' ? (bodyRadius(b, mode) * lifted((d * AU_KM) / b.radiusKm)) / d : REAL_AU
+  return toScene([rel[0] * k, rel[1] * k, rel[2] * k])
 }
 
 /** Vector respecto a un planeta en torno al que gira una sonda. */
@@ -131,3 +150,5 @@ export function compareLayout(ids: readonly string[]): { slots: CompareSlot[]; w
  * Cerca del planeta casi no cambia. El sombreador de las magnetosferas usa la misma fórmula.
  */
 export const squeeze = (x: number): number => (x ** -6 + (1.7 * x ** 0.35) ** -6) ** (-1 / 6)
+/** Las órbitas bajas se separan un poco más: la nave, ampliada, rozaría el suelo. */
+export const lifted = (x: number): number => squeeze(Math.max(1, x)) + 0.12 * Math.min(1, Math.max(0, x - 1) / 0.02) * Math.exp(-3 * Math.max(0, x - 1))

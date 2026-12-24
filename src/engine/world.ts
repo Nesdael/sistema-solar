@@ -9,10 +9,12 @@ import { APOPHIS, OUMUAMUA, Tumble } from '@/astronomy/tumbling'
 import { DART_IMPACT } from '@/astronomy/dart'
 import { AU_KM, J2000, type Vec3 } from '@/astronomy/constants'
 import { orbitalPeriod, relativePosition } from '@/astronomy/ephemeris'
-import { probeState } from '@/astronomy/probes'
+import { around, probeState, type ProbeState } from '@/astronomy/probes'
 import { meridianAngle, poleFrame, ROTATION } from '@/astronomy/rotation'
 import { BODIES, childrenOf, getBody, reachOf, type BodyData } from '@/data'
 import { clock } from './clock'
+import { localDirection } from './cyclones'
+import { reliefNow } from './relief'
 import { bodyRadius, compareLayout, heliocentricToScene, nearEarthToScene, probeToScene, satelliteToScene, toScene, type ScaleMode } from './scale'
 
 export interface Occluder { center: THREE.Vector3; radius: number; penumbra: number }
@@ -39,6 +41,9 @@ export interface BodyState {
   /** Día juliano «visual»: se retrasa cuando el giro sería demasiado rápido para verse. */
   spinJd: number
   orbitJd: number
+  /** Mundo sobre el que está posada, y mundo que casi roza en una órbita baja. */
+  host?: string
+  over?: string
   period: number
 }
 
@@ -59,6 +64,10 @@ const wobble = new THREE.Quaternion()
 const vx = new THREE.Vector3(), vy = new THREE.Vector3(), vz = new THREE.Vector3(), va = new THREE.Vector3()
 const mat = new THREE.Matrix4()
 const Y = new THREE.Vector3(0, 1, 0)
+
+/** Altura del suelo donde están posadas, en km, y del centro del modelo sobre él, en radios de la nave. */
+const ELEVATION: Record<string, number> = { curiosity: -4.3, perseverance: -2.5, ingenuity: -2.5, apollo11: -1.9 }
+const STANDS: Record<string, number> = { curiosity: 0.5, perseverance: 0.5, ingenuity: 0.36, apollo11: 0.66 }
 
 class World {
   readonly bodies: BodyState[]
@@ -123,7 +132,9 @@ class World {
       else s.orbitJd = jd
       const craft = data.kind === 'probe' ? probeState(data.id, jd) : null
       const rel = data.kind === 'probe' ? (craft && craft.au) : relativePosition(data.id, s.orbitJd)
-      s.exists = rel !== null && !(data.id === 'iss' && jd < 2451138)
+      s.exists = rel !== null
+      s.host = craft?.ground && craft.ground.w > 0.9 ? craft.ground.body : undefined
+      s.over = s.host ?? (data.kind === 'station' ? data.parent : craft?.near?.moon && Math.hypot(...craft.near.moon.rel) * AU_KM < 2400 ? 'moon' : craft?.near?.planet === 'earth' && Math.hypot(...craft.near.rel) * AU_KM < 8500 ? 'earth' : undefined)
       if (!rel) { s.visible = false; continue }
       s.rel = rel
       s.radius = bodyRadius(data, this.mode)
@@ -135,7 +146,8 @@ class World {
       } else if (craft) {
         s.au = rel
         s.pos = probeToScene(craft, jd, this.mode)
-        if (craft.near && this.mode === 'visual') this.clearMoons(s, craft.near.planet)
+        if (craft.ground) this.land(s, craft.ground)
+        else if (craft.near && this.mode === 'visual' && !craft.near.moon) this.clearMoons(s, craft.near.planet)
       } else {
         s.au = rel
         s.pos = heliocentricToScene(rel, this.mode)
@@ -151,9 +163,46 @@ class World {
       const sd = toScene(s.au)
       if (data.id !== 'sun') s.sunDir.set(-sd[0], -sd[1], -sd[2]).normalize()
       this.orient(s, dt, jumped)
+      if (craft?.ground) this.stand(s, craft.ground)
+      else if (craft?.near?.planet === 'earth' && craft.near.stay && data.id !== 'webb') this.level(s, craft)
     }
     if (this.mode === 'compare') this.applyCompare()
     else for (const s of this.bodies) this.computeOccluders(s)
+  }
+
+  /** Posa la nave en el suelo que se ve, que puede llevar el giro ralentizado. */
+  private land(s: BodyState, g: NonNullable<ProbeState['ground']>): void {
+    const b = this.get(g.body), up = va.set(...localDirection(g.lon, g.lat)).applyQuaternion(b.quat)
+    // El terreno va exagerado: el suelo baja con él.
+    const r = b.radius * (1 + ((ELEVATION[s.data.id] ?? 0) * (reliefNow[g.body] ?? 0)) / b.data.radiusKm) + s.radius * (STANDS[s.data.id] ?? 0.5)
+    const p = around([s.pos[0] - b.pos[0], s.pos[1] - b.pos[1], s.pos[2] - b.pos[2]], [up.x * r, up.y * r, up.z * r], g.w)
+    s.pos = [b.pos[0] + p[0], b.pos[1] + p[1], b.pos[2] + p[2]]
+    // Ampliados, el helicóptero quedaría dentro del róver: se aparta hacia el este.
+    if (s.data.id !== 'ingenuity') return
+    const rover = this.get('perseverance'), gap = (rover.radius + s.radius) * 1.25, d = Math.hypot(s.pos[0] - rover.pos[0], s.pos[1] - rover.pos[1], s.pos[2] - rover.pos[2])
+    if (!rover.host || d >= gap) return
+    vy.copy(va).normalize()
+    vx.set(0, 1, 0).applyQuaternion(b.quat).cross(vy).normalize().multiplyScalar(gap)
+    s.pos = [rover.pos[0] + vx.x, rover.pos[1] + vx.y, rover.pos[2] + vx.z]
+  }
+  /** De pie sobre el suelo, mirando al este. */
+  private stand(s: BodyState, g: NonNullable<ProbeState['ground']>): void {
+    const b = this.get(g.body)
+    vy.set(s.pos[0] - b.pos[0], s.pos[1] - b.pos[1], s.pos[2] - b.pos[2]).normalize()
+    vx.set(0, 1, 0).applyQuaternion(b.quat).cross(vy).normalize()
+    vz.crossVectors(vx, vy)
+    s.quat.setFromRotationMatrix(mat.makeBasis(vx, vy, vz))
+  }
+  /** Alrededor de la Tierra o de la Luna: la proa hacia donde va y el suelo debajo. */
+  private level(s: BodyState, st: ProbeState): void {
+    const near = st.near!, next = probeState(s.data.id, clock.jd + 2e-4)?.near ?? near, byMoon = near.moon && near.moon.w > 0.5 && next.moon
+    const r = toScene(byMoon ? near.moon!.rel : near.rel), q = toScene(byMoon ? next.moon!.rel : next.rel)
+    vz.set(q[0] - r[0], q[1] - r[1], q[2] - r[2])
+    if (vz.lengthSq() < 1e-24) return
+    vz.normalize()
+    vy.set(r[0], r[1], r[2]).addScaledVector(vz, -(r[0] * vz.x + r[1] * vz.y + r[2] * vz.z)).normalize()
+    vx.crossVectors(vy, vz)
+    s.quat.setFromRotationMatrix(mat.makeBasis(vx, vy, vz))
   }
 
   /** Las lunas también están ampliadas: al pasar rozando una, la sonda quedaría dentro. */
@@ -189,10 +238,10 @@ class World {
       const north = frames.get(s.data.parent!)?.pole
       if (north && vy.dot(north) < 0) vy.negate()
     } else {
-      const spin = s.data.rotationH ? (clock.elapsed * 0.08) : s.data.id === 'iss' ? 0 : 0.4
-      if (s.data.id === 'iss') {
+      const spin = s.data.rotationH ? (clock.elapsed * 0.08) : s.data.kind === 'station' ? 0 : 0.4
+      if (s.data.kind === 'station') {
         // Actitud LVLH: siempre con la misma cara hacia la Tierra.
-        const r = toScene(s.rel), n = toScene(relativePosition('iss', s.orbitJd + s.period * 0.05) ?? [0, 1, 0])
+        const r = toScene(s.rel), n = toScene(relativePosition(s.data.id, s.orbitJd + s.period * 0.05) ?? [0, 1, 0])
         vy.set(r[0], r[1], r[2]).normalize()
         vz.set(n[0], n[1], n[2]).normalize()
         vx.crossVectors(vz, vy).normalize()

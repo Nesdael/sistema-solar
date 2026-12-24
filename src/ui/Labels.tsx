@@ -20,6 +20,7 @@ import { RegionMarks } from './RegionMarks'
 import { regionMarks } from '@/engine/regionMarks'
 import { SITE_COLOR } from './WorldPanel'
 
+const centre = new THREE.Vector3(), ray = new THREE.Vector3()
 const PRIORITY = { star: 0, planet: 1, dwarf: 2, tno: 2, moon: 3, station: 4, probe: 4, comet: 5, interstellar: 5, asteroid: 6 } as const
 // Dentro de cada tipo, los más grandes eligen sitio antes.
 const ORDER = [...BODIES].sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind] || b.radiusKm - a.radiusKm)
@@ -132,7 +133,14 @@ export function Labels() {
         project(w.data.id, o)
         if (o.z > 0) solid.push({ x: o.x, y: o.y, z: o.z, r: w.px / 2, id: w.data.id })
       }
-      const blocked = (id: string): boolean => solid.some((d) => d.id !== id && o.z > d.z && Math.hypot(o.x - d.x, o.y - d.y) < d.r * 0.98)
+      // A ras de suelo el mundo no cabe en un disco: se mira si la línea hasta el cuerpo lo atraviesa.
+      const ground = front?.host ? world.get(front.host) : null
+      const sunk = (id: string): boolean => {
+        if (!ground || !id || id === ground.data.id) return false
+        const c = world.relative(ground.pos, centre).sub(rig.camera.position), d = world.relative(world.get(id).pos, ray).sub(rig.camera.position), L = d.length(), t = c.dot(d.divideScalar(L))
+        return t > 0 && t < L && c.lengthSq() - t * t < (ground.radius * 0.985) ** 2
+      }
+      const blocked = (id: string): boolean => (id !== focus && sunk(id)) || solid.some((d) => d.id !== id && o.z > d.z && Math.hypot(o.x - d.x, o.y - d.y) < d.r * 0.98)
 
       // 2. Qué cuerpos pueden llevar nombre.
       const list: { b: BodyData; a: Anchor; px: number; dist: number }[] = []

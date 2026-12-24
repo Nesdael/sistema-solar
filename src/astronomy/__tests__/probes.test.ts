@@ -5,6 +5,7 @@ import { probeArrival, probeEnd, probeLaunch, probeLeg, probeSpeed, probeState, 
 import { jdFromMs } from '../time'
 
 const jd = (s: string): number => jdFromMs(Date.parse(`${s}Z`))
+const read = (n: string): ArrayBuffer => { const f = readFileSync(`public/data/${n}.bin`); return f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) as ArrayBuffer }
 const ALL = ['voyager1', 'voyager2', 'pioneer10', 'pioneer11', 'galileo', 'cassini', 'newhorizons', 'juno', 'parker']
 const KMS = AU_KM / 86400
 const near = (id: string, at: number): number => Math.hypot(...probeState(id, at)!.near!.rel) * AU_KM
@@ -12,8 +13,7 @@ const near = (id: string, at: number): number => Math.hypot(...probeState(id, at
 describe('sondas del espacio profundo', () => {
   it('las que siguen en órbita no aparecen hasta cargar sus datos', () => {
     expect(probeState('cassini', jd('2010-01-01T00:00'))).toBeNull()
-    const f = readFileSync('public/data/missions.bin')
-    useOrbits(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) as ArrayBuffer)
+    useOrbits(read('missions'), read('near'))
     expect(probeState('cassini', jd('2010-01-01T00:00'))).not.toBeNull()
   })
 

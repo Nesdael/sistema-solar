@@ -59,6 +59,19 @@ export const SOURCES = {
   nasaCassini: { name: 'NASA, Cassini', url: 'https://science.nasa.gov/mission/cassini/' },
   nasaNewHorizons: { name: 'NASA, New Horizons', url: 'https://science.nasa.gov/mission/new-horizons/' },
   nasaJuno: { name: 'NASA, Juno', url: 'https://science.nasa.gov/mission/juno/' },
+  nssdcSputnik: { name: 'NASA NSSDCA, Sputnik 1', url: 'https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1957-001B' },
+  esaVostok: { name: 'ESA, The flight of Vostok 1', url: 'https://www.esa.int/About_Us/ESA_history/50_years_of_humans_in_space/The_flight_of_Vostok_1' },
+  nasaHubble: { name: 'NASA, Hubble', url: 'https://science.nasa.gov/mission/hubble/' },
+  nasaIss: { name: 'NASA, International Space Station', url: 'https://www.nasa.gov/international-space-station/' },
+  nasaWebb: { name: 'NASA, Webb', url: 'https://science.nasa.gov/mission/webb/' },
+  nasaApollo11: { name: 'NASA, Apollo 11', url: 'https://www.nasa.gov/mission/apollo-11/' },
+  nasaApollo13: { name: 'NASA, Apollo 13', url: 'https://www.nasa.gov/mission/apollo-13/' },
+  apolloNumbers: { name: 'Orloff, Apollo by the Numbers (NASA SP-2000-4029)', url: 'https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf' },
+  nasaArtemis1: { name: 'NASA, Artemis I', url: 'https://www.nasa.gov/mission/artemis-i/' },
+  nasaArtemis2: { name: 'NASA, Artemis II', url: 'https://www.nasa.gov/mission/artemis-ii/' },
+  nasaCuriosity: { name: 'NASA, Curiosity', url: 'https://science.nasa.gov/mission/msl-curiosity/' },
+  nasaPerseverance: { name: 'NASA, Perseverance', url: 'https://science.nasa.gov/mission/mars-2020-perseverance/' },
+  nasaIngenuity: { name: 'NASA, Ingenuity', url: 'https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/' },
   nasaParker: { name: 'NASA, Parker Solar Probe', url: 'https://science.nasa.gov/mission/parker-solar-probe/' },
   mccomas12: { name: 'McComas et al. 2012', url: 'https://doi.org/10.1126/science.1221054' },
   mccomas15: { name: 'McComas et al. 2015', url: 'https://doi.org/10.1088/0067-0049/220/2/22' },
@@ -138,10 +151,20 @@ const SHAPE: Record<string, Part> = {
   pallas: p('estimated', ['damit', 'marsset20'], REMOTE), psyche: p('estimated', ['damit'], REMOTE), apophis: p('estimated', ['damit', 'durech26'], REMOTE),
 }
 
+/** Naves sin un modelo 3D libre: scene/handmade.ts. */
+const HANDMADE = new Set(['sputnik1', 'vostok1', 'artemis1', 'artemis2'])
+const ILLUSTRATIVE: L = ['órbita real; el punto exacto es ilustrativo', 'real orbit; the exact position is illustrative']
+const PATHS: Record<string, Part> = {
+  sputnik1: p('estimated', ['nssdcSputnik'], ILLUSTRATIVE), hubble: p('estimated', ['horizons'], ILLUSTRATIVE), iss: p('estimated', ['horizons'], ILLUSTRATIVE),
+  vostok1: p('estimated', ['esaVostok'], ['calculada con la órbita y las horas publicadas', 'computed from the published orbit and times']),
+  apollo11: p('estimated', ['apolloNumbers', 'horizons'], ['reconstruida entre los datos publicados', 'reconstructed between the published data']), apollo13: p('estimated', ['apolloNumbers', 'horizons'], ['reconstruida entre los datos publicados', 'reconstructed between the published data']),
+}
+
 function look(b: BodyData): Part {
   if (b.noMap) return p('artistic', [], INVENTED)
   if (b.kind === 'asteroid') return SHAPE[b.id]!
   if (b.kind === 'comet' || b.kind === 'interstellar') return p('artistic', [], ['núcleo, coma y colas recreados', 'recreated nucleus, coma and tails'])
+  if (HANDMADE.has(b.id)) return p('estimated', [missionOf(b.id)!.source], ['modelo propio, a partir de sus medidas', 'our own model, built from its dimensions'])
   if (b.kind === 'probe' || b.kind === 'station') return p('observed', ['models'], ['modelo de la NASA, ampliado', 'NASA model, enlarged'])
   return LOOK[b.id]!
 }
@@ -151,9 +174,9 @@ export function evidenceOf(b: BodyData): EvidenceSheet {
   const own = SPECIFIC[b.id] ?? {}
   const item = (aspect: Aspect, fallback: Part): Evidence => ({ aspect, ...(own[aspect] ?? fallback) })
   const items = [item('look', look(b))]
-  if (b.id !== 'sun') items.push(item('position', p('calculated', [b.kind === 'planet' ? 'standish' : 'horizons'])))
+  if (b.id !== 'sun') items.push(item('position', PATHS[b.id] ?? p('calculated', [b.kind === 'planet' ? 'standish' : 'horizons'])))
   const small = b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar' || b.kind === 'tno'
-  items.push(item('data', p('observed', small ? ['sbdb', 'nasa'] : b.kind === 'moon' ? ['sats', 'nasa'] : b.kind === 'probe' ? [missionOf(b.id)!.source] : b.kind === 'station' ? ['nasa'] : ['nssdc', 'nasa'])))
+  items.push(item('data', p('observed', small ? ['sbdb', 'nasa'] : b.kind === 'moon' ? ['sats', 'nasa'] : b.kind === 'probe' || b.kind === 'station' ? [missionOf(b.id)!.source] : ['nssdc', 'nasa'])))
   if (b.layers) items.push(item('interior', p('estimated', ['nasa'], ['modelos indirectos: nadie ha visto el interior', 'indirect models: nobody has seen the inside'])))
-  return { reviewed: b.noMap || b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar' || b.kind === 'probe' ? '2026-12-23' : '2026-12-22', items }
+  return { reviewed: b.noMap || b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar' || b.kind === 'probe' || b.kind === 'station' ? '2026-12-23' : '2026-12-22', items }
 }

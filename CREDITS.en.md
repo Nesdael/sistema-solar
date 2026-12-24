@@ -105,6 +105,8 @@ From [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources):
 - **International Space Station**: unmodified.
 - **Voyager, Pioneer 10, Galileo, Cassini-Huygens, Juno and Parker Solar Probe**: textures reduced and converted to WebP. The Pioneer 10 model is also used for Pioneer 11, its twin. Galileo's body, violet in the original, has been painted black.
 - **New Horizons**: from [NASA Science](https://science.nasa.gov/mission/new-horizons/), with textures reduced as well.
+- **Hubble (A), James Webb (B), Apollo Lunar Module, Perseverance and Ingenuity**: textures reduced; the lunar module, Webb and Perseverance have been simplified.
+- **Curiosity**: from [NASA Science](https://science.nasa.gov/mission/msl-curiosity/), with textures reduced.
 - **Bennu and Vesta**: shapes from OSIRIS-REx and Dawn.
 
 From other sources:
@@ -115,6 +117,8 @@ From other sources:
 - **Didymos and Dimorphos**: models from the DART mission, [NASA NAIF](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/dart/dart_spice/).
 - **Pallas, Psyche and Apophis**: [DAMIT](https://damit.cuni.cz/projects/damit/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license. Marsset and others (2020), Viikinkoski and others (2018) and Ďurech and others (2026), respectively.
 - **67P/Churyumov–Gerasimenko**: Gaskell, Jorda, Capanna, Hviid and Gutiérrez, *SPC SHAP5 cartesian plate model for comet 67P*, RO-C-MULTI-5-67P-SHAPE-V2.0, [NASA Planetary Data System](https://pdssbn.astro.umd.edu/holdings/ro-c-multi-5-67p-shape-v2.0/dataset.shtml) and ESA Planetary Science Archive, 2017.
+
+**Our own models:** Sputnik 1, Vostok 1, Orion and the Apollo command and service modules were made for ORBITA from simple shapes, using their published dimensions.
 
 **Changes made to the asteroids:** centered, normalized, simplified and converted to a custom binary format. Boulders, small craters and tones are added when drawing them and are invented. The crater on Dimorphos is a recreation.
 
@@ -171,6 +175,21 @@ From the [NASA Image and Video Library](https://images.nasa.gov/). Uniform borde
 | Eris | PIA03034 | NASA/JPL/Caltech |
 | Sedna | PIA05568 | NASA/Caltech |
 | ISS | s132e013215, iss066e080651 | NASA |
+| Sputnik 1 | sputnik_replica | NSSDC, NASA; public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sputnik_asm.jpg) |
+| Vostok 1 | vostok_capsule | SiefkinDR, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gagarin_Capsule.jpg). Converted to WebP; distributed under the same license |
+| Hubble | s125e011768 | NASA |
+| Hubble | PIA12110 | NASA/STScI |
+| James Webb | GSFC_20171208_Archive_e000357 | NASA/Chris Gunn |
+| James Webb | webb_deep_field | NASA, ESA, CSA, STScI; public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Webb%27s_First_Deep_Field.jpg) |
+| Apollo 11 | as11-44-6642, 6900937 | NASA |
+| Apollo 13 | 7010516, as13-62-8929 | NASA |
+| Artemis I | art001e000672, art001e002092 | NASA |
+| Artemis II | art002e009288, art002e012279 | NASA |
+| Curiosity | PIA24543 | NASA/JPL-Caltech/MSSS |
+| Curiosity | PIA15980 | NASA/JPL-Caltech/Univ. of Arizona |
+| Perseverance | PIA26344, PIA24542 | NASA/JPL-Caltech/MSSS |
+| Ingenuity | PIA24547 | NASA/JPL-Caltech/ASU/MSSS |
+| Ingenuity | PIA26243 | NASA/JPL-Caltech |
 | Voyager 1 and 2 | PIA21741 | NASA/JPL-Caltech |
 | Voyager 1 | PIA23645 | NASA/JPL-Caltech |
 | Voyager 1 | PIA21746 | NASA/JPL-Caltech/KSC |
@@ -193,6 +212,8 @@ Use of this material follows the [NASA images and media guidelines](https://www.
 
 - **Planet positions:** approximate Keplerian elements by E. M. Standish, [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
 - **Moons, asteroids, comets and probes:** [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), which also provides the reference values for the tests.
+- **Apollo 11 and 13:** R. W. Orloff, *Apollo by the Numbers*, [NASA SP-2000-4029](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf).
+- **Routes of Curiosity, Perseverance and Ingenuity:** NASA/JPL-Caltech location maps.
 - **Trojans and scattered disc:** [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html). The sources for each region are listed in its card.
 - **Position of the Moon:** abridged series by Jean Meeus, *Astronomical Algorithms*.
 - **Fact sheets:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) and ESA. For the dwarf planets, Sedna, Pluto’s moons and the asteroids, also the scientific papers linked under “Sources and certainty” in each entry.

@@ -2,7 +2,7 @@
  * Orientación de los polos y rotación según el IAU Working Group on Cartographic
  * Coordinates and Rotational Elements (Archinal et al. 2018), términos lineales.
  */
-import { DEG, J2000, OBLIQUITY, type Vec3 } from './constants'
+import { AU_KM, DEG, J2000, OBLIQUITY, type Vec3 } from './constants'
 
 export interface RotationModel {
   /** Ascensión recta y declinación del polo norte (grados, ICRF). */
@@ -61,3 +61,18 @@ export function poleFrame(m: RotationModel): { pole: Vec3; node: Vec3 } {
 }
 
 export const meridianAngle = (m: RotationModel, jd: number): number => (m.w0 + m.w1 * (jd - J2000)) * DEG
+
+/** Punto de la superficie de un planeta en una fecha, respecto a su centro: UA, eclíptica J2000. */
+const SURFACE_KM: Record<string, number> = { earth: 6378.137, mars: 3389.5 }
+export function surfaceRel(id: string, lonDeg: number, latDeg: number, jd: number): Vec3 | null {
+  const m = ROTATION[id], km = SURFACE_KM[id]
+  if (!m || !km) return null
+  const { pole, node } = poleFrame(m)
+  return onSphere(pole, node, meridianAngle(m, jd) + lonDeg * DEG, latDeg * DEG, km / AU_KM)
+}
+/** Punto a una longitud `a` contada desde `x`, sobre un ecuador perpendicular a `pole`. */
+export function onSphere(pole: Vec3, x: Vec3, a: number, lat: number, r: number): Vec3 {
+  const y: Vec3 = [pole[1] * x[2] - pole[2] * x[1], pole[2] * x[0] - pole[0] * x[2], pole[0] * x[1] - pole[1] * x[0]]
+  const c = Math.cos(lat) * Math.cos(a), s = Math.cos(lat) * Math.sin(a), z = Math.sin(lat)
+  return [0, 1, 2].map((k) => r * (c * x[k]! + s * y[k]! + z * pole[k]!)) as unknown as Vec3
+}

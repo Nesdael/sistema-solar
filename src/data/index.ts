@@ -3,13 +3,14 @@ import { ASTEROIDS } from './asteroids'
 import { COMETS, INTERSTELLAR } from './comets'
 import { DWARF_MOONS, DWARFS } from './dwarfs'
 import { PROBES } from './craft'
-import { CRAFT, MOONS, SMALL_BODIES } from './minor'
+import { NEAR_PROBES, STATIONS } from './craftNear'
+import { MOONS, SMALL_BODIES } from './minor'
 import { PLANETS } from './planets'
 import type { BodyData, BodyKind } from './types'
 
 export type { BodyData, BodyKind, L, Layer } from './types'
 
-export const BODIES: readonly BodyData[] = [...PLANETS, ...DWARFS, ...MOONS, ...DWARF_MOONS, ...ASTEROIDS, ...SMALL_BODIES, ...COMETS, ...INTERSTELLAR, ...CRAFT, ...PROBES]
+export const BODIES: readonly BodyData[] = [...PLANETS, ...DWARFS, ...MOONS, ...DWARF_MOONS, ...ASTEROIDS, ...SMALL_BODIES, ...COMETS, ...INTERSTELLAR, ...STATIONS, ...NEAR_PROBES, ...PROBES]
 const INDEX = new Map(BODIES.map((b) => [b.id, b]))
 
 export const findBody = (id: string | null | undefined): BodyData | undefined => (id ? INDEX.get(id) : undefined)

@@ -6,7 +6,7 @@ import { altitudeOver, groundOf } from '@/engine/ground'
 import { canVisit, groundView, shapeOf, type GroundView } from '@/engine/surfaces'
 import { cyclonesAt, localDirection, MAX_CYCLONES } from '@/engine/cyclones'
 import type { QualityConfig } from '@/engine/quality'
-import { RELIEF, type Relief } from '@/engine/relief'
+import { RELIEF, reliefNow, type Relief } from '@/engine/relief'
 import { monthMap, seasonAt } from '@/engine/seasons'
 import { adaptive, shared, type AdaptiveTexture } from '@/engine/textures'
 import { toScene } from '@/engine/scale'
@@ -302,7 +302,9 @@ export class BodyView {
     for (const t of this.extraMaps) if (s.px > 40 && !hidden) t.request(px, Math.min(4096, this.q.maxTexture), clock.elapsed)
     this.surface.material.uniforms.uTexel!.value = this.map.texelSize
     // De lejos se aclara la cara nocturna: los planetas situados entre la cámara y el Sol serían discos negros.
-    this.surface.material.uniforms.uAmbient!.value = world.mode === 'compare' ? 0.006 : THREE.MathUtils.lerp(0.2, 0.006, THREE.MathUtils.smoothstep(s.px, 14, 50))
+    // Junto a una nave posada queda una luz tenue: de noche no se vería el suelo.
+    const guest = rig.target !== 'center' && world.get(rig.target).host === this.id
+    this.surface.material.uniforms.uAmbient!.value = world.mode === 'compare' ? 0.006 : guest ? 0.14 : THREE.MathUtils.lerp(0.2, 0.006, THREE.MathUtils.smoothstep(s.px, 14, 50))
 
     if (this.id === 'earth') this.updateEarth(px, app.reducedMotion)
     if (this.near && this.id !== 'earth' && this.id !== 'venus') this.flat.value = groundOf(this.id).lamp
@@ -351,6 +353,7 @@ export class BodyView {
       const want = ready ? this.relief.exaggeration * (this.id === 'venus' ? this.radar.value : 1) * (this.near?.relief ?? 1) * (1 - (this.near ? groundOf(this.id).lamp : 0)) : 0
       this.reliefK.value += (want - this.reliefK.value) * Math.min(1, dt * 3)
       if (this.reliefK.value < 0.001) this.reliefK.value = 0
+      reliefNow[this.id] = this.reliefK.value
     }
     if (this.rocks) this.updateRocks()
   }

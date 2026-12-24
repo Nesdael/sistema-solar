@@ -76,6 +76,11 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | 3I/ATLAS | [Hui y otros (2026)](https://arxiv.org/abs/2601.21569), [Gillan y otros (2026)](https://arxiv.org/abs/2603.01383) | Radio de 1,3 ± 0,2 km y giro de unas 16 h |
 | Troyanos y disco disperso | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html) | 7000 troyanos más brillantes de 17 008, y 807 objetos del disco con órbita fiable de 1658. Consultado el 2026-12-23 |
 | Dirección, velocidad y temperatura del viento interestelar | [McComas y otros (2015)](https://doi.org/10.1088/0067-0049/220/2/22) | Medido por IBEX |
+| Apolo 11 y 13 | [NASA SP-2000-4029, *Apollo by the Numbers*](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf) | Reconstrucción propia. Altura máxima de Apolo 13: 400 033 km calculados y 400 171 publicados |
+| Artemis I y II, Webb y viajes a Marte | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Artemis II pasa a 8282 km del centro de la Luna y llega a 413 146 km del de la Tierra |
+| Sputnik 1 y Vostok 1 | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1957-001B) y [ESA](https://www.esa.int/About_Us/ESA_history/50_years_of_humans_in_space/The_flight_of_Vostok_1) | Forma e inclinación publicadas. Las fuentes difieren en el perigeo de Vostok 1 (169–181 km) |
+| Altura del Hubble y de la ISS | JPL Horizons | Una medida al año. Reentrada prevista del Hubble: [NASASpaceflight](https://www.nasaspaceflight.com/2026/11/uncontrolled-reentry-boost-hubble-science-isaacman/) |
+| Estado de las misiones cercanas | NASA: [Perseverance](https://science.nasa.gov/blogs/mars/2026/12/11/nasas-perseverance-returns-to-normal-radio-operations/), [Artemis III](https://www.nasa.gov/mission/artemis-iii/), [ISS](https://www.nasa.gov/blogs/spacestation/2026/12/23/expedition-75-crew-prepares-for-christmas-eve-spacewalk/) y [Webb](https://science.nasa.gov/missions/webb/nasa-webb-pushes-boundaries-of-observable-universe-closer-to-big-bang) | Consultado el 2026-12-23. Kilómetros de Curiosity, de [Orbital Radar](https://orbitalradar.com/mars-rovers) |
 | Fechas, hallazgos y estado de las misiones | NASA: [Voyager](https://science.nasa.gov/mission/voyager/where-are-voyager-1-and-voyager-2-now/) y [su blog](https://science.nasa.gov/blogs/voyager/), [Pioneer 10](https://science.nasa.gov/mission/pioneer-10/), [Pioneer 11](https://science.nasa.gov/mission/pioneer-11/), [Galileo](https://science.nasa.gov/mission/galileo/), [Cassini](https://science.nasa.gov/mission/cassini/), [New Horizons](https://science.nasa.gov/mission/new-horizons/), [Juno](https://science.nasa.gov/mission/juno/), [Parker](https://science.nasa.gov/mission/parker-solar-probe/) | Estado consultado el 2026-12-23. El de Juno, además, en Wikipedia |
 | Forma de la heliopausa | [Parker (1961)](https://doi.org/10.1086/147153) | Modelo sencillo, ajustado a los cruces de las Voyager con menos del 6 % de error |
 | Cruces de las Voyager | [NASA](https://science.nasa.gov/mission/voyager/interstellar-mission/), JPL Horizons | Fechas de la NASA y distancias calculadas con Horizons |
@@ -130,6 +135,8 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - Los puntos tenues del disco disperso repiten órbitas reales en posiciones al azar.
 - Las sondas solo se muestran entre su lanzamiento y el final de los datos de JPL Horizons. Las trayectorias futuras son predicciones.
 - Las sondas se dibujan muy ampliadas y con la antena, o el escudo de Parker, hacia el Sol: su orientación real en cada momento no se reproduce.
+- Las naves de la Tierra, la Luna y Marte se dibujan también muy ampliadas. Ingenuity se aparta de Perseverance para que no se superpongan, y los róveres aparecen ya desplegados durante el viaje, aunque iban en una cápsula.
+- La ISS se ve terminada en todas las fechas.
 - En la escala visual, las trayectorias se deforman junto a los planetas y al Sol, que están ampliados, para no atravesarlos.
 
 ## Fuentes candidatas para la versión 2

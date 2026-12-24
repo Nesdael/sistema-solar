@@ -2,39 +2,15 @@
  * Misiones de espacio profundo: qué buscaban, en qué estado están y sus momentos clave, que se pueden reproducir.
  * Las fechas son UTC en la nave. Las posiciones salen de astronomy/probes.ts. Estado consultado el 23-12-2026.
  */
-import { jdFromMs, nowJd } from '@/astronomy/time'
-import type { SourceId } from './evidence'
-import type { L } from './types'
+import { nowJd } from '@/astronomy/time'
+import { NEAR_MISSIONS } from './missionsNear'
+import { at, launch, m, today, type DeepId, type DeepMission, type MissionId, type MissionMoment } from './moments'
 
-export type MissionId = 'pioneer10' | 'pioneer11' | 'voyager1' | 'voyager2' | 'galileo' | 'cassini' | 'newhorizons' | 'juno' | 'parker'
-/** `craft`: junto a la nave. `back`: tras la nave, mirando al Sol. `system`: el sistema solar desde arriba. Si no, un cuerpo. */
-export type MissionSight = 'craft' | 'back' | 'system' | (string & {})
-export interface MissionMoment {
-  name: L
-  text: L
-  /** Día juliano; sin él, hoy. */
-  jd?: number
-  see: MissionSight
-  /** Índice en RATES y horas de adelanto con las que se empieza a ver. */
-  rate: number
-  lead: number
-}
-export type MissionStatus = 'active' | 'silent' | 'ended'
-export interface DeepMission { id: MissionId; agency: L; launch: number; status: MissionStatus; /** Situación actual. */ state: L; goal: L; source: SourceId; moments: readonly MissionMoment[] }
+export type { DeepMission, MissionId, MissionMoment, MissionStatus } from './moments'
 
-const at = (iso: string): number => jdFromMs(Date.parse(`${iso}${iso.length > 10 ? '' : 'T12:00'}Z`))
-/** Ritmo y adelanto según lo rápido que se cruza cada sitio. */
-const PACE: Record<string, readonly [number, number]> = { launch: [2, 0], earth: [2, 0.9], venus: [2, 0.9], pluto: [2, 0.8], neptune: [2, 1.1], uranus: [2, 1.3], sun: [3, 9], craft: [3, 0], back: [3, 0], system: [5, 0], io: [1, 0.06], europa: [1, 0.06], ganymede: [1, 0.09], titan: [2, 0.7], enceladus: [1, 0.05] }
-const m = (date: string | null, see: MissionSight, name: L, text: L, pace: string = see): MissionMoment => {
-  const [rate, lead] = PACE[pace] ?? [3, 4]
-  return { name, text, see, rate, lead, ...(date ? { jd: at(date) } : {}) }
-}
-const launch = (date: string, text: L): MissionMoment => m(date, 'earth', ['Lanzamiento', 'Launch'], text, 'launch')
-const today = (text: L, see: MissionSight = 'back'): MissionMoment => m(null, see, ['Hoy', 'Today'], text)
-
-export const MISSIONS: Record<MissionId, DeepMission> = {
+const DEEP: Record<DeepId, DeepMission> = {
   pioneer10: {
-    id: 'pioneer10', agency: ['NASA (Ames)', 'NASA (Ames)'], launch: at('1972-03-03T01:49'), status: 'silent', source: 'nasaPioneer10',
+    id: 'pioneer10', last: '2003', agency: ['NASA (Ames)', 'NASA (Ames)'], launch: at('1972-03-03T01:49'), status: 'silent', source: 'nasaPioneer10',
     state: ['Sin contacto desde el 23 de enero de 2003. Su posición de hoy es un cálculo.', 'Out of contact since January 23, 2003. Its position today is a calculation.'],
     goal: ['Averiguar si se podía cruzar el cinturón de asteroides y ver Júpiter de cerca por primera vez.', 'Find out whether the asteroid belt could be crossed, and see Jupiter up close for the first time.'],
     moments: [
@@ -47,7 +23,7 @@ export const MISSIONS: Record<MissionId, DeepMission> = {
     ],
   },
   pioneer11: {
-    id: 'pioneer11', agency: ['NASA (Ames)', 'NASA (Ames)'], launch: at('1973-04-06T02:11'), status: 'silent', source: 'nasaPioneer11',
+    id: 'pioneer11', last: '1995', agency: ['NASA (Ames)', 'NASA (Ames)'], launch: at('1973-04-06T02:11'), status: 'silent', source: 'nasaPioneer11',
     state: ['Sin contacto desde 1995. Su posición de hoy es un cálculo.', 'Out of contact since 1995. Its position today is a calculation.'],
     goal: ['Volver a Júpiter y llegar por primera vez a Saturno.', 'Return to Jupiter and reach Saturn for the first time.'],
     moments: [
@@ -159,7 +135,12 @@ export const MISSIONS: Record<MissionId, DeepMission> = {
     ],
   },
 }
+export const MISSIONS: Record<MissionId, DeepMission> = { ...NEAR_MISSIONS, ...DEEP }
 export const MISSION_IDS = Object.keys(MISSIONS) as MissionId[]
+/** Dónde trabajan, en el orden del menú. */
+export const MISSION_GROUPS: Record<'earth' | 'moon' | 'mars' | 'deep', readonly MissionId[]> = {
+  earth: ['sputnik1', 'vostok1', 'hubble', 'iss', 'webb'], moon: ['apollo11', 'apollo13', 'artemis1', 'artemis2'], mars: ['curiosity', 'perseverance', 'ingenuity'], deep: Object.keys(DEEP) as DeepId[],
+}
 export const missionOf = (id: string | null | undefined): DeepMission | undefined => (id && id in MISSIONS ? MISSIONS[id as MissionId] : undefined)
 export const momentJd = (x: MissionMoment): number => x.jd ?? nowJd()
 /** Último momento que ya ha empezado en esa fecha. */

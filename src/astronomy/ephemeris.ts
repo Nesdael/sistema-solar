@@ -1,11 +1,12 @@
 /** Fachada única del modelo astronómico. No depende de Three.js ni de React. */
-import { AU_KM, DEG, type Vec3 } from './constants'
+import { AU_KM, type Vec3 } from './constants'
 import cometsRaw from './data/comets.json'
 import laterRaw from './data/later.json'
 import moonsRaw from './data/moons.json'
 import smallRaw from './data/small-bodies.json'
 import { apophisFromEarth, flybyWeight } from './flyby'
 import { positionFromElements, propagate, type EpochElements, type OrbitalElements } from './kepler'
+import { isLoop, loopElements, loopPeriod, loopPosition } from './loops'
 import { moonGeocentric } from './moon'
 import { isPlanetId, planetElements, planetPosition } from './planets'
 import { probePosition } from './probes'
@@ -28,16 +29,14 @@ export const orbitChange = (id: string): number | undefined => LATER[id]?.from
 /** Época de los elementos en uso: si cambia, la órbita es otra. */
 export const orbitEpoch = (id: string, jd: number): number => current(id, MOONS[id] ?? SMALL[id], jd)?.epoch ?? 0
 
-/** Órbita media de la ISS: 51,64° e ≈ 92,9 min. La fase es ilustrativa (los TLE caducan en días). */
-const ISS: EpochElements = { epoch: 2461041.5, a: 6791, e: 0.0004, i: 51.64, node: 0, peri: 0, M: 0, n: 360 / (92.9 / 1440) }
-
 export const isComet = (id: string): boolean => id in COMETS
-export const isMoon = (id: string): boolean => id === 'moon' || id === 'iss' || id in MOONS
+export const isMoon = (id: string): boolean => id === 'moon' || isLoop(id) || id in MOONS
 export const smallBodyElements = (id: string, jd: number): EpochElements | undefined => current(id, SMALL[id], jd)
 
 /** Elementos de un satélite (km); la Luna no tiene: usa una serie propia. */
 export function moonElements(id: string, jd: number): OrbitalElements | null {
-  const m = id === 'iss' ? ISS : MOONS[id] && current(id, MOONS[id], jd)
+  if (isLoop(id)) return loopElements(id, jd)
+  const m = MOONS[id] && current(id, MOONS[id], jd)
   return m ? propagate(m, jd) : null
 }
 
@@ -58,14 +57,10 @@ export function relativePosition(id: string, jd: number): Vec3 | null {
   if (isPlanetId(id)) return planetPosition(id, jd)
   if (id === 'moon') return moonGeocentric(jd)
   if (isComet(id)) return cometPosition(id, jd)
-  const m = id === 'iss' ? ISS : MOONS[id] && current(id, MOONS[id], jd)
+  if (isLoop(id)) return loopPosition(id, jd)
+  const m = MOONS[id] && current(id, MOONS[id], jd)
   if (m) {
     const p = positionFromElements(propagate(m, jd))
-    if (id === 'iss') {
-      // Órbita definida respecto al ecuador terrestre.
-      const c = Math.cos(23.43928 * DEG), s = Math.sin(23.43928 * DEG)
-      return [p[0] / AU_KM, (c * p[1] + s * p[2]) / AU_KM, (-s * p[1] + c * p[2]) / AU_KM]
-    }
     return [p[0] / AU_KM, p[1] / AU_KM, p[2] / AU_KM]
   }
   const sb = current(id, SMALL[id], jd)
@@ -83,7 +78,7 @@ export function relativePosition(id: string, jd: number): Vec3 | null {
 /** Período orbital en días. */
 export function orbitalPeriod(id: string): number {
   if (id === 'moon') return 27.321661
-  if (id === 'iss') return 360 / ISS.n
+  if (isLoop(id)) return loopPeriod(id)
   if (isPlanetId(id)) return 365.25636 * Math.pow(planetElements(id, 2451545).a, 1.5)
   // Los cometas cambian de período en cada vuelta: vale el de la actual.
   const el = MOONS[id] ?? current(id, SMALL[id], 2461375.5)

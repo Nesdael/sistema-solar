@@ -234,7 +234,7 @@ export function OrbitTab({ b }: { b: BodyData }) {
   const day = useApp((s) => Math.floor(s.jd))
   const aps = useMemo(() => apsides(b.id, day), [b.id, day])
   const incl = inclinationOf(b.id, day)
-  const [near, away] = apsisNames(b), craft = b.kind === 'probe' ? probeSpeed(b.id, s.orbitJd) : null
+  const [near, away] = apsisNames(b), craft0 = b.kind === 'probe' || b.kind === 'station', craft = b.kind === 'probe' ? probeSpeed(b.id, s.orbitJd) : null
   useApp((q) => q.orbits)
   // En una órbita tan alargada la velocidad media no dice nada: se da la de ahora.
   const a = COMET_MODELS[b.id] && semiMajorAxisAu(b.id, day), open = b.ecc !== undefined && b.ecc >= 1
@@ -254,7 +254,7 @@ export function OrbitTab({ b }: { b: BodyData }) {
         {a !== undefined && <Stat k={t('speedNow')}>{num(visViva(r, a), lang)} km/s</Stat>}
         {a !== undefined && open && <Stat k={t('speedInf')}>{num(visViva(Infinity, a), lang)} km/s</Stat>}
         {craft !== null && <Stat k={t('speedNow')}>{num((craft * AU_KM) / 86400, lang)} km/s</Stat>}
-        {b.kind === 'probe' && !s.exists && <p className="py-2.5 text-mist">{l(missionOf(b.id)!.state)}</p>}
+        {craft0 && !s.exists && <p className="py-2.5 text-mist">{l(missionOf(b.id)!.state)}</p>}
         {v !== undefined && a === undefined && <Stat k={t('speed')}><Counter value={v} format={(x) => `${num(x, lang)} km/s`} /></Stat>}
         {b.tilt !== undefined && <Stat k={t('tilt')}><span className="inline-flex items-center gap-2.5"><Tilt deg={b.tilt} color={b.color} />{num(b.tilt, lang)}°</span></Stat>}
         {b.moons !== undefined && <Stat k={t('moonCount')}><Counter value={b.moons} format={(x) => String(Math.round(x))} /></Stat>}

@@ -158,16 +158,3 @@ export const SMALL_BODIES: readonly BodyData[] = [
     caveat: ['Forma real medida por Hayabusa; el detalle fino y el color de la superficie son una recreación.', 'Real shape measured by Hayabusa; the fine detail and color of the surface are a recreation.'],
   },
 ]
-
-export const CRAFT: readonly BodyData[] = [
-  {
-    id: 'iss', kind: 'station', parent: 'earth', name: ['Estación Espacial Internacional', 'International Space Station'], subtitle: ['Estación orbital', 'Orbital station'], color: '#CFE3FF',
-    radiusKm: 0.0545, massKg: 420000, distKm: 6791, yearDays: 0.0645, speedKms: 7.66,
-    desc: ['Un laboratorio del tamaño de un campo de fútbol, habitado de forma continua desde el 2 de noviembre de 2000.', 'A laboratory the size of a football field, continuously inhabited since 2 November 2000.'],
-    features: [['Órbita a unos 420 km de altitud', 'Orbits about 420 km up'], ['Inclinación de 51,64°', 'Inclination of 51.64°']],
-    missions: [{ year: '1998', name: 'Zarya', note: ['Lanzamiento del primer módulo', 'Launch of the first module'] }, { year: '2000', name: 'Expedition 1', note: ['Primera tripulación permanente', 'First resident crew'] }],
-    facts: [['Da unas 15,5 vueltas a la Tierra cada día.', 'It circles Earth about 15.5 times a day.'], ['Su tripulación ve unos 16 amaneceres diarios.', 'Its crew sees about 16 sunrises a day.'], ['En ella participan cinco agencias espaciales.', 'Five space agencies take part in it.']],
-    photos: [{ id: 's132e013215', caption: ['La ISS vista desde el Atlantis, 2010', 'The ISS from Atlantis, 2010'], credit: 'NASA' }, { id: 'iss066e080651', caption: ['La ISS desde una Crew Dragon, 2021', 'The ISS from a Crew Dragon, 2021'], credit: 'NASA' }],
-    caveat: ['Modelo muy ampliado. La inclinación y el período son reales; la posición en la órbita es ilustrativa.', 'Greatly enlarged model. Inclination and period are real; position along the orbit is illustrative.'],
-  },
-]

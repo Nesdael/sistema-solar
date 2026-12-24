@@ -299,6 +299,22 @@ Las cifras de Cassini y la Tierra en alta son de una segunda tanda, en la que la
 
 Calcular las trayectorias no bloquea: la tarea más larga al abrir el menú o reproducir Cassini fue de unos 50 ms. Las piezas sin textura de cada modelo se unen en una sola malla (Cassini trae 306). Los siete modelos suman 2,1 MB y se descargan al acercarse.
 
+## Versión 1.3, parte 6: misiones cercanas
+
+Tiempo de GPU por fotograma, a 1366×768, en una sola pasada. **No es comparable con las tablas anteriores:** durante la medición el navegador no pasó de 30 fps en ninguna vista, ni en la general con 1 ms de GPU, y la resolución dinámica había bajado al 50 %.
+
+| Vista | Baja | Alta |
+|---|---|---|
+| General | 0,8–1 ms | 9,3–9,8 ms |
+| Tierra | 2,4 ms | 13 ms |
+| Marte | 1,2 ms | 8,8 ms |
+| Curiosity | 1,7 ms | 9,8 ms |
+| ISS | 11,1 ms | 16,6 ms |
+
+Al principio, los tres exploradores de Marte se dibujaban siempre y Marte costaba 8,6 y 17 ms. Ahora solo se dibujan de cerca y por encima del horizonte. Queda para la parte 7 repetir la medida sin ese límite y revisar la ISS.
+
+Los modelos nuevos suman 2,5 MB y se descargan al acercarse.
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:

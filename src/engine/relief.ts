@@ -11,6 +11,9 @@ export interface Relief {
   exaggeration: number
 }
 
+/** Aumento que se está dibujando en cada mundo; 0 si es liso. Lo escribe scene/BodyView.ts. */
+export const reliefNow: Record<string, number> = {}
+
 /** A escala real el terreno apenas se distingue: el Monte Olimpo es un 0,6 % del radio de Marte. */
 const EXAGGERATION: Record<keyof typeof data, number> = { earth: 3, moon: 1.5, mercury: 2, mars: 3, venus: 4 }
 

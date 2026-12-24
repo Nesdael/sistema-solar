@@ -105,6 +105,8 @@ De [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources):
 - **Estación Espacial Internacional**: sin modificar.
 - **Voyager, Pioneer 10, Galileo, Cassini-Huygens, Juno y Parker Solar Probe**: texturas reducidas y convertidas a WebP. El modelo de Pioneer 10 se usa también para Pioneer 11, su gemela. El cuerpo de Galileo, violeta en el original, se ha pintado de negro.
 - **New Horizons**: de [NASA Science](https://science.nasa.gov/mission/new-horizons/), con las texturas también reducidas.
+- **Hubble (A), James Webb (B), Apollo Lunar Module, Perseverance e Ingenuity**: texturas reducidas; al módulo lunar, al Webb y a Perseverance se les ha quitado detalle.
+- **Curiosity**: de [NASA Science](https://science.nasa.gov/mission/msl-curiosity/), con las texturas reducidas.
 - **Bennu y Vesta**: formas de OSIRIS-REx y Dawn.
 
 De otras fuentes:
@@ -115,6 +117,8 @@ De otras fuentes:
 - **Didymos y Dimorphos**: modelos de la misión DART, [NASA NAIF](https://naif.jpl.nasa.gov/pub/naif/pds/pds4/dart/dart_spice/).
 - **Pallas, Psyche y Apofis**: [DAMIT](https://damit.cuni.cz/projects/damit/), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Marsset y otros (2020), Viikinkoski y otros (2018) y Ďurech y otros (2026), respectivamente.
 - **67P/Churiúmov-Guerasimenko**: Gaskell, Jorda, Capanna, Hviid y Gutiérrez, *SPC SHAP5 cartesian plate model for comet 67P*, RO-C-MULTI-5-67P-SHAPE-V2.0, [NASA Planetary Data System](https://pdssbn.astro.umd.edu/holdings/ro-c-multi-5-67p-shape-v2.0/dataset.shtml) y ESA Planetary Science Archive, 2017.
+
+**Modelos propios:** Sputnik 1, Vostok 1, Orion y los módulos de mando y servicio del Apolo se han hecho para ORBITA con formas sencillas, a partir de sus medidas publicadas.
 
 **Cambios realizados en los asteroides:** se centraron, normalizaron, simplificaron y convirtieron a un formato binario propio. Las rocas, los cráteres pequeños y los tonos se añaden al dibujarlos y son inventados. El cráter de Dimorphos es una recreación.
 
@@ -171,6 +175,21 @@ Obtenidas de la [NASA Image and Video Library](https://images.nasa.gov/). Se rec
 | Eris | PIA03034 | NASA/JPL/Caltech |
 | Sedna | PIA05568 | NASA/Caltech |
 | ISS | s132e013215, iss066e080651 | NASA |
+| Sputnik 1 | sputnik_replica | NSSDC, NASA; dominio público, vía [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sputnik_asm.jpg) |
+| Vostok 1 | vostok_capsule | SiefkinDR, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), vía [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gagarin_Capsule.jpg). Convertida a WebP; se distribuye con la misma licencia |
+| Hubble | s125e011768 | NASA |
+| Hubble | PIA12110 | NASA/STScI |
+| James Webb | GSFC_20171208_Archive_e000357 | NASA/Chris Gunn |
+| James Webb | webb_deep_field | NASA, ESA, CSA, STScI; dominio público, vía [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Webb%27s_First_Deep_Field.jpg) |
+| Apolo 11 | as11-44-6642, 6900937 | NASA |
+| Apolo 13 | 7010516, as13-62-8929 | NASA |
+| Artemis I | art001e000672, art001e002092 | NASA |
+| Artemis II | art002e009288, art002e012279 | NASA |
+| Curiosity | PIA24543 | NASA/JPL-Caltech/MSSS |
+| Curiosity | PIA15980 | NASA/JPL-Caltech/Univ. of Arizona |
+| Perseverance | PIA26344, PIA24542 | NASA/JPL-Caltech/MSSS |
+| Ingenuity | PIA24547 | NASA/JPL-Caltech/ASU/MSSS |
+| Ingenuity | PIA26243 | NASA/JPL-Caltech |
 | Voyager 1 y 2 | PIA21741 | NASA/JPL-Caltech |
 | Voyager 1 | PIA23645 | NASA/JPL-Caltech |
 | Voyager 1 | PIA21746 | NASA/JPL-Caltech/KSC |
@@ -193,6 +212,8 @@ El uso de este material sigue las [normas de imágenes y medios de la NASA](http
 
 - **Posiciones de los planetas:** elementos keplerianos aproximados de E. M. Standish, [JPL Solar System Dynamics](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
 - **Lunas, asteroides, cometas y sondas:** [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). También aporta los valores de referencia de las pruebas.
+- **Apolo 11 y 13:** R. W. Orloff, *Apollo by the Numbers*, [NASA SP-2000-4029](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf).
+- **Recorridos de Curiosity, Perseverance e Ingenuity:** mapas de situación de NASA/JPL-Caltech.
 - **Troyanos y disco disperso:** [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html). Las fuentes de cada región están en su ficha.
 - **Posición de la Luna:** serie abreviada de Jean Meeus, *Astronomical Algorithms*.
 - **Fichas de los cuerpos:** [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL SSD, [NASA Science](https://science.nasa.gov/solar-system/) y ESA. Los planetas enanos, Sedna, las lunas de Plutón y los asteroides, además, artículos científicos enlazados en «Fuentes y certeza», dentro de cada ficha.

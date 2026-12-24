@@ -2,6 +2,14 @@
 
 ## 1.3.0: en desarrollo
 
+### Parte 6. Misiones a la Tierra, la Luna y Marte (2026-12-23)
+- Doce misiones más: Sputnik 1, Vostok 1, Hubble, ISS, James Webb, Apolo 11, Apolo 13, Artemis I, Artemis II, Curiosity, Perseverance e Ingenuity. Con las nueve anteriores son 21, agrupadas en el menú por el lugar en el que trabajan.
+- Los róveres y el Eagle se posan en su sitio, sobre el suelo que se ve, y la cámara baja con ellos hasta el horizonte.
+- Junto a la Luna se dibujan las vueltas que da cada nave a su alrededor, y la tarjeta muestra la altura sobre ella.
+- Artemis, Webb y los viajes a Marte usan datos de JPL Horizons. Apolo 11 y 13 se reconstruyen calculando la gravedad entre los puntos y horas que publicó la NASA.
+- La altura del Hubble y de la ISS cambia con los años como la medida: el Hubble ha perdido unos 130 km. Sputnik 1 va cayendo hasta quemarse.
+- Seis modelos de la NASA nuevos. Sputnik 1, Vostok 1, Orion y la nave Apolo son modelos propios, y se indica.
+
 ### Parte 5. Misiones de espacio profundo (2026-12-23)
 - Nueve misiones: Voyager 1 y 2, Pioneer 10 y 11, Galileo, Cassini-Huygens, New Horizons, Juno y Parker Solar Probe. Siete sondas son nuevas.
 - «Reproducir la misión»: recorre sus momentos históricos, adelanta el tiempo entre uno y otro y muestra en vivo la distancia, la velocidad y lo que tarda su señal. Se puede pausar, avanzar, retroceder o elegir un momento.
