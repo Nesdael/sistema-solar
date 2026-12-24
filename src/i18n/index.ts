@@ -8,7 +8,7 @@ const D = {
   tour: ['Recorrido guiado', 'Guided tour'],
   loading: ['Preparando el viaje', 'Preparing your journey'],
   didYouKnow: ['¿Sabías que…?', 'Did you know?'],
-  search: ['Buscar planetas, lunas, ciudades…', 'Search planets, moons, cities…'],
+  search: ['Buscar mundos, lugares o herramientas…', 'Search worlds, places or tools…'],
   searchShort: ['Buscar', 'Search'],
   noResults: ['Sin resultados', 'No results'],
   settings: ['Configuración', 'Settings'],
@@ -319,6 +319,7 @@ const D = {
   axes: ['Dimensiones', 'Dimensions'],
   evidence: ['Fuentes y certeza', 'Sources and certainty'], evLook: ['Aspecto', 'Appearance'], evPosition: ['Posición', 'Position'], evData: ['Datos', 'Data'], evReviewed: ['Ficha revisada el {d}.', 'Entry reviewed on {d}.'],
   ceObserved: ['Observado', 'Observed'], ceCalculated: ['Calculado', 'Calculated'], ceEstimated: ['Estimado', 'Estimated'], ceHypothesis: ['Hipótesis', 'Hypothesis'], ceArtistic: ['Recreación artística', 'Artistic rendering'], ceProcedural: ['Generado por ordenador', 'Computer-generated'], ceFiction: ['Ficción', 'Fiction'],
+  viewSaved: ['Posición guardada.', 'Position saved.'], kHide: ['Ocultar la interfaz', 'Hide the interface'], kPhoto: ['Modo foto', 'Photo mode'],
   yes: ['Sí', 'Yes'], no: ['No', 'No'],
   moveF: ['Avanzar', 'Forward'], moveB: ['Retroceder', 'Back'], moveU: ['Subir', 'Up'], moveD: ['Bajar', 'Down'],
 } as const satisfies Record<string, L>

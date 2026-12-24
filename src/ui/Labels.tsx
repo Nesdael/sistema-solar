@@ -301,7 +301,7 @@ export function Labels() {
         <div ref={card} data-card className="glass absolute top-0 left-0 w-56 rounded-xl px-3.5 py-3">
           <div className="font-display text-base font-medium">{l(b.name)}</div>
           <div className="text-xs text-mist">{l(b.subtitle)}</div>
-          {b.id !== 'sun' && <div className="mt-2 border-t border-white/10 pt-2 text-[13px]"><span className="text-mist">{t('distSunNow')}</span><div className="tnum">{au(Math.hypot(...world.get(b.id).au), lang)}<span className="block text-xs text-mist">{km(Math.hypot(...world.get(b.id).au) * AU_KM, lang)}</span></div></div>}
+          {b.id !== 'sun' && <div className="mt-2 border-t border-white/10 pt-2 text-[0.8125rem]"><span className="text-mist">{t('distSunNow')}</span><div className="tnum">{au(Math.hypot(...world.get(b.id).au), lang)}<span className="block text-xs text-mist">{km(Math.hypot(...world.get(b.id).au) * AU_KM, lang)}</span></div></div>}
         </div>
       )}
     </div>

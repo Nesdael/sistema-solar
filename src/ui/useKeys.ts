@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { MAJOR_IDS } from '@/data'
 import { cancelTravel, enterFree, leaveGround, exitFree, goOverview, leaveSky, lookAtSun, selectBody, toggleXray } from '@/engine/actions'
+import { leaveCine } from '@/engine/cine'
 import { MOVE_KEYS, rig } from '@/engine/camera'
 import { useApp } from '@/store/useApp'
 
@@ -14,6 +15,10 @@ function escape(): void {
   const s = useApp.getState()
   if (s.modal) s.set({ modal: null })
   else if (s.searchOpen) s.set({ searchOpen: false })
+  else if (s.tutorial !== null) s.set({ tutorial: null, guided: true })
+  else if (s.clean) s.set({ clean: false })
+  else if (s.photo) s.set({ photo: false })
+  else if (s.cine) leaveCine()
   else if (s.free) exitFree()
   else if (s.travel) cancelTravel()
   else if (s.sky) leaveSky()
@@ -32,6 +37,7 @@ export function useKeys(): void {
       if (s.phase !== 'explore') return
       if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
         e.preventDefault()
+        if (s.clean || s.photo || s.cine) return
         if (!s.free && !s.travel && !s.tour && !s.modal && !s.sky) s.set({ searchOpen: !s.searchOpen })
         return
       }
@@ -39,6 +45,7 @@ export function useKeys(): void {
       // F3 vale en todos los modos; hay que evitar la búsqueda del navegador.
       if (e.key === 'F3') { e.preventDefault(); if (!e.repeat) s.set({ diagnostics: !s.diagnostics }); return }
       if (s.modal || s.searchOpen) return
+      if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target as HTMLElement).closest('input,select,textarea')) { s.set({ clean: !s.clean }); return }
       if (s.free) {
         const m = MOVES[e.code]
         if (m) { MOVE_KEYS[m] = true; e.preventDefault() }
@@ -63,6 +70,7 @@ export function useKeys(): void {
         ArrowLeft: () => rig.rotate(turn, 0), ArrowRight: () => rig.rotate(-turn, 0), ArrowUp: () => rig.rotate(0, turn), ArrowDown: () => rig.rotate(0, -turn),
         '+': () => rig.zoom(0.85), '=': () => rig.zoom(0.85), '-': () => rig.zoom(1.18),
         r: () => (s.sky ? lookAtSun() : rig.resetView()), ',': () => s.setRate(s.rateIndex - 1), '.': () => s.setRate(s.rateIndex + 1),
+        p: () => { if (!s.sky && !s.cine) s.set({ photo: !s.photo, clean: false, drawer: null }) },
         o: () => s.set({ showOrbits: !s.showOrbits }), n: () => s.set({ showLabels: !s.showLabels }), f: () => { if (!s.sky) enterFree() }, 0: goOverview,
       }
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key

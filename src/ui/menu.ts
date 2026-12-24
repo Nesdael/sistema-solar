@@ -1,0 +1,64 @@
+/** Menú lateral: categorías y lo que contiene cada una. */
+import { Aperture, CalendarDays, Camera, CircleDot, Clapperboard, Compass, FlaskConical, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Orbit, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkles, Star, Sunrise, Tag, Telescope, User, Waves, type LucideIcon } from 'lucide-react'
+import type { L } from '@/data/types'
+import { changeScale, crossRings, enterFree, enterSky, leaveCompare, playEncounter, selectBody, startTour } from '@/engine/actions'
+import { useApp, type Drawer, type MenuCategory } from '@/store/useApp'
+import { SKY_PLACE } from './WorldPanel'
+
+type Panel = Exclude<Drawer, null>
+export interface MenuItem { name: L; note?: L; icon: LucideIcon; /** Cajón que abre, o acción. */ open?: Panel; run?: () => void; on?: (s: ReturnType<typeof useApp.getState>) => boolean }
+
+const S = useApp
+const modal = (m: 'date' | 'share' | 'settings' | 'help') => (): void => S.setState({ modal: m })
+/** Abre un mundo y sus capas o lugares. */
+const layers = (id: string, open: Panel) => (): void => { selectBody(id); S.setState({ drawer: open, menuOpen: true }) }
+
+export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon; items: readonly MenuItem[] }[] = [
+  { id: 'explore', name: ['Exploración', 'Explore'], icon: Globe, items: [
+    { name: ['Planetas', 'Planets'], note: ['Con el Sol y los planetas enanos', 'With the Sun and dwarf planets'], icon: Globe, open: 'planets' },
+    { name: ['Satélites naturales', 'Natural satellites'], icon: Moon, open: 'moons' },
+    { name: ['Asteroides y cometas', 'Asteroids and comets'], note: ['Y los visitantes interestelares', 'And interstellar visitors'], icon: Sparkles, open: 'asteroids' },
+    { name: ['Regiones', 'Regions'], note: ['De los troyanos a la nube de Oort', 'From the trojans to the Oort cloud'], icon: Waves, open: 'regions' },
+    { name: ['La Tierra de cerca', 'Earth up close'], note: ['Ciudades, fronteras y satélites', 'Cities, borders and satellites'], icon: Satellite, run: layers('earth', 'earth') },
+    { name: ['Lugares de la Luna', 'Places on the Moon'], icon: MapPin, run: layers('moon', 'world') },
+    { name: ['Lugares de Marte', 'Places on Mars'], icon: Mountain, run: layers('mars', 'world') },
+  ] },
+  { id: 'experiences', name: ['Experiencias', 'Experiences'], icon: Telescope, items: [
+    { name: ['Recorrido guiado', 'Guided tour'], note: ['Del Sol a los límites del sistema solar', 'From the Sun to the edge of the solar system'], icon: Route, run: startTour },
+    { name: ['Modo cinematográfico', 'Cinematic mode'], note: ['Recorridos propios y protector de pantalla', 'Your own tours and a screensaver'], icon: Clapperboard, open: 'cine' },
+    { name: ['Modo foto', 'Photo mode'], note: ['Fotos en 4K y vídeo', '4K photos and video'], icon: Camera, run: () => S.setState({ photo: true, drawer: null }) },
+    { name: ['Cámara libre', 'Free camera'], note: ['Vuela en primera persona', 'Fly in first person'], icon: Navigation, run: enterFree },
+    { name: ['Un atardecer en Marte', 'A sunset on Mars'], icon: Sunrise, run: () => enterSky(SKY_PLACE) },
+    { name: ['Cruzar los anillos de Saturno', "Cross Saturn's rings"], icon: Orbit, run: crossRings },
+    { name: ['El paso de Apofis en 2029', 'The 2029 Apophis flyby'], icon: Rocket, run: () => playEncounter('apophis') },
+    { name: ['El impacto de DART', 'The DART impact'], icon: CircleDot, run: () => playEncounter('dart') },
+  ] },
+  { id: 'science', name: ['Ciencia', 'Science'], icon: FlaskConical, items: [
+    { name: ['Misiones espaciales', 'Space missions'], note: ['Revive sus viajes', 'Relive their journeys'], icon: Rocket, open: 'missions' },
+    { name: ['Comparador', 'Compare'], note: ['Los tamaños, uno al lado de otro', 'Sizes, side by side'], icon: Scale, run: () => (S.getState().scale === 'compare' ? leaveCompare() : changeScale('compare')), on: (s) => s.scale === 'compare' },
+    { name: ['Fechas y sucesos', 'Dates and events'], icon: CalendarDays, run: modal('date') },
+    { name: ['Laboratorio', 'Laboratory'], icon: FlaskConical, open: 'lab' },
+  ] },
+  { id: 'learning', name: ['Aprendizaje', 'Learning'], icon: GraduationCap, items: [
+    { name: ['¿Cuánto pesarías?', 'How much would you weigh?'], icon: Gauge, run: () => S.setState({ drawer: 'lab', lab: 'weight' }) },
+    { name: ['Velocidad de la luz', 'Speed of light'], icon: Lightbulb, run: () => S.setState({ drawer: 'lab', lab: 'light' }) },
+    { name: ['Alineaciones de planetas', 'Planet alignments'], icon: CircleDot, run: () => S.setState({ drawer: 'lab', lab: 'align' }) },
+    { name: ['Cómo se usa ORBITA', 'How to use ORBITA'], icon: Compass, run: () => S.setState({ tutorial: 0, drawer: null }) },
+    { name: ['Ayuda y atajos', 'Help and shortcuts'], icon: HelpCircle, run: modal('help') },
+  ] },
+  { id: 'personal', name: ['Personal', 'Personal'], icon: User, items: [
+    { name: ['Favoritos', 'Favorites'], icon: Star, open: 'favorites' },
+    { name: ['Historial', 'History'], note: ['Lo último que has visitado', 'What you visited last'], icon: History, open: 'history' },
+    { name: ['Posiciones guardadas', 'Saved positions'], icon: Aperture, open: 'cameras' },
+    { name: ['Capturas', 'Captures'], icon: Image, open: 'photos' },
+    { name: ['Compartir esta vista', 'Share this view'], icon: Share2, run: modal('share') },
+    { name: ['Configuración', 'Settings'], icon: Settings, run: modal('settings') },
+  ] },
+  { id: 'view', name: ['Vista', 'View'], icon: Layers, items: [
+    { name: ['Órbitas', 'Orbits'], icon: Orbit, open: 'orbits' },
+    { name: ['Nombres', 'Names'], icon: Tag, open: 'labels' },
+  ] },
+]
+export const categoryOf = (d: Drawer): (typeof CATEGORIES)[number] | undefined => CATEGORIES.find((c) => c.id === d)
+/** Categoría a la que se vuelve desde un cajón. */
+export const parentOf = (d: Drawer): (typeof CATEGORIES)[number] | undefined => (d === 'earth' || d === 'world' ? CATEGORIES[0] : CATEGORIES.find((c) => c.items.some((i) => i.open === d)))

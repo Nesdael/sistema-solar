@@ -10,6 +10,7 @@ import { clearestYaw, fitOverview, ringDrop, type Fit } from './framing'
 import { arcBetween, lonLat, wrapLon } from './geo'
 import type { Box } from './labelLayout'
 import { REAL_AU, visualDistance } from './scale'
+import { optics } from './optics'
 import { autoLand, surfaceOf } from './surfaces'
 import { isMinorCraft, world } from './world'
 
@@ -78,6 +79,8 @@ class CameraRig {
   private fit: Fit = { dist: 800, pitch: 0.42, cx: 0, cy: 0 }
   /** Giro automático lento, usado por el recorrido guiado. */
   drift = 0
+  /** Movimiento cinematográfico: giro, subida y acercamiento por segundo. */
+  glide: { yaw: number; pitch: number; zoom: number } | null = null
   /** Distancia a la superficie más próxima: define plano cercano y velocidad libre. */
   clearance = 1
   /** Como `clearance`, pero admite acercarse mucho más a los fragmentos de los anillos. */
@@ -291,6 +294,7 @@ class CameraRig {
   }
 
   private stopFlights(): void {
+    this.glide = null
     this.flight?.tween?.kill()
     this.geoFlight?.tween?.kill()
     this.flight = this.geoFlight = null
@@ -411,6 +415,23 @@ class CameraRig {
     this.mode = 'orbit'
   }
 
+  /** Vuela hasta una posición guardada, con los ángulos en los ejes del objetivo y la distancia en radios. */
+  flyToAngles(id: string, yaw: number, pitch: number, dist: number, duration?: number, done?: () => void): void {
+    this.flyTo(id, { from: { dir: dirOf(yaw, pitch, V()).applyQuaternion(this.frameOf(id, this.q)), dist }, duration, done })
+    this.hold = true
+  }
+
+  /** Coloca la cámara donde dice un enlace, sin vuelo y dentro de los límites del objetivo. */
+  place(yaw: number, pitch: number, dist: number): void {
+    this.stopFlights()
+    this.framed = false
+    this.face = null
+    this.hold = true
+    this.cur = { yaw, pitch: THREE.MathUtils.clamp(pitch, -1.52, 1.52), dist: THREE.MathUtils.clamp(dist, this.minDist(), this.maxDist()) }
+    this.goal = { ...this.cur }
+    this.mode = 'orbit'
+  }
+
   rotate(dx: number, dy: number): void {
     if (this.mode === 'free') {
       this.freeYaw -= dx
@@ -514,7 +535,7 @@ class CameraRig {
 
     const bell = this.flight?.travel ? Math.sin(Math.PI * smooth(0.04, 0.96, this.flight.s)) ** 1.6 : 0
     this.warp += (bell - this.warp) * Math.min(1, dt * 6)
-    cam.fov = this.mode === 'sky' ? this.sky.fov : 45 + this.warp * 26
+    cam.fov = this.mode === 'sky' ? this.sky.fov : optics.fov + this.warp * 26
 
     const k = Math.min(1, dt * 3.2)
     let { gx, gy } = this.shift
@@ -571,6 +592,11 @@ class CameraRig {
 
   private updateOrbit(dt: number): void {
     if (this.drift) this.goal.yaw += this.drift * dt
+    if (this.glide) {
+      this.goal.yaw += this.glide.yaw * dt
+      this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + this.glide.pitch * dt, -1.2, 1.2)
+      this.goal.dist *= Math.exp(-this.glide.zoom * dt)
+    }
     if (this.framed && this.wide) {
       const f = this.overview()
       this.goal.dist = f.dist

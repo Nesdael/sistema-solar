@@ -63,7 +63,7 @@ export function Pointer() {
         rig.panBy(dx / rig.height / 2, dy / rig.height / 2)
       } else if (e.buttons & 6 || e.shiftKey) rig.panBy(dx / rig.height, dy / rig.height)
       else rig.rotate((dx / rig.height) * 3.4 * (s.free ? 0.5 : 1), (dy / rig.height) * 3.4 * (s.free ? 0.5 : 1))
-      if (moved > 6) { rig.drift = 0; hover(null) }
+      if (moved > 6) { rig.drift = 0; rig.glide = null; hover(null) }
     }
     const up = (e: PointerEvent): void => {
       const tap = active.size === 1 && moved < 6 && e.type === 'pointerup' && e.button === 0

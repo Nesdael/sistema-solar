@@ -123,10 +123,10 @@ export function Engine({ q }: { q: QualityConfig }) {
 
     metrics.simulated()
 
-    const scale = q.adaptive ? dyn.sample(raw, metrics.gpu) : null
+    const scale = q.adaptive && !metrics.frozen ? dyn.sample(raw, metrics.gpu) : null
     if (scale !== null) setDpr((metrics.dpr = pixelRatio(q) * (metrics.scale = scale)))
     // Los vuelos se miden igual, pero el nivel solo cambia con la cámara quieta.
-    if (auto && dyn.fps !== null && s.phase === 'explore' && !rig.flying && !s.tour) {
+    if (auto && !metrics.frozen && dyn.fps !== null && s.phase === 'explore' && !rig.flying && !s.tour) {
       const next = auto.sample(s.resolved, dyn.fps, dyn.scale, metrics.gpu, clock.elapsed)
       if (next) {
         s.notify(t(LEVELS.indexOf(next) < LEVELS.indexOf(s.resolved) ? 'autoLower' : 'autoHigher'))

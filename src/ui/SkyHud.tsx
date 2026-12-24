@@ -21,7 +21,7 @@ export function SkyHud() {
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-lg leading-tight font-medium">{l(place.name)}</h2>
-          <p className="tnum mt-0.5 text-[13px] text-mist">{t('solarTime')} {String(Math.floor(minutes / 60)).padStart(2, '0')}:{String(minutes % 60).padStart(2, '0')} · {t(h >= 0 ? 'sunUp' : 'sunDown').replace('{n}', num(Math.abs(Math.round(h * 10) / 10), lang))}</p>
+          <p className="tnum mt-0.5 text-[0.8125rem] text-mist">{t('solarTime')} {String(Math.floor(minutes / 60)).padStart(2, '0')}:{String(minutes % 60).padStart(2, '0')} · {t(h >= 0 ? 'sunUp' : 'sunDown').replace('{n}', num(Math.abs(Math.round(h * 10) / 10), lang))}</p>
         </div>
         <button type="button" className="chip" onClick={leaveSky}><Rocket size={15} />{t('leaveSky')}</button>
       </div>

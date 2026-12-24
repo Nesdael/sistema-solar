@@ -68,6 +68,8 @@ export const metrics = {
   scale: 1,
   /** Densidad de píxeles aplicada; el lienzo la conserva si React lo vuelve a pintar. */
   dpr: 0,
+  /** Durante una fotografía o un vídeo no se cambia la resolución. */
+  frozen: false,
   probe: null as (() => SceneProbe) | null,
   timer: null as GpuTimer | null,
   t0: 0,

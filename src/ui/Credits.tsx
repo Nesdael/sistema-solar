@@ -35,7 +35,7 @@ function Block({ text }: { text: string }) {
   if (text.startsWith('|')) {
     const [head, , ...rows] = text.split('\n')
     return (
-      <table className="my-3 w-full text-left text-[13px]">
+      <table className="my-3 w-full text-left text-[0.8125rem]">
         <thead><tr>{cells(head!).map((c) => <th key={c} scope="col" className="border-b border-white/15 py-2 pr-4 font-medium text-snow">{c}</th>)}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r}>{cells(r).map((c, i) => <td key={i} className="border-b border-white/7 py-2 pr-4 align-top">{inline(breakable(c))}</td>)}</tr>)}</tbody>
       </table>

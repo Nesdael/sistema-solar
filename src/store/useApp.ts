@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import type { PlanetId } from '@/astronomy/planets'
 import { clock, RATES } from '@/engine/clock'
 import type { EncounterId } from '@/data/encounters'
+import type { Stop } from '@/data/cine'
+import type { L } from '@/data/types'
 import type { MissionId } from '@/data/missions'
 import type { RegionId } from '@/data/regions'
 import type { LabelGroup } from '@/engine/labelLayout'
@@ -11,8 +13,9 @@ import type { QualityName, QualitySetting } from '@/engine/quality'
 import type { ScaleMode } from '@/engine/scale'
 
 export type Lang = 'es' | 'en'
-export type Drawer = 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | null
-export type Modal = 'settings' | 'help' | 'date' | 'credits' | null
+export type MenuCategory = 'explore' | 'experiences' | 'science' | 'learning' | 'personal' | 'view'
+export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | null
+export type Modal = 'settings' | 'help' | 'date' | 'credits' | 'share' | null
 export type Lab = 'weight' | 'light' | 'align'
 
 /** Qué se dibuja sobre las órbitas. `span`: días de los tramos anterior y futuro; 0 es una órbita completa. */
@@ -27,12 +30,23 @@ export interface Travel { from: string; to: string; km: number; progress: number
 export interface LightRun { target: string; speed: number; startedAt: number; seconds: number; total: number }
 export interface AudioPrefs { enabled: boolean; music: number; fx: number; voice: number }
 
+/** Lo último elegido en el buscador; los lugares se guardan enteros. */
+export interface Recent { id: string; place?: Place }
+
+/** Posición de cámara guardada: ruta y parámetros, como en un enlace. */
+export interface SavedView { id: number; name: string; link: string }
+export interface MyTour { id: number; name: string; stops: { ref: string; seconds: number }[] }
+/** Recorrido cinematográfico en marcha. */
+export interface Cine { name: L; stops: readonly Stop[]; step: number; playing: boolean; saver: boolean }
+export interface Visit { id: string; at: number }
+
 interface Persisted {
+  recent: Recent[]; visited: Visit[]; views: SavedView[]; tours: MyTour[]; textSize: number; /** Ya se ha visto la guía inicial. */ guided: boolean
   lang: Lang; quality: QualitySetting; favorites: string[]; showOrbits: boolean; orbitView: OrbitView; showLabels: boolean; labelView: LabelView; geoView: GeoView; worldView: WorldView; regionView: RegionId[]; reducedMotion: boolean; audioLevels: Omit<AudioPrefs, 'enabled'>; weight: number
 }
 const KEY = 'orbita:v1'
 const defaults: Persisted = {
-  lang: 'es', quality: 'auto', favorites: [], showOrbits: true, orbitView: { direction: true, incline: false, apsides: false, past: false, future: false, span: 365.25 }, showLabels: true, labelView: { size: 1, backdrop: true, off: [], hidden: [] }, geoView: { borders: false, cities: true, grid: false, sats: false, groups: ['visual', 'gnss', 'weather', 'geo'] }, worldView: { sites: true, names: true, grid: false }, regionView: ['mainbelt', 'trojans', 'kuiper'], audioLevels: { music: 0.6, fx: 0.5, voice: 1 }, weight: 70,
+  recent: [], visited: [], views: [], tours: [], textSize: 1, guided: false, lang: 'es', quality: 'auto', favorites: [], showOrbits: true, orbitView: { direction: true, incline: false, apsides: false, past: false, future: false, span: 365.25 }, showLabels: true, labelView: { size: 1, backdrop: true, off: [], hidden: [] }, geoView: { borders: false, cities: true, grid: false, sats: false, groups: ['visual', 'gnss', 'weather', 'geo'] }, worldView: { sites: true, names: true, grid: false }, regionView: ['mainbelt', 'trojans', 'kuiper'], audioLevels: { music: 0.6, fx: 0.5, voice: 1 }, weight: 70,
   reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
 }
 function readPersisted(): Persisted {
@@ -58,6 +72,14 @@ export interface AppState extends Persisted {
   compareData: boolean
   selected: string | null
   hovered: string | null
+  /** Cuerpos vistos en esta sesión, para volver al anterior. */
+  trail: string[]
+  /** Sin interfaz (H), modo foto y recorrido cinematográfico. */
+  clean: boolean
+  photo: boolean
+  cine: Cine | null
+  /** Paso de la guía inicial, si está abierta. */
+  tutorial: number | null
   panelOpen: boolean
   drawer: Drawer
   lab: Lab
@@ -127,7 +149,7 @@ export const useApp = create<AppState>()((set, get) => ({
   phase: 'loading', progress: 0, compiled: 0, stage: false, diagnostics: false, resolved: 'medium', scale: 'visual',
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   compareData: false,
-  selected: null, hovered: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
+  selected: null, hovered: null, trail: [], tutorial: null, clean: false, photo: false, cine: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
   free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, region: null, regionStep: 0, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
   rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, geo: null, place: null, sat: null, satHover: null, satStatus: 'idle', audio: false, toast: null,
   alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
@@ -153,6 +175,13 @@ export const useApp = create<AppState>()((set, get) => ({
   }),
   notify: (text) => set({ toast: { id: ++toastId, text } }),
 }))
+
+/** Se apunta cada cuerpo que se abre, salvo los que pasan solos en el recorrido. */
+useApp.subscribe((s, p) => {
+  if (!s.selected || s.selected === p.selected || s.tour || s.cine) return
+  const id = s.selected, trail = s.trail.at(-1) === id ? s.trail : [...s.trail, id].slice(-40)
+  useApp.setState({ trail, visited: [{ id, at: Date.now() }, ...s.visited.filter((v) => v.id !== id)].slice(0, 40) })
+})
 
 useApp.subscribe((s, p) => {
   const keys = Object.keys(defaults) as (keyof Persisted)[]

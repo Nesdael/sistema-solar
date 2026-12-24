@@ -25,7 +25,7 @@
     background: var(--color-void);
     color: var(--color-snow);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: .875rem;
     -webkit-font-smoothing: antialiased;
     overscroll-behavior: none;
     user-select: none;
@@ -51,14 +51,14 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: 10px;
     color: #c3cede;
     transition: background .18s, color .18s, transform .18s;
   }
   /* En pantallas bajas los botones del menú se encogen para no tapar la barra de tiempo. */
-  @media (min-width: 900px) { .side-nav .icon-btn { height: clamp(24px, (100dvh - 270px) / 13, 36px); } }
+  @media (min-width: 900px) { .side-nav .icon-btn { height: clamp(26px, (100dvh - 270px) / 8, 2.25rem); } }
   .icon-btn:hover { background: rgb(148 163 184 / .13); color: var(--color-snow); }
   .icon-btn:active { transform: scale(.93); }
   .icon-btn[aria-pressed='true'], .icon-btn[data-on='true'] { color: var(--color-cyan); background: rgb(34 211 238 / .1); }
@@ -66,11 +66,11 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 34px;
-    padding: 0 13px;
+    height: 2.125rem;
+    padding: 0 .8rem;
     border-radius: 10px;
     border: 1px solid rgb(148 163 184 / .2);
-    font-size: 13px;
+    font-size: .8125rem;
     white-space: nowrap;
     color: #dbe4f0;
     transition: background .18s, border-color .18s, color .18s;
@@ -137,3 +137,5 @@ span.label.place { pointer-events: none; }
 
 /* La preferencia del sistema es el valor inicial del ajuste «Movimiento reducido». */
 .reduced *, .reduced *::before, .reduced *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+/* Sin mover el puntero en los modos sin interfaz, el cursor también se oculta. */
+.idle, .idle * { cursor: none !important; }

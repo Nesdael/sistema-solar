@@ -27,7 +27,7 @@ import { surfaceOf } from './surfaces'
 import { world } from './world'
 
 const S = useApp
-const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null, region: null, mission: null, missionPlay: false } as const
+const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null, region: null, mission: null, missionPlay: false, cine: null } as const
 const isCompact = (): boolean => innerWidth < 900
 
 function ensureExists(id: string): boolean {
@@ -151,7 +151,8 @@ export function exitFree(fly = true): void {
 export function beginExploration(): void {
   S.setState({ phase: 'explore' })
   sfx('warp')
-  rig.flyTo(CENTER, { duration: 6.5 })
+  // La primera vez, una guía breve cuando ya se ve el sistema solar.
+  rig.flyTo(CENTER, { duration: 6.5, done: () => { if (!S.getState().guided && !S.getState().selected) S.setState({ tutorial: 0 }) } })
 }
 
 export function startTour(): void {

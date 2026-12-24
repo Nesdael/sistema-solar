@@ -21,16 +21,16 @@ const RATE_LABEL: [string, string][] = [['Tiempo real', 'Real time'], ['1 min/s'
 
 export function Dock() {
   const { l } = useT()
-  const selected = useApp((s) => s.selected)
+  const selected = useApp((s) => s.selected), large = useApp((s) => s.textSize > 1)
   return (
-    <nav className="glass pointer-events-auto flex max-w-full items-end min-w-0 overflow-x-auto rounded-2xl px-1.5 min-[900px]:overflow-visible py-1.5 [scrollbar-width:none]" aria-label={l(['Planetas', 'Planets'])}>
+    <nav data-tour="dock" className={`glass pointer-events-auto flex max-w-full items-end min-w-0 overflow-x-auto rounded-2xl px-1.5 ${large ? '' : 'min-[900px]:overflow-visible'} py-1.5 [scrollbar-width:none]`} aria-label={l(['Planetas', 'Planets'])}>
       {DOCK_IDS.map((id) => {
         const on = selected === id
         const big = id === 'saturn' ? 1.45 : 1
         return (
           <button key={id} type="button" aria-pressed={on} onClick={() => selectBody(id)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') point(id) }} onPointerLeave={() => point(null)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) point(id) }} onBlur={() => point(null)} className="group relative flex w-[58px] shrink-0 flex-col items-center gap-1.5 rounded-xl pt-1.5 pb-2 max-[1179px]:w-[52px] max-[1179px]:shrink max-[1179px]:min-w-11">
             <motion.span className="grid h-9 place-items-center" animate={{ scale: on ? 1.16 : 1, y: on ? -2 : 0 }} whileHover={{ scale: 1.2, y: -4 }} transition={{ type: 'spring', stiffness: 420, damping: 22 }}><BodyIcon id={id} size={32 * big} /></motion.span>
-            <span className={`text-[11px] leading-none transition-colors ${on ? 'text-snow' : 'text-mist group-hover:text-snow'}`}>{l(getBody(id).name)}</span>
+            <span className={`text-[0.6875rem] leading-none transition-colors ${on ? 'text-snow' : 'text-mist group-hover:text-snow'}`}>{l(getBody(id).name)}</span>
             {on && <motion.span layoutId="dock" className="absolute bottom-0 h-0.5 w-6 rounded-full bg-cyan" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
           </button>
         )
@@ -59,13 +59,15 @@ export function TimeBar() {
   const { jd, live, paused, rateIndex, reverse, setRate, togglePause, set } = useApp(useShallow((s) => ({ jd: s.jd, live: s.live, paused: s.paused, rateIndex: s.rateIndex, reverse: s.reverse, setRate: s.setRate, togglePause: s.togglePause, set: s.set })))
   const compact = useCompact()
   const d = dateFromJd(jd)
+  // En el móvil con texto grande no caben la hora y la velocidad: manda la velocidad.
+  const tight = useApp((s) => s.textSize > 1) && compact
   const label = RATE_LABEL[rateIndex]![lang === 'es' ? 0 : 1]
   return (
-    <section className="glass pointer-events-auto rounded-2xl p-2.5 max-[899px]:flex max-[899px]:items-center max-[899px]:gap-1 max-[899px]:p-1 max-[379px]:gap-0 max-[379px]:[&_.icon-btn]:w-7" aria-label={t('dateTitle')}>
+    <section data-tour="time" className="glass pointer-events-auto rounded-2xl p-2.5 max-[899px]:flex max-[899px]:items-center max-[899px]:gap-1 max-[899px]:p-1 max-[379px]:gap-0 max-[379px]:[&_.icon-btn]:w-7" aria-label={t('dateTitle')}>
       <div className="flex items-center justify-between gap-2 px-1.5">
         <button type="button" className="text-left whitespace-nowrap" onClick={() => set({ modal: 'date' })}>
-          <span className="tnum block font-display text-[17px] leading-tight max-[899px]:text-sm">{simDate(d, lang)}</span>
-          {' '}<span className="tnum text-xs text-mist">{simTime(d)}</span><span className="sr-only">. {t('pickDate')}</span>
+          <span className="tnum block font-display text-[1.0625rem] leading-tight max-[899px]:text-sm">{simDate(d, lang)}</span>
+          {' '}<span className="tnum text-xs text-mist">{tight ? (paused ? t('paused') : `${reverse ? '−' : ''}${label}`) : simTime(d)}</span><span className="sr-only">. {t('pickDate')}</span>
         </button>
         {!compact && (live && !paused && rateIndex === 0 && !reverse
           ? <span className="flex items-center gap-1.5 text-xs text-cyan"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan" />{t('live')}</span>
@@ -82,7 +84,7 @@ export function TimeBar() {
       </div>
       <div className="px-1.5 pt-1 max-[899px]:p-0 max-[899px]:pr-2">
         {!compact && <input type="range" min={0} max={RATES.length - 1} value={rateIndex} onChange={(e) => setRate(+e.target.value)} aria-label={t('speedup')} aria-valuetext={label} className="block w-full" />}
-        <span className="tnum text-xs whitespace-nowrap text-mist">{paused ? t('paused') : `${reverse ? '−' : ''}${label}`}</span>
+        {!tight && <span className="tnum text-xs whitespace-nowrap text-mist">{paused ? t('paused') : `${reverse ? '−' : ''}${label}`}</span>}
       </div>
     </section>
   )
@@ -166,7 +168,7 @@ export function Minimap() {
       <canvas ref={ref} style={{ width: S, height: S }} className="cursor-pointer" onClick={click} role="img" aria-label={t('minimap')} />
       <div className="flex w-31 flex-col self-stretch py-1">
         <Compass />
-        {scale !== 'compare' && camKm !== null && <div className="mt-2 leading-tight"><span className="text-xs text-mist">{t('camDist')} {selected ? '' : t('camSun')}</span><span className="tnum block text-[13px]">{scale === 'visual' && '≈ '}{camKm > 0.1 * AU_KM ? au(camKm / AU_KM, lang) : km(camKm, lang)}</span>{selected && <span className="block truncate text-xs text-mist">{l(getBody(selected).name)}</span>}</div>}
+        {scale !== 'compare' && camKm !== null && <div className="mt-2 leading-tight"><span className="text-xs text-mist">{t('camDist')} {selected ? '' : t('camSun')}</span><span className="tnum block text-[0.8125rem]">{scale === 'visual' && '≈ '}{camKm > 0.1 * AU_KM ? au(camKm / AU_KM, lang) : km(camKm, lang)}</span>{selected && <span className="block truncate text-xs text-mist">{l(getBody(selected).name)}</span>}</div>}
         <div className="mt-auto flex"><IconButton side="top" icon={Home} label={t('overview')} onClick={goOverview} /><IconButton side="top" icon={RotateCcw} label={t('resetCam')} onClick={() => rig.resetView()} /></div>
       </div>
     </section>

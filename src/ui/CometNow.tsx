@@ -33,7 +33,7 @@ export function CometNow({ id, color }: { id: string; color: string }) {
     <section className="mb-5 border-b border-white/10 pb-5" aria-label={t('cmNow')}>
       <div className="flex items-baseline justify-between gap-3">
         <div className="font-display shrink-0 text-lg leading-tight font-medium">{seen === 'none' ? t('cmFaint') : `${t('cmMag')} ≈ ${num(Math.round(mag * 10) / 10, lang)}`}</div>
-        <div className="text-right text-[13px] text-mist">{t(SEEN[seen])}</div>
+        <div className="text-right text-[0.8125rem] text-mist">{t(SEEN[seen])}</div>
       </div>
       <svg viewBox={`0 -8 ${W} ${H + 24}`} className="tnum mt-3 w-full overflow-visible" role="img" aria-label={`${t('cmCurve')}: ${date(peri - SPAN)} – ${date(peri + SPAN)}`}>
         <path d={`M${W / 2} -4V${H}`} stroke="#fbbf24" strokeOpacity=".45" strokeDasharray="2 3" />
@@ -44,7 +44,7 @@ export function CometNow({ id, color }: { id: string; color: string }) {
         <text x={W / 2} y={H + 13} fill="#fbbf24" fontSize="9.5" textAnchor="middle">{t('perihelion')} {date(peri)}</text>
         <text x={W} y={H + 13} fill="#94a3b8" fontSize="9.5" textAnchor="end">{date(peri + SPAN)}</text>
       </svg>
-      <p className="mt-2 text-[13px] leading-relaxed text-snow/85">
+      <p className="mt-2 text-[0.8125rem] leading-relaxed text-snow/85">
         {model.strength === 0 ? t('cmInert')
           : act < 0.01 ? t('cmAsleep').replace('{r}', au(r, lang))
           : t(heat >= 1 ? 'cmHot' : 'cmCool').replace('{r}', au(r, lang)).replace('{n}', num(Number(Math.max(heat, 1 / heat).toPrecision(2)), lang))}

@@ -65,7 +65,7 @@ export function TourHud() {
       <div className="glass rounded-2xl px-5 pt-4 pb-3">
         <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }} aria-live="polite">
           <h2 className="font-display text-xl font-medium">{l(s.title)}</h2>
-          {captions && <><p className="mt-1.5 text-[15px] leading-relaxed text-pretty">{body}</p><p className="mt-2 leading-relaxed text-[#a5f0fc] text-pretty">{fact}</p></>}
+          {captions && <><p className="mt-1.5 text-[0.9375rem] leading-relaxed text-pretty">{body}</p><p className="mt-2 leading-relaxed text-[#a5f0fc] text-pretty">{fact}</p></>}
         </motion.div>
         <div className="mt-3 flex gap-1" aria-hidden>{TOUR.map((_, i) => <span key={i} className={`h-0.5 flex-1 rounded ${i <= step ? 'bg-cyan' : 'bg-white/15'}`} />)}</div>
         <div className="mt-2 flex items-center gap-1">
@@ -134,7 +134,7 @@ export function CompareBar() {
         <div className="flex overflow-x-auto [scrollbar-width:none]">
           {CHOICES.map((id) => {
             const on = ids.includes(id)
-            return <button key={id} type="button" aria-pressed={on} disabled={on && ids.length <= 2} onClick={() => toggle(id)} className={`flex w-[62px] shrink-0 flex-col items-center gap-1.5 rounded-xl border py-2 text-[11px] leading-none transition disabled:opacity-100 ${on ? 'border-cyan/50 bg-cyan/10 text-snow' : 'border-transparent text-mist hover:text-snow'}`}><span className={`grid h-7 place-items-center transition-opacity ${on ? '' : 'opacity-50'}`}><BodyIcon id={id} size={28} /></span>{l(getBody(id).name)}</button>
+            return <button key={id} type="button" aria-pressed={on} disabled={on && ids.length <= 2} onClick={() => toggle(id)} className={`flex w-[62px] shrink-0 flex-col items-center gap-1.5 rounded-xl border py-2 text-[0.6875rem] leading-none transition disabled:opacity-100 ${on ? 'border-cyan/50 bg-cyan/10 text-snow' : 'border-transparent text-mist hover:text-snow'}`}><span className={`grid h-7 place-items-center transition-opacity ${on ? '' : 'opacity-50'}`}><BodyIcon id={id} size={28} /></span>{l(getBody(id).name)}</button>
           })}
         </div>
       </div>
@@ -155,7 +155,7 @@ function CompareTable({ ids }: { ids: string[] }) {
     { k: 'yearLen', v: (b) => b.yearDays, f: (v) => duration(v, lang), bar: true },
   ]
   return (
-    <table className="border-collapse text-[13px]">
+    <table className="border-collapse text-[0.8125rem]">
       <thead><tr><td className="sticky top-0 left-0 z-20 bg-deep" />{bodies.map((b) => <th key={b.id} scope="col" className="sticky top-0 z-10 min-w-29 bg-deep px-3 py-2.5 text-left font-display font-medium">{l(b.name)}</th>)}</tr></thead>
       <tbody>
         {rows.map((r) => {

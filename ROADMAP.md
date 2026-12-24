@@ -11,7 +11,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | 1.1 | Estabilización visual | ✅ |
 | 1.2 | Realismo planetario | ✅ |
 | 1.3 | Expansión del sistema solar | ✅ |
-| 1.4 | Experiencia de usuario | 🟡 Hay una base de la versión 1 |
+| 1.4 | Experiencia de usuario | ✅ |
 | 1.5 | Motor del universo | ⬜ |
 | 2.0 | Exploración interestelar | ⬜ |
 | 2.1 | Fenómenos extremos | ⬜ |
@@ -64,7 +64,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 - ✅ Con la pestaña oculta no se dibuja ni se sintetiza música.
 - ✅ A8, A9 y A10 corregidos.
 - ✅ Comparado con la versión 1: menos tiempo de GPU en todas las vistas medidas (`PERFORMANCE.md`).
-- ⬜ De §35 quedan KTX2, Web Workers, octrees y cancelación de cargas: se verán en la 1.5, cuando haya catálogos grandes. El tamaño de letra (§37) va en la 1.4.
+- ⬜ De §35 quedan KTX2, Web Workers, octrees y cancelación de cargas: se verán en la 1.5, cuando haya catálogos grandes. El tamaño de letra (§37) está desde la 1.4.
 
 ## Problemas encontrados en la auditoría
 
@@ -128,7 +128,7 @@ De la versión 1 ya existen: mapas de hasta 8K, atmósferas, nubes con sombra so
 - ✅ Primer arranque: de 9–10 s a 4,6–5,8 s en este equipo.
 - ✅ Tres vueltas por 21 destinos sin que crezca la memoria.
 - ✅ Revisados ocho tamaños de pantalla y los seis niveles; corregidos cinco fallos, cuatro de ellos en móvil.
-- Queda para la 1.4: en un móvil apaisado, la ficha tapa media escena.
+- ✅ En un móvil apaisado, la ficha tapaba media escena: desde la 1.4 se abre al lado.
 - En los sobrevuelos cercanos, la calidad media pasa de 250 MB de GPU (pico de 287). Se revisará en la 1.5, con KTX2.
 - Los planetas enanos de §4 (Eris, Haumea y Makemake) van en la 1.3.
 
@@ -162,11 +162,12 @@ Comprobado en JPL Horizons el 2026-12-23:
 - No aparece ningún 4I. Comprobado otra vez en la parte 3.
 
 ## 1.4 Experiencia de usuario (§29, §31–33)
-- 🟡 Buscador Ctrl K, favoritos y menú: existen; faltan búsqueda aproximada, grupos, recientes y acciones.
-- ⬜ Menú por categorías, migas, historial, tutorial y notificaciones.
-- ⬜ Rutas compartibles (`/explorar/saturno`) y su configuración en Vercel.
-- ⬜ Modo foto y cinematográfico, recorridos propios, capturas y grabación.
-- ⬜ Tamaño de letra configurable (§37).
+- ✅ Buscador con búsqueda aproximada, sinónimos, grupos, recientes, distancia y acciones.
+- ✅ Menú por categorías, migas, historial, guía inicial y avisos. Las categorías de lo que aún no existe (galaxias, exoplanetas…) se añadirán con su versión.
+- ✅ Rutas compartibles (`/explorar/saturno`) y su configuración en Vercel (`vercel.json`). Los escenarios del laboratorio, cuando existan (2.2).
+- ✅ Modo foto y cinematográfico, recorridos propios, protector de pantalla, posiciones guardadas, capturas y grabación.
+- ⬜ Recorridos que necesitan estrellas o galaxias (centro galáctico, Andrómeda, nacimiento de una estrella, universo observable): con la 2.0.
+- ✅ Tamaño de letra configurable (§37).
 
 ## 1.5 Motor del universo (§6, §34)
 - 🟡 Origen flotante y doble precisión: existen dentro del sistema solar.

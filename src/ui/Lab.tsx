@@ -52,7 +52,7 @@ function Weight() {
           <li key={id} className="grid grid-cols-[24px_minmax(0,1fr)] items-center gap-x-2.5">
             <BodyIcon id={id} size={24} />
             <div>
-              <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 whitespace-nowrap"><span>{l(getBody(id).name)}{id === 'sun' && <span className="ml-1.5 text-[11px] text-mist">{t('offScale')}</span>}</span><span className="ml-auto text-xs text-mist"><b className="text-sm font-medium text-snow"><Counter value={w * g} format={(v) => num(v, lang)} /> N</b> · {num((w * g) / 9.81, lang)} kg*</span></div>
+              <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 whitespace-nowrap"><span>{l(getBody(id).name)}{id === 'sun' && <span className="ml-1.5 text-[0.6875rem] text-mist">{t('offScale')}</span>}</span><span className="ml-auto text-xs text-mist"><b className="text-sm font-medium text-snow"><Counter value={w * g} format={(v) => num(v, lang)} /> N</b> · {num((w * g) / 9.81, lang)} kg*</span></div>
               <Bar value={id === 'sun' ? 1 : g / 27} color={id === 'sun' ? 'linear-gradient(90deg,#ffcf7a 55%,transparent)' : id === 'earth' ? 'var(--color-cyan)' : getBody(id).color} delay={i * 0.03} />
             </div>
           </li>

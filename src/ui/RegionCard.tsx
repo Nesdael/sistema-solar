@@ -42,14 +42,14 @@ export function RegionCard() {
         <button type="button" className="icon-btn -mt-1 -mr-1.5" aria-label={t('close')} onClick={leaveRegion}><X size={16} /></button>
       </div>
       <p className="mt-1 flex items-center gap-2 text-xs text-mist"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />{t(key)}</p>
-      <p className="mt-2 text-[13.5px] leading-relaxed text-snow/85 max-[899px]:hidden">{l(r.text)}</p>
-      <dl className="mt-2 text-[13px] short:hidden">
+      <p className="mt-2 text-[0.8438rem] leading-relaxed text-snow/85 max-[899px]:hidden">{l(r.text)}</p>
+      <dl className="mt-2 text-[0.8125rem] short:hidden">
         {rows.map(([a, b]) => <div key={a} className="flex justify-between gap-4 py-0.5"><dt className="shrink-0 text-mist max-w-[52%]">{a}</dt><dd className="tnum text-right">{b}</dd></div>)}
       </dl>
       <div className={`mt-3 grid gap-1.5 ${r.views.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-        {r.views.map((v, i) => <button key={v.name[1]} type="button" aria-pressed={i === step} className="chip justify-center px-2 text-[12.5px]" onClick={() => visitRegion(id, i)}>{l(v.name)}</button>)}
+        {r.views.map((v, i) => <button key={v.name[1]} type="button" aria-pressed={i === step} className="chip justify-center px-2 text-[0.7813rem]" onClick={() => visitRegion(id, i)}>{l(v.name)}</button>)}
       </div>
-      <div className="mt-2 border-t border-white/10 pt-1 text-[13px] max-[899px]:hidden"><Toggle label={t('rgAlways')} on={always} onChange={() => toggleRegion(id)} /></div>
+      <div className="mt-2 border-t border-white/10 pt-1 text-[0.8125rem] max-[899px]:hidden"><Toggle label={t('rgAlways')} on={always} onChange={() => toggleRegion(id)} /></div>
       <p className="border-t border-white/10 pt-2 text-xs leading-relaxed text-mist max-[899px]:mt-2 short:hidden">{l(r.note)}</p>
       <p className="mt-1.5 text-xs leading-relaxed max-[899px]:hidden">{r.sources.map((s, i) => { const src = SOURCES[s]; return <span key={s} className="text-mist">{i > 0 && ' · '}{src.url ? <a href={src.url} target="_blank" rel="noreferrer" className="text-cyan hover:underline">{src.name}</a> : src.name}</span> })}</p>
     </motion.aside>

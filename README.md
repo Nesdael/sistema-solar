@@ -23,7 +23,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 | `npm test` | Pruebas de los cálculos, los datos y el motor |
 | `npm run typecheck` | Solo comprueba los tipos |
 
-`dist/` es un sitio estático: sirve cualquier alojamiento de archivos. Si no va a estar en la raíz del dominio, compila con `npx vite build --base=./`.
+`dist/` es un sitio estático: sirve cualquier alojamiento de archivos. Si no va a estar en la raíz del dominio, compila con `npx vite build --base=./`: funciona en cualquier carpeta, pero sin direcciones propias para cada mundo. Con ellas (`--base=/` o `/carpeta/`), el servidor debe devolver `index.html` en las rutas que no son archivos; `vercel.json` ya lo hace en Vercel.
 
 **Requisitos del navegador:** una versión reciente con WebGL 2. Sin él, ORBITA abre sola la versión en texto.
 
@@ -41,8 +41,11 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Gigantes y sus lunas:** Gran Mancha Roja, ciclones, hexágono de Saturno, auroras y paso a través de los anillos. Volcanes de Ío, géiseres de Encélado y Tritón, y mares de Titán.
 - **Sucesos:** el paso de Apofis junto a la Tierra en 2029, el impacto de DART contra Dimorphos en 2022 y los pasos de los cometas y objetos interestelares, con su brillo.
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
+- **Enlaces:** cada mundo, misión, región y comparación tiene su dirección. «Compartir esta vista» añade la fecha y la cámara.
+- **Fotos y vídeo:** modo foto con exposición, campo de visión y desenfoque, imágenes de hasta 4K y grabación. El vídeo depende del navegador.
+- **Modo cinematográfico:** recorridos preparados y propios, posiciones guardadas y protector de pantalla.
 - **Versión en texto:** todas las fichas sin 3D. Se abre con `?info` en la dirección o desde Configuración.
-- **Ajustes:** seis calidades gráficas y una automática, panel de diagnóstico, sonido opcional, movimiento reducido e idioma.
+- **Ajustes:** seis calidades gráficas y una automática, panel de diagnóstico, sonido opcional, movimiento reducido, tamaño del texto e idioma.
 
 ## Controles
 
@@ -52,13 +55,15 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 | Rueda o pellizco | Acercar y alejar |
 | Botón derecho o dos dedos | Desplazarse |
 | Clic / doble clic | Viajar a un cuerpo / enfocarlo de cerca |
-| `Ctrl K` | Buscar astros, ciudades, países o coordenadas (`10,97 -74,78`) |
+| `Ctrl K` | Buscar astros, misiones, ciudades, herramientas, ajustes o coordenadas (`10,97 -74,78`) |
+| `Ctrl Intro` en el buscador | Viajar al resultado |
 | `Espacio` | Pausar el tiempo |
 | `,` y `.` | Tiempo más lento o más rápido |
 | `1`–`8` / `0` | Planetas / vista general |
 | Flechas, `+`, `−`, `R` | Girar, acercar, alejar, restablecer |
 | `O` / `N` | Órbitas / nombres |
 | `F` | Cámara libre: `W A S D`, `Espacio`, `C`, `Mayús`, `Ctrl` |
+| `P` / `H` | Modo foto / ocultar la interfaz |
 | `F3` | Panel de diagnóstico |
 | `?` / `Esc` | Ayuda / cerrar o salir |
 

@@ -141,4 +141,6 @@ export function useOutside(ref: RefObject<HTMLElement | null>, active: boolean, 
     return () => removeEventListener('pointerdown', f, true)
   }, [active, ref])
 }
+/** Móvil apaisado: no hay alto para una ficha inferior y se abre al lado. */
+export const useShort = (): boolean => useMedia('(max-width: 899px) and (max-height: 500px)')
 export const useCompact = (): boolean => useMedia('(max-width: 899px)')

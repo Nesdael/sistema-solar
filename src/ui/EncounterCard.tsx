@@ -57,13 +57,13 @@ export function EncounterCard() {
         <h2 className="min-w-0 flex-1 font-display text-xl leading-tight font-medium max-[899px]:text-base">{l(e.name)}</h2>
         <button type="button" className="icon-btn -mt-1 -mr-1.5" aria-label={t('close')} onClick={leaveEncounter}><X size={16} /></button>
       </div>
-      <p className="mt-2 text-[13.5px] leading-relaxed text-snow/85 max-[899px]:hidden">{l(e.text)}</p>
-      <dl className="mt-2 text-[13px] short:hidden">
+      <p className="mt-2 text-[0.8438rem] leading-relaxed text-snow/85 max-[899px]:hidden">{l(e.text)}</p>
+      <dl className="mt-2 text-[0.8125rem] short:hidden">
         {rows(id, jd, lang).map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-0.5"><dt className="text-mist">{t(k)}</dt><dd className="tnum text-right">{v}</dd></div>)}
       </dl>
       {id === 'apophis' && <p className="mt-1.5 flex flex-wrap gap-x-4 text-xs text-mist short:hidden"><span className="flex items-center gap-1.5"><i className="h-0.5 w-4 bg-[#ffb86b]" />{t('evPath')}</span><span className="flex items-center gap-1.5"><i className="h-0.5 w-4 bg-cyan" />{t('evGeo')}</span></p>}
       <div className="mt-3 grid grid-cols-2 gap-1.5">
-        {e.moments.map((m, i) => <button key={m.jd} type="button" className="chip justify-center px-2 text-[12.5px]" onClick={() => playEncounter(id, i)}>{l(m.name)}</button>)}
+        {e.moments.map((m, i) => <button key={m.jd} type="button" className="chip justify-center px-2 text-[0.7813rem]" onClick={() => playEncounter(id, i)}>{l(m.name)}</button>)}
       </div>
       <p className="mt-3 border-t border-white/10 pt-2 text-xs leading-relaxed text-mist short:hidden">{l(e.note)}</p>
     </motion.aside>

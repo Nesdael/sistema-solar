@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudOff, Layers, MapPin, Rocket, Scale, ScanLine, Star, Sunrise, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudOff, Layers, MapPin, Rocket, Scale, ScanLine, Star, Sunrise, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { apsides } from '@/astronomy/apsides'
@@ -19,7 +19,7 @@ import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { CometNow } from './CometNow'
-import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
+import { arrowNav, Bar, BodyIcon, Counter, useCompact, useShort, useOutside } from './common'
 import { EncounterButton } from './EncounterCard'
 import { MissionButton, MissionFacts } from './MissionCard'
 import { RegionButton } from './RegionCard'
@@ -39,7 +39,7 @@ export function InfoPanel() {
   const open = useApp((s) => s.panelOpen)
   const xray = useApp((s) => s.xray)
   const set = useApp((s) => s.set)
-  const compact = useCompact()
+  const narrow = useCompact(), short = useShort(), compact = narrow && !short
   const placed = useApp((s) => s.place !== null || s.event !== null || s.region !== null || s.mission !== null)
   const drawer = useApp((s) => s.drawer)
   const mission = useApp((s) => s.mission !== null)
@@ -52,10 +52,11 @@ export function InfoPanel() {
       <AnimatePresence>
         {show && (
           <motion.aside
-            key={compact ? 'sheet' : 'side'}
+            key={compact ? 'sheet' : short ? 'edge' : 'side'}
             aria-label={l(getBody(selected).name)}
             className={compact
               ? 'glass pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-3xl pb-[env(safe-area-inset-bottom)]'
+              : short ? 'glass pointer-events-auto fixed inset-y-0 right-0 z-30 flex w-[42vw] flex-col rounded-l-2xl pt-3 pr-[env(safe-area-inset-right)]'
               : 'glass pointer-events-auto fixed top-20 right-4 bottom-46 z-20 flex w-[clamp(320px,25vw,430px)] flex-col rounded-2xl'}
             initial={compact ? { y: '100%' } : { x: 40, opacity: 0 }}
             animate={compact ? { y: 0, height: tall ? '84dvh' : '46dvh' } : { x: 0, opacity: 1 }}
@@ -73,7 +74,7 @@ export function InfoPanel() {
         )}
       </AnimatePresence>
       {/* En móvil, la ficha del lugar ocupa ese hueco. */}
-      {selected && !open && !mission && !(compact && (placed || drawer)) && (
+      {selected && !open && !mission && !(narrow && (placed || drawer)) && (
         <motion.button type="button" className="glass pointer-events-auto fixed top-20 right-4 z-20 flex items-center gap-2.5 rounded-xl px-3 py-2 max-[899px]:top-auto max-[899px]:right-3 max-[899px]:bottom-42" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => { sfx('open'); set({ panelOpen: true }) }} aria-label={t('showPanel')}>
           <ChevronLeft size={16} className="text-mist" /><BodyIcon id={selected} size={24} /><PanelName id={selected} />
         </motion.button>
@@ -96,8 +97,9 @@ function Content({ b }: { b: BodyData }) {
     <>
       <header className="flex items-start gap-3 px-5 pt-5 pb-3 max-[899px]:pt-0">
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-[28px] leading-tight font-medium break-words">{l(b.name)}</h2>
-          <p className="mt-0.5 text-mist">{l(b.subtitle)}{b.parent && b.parent !== 'sun' && <> · <button type="button" className="text-cyan hover:underline" onClick={() => selectBody(b.parent!)}>{l(getBody(b.parent).name)}</button></>}</p>
+          <Crumbs b={b} />
+          <h2 className="font-display text-[1.75rem] leading-tight font-medium break-words">{l(b.name)}</h2>
+          <p className="mt-0.5 text-mist">{l(b.subtitle)}</p>
         </div>
         <button type="button" className="icon-btn" aria-pressed={fav} aria-label={t('favorite')} onClick={() => { sfx('click'); toggleFavorite(b.id) }}><Star size={18} fill={fav ? 'currentColor' : 'none'} /></button>
         <button type="button" className="icon-btn max-[899px]:hidden" aria-label={t('hidePanel')} onClick={() => set({ panelOpen: false })}><ChevronRight size={18} /></button>
@@ -119,7 +121,7 @@ function Content({ b }: { b: BodyData }) {
       )}
       <div role="tablist" aria-label={l(b.name)} onKeyDown={arrowNav} className="flex justify-between gap-2.5 overflow-x-auto border-b border-white/10 px-5 min-[900px]:max-[1359px]:gap-1.5 min-[900px]:max-[1359px]:px-4 [scrollbar-width:none]">
         {TABS.map((k) => (
-          <button key={k} type="button" role="tab" id={`tab-${k}`} aria-controls="info-tab" tabIndex={tab === k ? 0 : -1} aria-selected={tab === k} onClick={() => { sfx('click'); setTab(k) }} className={`relative shrink-0 pt-1 pb-2.5 text-[12.5px] tracking-tight transition-colors ${tab === k ? 'text-snow' : 'text-mist hover:text-snow'}`}>
+          <button key={k} type="button" role="tab" id={`tab-${k}`} aria-controls="info-tab" tabIndex={tab === k ? 0 : -1} aria-selected={tab === k} onClick={() => { sfx('click'); setTab(k) }} className={`relative shrink-0 pt-1 pb-2.5 text-[0.7813rem] tracking-tight transition-colors ${tab === k ? 'text-snow' : 'text-mist hover:text-snow'}`}>
             {t(k)}{tab === k && <motion.span layoutId="tab" className="absolute inset-x-0 -bottom-px h-0.5 rounded bg-cyan" />}
           </button>
         ))}
@@ -136,6 +138,22 @@ function Content({ b }: { b: BodyData }) {
         </motion.div>
       </div>
     </>
+  )
+}
+
+/** Camino hasta el cuerpo y vuelta al anterior. */
+function Crumbs({ b }: { b: BodyData }) {
+  const { l } = useT()
+  const before = useApp((s) => (s.trail.at(-1) === b.id ? s.trail.at(-2) : s.trail.at(-1)))
+  const parent = b.parent && b.parent !== 'sun' ? getBody(b.parent) : null
+  const link = 'rounded text-mist transition-colors hover:text-snow'
+  const back = (): void => { useApp.setState((s) => ({ trail: s.trail.slice(0, -2) })); selectBody(before!) }
+  return (
+    <nav aria-label={l(['Ruta de navegación', 'Breadcrumbs'])} className="mb-1 flex min-h-5 flex-wrap items-center gap-x-1.5 text-xs text-mist">
+      {before && <button type="button" className="-ml-1 grid h-6 w-6 place-items-center rounded-md hover:bg-white/10 hover:text-snow" title={`${l(['Volver a', 'Back to'])} ${l(getBody(before).name)}`} aria-label={`${l(['Volver a', 'Back to'])} ${l(getBody(before).name)}`} onClick={back}><ArrowLeft size={14} /></button>}
+      <button type="button" className={link} onClick={goOverview}>{l(['Sistema solar', 'Solar system'])}</button>
+      {parent && <><span aria-hidden>›</span><button type="button" className={link} onClick={() => selectBody(parent.id)}>{l(parent.name)}</button></>}
+    </nav>
   )
 }
 
@@ -170,7 +188,7 @@ export function General({ b, onPick }: { b: BodyData; onPick: (id: string) => vo
   const moons = childrenOf(b.id)
   return (
     <>
-      <p className="text-[15px] leading-relaxed text-pretty">{l(b.desc)}</p>
+      <p className="text-[0.9375rem] leading-relaxed text-pretty">{l(b.desc)}</p>
       <MissionFacts id={b.id} />
       {b.origin && <><H>{t('origin')}</H><p className="leading-relaxed text-snow/85">{l(b.origin)}</p></>}
       {b.features && <><H>{t('features')}</H><ul className="space-y-1.5">{b.features.map((f, i) => <li key={i} className="flex gap-2.5 text-snow/85"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-cyan" />{l(f)}</li>)}</ul></>}
@@ -304,7 +322,7 @@ export function ExploreTab({ b }: { b: BodyData }) {
   return (
     <>
       {b.discovery && <><H>{t('discovery')}</H><p>{l(b.discovery)}</p></>}
-      {photos.length > 0 && <><H>{t(photos.every((p) => p.drawing) ? 'illustration' : 'photos')}</H><div className="space-y-4">{photos.map((p) => <figure key={p.id}><img src={`${import.meta.env.BASE_URL}photos/${p.id}.webp`} alt={l(p.caption)} loading="lazy" onError={() => setBroken((x) => [...x, p.id])} className="max-h-72 w-full rounded-xl bg-black object-contain" /><figcaption className="mt-1.5 text-[13px]">{l(p.caption)}<span className="block text-xs text-mist">{p.credit}</span></figcaption></figure>)}</div></>}
+      {photos.length > 0 && <><H>{t(photos.every((p) => p.drawing) ? 'illustration' : 'photos')}</H><div className="space-y-4">{photos.map((p) => <figure key={p.id}><img src={`${import.meta.env.BASE_URL}photos/${p.id}.webp`} alt={l(p.caption)} loading="lazy" onError={() => setBroken((x) => [...x, p.id])} className="max-h-72 w-full rounded-xl bg-black object-contain" /><figcaption className="mt-1.5 text-[0.8125rem]">{l(p.caption)}<span className="block text-xs text-mist">{p.credit}</span></figcaption></figure>)}</div></>}
       {b.missions && <><H>{t('timeline')}</H><ol className="relative ml-1 border-l border-white/15">{b.missions.map((m) => <li key={m.year + String(m.name)} className="relative pb-4 pl-5 last:pb-0"><span className="absolute top-1.5 -left-[4.5px] h-2 w-2 rounded-full bg-cyan" /><span className="tnum text-xs text-cyan">{m.year}</span><div className="font-medium">{typeof m.name === 'string' ? m.name : l(m.name)}</div><div className="text-mist">{l(m.note)}</div></li>)}</ol></>}
       {b.findings && <><H>{t('findings')}</H><ul className="space-y-2">{b.findings.map((f, i) => <li key={i} className="text-snow/85">{l(f)}</li>)}</ul></>}
     </>

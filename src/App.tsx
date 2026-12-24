@@ -2,6 +2,7 @@ import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { rig } from '@/engine/camera'
 import { detectQuality, hasWebGL, isLite } from '@/engine/quality'
+import { initialView, openView, syncLinks } from '@/engine/link'
 import { onTextureError, preload } from '@/engine/textures'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
@@ -49,12 +50,24 @@ export function App() {
 
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   useEffect(() => { rig.reduced = reduced; document.documentElement.classList.toggle('reduced', reduced) }, [reduced])
+  const textSize = useApp((s) => s.textSize)
+  // Toda la interfaz se mide en rem: basta con cambiar la base.
+  useEffect(() => { document.documentElement.style.fontSize = textSize === 1 ? '' : `${textSize * 100}%` }, [textSize])
   const lite = useApp((s) => isLite(s.resolved))
   useEffect(() => { document.documentElement.classList.toggle('lite', use3d && lite) }, [use3d, lite])
   useEffect(() => { if (use3d) useApp.setState({ resolved: quality === 'auto' ? detectQuality() : quality }) }, [quality, use3d])
   useEffect(() => {
-    if (use3d) void boot().then(() => useApp.setState((s) => (s.phase === 'loading' ? { phase: 'welcome', progress: 1 } : {})))
+    if (use3d) void boot().then(() => {
+      if (useApp.getState().phase !== 'loading') return
+      useApp.setState({ progress: 1 })
+      const v = initialView()
+      // Con una dirección concreta se va directamente a ella, sin bienvenida.
+      if (v && (v.route.kind !== 'home' || v.cam)) void openView(v)
+      else useApp.setState({ phase: 'welcome' })
+    })
   }, [use3d])
+
+  useEffect(() => (use3d && phase === 'explore' ? syncLinks() : undefined), [use3d, phase])
 
   if (!use3d) return <Suspense fallback={null}><InfoView webgl={webgl} /></Suspense>
   return (

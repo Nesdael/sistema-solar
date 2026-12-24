@@ -1,53 +1,51 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { FlaskConical, Globe, Home, Menu, Moon, Navigation, Orbit, Rocket, Route, Scale, Sparkles, Star, Tag, Waves, X, type LucideIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Home, Menu, X } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { sfx } from '@/audio/audio'
-import { BODIES, byKind, childrenOf, getBody, WORLD_KINDS } from '@/data'
-import { changeScale, enterFree, goOverview, leaveCompare, selectBody, startTour } from '@/engine/actions'
+import { BODIES, byKind, childrenOf, findBody, getBody, WORLD_KINDS } from '@/data'
+import { goOverview, selectBody } from '@/engine/actions'
 import { useT, type Key } from '@/i18n'
-import { useApp, type Drawer } from '@/store/useApp'
+import { useApp, type Drawer, type Lang } from '@/store/useApp'
 import { BodyIcon, IconButton } from './common'
 import { EarthPanel } from './EarthPanel'
 import { LabelPanel } from './LabelPanel'
 import { LabPanel } from './Lab'
 import { RegionPanel } from './RegionPanel'
 import { MissionPanel } from './MissionPanel'
+import { CamerasPanel, CinePanel, PhotosPanel } from './Cinema'
+import { CATEGORIES, categoryOf, parentOf } from './menu'
 import { OrbitPanel } from './OrbitPanel'
 import { WorldPanel } from './WorldPanel'
 
-const DRAWERS: [Exclude<Drawer, null>, Key, LucideIcon][] = [['planets', 'planets', Globe], ['moons', 'moons', Moon], ['asteroids', 'asteroids', Sparkles], ['regions', 'regions', Waves], ['missions', 'missions', Rocket]]
-
 /** Cajones con texto, más anchos que las listas. */
-export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'missions']
+export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'missions', 'cine', 'cameras', 'photos']
+/** Títulos de los cajones que son una lista. */
+const TITLES: Partial<Record<Exclude<Drawer, null>, Key>> = { planets: 'planets', moons: 'moons', asteroids: 'asteroids', missions: 'missions', favorites: 'favorites' }
 
 export function SideMenu() {
-  const { t } = useT()
-  const { drawer, menuOpen, scale, set } = useApp(useShallow((s) => ({ drawer: s.drawer, menuOpen: s.menuOpen, scale: s.scale, set: s.set })))
-  const toggle = (d: Exclude<Drawer, null>): void => { sfx('open'); set({ drawer: drawer === d ? null : d }) }
-  const item = (d: Exclude<Drawer, null>, k: Key, I: LucideIcon) => <IconButton key={d} icon={I} label={t(k)} side="right" on={drawer === d} onClick={() => toggle(d)} />
+  const { t, l } = useT()
+  const { drawer, menuOpen, set } = useApp(useShallow((s) => ({ drawer: s.drawer, menuOpen: s.menuOpen, set: s.set })))
+  const from = categoryOf(drawer) ? undefined : parentOf(drawer)
   return (
     <div className="pointer-events-auto flex items-start gap-3">
-      <nav className="side-nav glass flex flex-col rounded-xl p-0.5 max-[899px]:max-h-[calc(100dvh-330px)] short:max-h-[calc(100dvh-215px)] max-[899px]:overflow-y-auto max-[899px]:[scrollbar-width:none]" aria-label={t('menu')}>
+      <nav data-tour="menu" className="side-nav glass flex flex-col rounded-xl p-0.5 max-[899px]:max-h-[calc(100dvh-330px)] short:max-h-[calc(100dvh-215px)] max-[899px]:overflow-y-auto max-[899px]:[scrollbar-width:none]" aria-label={t('menu')}>
         <IconButton icon={menuOpen ? X : Menu} label={menuOpen ? t('close') : t('menu')} side="right" expanded={menuOpen} onClick={() => set({ menuOpen: !menuOpen, ...(menuOpen ? { drawer: null } : {}) })} />
         <AnimatePresence initial={false}>
           {menuOpen && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }} exit={{ height: 0, opacity: 0, overflow: 'hidden' }} style={{ overflow: 'hidden' }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>
               <IconButton icon={Home} label={t('overview')} side="right" onClick={() => { set({ drawer: null }); goOverview() }} />
-              {DRAWERS.map(([d, k, I]) => item(d, k, I))}
-              <IconButton icon={Scale} label={t('compare')} side="right" on={scale === 'compare'} onClick={() => (scale === 'compare' ? leaveCompare() : changeScale('compare'))} />
-              <IconButton icon={Route} label={t('tour')} side="right" onClick={startTour} />
-              <IconButton icon={Navigation} label={t('free')} side="right" onClick={enterFree} />
-              {item('orbits', 'orbitView', Orbit)}
-              {item('labels', 'labels', Tag)}
-              {item('lab', 'lab', FlaskConical)}
-              {item('favorites', 'favorites', Star)}
+              {CATEGORIES.map((c) => {
+                const on = drawer === c.id || from?.id === c.id
+                return <IconButton key={c.id} icon={c.icon} label={l(c.name)} side="right" on={on} onClick={() => { sfx('open'); set({ drawer: on ? null : c.id }) }} />
+              })}
             </motion.div>
           )}
         </AnimatePresence>
       </nav>
       <AnimatePresence mode="wait">
         {drawer && (
-          <motion.aside key={drawer} className={`glass flex flex-col rounded-2xl ${WIDE.includes(drawer) && drawer !== 'lab' ? 'max-h-[max(62dvh,min(100dvh-265px,620px))] max-[899px]:max-h-[calc(100dvh-325px)] short:max-h-[calc(100dvh-180px)]' : 'max-h-[min(62dvh,560px)] max-[899px]:max-h-[min(62dvh,560px,calc(100dvh-325px))] short:max-h-[calc(100dvh-180px)]'} ${WIDE.includes(drawer) ? 'w-[min(330px,calc(100vw-84px))]' : 'w-[min(270px,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }}>
+          <motion.aside key={drawer} aria-label={categoryOf(drawer) ? l(categoryOf(drawer)!.name) : undefined} className={`glass flex flex-col rounded-2xl ${WIDE.includes(drawer) && drawer !== 'lab' ? 'max-h-[min(100dvh-84px-11.4rem,620px)] max-[899px]:max-h-[calc(100dvh-325px)] short:max-h-[calc(100dvh-180px)]' : 'max-h-[min(66dvh,560px,100dvh-84px-11.4rem)] max-[899px]:max-h-[min(62dvh,560px,calc(100dvh-325px))] short:max-h-[calc(100dvh-180px)]'} ${WIDE.includes(drawer) ? 'w-[min(20.6rem,calc(100vw-84px))]' : 'w-[min(17.5rem,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.16 }}>
+            {from && <button type="button" className="flex shrink-0 items-center gap-1.5 self-start px-3.5 pt-3 text-xs text-mist transition-colors hover:text-snow" onClick={() => { sfx('back'); set({ drawer: from.id }) }}><ChevronLeft size={14} />{l(from.name)}</button>}
             <DrawerBody drawer={drawer} />
           </motion.aside>
         )}
@@ -56,9 +54,60 @@ export function SideMenu() {
   )
 }
 
+/** Contenido de una categoría del menú. */
+function CategoryList({ category: c }: { category: (typeof CATEGORIES)[number] }) {
+  const { l } = useT()
+  const state = useApp()
+  return (
+    <>
+      <h2 className="px-4 pt-4 pb-2 font-display text-base font-medium">{l(c.name)}</h2>
+      <div className="overflow-y-auto px-2 pb-2">
+        {c.items.map((it) => (
+          <button key={it.name[0]} type="button" aria-pressed={it.on?.(state)} onClick={() => {
+            sfx('open')
+            if (it.open) state.set({ drawer: it.open })
+            else { if (innerWidth < 900) state.set({ drawer: null, menuOpen: false }); it.run?.() }
+          }} className="group flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/8 aria-pressed:bg-electric/20">
+            <it.icon size={18} strokeWidth={1.6} className="shrink-0 text-cyan" />
+            <span className="min-w-0 flex-1"><span className="block">{l(it.name)}</span>{it.note && <span className="block text-xs text-mist">{l(it.note)}</span>}</span>
+            {it.open && <ChevronRight size={15} className="shrink-0 text-mist" />}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
+const AGO: [number, Intl.RelativeTimeFormatUnit][] = [[86400e3, 'day'], [3600e3, 'hour'], [60e3, 'minute']]
+function ago(at: number, lang: Lang): string {
+  const f = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' }), d = Date.now() - at
+  const u = AGO.find(([ms]) => d >= ms)
+  return u ? f.format(-Math.floor(d / u[0]), u[1]) : f.format(0, 'second')
+}
+function HistoryList() {
+  const { l, lang } = useT()
+  const visited = useApp((s) => s.visited), set = useApp((s) => s.set)
+  const rows = visited.filter((v) => findBody(v.id))
+  return (
+    <>
+      <div className="flex items-baseline justify-between px-4 pt-3 pb-2"><h2 className="font-display text-base font-medium">{l(['Historial', 'History'])}</h2>{rows.length > 0 && <button type="button" className="text-xs text-mist hover:text-snow" onClick={() => set({ visited: [] })}>{l(['Borrar', 'Clear'])}</button>}</div>
+      <div className="overflow-y-auto px-2 pb-2">
+        {rows.map((v) => <Row key={v.id} id={v.id} note={ago(v.at, lang)} />)}
+        {!rows.length && <p className="px-2 pb-3 text-mist">{l(['Aquí aparecerán los mundos que visites. Solo se guarda en este dispositivo.', 'The worlds you visit will appear here. It is only stored on this device.'])}</p>}
+      </div>
+    </>
+  )
+}
+
 function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   const { t, l } = useT()
   const favorites = useApp((s) => s.favorites)
+  const category = categoryOf(drawer)
+  if (category) return <CategoryList category={category} />
+  if (drawer === 'history') return <HistoryList />
+  if (drawer === 'cine') return <CinePanel />
+  if (drawer === 'cameras') return <CamerasPanel />
+  if (drawer === 'photos') return <PhotosPanel />
   if (drawer === 'lab') return <LabPanel />
   if (drawer === 'orbits') return <OrbitPanel />
   if (drawer === 'labels') return <LabelPanel />
@@ -71,10 +120,10 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
     : drawer === 'asteroids' ? ([['cAsteroids', 'asteroid'], ['cComets', 'comet'], ['cInterstellar', 'interstellar']] as const).map(([k, kind]): [string, string[]] => [t(k), byKind(kind).map((b) => b.id)])
     : drawer === 'missions' ? []
     : [[null, favorites]]
-  const title: Key = drawer === 'favorites' ? 'favorites' : DRAWERS.find((d) => d[0] === drawer)![1]
+  const title = TITLES[drawer]
   return (
     <>
-      <h2 className="px-4 pt-4 pb-2 font-display text-base font-medium">{t(title)}</h2>
+      <h2 className="px-4 pt-4 pb-2 font-display text-base font-medium">{title && t(title)}</h2>
       <div className="overflow-y-auto px-2 pb-2">
         {drawer === 'missions' && <MissionPanel />}
         {groups.map(([g, ids]) => (
@@ -90,14 +139,14 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   )
 }
 
-function Row({ id }: { id: string }) {
+function Row({ id, note }: { id: string; note?: string }) {
   const { l } = useT()
   const on = useApp((s) => s.selected === id)
   const b = getBody(id)
   return (
     <button type="button" onClick={() => selectBody(id)} className={`flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/8 ${on ? 'bg-electric/20' : ''}`}>
       <BodyIcon id={id} size={26} />
-      <span className="min-w-0"><span className="block truncate">{l(b.name)}</span><span className="block truncate text-xs text-mist">{l(b.subtitle)}</span></span>
+      <span className="min-w-0"><span className="block truncate">{l(b.name)}</span><span className="block truncate text-xs text-mist">{note ?? l(b.subtitle)}</span></span>
     </button>
   )
 }

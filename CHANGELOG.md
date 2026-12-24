@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## 1.4.0: 2026-12-24
+
+- **Buscador:** entiende errores al escribir y sinónimos, agrupa los resultados, recuerda los últimos y muestra la distancia a la Tierra. También encuentra herramientas y ajustes, y acepta «viajar a Marte» o «comparar Tierra y Marte».
+- **Enlaces:** cada mundo, misión, región y comparación tiene su dirección (`/explorar/saturno`). «Compartir esta vista» puede incluir la fecha y la posición de la cámara. Los botones atrás y adelante del navegador funcionan.
+- **Menú nuevo:** seis categorías en vez de una lista larga. Las fichas muestran el camino (Sistema solar › Júpiter) y un botón para volver a lo anterior.
+- **Modo foto** (`P`): exposición, campo de visión, desenfoque y resplandor; fotos de hasta 4K y grabación de vídeo sin interfaz. Las fotos se guardan en «Capturas», solo en el dispositivo.
+- **Modo cinematográfico:** tres recorridos preparados, recorridos propios con las paradas que se quieran, posiciones guardadas y protector de pantalla.
+- `H` oculta la interfaz.
+- **Historial**, guía inicial de cinco pasos y tres tamaños de texto.
+- En un móvil apaisado, la ficha se abre al lado y ya no tapa media escena.
+
 ## 1.3.0: 2026-12-24
 
 ### Parte 7. Cierre (2026-12-24)

@@ -103,6 +103,9 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Estados consultados el 23-12-2026: el Hubble cae y la NASA busca cómo subirlo; Artemis III, en 2027. Conviene revisarlos.
   - 341/341 pruebas. Revisado en 1366×768 (alta, español e inglés) y 390×844, en escala visual y real; no todos los momentos en la real. Rendimiento medido con el navegador limitado a 30 fps: repetir en la parte 7. Sin probar en un móvil real, Firefox ni Safari.
 - **Versión 1.3, parte 7 de 7 (cierre): terminada.** Rendimiento y memoria repetidos en `PERFORMANCE.md`; corregidos el cristal de Perseverance y las naves que tapaban el suelo (`SmallBodies.tsx`). El solape del menú con la barra de tiempo a 1280×720 lo resuelve el menú nuevo de la 1.4.
+- **Versión 1.4 (experiencia de usuario): terminada.** Archivos nuevos: `engine/search.ts`, `routes.ts`, `link.ts`, `optics.ts`, `capture.ts`, `shots.ts` y `cine.ts`; `data/synonyms.ts` y `cine.ts`; `scene/Capture.tsx`; `ui/SearchBox`, `Share`, `Tutorial`, `Cinema`, `menu` y `commands`; `vercel.json`. Cómo encajan: `ARCHITECTURE.md`.
+  - 374/374 pruebas. Revisado a 1366×768 en alta, y paneles y solapes en 8 tamaños, con texto normal y grande, y en inglés en tres. El vídeo se grabó sin errores, pero no se ha reproducido el archivo. Sin probar en un móvil real, Firefox ni Safari.
+  - Para probar direcciones en local hay que compilar con `--base=/carpeta/` y servir `index.html` en las rutas sin punto.
 - **Orden del usuario (2026-12-24):** seguir de una parte a la siguiente sin esperar visto bueno, publicando cada una. Lo que necesite pagos, claves o servidores se deja para el final y se consulta.
 - **Starlink:** el usuario quiere pensarlo. Opciones anotadas en `ROADMAP.md`.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
@@ -219,4 +222,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 1.4: experiencia de usuario** (buscador, enlaces, menú, modo foto y cinematográfico). Cada cuerpo nuevo necesita su entrada en `data/evidence.ts` si no le vale la regla de su tipo.
+**Versión 1.5: motor del universo** (§6 y §34 de `CLAUDE2.md`): coordenadas jerárquicas, niveles e indicador de escala, carga por proximidad, generación por semilla y catálogo de estrellas con distancias. Cada cuerpo nuevo necesita su entrada en `data/evidence.ts` si no le vale la regla de su tipo.

@@ -89,9 +89,9 @@ export function MissionCard() {
         <button type="button" className="icon-btn -mt-1" aria-label={t('msSheet')} title={t('msSheet')} onClick={() => useApp.setState({ panelOpen: true })}><FileText size={16} /></button>
         <button type="button" className="icon-btn -mt-1 -mr-1.5" aria-label={t('close')} onClick={leaveMission}><X size={16} /></button>
       </div>
-      <p className="tnum mt-0.5 text-[13px] text-cyan">{when}</p>
-      <p className="mt-2 text-[13.5px] leading-relaxed text-snow/85 max-[899px]:mt-1 max-[899px]:text-[13px] max-[899px]:leading-snug short:hidden">{l(m.text)}</p>
-      <dl className="mt-2 text-[13px] max-[899px]:hidden">
+      <p className="tnum mt-0.5 text-[0.8125rem] text-cyan">{when}</p>
+      <p className="mt-2 text-[0.8438rem] leading-relaxed text-snow/85 max-[899px]:mt-1 max-[899px]:text-[0.8125rem] max-[899px]:leading-snug short:hidden">{l(m.text)}</p>
+      <dl className="mt-2 text-[0.8125rem] max-[899px]:hidden">
         {rows(id, jd, x.launch, t, lang).map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-0.5"><dt className="text-mist">{k}</dt><dd className="tnum text-right">{v}</dd></div>)}
       </dl>
       <div className="mt-2 flex items-center gap-1">

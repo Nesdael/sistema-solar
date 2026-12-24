@@ -7,7 +7,8 @@ import { rig } from '@/engine/camera'
 import { useT } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { Dock, Minimap, TimeBar } from './Bottom'
-import { IconButton, useCompact, useMedia } from './common'
+import { IconButton, useCompact, useMedia, useShort } from './common'
+import { CineHud, CleanHud, PhotoHud } from './Cinema'
 import { Dialogs } from './Dialogs'
 import { EncounterCard } from './EncounterCard'
 import { GeoHud, PlaceCard, SatCard } from './Ground'
@@ -16,9 +17,11 @@ import { Labels } from './Labels'
 import { CompareBar, FreeHud, TourHud, TravelHud } from './Modes'
 import { MissionCard } from './MissionCard'
 import { RegionCard } from './RegionCard'
+import { SearchBox } from './SearchBox'
 import { SideMenu, WIDE } from './SideMenu'
 import { SkyHud } from './SkyHud'
-import { Brand, ScaleNote, ScaleSwitch, SearchBox, TopActions } from './TopBar'
+import { Brand, ScaleNote, ScaleSwitch, TopActions } from './TopBar'
+import { Tutorial } from './Tutorial'
 import { useKeys } from './useKeys'
 
 const Diagnostics = lazy(() => import('./Diagnostics'))
@@ -27,9 +30,10 @@ const Diagnostics = lazy(() => import('./Diagnostics'))
 export function Explore() {
   const { t, l } = useT()
   const selected = useApp((s) => s.selected)
-  const compact = useCompact()
+  const compact = useCompact(), short = useShort()
   // Entre tableta y portátil el minimapa se pliega para que quepa la barra de planetas.
-  const narrow = useMedia('(max-width: 1179px)')
+  // Con el texto grande las barras ocupan más y el minimapa se pliega antes.
+  const textSize = useApp((s) => s.textSize), narrow = useMedia(`(max-width: ${Math.round(1179 * (0.4 + 0.6 * textSize))}px)`)
   const diagnostics = useApp((s) => s.diagnostics)
   const drawer = useApp((s) => s.drawer)
   const free = useApp((s) => s.free)
@@ -47,6 +51,10 @@ export function Explore() {
   const sky = useApp((s) => s.sky)
   const standing = sky !== null
   const menu = useApp((s) => s.menuOpen)
+  const clean = useApp((s) => s.clean), photo = useApp((s) => s.photo), cine = useApp((s) => s.cine !== null)
+  // Sin interfaz, en el modo foto y en los recorridos cinematográficos solo se ve la escena.
+  const bare = clean || photo || cine
+  const searching = useApp((s) => s.searchOpen)
   const [map, setMap] = useState(false)
   useKeys()
 
@@ -58,30 +66,30 @@ export function Explore() {
   useEffect(() => {
     const place = (): void => {
       const side = Math.min(430, Math.max(320, innerWidth * 0.25)) + 16
-      const quiet = free || travelling
-      rig.shift.gx = !quiet && panel && !compact ? side / 2 / innerWidth : 0
-      rig.shift.gy = quiet ? 0 : standing ? (innerHeight < 520 ? 0.24 : 0) : panel && compact ? 0.2 : compact && placed ? (event || region || mission ? 0.18 : 0.12) : comparing ? (table ? (compact ? 0.16 : 0.24) : 0.07) : touring ? (compact ? 0.18 : 0.12) : 0
+      const quiet = free || travelling || bare
+      rig.shift.gx = quiet || !panel ? 0 : short ? 0.21 : compact ? 0 : side / 2 / innerWidth
+      rig.shift.gy = quiet ? 0 : standing ? (innerHeight < 520 ? 0.24 : 0) : panel && short ? 0 : panel && compact ? 0.2 : compact && placed ? (event || region || mission ? 0.18 : 0.12) : comparing ? (table ? (compact ? 0.16 : 0.24) : 0.07) : touring ? (compact ? 0.18 : 0.12) : 0
     }
     place()
     addEventListener('resize', place)
     return () => { removeEventListener('resize', place); rig.shift.gx = rig.shift.gy = 0 }
-  }, [panel, compact, free, travelling, touring, comparing, table, placed, event, region, mission, standing])
+  }, [panel, compact, short, free, travelling, touring, comparing, table, placed, event, region, mission, standing, bare])
 
-  const base = !free && !travelling && !touring && !sky
+  const base = !free && !travelling && !touring && !sky && !bare
   return (
     <>
-      <Labels />
+      {!bare && <Labels />}
       {/* Los lectores de pantalla no ven el vuelo de la cámara: se anuncia el destino. */}
       <p role="status" className="sr-only">{sky ? `${t('marsSky')}: ${l(sky.name)}` : place ? l(place.name) : selected ? l(getBody(selected).name) : t('overview')}</p>
-      <motion.div className="pointer-events-none fixed inset-0 z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.3 }}>
-        {!travelling && (
+      <motion.div style={{ right: short && panel && base ? '42vw' : 0 }} className="pointer-events-none fixed inset-0 z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.3 }}>
+        {!travelling && !bare && (
           <header className="absolute inset-x-3 top-3 z-30 min-[900px]:inset-x-4 min-[900px]:top-4">
             <div className="flex items-start justify-between gap-4">
               <Brand />
               {base && !compact && <div className="min-w-0 max-w-[660px] flex-1"><div className="flex gap-2"><SearchBox /><ScaleSwitch /></div><ScaleNote /></div>}
               <TopActions />
             </div>
-            {base && compact && <div className="mt-2.5"><div className="flex gap-2"><SearchBox /><ScaleSwitch /></div><ScaleNote /></div>}
+            {base && compact && <div className="mt-2.5"><div className="flex gap-2"><SearchBox />{!searching && <ScaleSwitch />}</div><ScaleNote /></div>}
           </header>
         )}
         {base && <div className="absolute top-42 left-3 z-20 min-[900px]:top-21 min-[900px]:left-4"><SideMenu /></div>}
@@ -112,10 +120,11 @@ export function Explore() {
           </footer>
         ))}
         {base && comparing && <footer className="absolute inset-x-3 min-[900px]:inset-x-20 bottom-[max(12px,env(safe-area-inset-bottom))]"><CompareBar /></footer>}
-        {free && <FreeHud />}
+        {free && !clean && <FreeHud />}
         {travelling && <TravelHud />}
-        {touring && <TourHud />}
-        {sky && <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 min-[900px]:inset-x-4 min-[900px]:bottom-4 min-[1300px]:grid min-[1300px]:grid-cols-[1fr_minmax(0,576px)_1fr] min-[1300px]:items-end"><div className="max-[1299px]:order-1 min-[1300px]:justify-self-start"><TimeBar /></div><SkyHud /></footer>}
+        {touring && !clean && <TourHud />}
+        {clean ? <CleanHud /> : cine ? <CineHud /> : photo && <PhotoHud />}
+        {sky && !clean && <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 min-[900px]:inset-x-4 min-[900px]:bottom-4 min-[1300px]:grid min-[1300px]:grid-cols-[1fr_minmax(0,576px)_1fr] min-[1300px]:items-end"><div className="max-[1299px]:order-1 min-[1300px]:justify-self-start"><TimeBar /></div><SkyHud /></footer>}
       </motion.div>
       {base && <InfoPanel />}
       {base && !comparing && !compact && !panel && placed && <div className={`pointer-events-none fixed ${mission ? 'top-21' : 'top-33'} right-4 z-20 w-[clamp(280px,22vw,340px)]`}>{mission ? <MissionCard /> : region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />}</div>}
@@ -125,6 +134,7 @@ export function Explore() {
           <Suspense fallback={null}><Diagnostics /></Suspense>
         </div>
       )}
+      {base && <Tutorial />}
       <Dialogs />
     </>
   )

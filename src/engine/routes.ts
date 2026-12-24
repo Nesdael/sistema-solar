@@ -1,0 +1,113 @@
+/** Direcciones de la aplicación: qué se está viendo, escrito en la URL. Cálculo puro. */
+import { BODIES, findBody, getBody } from '@/data'
+import type { L } from '@/data/types'
+import { MISSIONS, type MissionId } from '@/data/missions'
+import { REGIONS, REGION_IDS, type RegionId } from '@/data/regions'
+import { norm } from './geo'
+import type { ScaleMode } from './scale'
+
+export type Route =
+  | { kind: 'home' }
+  | { kind: 'body'; id: string }
+  | { kind: 'region'; id: RegionId; step: number }
+  | { kind: 'mission'; id: MissionId; step: number }
+  | { kind: 'compare'; ids: string[] }
+  | { kind: 'lab' }
+/** Lo que se añade al compartir. Los ángulos van en radianes y la distancia, en radios del objetivo. */
+export interface View {
+  route: Route
+  jd?: number
+  cam?: { yaw: number; pitch: number; dist: number }
+  ground?: { lat: number; lon: number; km: number }
+  scale?: Exclude<ScaleMode, 'compare'>
+  orbits?: boolean
+  labels?: boolean
+}
+type Lang = 'es' | 'en'
+
+export const slug = (s: string): string => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const PATHS = { body: ['explorar', 'explore'], region: ['regiones', 'regions'], mission: ['misiones', 'missions'], compare: ['comparar', 'compare'], lab: ['laboratorio', 'laboratory'] } as const satisfies Record<Exclude<Route['kind'], 'home'>, L>
+
+/** Todos los nombres con los que se llega a cada cuerpo: su id y su nombre en los dos idiomas. */
+function indexOf<T extends string>(list: readonly { id: T; name: L }[]): Map<string, T> {
+  const m = new Map<string, T>()
+  for (const x of list) for (const k of [x.name[0], x.name[1], x.id]) if (!m.has(slug(k))) m.set(slug(k), x.id)
+  return m
+}
+const BODY_SLUGS = indexOf(BODIES), REGION_SLUGS = indexOf(REGION_IDS.map((id) => ({ id, name: REGIONS[id].name })))
+const ix = (l: Lang): 0 | 1 => (l === 'es' ? 0 : 1)
+
+export function pathOf(r: Route, l: Lang = 'es'): string {
+  const i = ix(l)
+  if (r.kind === 'home') return ''
+  if (r.kind === 'lab') return PATHS.lab[i]
+  if (r.kind === 'compare') return `${PATHS.compare[i]}/${r.ids.map((id) => slug(getBody(id).name[i])).join('+')}`
+  if (r.kind === 'body') return `${PATHS.body[i]}/${slug(getBody(r.id).name[i])}`
+  const name = r.kind === 'region' ? REGIONS[r.id].name[i] : getBody(r.id).name[i]
+  return `${PATHS[r.kind][i]}/${slug(name)}${r.step ? `/${r.step + 1}` : ''}`
+}
+
+/** Interpreta la ruta; nula si no existe. */
+export function routeOf(path: string): Route | null {
+  let parts: string[]
+  try { parts = decodeURIComponent(path).split('/').filter(Boolean).map((p) => p.toLowerCase()) } catch { return null }
+  const [head, name, extra] = parts
+  if (!head) return { kind: 'home' }
+  const kind = (Object.keys(PATHS) as (keyof typeof PATHS)[]).find((k) => (PATHS[k] as readonly string[]).includes(head))
+  const step = Math.max(0, Math.min(40, Math.trunc(Number(extra) || 1) - 1))
+  if (kind === 'lab') return { kind: 'lab' }
+  if (!kind || !name) return null
+  if (kind === 'compare') {
+    const ids = [...new Set(name.split(/[+, ]/).map((s) => BODY_SLUGS.get(slug(s))).filter((x) => x !== undefined))]
+    return ids.length > 1 ? { kind: 'compare', ids } : null
+  }
+  if (kind === 'region') {
+    const id = REGION_SLUGS.get(slug(name))
+    return id ? { kind, id, step: Math.min(step, REGIONS[id].views.length - 1) } : null
+  }
+  const id = BODY_SLUGS.get(slug(name))
+  if (!id) return null
+  if (kind === 'mission') return id in MISSIONS ? { kind, id: id as MissionId, step: Math.min(step, MISSIONS[id as MissionId].moments.length - 1) } : null
+  return { kind: 'body', id }
+}
+
+const JD_UNIX = 2440587.5
+const r3 = (v: number, d = 3): string => String(+v.toFixed(d))
+/** Fecha ISO con minutos; los años fuera de 0–9999 llevan signo y seis cifras. */
+const isoOf = (jd: number): string => new Date(Math.round((jd - JD_UNIX) * 1440) * 60000).toISOString().replace(/:00\.000Z$/, 'Z')
+const numbers = (s: string | null, n: number): number[] | null => {
+  const v = s?.split(',').map((x) => (x.trim() ? Number(x) : NaN)) ?? []
+  return v.length === n && v.every(Number.isFinite) ? v : null
+}
+const TAU = Math.PI * 2
+
+export function queryOf(v: View): string {
+  const q = new URLSearchParams()
+  if (v.jd !== undefined) q.set('fecha', isoOf(v.jd))
+  if (v.ground) q.set('suelo', [r3(v.ground.lat, 4), r3(v.ground.lon, 4), v.ground.km.toPrecision(4).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m))].join(','))
+  else if (v.cam) q.set('camara', [r3(Math.atan2(Math.sin(v.cam.yaw), Math.cos(v.cam.yaw))), r3(v.cam.pitch), String(+v.cam.dist.toPrecision(5))].join(','))
+  if (v.scale === 'real') q.set('escala', 'real')
+  if (v.orbits !== undefined) q.set('orbitas', v.orbits ? '1' : '0')
+  if (v.labels !== undefined) q.set('nombres', v.labels ? '1' : '0')
+  // Comas y dos puntos son válidos en una consulta y así se lee mejor.
+  return q.toString().replace(/%2C/g, ',').replace(/%3A/g, ':')
+}
+
+/** Lee una dirección completa. Los parámetros que no se entienden se ignoran uno a uno. */
+export function viewOf(path: string, search: string): View | null {
+  const route = routeOf(path)
+  if (!route) return null
+  const q = new URLSearchParams(search), v: View = { route }
+  const ms = Date.parse(q.get('fecha') ?? '')
+  if (Number.isFinite(ms)) v.jd = ms / 86400000 + JD_UNIX
+  const c = numbers(q.get('camara'), 3)
+  if (c && c[2]! > 0 && Math.abs(c[1]!) <= 1.55 && Math.abs(c[0]!) <= TAU) v.cam = { yaw: c[0]!, pitch: c[1]!, dist: c[2]! }
+  const g = numbers(q.get('suelo'), 3)
+  if (g && Math.abs(g[0]!) <= 90 && Math.abs(g[1]!) <= 180 && g[2]! > 0) v.ground = { lat: g[0]!, lon: g[1]!, km: g[2]! }
+  if (q.get('escala') === 'real') v.scale = 'real'
+  else if (q.get('escala') === 'visual') v.scale = 'visual'
+  for (const [k, p] of [['orbits', 'orbitas'], ['labels', 'nombres']] as const) if (q.has(p)) v[k] = q.get(p) !== '0'
+  return v
+}
+
+export const routeName = (r: Route): L | null => (r.kind === 'body' || r.kind === 'mission' ? (findBody(r.id)?.name ?? null) : r.kind === 'region' ? REGIONS[r.id].name : r.kind === 'compare' ? ['Comparador', 'Compare'] : r.kind === 'lab' ? ['Laboratorio', 'Laboratory'] : null)

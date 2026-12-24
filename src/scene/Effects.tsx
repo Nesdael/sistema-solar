@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, type Ref } from 'react'
 import * as THREE from 'three'
 import { project, rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
+import { optics } from '@/engine/optics'
 import type { QualityConfig } from '@/engine/quality'
 import { world } from '@/engine/world'
 import { useApp } from '@/store/useApp'
@@ -58,11 +59,11 @@ export function Effects({ q, composer }: { q: QualityConfig; composer: Ref<Compo
     const k = Math.min(1, dt * 7)
     // Exposición adaptativa: cuanto más Sol entra en cuadro, más se cierra el diafragma.
     const glare = open * THREE.MathUtils.smoothstep(px, 0.05, 0.6)
-    gl.toneMappingExposure += (THREE.MathUtils.lerp(1, 0.74, glare) - gl.toneMappingExposure) * Math.min(1, dt * 2.2)
+    gl.toneMappingExposure += (THREE.MathUtils.lerp(1, 0.74, glare) * optics.exposure - gl.toneMappingExposure) * Math.min(1, dt * 2.2)
     if (bloom.current) {
       // El resplandor se encoge cuando el disco ya se aprecia, para no tapar los planetas interiores.
       const disc = open * THREE.MathUtils.smoothstep(px, 0.015, 0.07)
-      bloom.current.intensity += (THREE.MathUtils.lerp(0.62, 0.26, disc) - bloom.current.intensity) * k
+      bloom.current.intensity += (THREE.MathUtils.lerp(0.62, 0.26, disc) * optics.bloom - bloom.current.intensity) * k
     }
     const d2 = s.camDist * s.camDist - s.radius * s.radius
     u.get('uRad')!.value = d2 > 0 ? (0.5 * s.radius) / Math.sqrt(d2) / Math.tan((rig.camera.fov * Math.PI) / 360) : 1
@@ -78,7 +79,7 @@ export function Effects({ q, composer }: { q: QualityConfig; composer: Ref<Compo
       const t = world.get(rig.target === 'center' ? 'sun' : rig.target)
       dof.current.target = world.relative(t.pos, dof.current.target ?? new THREE.Vector3())
       // Rango proporcional al cuerpo: él y sus lunas quedan nítidos y solo se suaviza el fondo.
-      dof.current.bokehScale += ((close && rig.mode !== 'geo' && rig.mode !== 'sky' ? q.bokeh : 0) - dof.current.bokehScale) * k
+      dof.current.bokehScale += ((close && rig.mode !== 'geo' && rig.mode !== 'sky' ? q.bokeh * optics.dof : 0) - dof.current.bokehScale) * k
       dof.current.cocMaterial.focusRange = Math.max(t.radius * 45, t.camDist * 6)
     }
   }, -10)

@@ -65,7 +65,13 @@ astronomy → data → engine → scene
 - **Arranque:** `App` monta la escena, aún oculta, con los anillos y las estrellas (`stage`). `scene/Warmup.tsx` compila los sombreadores sin bloquear, espera a los mapas, los sube uno a uno y entonces pone en marcha el dibujo. Se repite al cambiar de calidad. El `Canvas` queda en `frameloop="never"`: solo `Warmup` lo cambia.
 - Un material nuevo debe estar en la escena al montarse para que se precompile. Los que llegan después (la ISS, los rayos X) compilan al aparecer.
 - Lo que no se ve al arrancar y tarda en compilar se marca con `defer` (`Warmup.tsx`): cielo de Marte y auroras de Júpiter y Saturno. Se compila después, de uno en uno, y no se dibuja hasta estar listo. Quien dependa de ello espera con `deferred.wait()`.
+- Móvil apaisado (`useShort`): la ficha va a la derecha y el resto de la interfaz se estrecha.
 - En pantallas de menos de 900 px, la ficha y el menú no conviven: `Explore` cierra uno al abrir el otro.
+- Direcciones: `engine/routes.ts` (puro, con pruebas) traduce entre vista y URL en los dos idiomas; `engine/link.ts` la aplica y escucha atrás y adelante. Con `--base=./` se desactivan (`LINKS`), porque los recursos se buscarían en la carpeta equivocada. Una vista nueva que deba compartirse necesita su `Route`.
+- Buscador: `engine/search.ts` puntúa (puro, con pruebas), `data/synonyms.ts` tiene los sinónimos y `ui/commands.ts`, las herramientas y ajustes que se pueden abrir desde él.
+- Menú: `ui/menu.ts` define las categorías. Un cajón nuevo va en `Drawer` (`useApp`), en `DrawerBody` y en su categoría.
+- Foto y cine: `engine/optics.ts` guarda los ajustes de cámara fuera de React; `engine/capture.ts` pide la foto y `scene/Capture.tsx` la dibuja al tamaño elegido con los mismos efectos, reducida si la GPU no llega. `engine/shots.ts` es el álbum (IndexedDB). `engine/cine.ts` lleva los recorridos: vuela y después `rig.glide` mueve la cámara. Los modos `photo`, `cine` y `clean` ocultan la interfaz (`bare` en `Explore`).
+- Tamaño del texto: cambia el `font-size` de `html`, así que las letras y los paneles van en `rem`. No usar `text-[12px]`.
 - `engine/metrics.ts` mide cada fotograma. `gl.info` se reinicia a mano para sumar todos los pases.
 - Un punto o malla aditiva que deba quedar detrás de los planetas no puede ser `transparent`: Three dibuja lo transparente después de lo opaco, sin mirar `renderOrder` entre ambas colas.
 - Si se pierde el contexto WebGL, `ErrorBoundary` ofrece volver a cargar.
@@ -77,7 +83,7 @@ astronomy → data → engine → scene
 | **No migrar en bloque** a la estructura `core/features` de `CLAUDE2.md` | Las capas actuales funcionan y casi no hay código duplicado. `CLAUDE2.md` pide evitar migraciones masivas |
 | Cada función nueva grande va en `src/features/<nombre>` y se carga bajo demanda | No aumenta la carga inicial ni toca el núcleo |
 | Las fuentes, la fecha y la certeza van en `data/evidence.ts`, no en cada ficha | Lo exige §34. Casi todo se deduce del tipo de cuerpo: repetirlo en 61 fichas invitaría a errores |
-| Las rutas (1.4) necesitan `base` absoluta y reescrituras en Vercel | Hoy `--base=./` permite subcarpetas; hay que resolver ese choque |
+| Las rutas usan `base` absoluta y reescrituras en Vercel | Con `--base=./` se desactivan y la aplicación sigue funcionando en cualquier carpeta |
 | La 1.5 añadirá sistemas de referencia por encima de `world` | El sistema solar conserva su motor actual |
 
 ## Límites conocidos

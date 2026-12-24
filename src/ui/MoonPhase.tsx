@@ -37,8 +37,8 @@ export function MoonPhase() {
         <Disc angle={p.angle} size={76} />
         <div className="min-w-0">
           <div className="font-display text-lg leading-tight font-medium">{t(NAME[p.name])}</div>
-          <div className="tnum mt-1 text-[13px] text-mist">{num(Math.round(p.lit * 100), lang)} % {t('phLit')}</div>
-          <div className="tnum text-[13px] text-mist">{num(Math.round(p.age * 10) / 10, lang)} {t('phAge')}</div>
+          <div className="tnum mt-1 text-[0.8125rem] text-mist">{num(Math.round(p.lit * 100), lang)} % {t('phLit')}</div>
+          <div className="tnum text-[0.8125rem] text-mist">{num(Math.round(p.age * 10) / 10, lang)} {t('phAge')}</div>
         </div>
       </div>
       <div className="mt-3.5 flex flex-wrap gap-1.5">

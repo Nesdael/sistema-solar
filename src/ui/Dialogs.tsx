@@ -9,6 +9,7 @@ import { clock } from '@/engine/clock'
 import { LEVELS, type QualitySetting } from '@/engine/quality'
 import { useT, type Key } from '@/i18n'
 import { useApp, type AudioPrefs } from '@/store/useApp'
+import { Share, SHARE } from './Share'
 import { BodyIcon, Dialog, Toggle } from './common'
 import { simDate } from './format'
 
@@ -17,13 +18,14 @@ const close = (): void => { sfx('back'); useApp.setState({ modal: null }) }
 const Section = ({ title, children }: { title: string; children: ReactNode }) => <section className="mt-6 first:mt-0"><h3 className="mb-2 font-display font-medium">{title}</h3>{children}</section>
 
 export function Dialogs() {
-  const { t } = useT()
+  const { t, l } = useT()
   const modal = useApp((s) => s.modal)
   return (
     <>
       <Dialog open={modal === 'settings'} title={t('settings')} onClose={close}><Settings /></Dialog>
       <Dialog open={modal === 'help'} title={t('help')} onClose={close} wide><Help /></Dialog>
       <Dialog open={modal === 'date'} title={t('dateTitle')} onClose={close}><DateForm /></Dialog>
+      <Dialog open={modal === 'share'} title={l(SHARE.title)} onClose={close}><Share /></Dialog>
       <Dialog open={modal === 'credits'} title={t('credits')} onClose={close} wide><Suspense fallback={null}><Credits /></Suspense></Dialog>
     </>
   )
@@ -32,8 +34,11 @@ export function Dialogs() {
 const QUALITIES: QualitySetting[] = ['auto', ...LEVELS]
 const SOUNDS: [keyof Omit<AudioPrefs, 'enabled'>, Key][] = [['music', 'music'], ['fx', 'fx'], ['voice', 'voice']]
 
+const TEXT: [number, L][] = [[1, ['Normal', 'Normal']], [1.125, ['Grande', 'Large']], [1.25, ['Muy grande', 'Larger']]]
+
 function Settings() {
-  const { t } = useT()
+  const { t, l } = useT()
+  const textSize = useApp((s) => s.textSize)
   const quality = useApp((s) => s.quality)
   const resolved = useApp((s) => s.resolved)
   const orbits = useApp((s) => s.showOrbits)
@@ -52,6 +57,7 @@ function Settings() {
         {quality === 'cinematic' && <p className="mt-2 text-xs text-mist">{t('cinematicNote')}</p>}
       </Section>
       <Section title={t('display')}>
+        <div className="mb-1 flex flex-wrap items-center gap-1.5" role="group" aria-label={l(['Tamaño del texto', 'Text size'])}><span className="mr-auto">{l(['Tamaño del texto', 'Text size'])}</span>{TEXT.map(([k, n]) => <button key={k} type="button" className="chip" aria-pressed={textSize === k} onClick={() => { sfx('click'); set({ textSize: k }) }}>{l(n)}</button>)}</div>
         <Toggle label={t('orbits')} on={orbits} onChange={(v) => set({ showOrbits: v })} />
         <Toggle label={t('labels')} on={labels} onChange={(v) => set({ showLabels: v })} />
         <Toggle label={t('motion')} note={t('motionNote')} on={motion} onChange={(v) => set({ reducedMotion: v })} />
@@ -82,7 +88,7 @@ function Settings() {
 }
 
 const MOUSE: [Key, Key][] = [['hDrag', 'hDragT'], ['hWheel', 'hWheelT'], ['hPan', 'hPanT'], ['hClick', 'hClickT'], ['hDbl', 'hDblT']]
-const KEYS: [string, Key][] = [['Ctrl K', 'kSearch'], ['space', 'kSpace'], ['1 – 8', 'kNums'], ['0', 'kOver'], ['← ↑ ↓ →', 'kArrows'], ['+ −', 'kZoom'], ['R', 'kReset'], [', .', 'kTime'], ['O', 'orbits'], ['N', 'labels'], ['F', 'free'], ['F3', 'diagnostics'], ['?', 'kHelp'], ['Esc', 'kEsc']]
+const KEYS: [string, Key][] = [['Ctrl K', 'kSearch'], ['space', 'kSpace'], ['1 – 8', 'kNums'], ['0', 'kOver'], ['← ↑ ↓ →', 'kArrows'], ['+ −', 'kZoom'], ['R', 'kReset'], [', .', 'kTime'], ['O', 'orbits'], ['N', 'labels'], ['F', 'free'], ['H', 'kHide'], ['P', 'kPhoto'], ['F3', 'diagnostics'], ['?', 'kHelp'], ['Esc', 'kEsc']]
 
 function Help() {
   const { t } = useT()

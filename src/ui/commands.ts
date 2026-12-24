@@ -1,0 +1,49 @@
+/** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
+import { CalendarDays, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { setAudio } from '@/audio/audio'
+import type { L } from '@/data/types'
+import { changeScale, crossRings, enterFree, goOverview, selectBody, startTour, toggleXray } from '@/engine/actions'
+import { LEVELS } from '@/engine/quality'
+import { useApp, type Drawer, type Lab } from '@/store/useApp'
+
+export interface Command { id: string; group: 'tools' | 'settings'; name: L; also?: readonly string[]; icon: LucideIcon; run: () => void; /** Ajustes que se encienden y se apagan. */ on?: () => boolean }
+
+const S = useApp
+const drawer = (d: Exclude<Drawer, null>) => (): void => S.setState({ drawer: d, menuOpen: true })
+const lab = (k: Lab) => (): void => S.setState({ drawer: 'lab', lab: k, menuOpen: true })
+const flip = (k: 'showOrbits' | 'showLabels' | 'reducedMotion' | 'diagnostics'): Pick<Command, 'run' | 'on'> => ({ run: () => S.setState((s) => ({ [k]: !s[k] })), on: () => S.getState()[k] })
+const QUALITY: Record<(typeof LEVELS)[number], L> = { minimal: ['mínima', 'minimal'], low: ['baja', 'low'], medium: ['media', 'medium'], high: ['alta', 'high'], ultra: ['ultra', 'ultra'], cinematic: ['cinematográfica', 'cinematic'] }
+
+export const COMMANDS: readonly Command[] = [
+  { id: 'overview', group: 'tools', name: ['Vista general', 'Overview'], also: ['inicio', 'home', 'sistema solar', 'solar system'], icon: Home, run: goOverview },
+  { id: 'compare', group: 'tools', name: ['Comparar planetas', 'Compare planets'], also: ['comparador', 'tamaños', 'sizes'], icon: Scale, run: () => changeScale('compare') },
+  { id: 'tour', group: 'tools', name: ['Recorrido guiado', 'Guided tour'], also: ['visita', 'narración', 'narration'], icon: Route, run: startTour },
+  { id: 'free', group: 'tools', name: ['Cámara libre', 'Free camera'], also: ['volar', 'primera persona', 'first person', 'WASD'], icon: Navigation, run: enterFree },
+  { id: 'missions', group: 'tools', name: ['Misiones espaciales', 'Space missions'], also: ['sondas', 'naves', 'probes', 'spacecraft'], icon: Rocket, run: drawer('missions') },
+  { id: 'regions', group: 'tools', name: ['Regiones del sistema solar', 'Regions of the solar system'], also: ['cinturones', 'belts'], icon: Waves, run: drawer('regions') },
+  { id: 'weight', group: 'tools', name: ['¿Cuánto pesarías?', 'How much would you weigh?'], also: ['peso', 'masa', 'gravedad', 'weight', 'mass', 'gravity'], icon: Gauge, run: lab('weight') },
+  { id: 'light', group: 'tools', name: ['Velocidad de la luz', 'Speed of light'], also: ['rayo de luz', 'light ray'], icon: Lightbulb, run: lab('light') },
+  { id: 'align', group: 'tools', name: ['Alineaciones de planetas', 'Planet alignments'], also: ['conjunción', 'conjunction'], icon: CircleDot, run: lab('align') },
+  { id: 'xray', group: 'tools', name: ['Interior de la Tierra (rayos X)', 'Inside the Earth (X-ray)'], also: ['núcleo', 'manto', 'capas', 'core', 'mantle', 'layers'], icon: FlaskConical, run: () => { if (S.getState().xray) return; selectBody('earth'); toggleXray('earth') } },
+  { id: 'rings', group: 'tools', name: ['Cruzar los anillos de Saturno', "Cross Saturn's rings"], also: ['hielo', 'ice'], icon: Orbit, run: crossRings },
+  { id: 'date', group: 'tools', name: ['Ir a una fecha', 'Go to a date'], also: ['calendario', 'eclipse', 'tiempo', 'calendar', 'time'], icon: CalendarDays, run: () => S.setState({ modal: 'date' }) },
+  { id: 'cine', group: 'tools', name: ['Modo cinematográfico', 'Cinematic mode'], also: ['protector de pantalla', 'screensaver'], icon: Clapperboard, run: drawer('cine') },
+  { id: 'photo', group: 'tools', name: ['Modo foto', 'Photo mode'], also: ['captura', 'imagen', 'vídeo', 'grabar', 'screenshot', 'picture', 'video', 'record'], icon: Camera, run: () => S.setState({ photo: true, drawer: null }) },
+  { id: 'hide', group: 'tools', name: ['Ocultar la interfaz', 'Hide the interface'], icon: Eye, run: () => S.setState({ clean: true }) },
+  { id: 'history', group: 'tools', name: ['Historial', 'History'], also: ['visitados', 'visited'], icon: History, run: drawer('history') },
+  { id: 'guide', group: 'settings', name: ['Guía inicial', 'Quick guide'], also: ['tutorial', 'cómo se usa', 'how to'], icon: Compass, run: () => S.setState({ tutorial: 0 }) },
+  { id: 'share', group: 'tools', name: ['Compartir esta vista', 'Share this view'], also: ['enlace', 'copiar', 'link', 'copy'], icon: Share2, run: () => S.setState({ modal: 'share' }) },
+  { id: 'favorites', group: 'tools', name: ['Favoritos', 'Favorites'], icon: Star, run: drawer('favorites') },
+  { id: 'orbits', group: 'settings', name: ['Líneas de las órbitas', 'Orbit lines'], also: ['trayectorias'], icon: Orbit, ...flip('showOrbits') },
+  { id: 'labels', group: 'settings', name: ['Nombres de los cuerpos', 'Body names'], also: ['etiquetas', 'rótulos', 'labels'], icon: Tag, ...flip('showLabels') },
+  { id: 'motion', group: 'settings', name: ['Movimiento reducido', 'Reduced motion'], also: ['accesibilidad', 'animaciones', 'accessibility', 'animations'], icon: Eye, ...flip('reducedMotion') },
+  { id: 'diagnostics', group: 'settings', name: ['Diagnóstico de rendimiento', 'Performance diagnostics'], also: ['FPS', 'F3'], icon: Gauge, ...flip('diagnostics') },
+  { id: 'sound', group: 'settings', name: ['Sonido', 'Sound'], also: ['música', 'volumen', 'music', 'volume', 'silencio', 'mute'], icon: Volume2, run: () => { setAudio(!S.getState().audio) }, on: () => S.getState().audio },
+  { id: 'language', group: 'settings', name: ['Cambiar a inglés', 'Switch to Spanish'], also: ['idioma', 'language', 'English', 'español'], icon: Languages, run: () => S.setState((s) => ({ lang: s.lang === 'es' ? 'en' : 'es' })) },
+  { id: 'visual', group: 'settings', name: ['Escala visual', 'Visual scale'], icon: Compass, run: () => changeScale('visual'), on: () => S.getState().scale === 'visual' },
+  { id: 'real', group: 'settings', name: ['Escala real', 'Real scale'], also: ['tamaños reales', 'distancias reales', 'realista', 'realistic'], icon: Compass, run: () => changeScale('real'), on: () => S.getState().scale === 'real' },
+  ...LEVELS.map((q): Command => ({ id: `q-${q}`, group: 'settings', name: [`Calidad ${QUALITY[q][0]}`, `${QUALITY[q][1][0]!.toUpperCase()}${QUALITY[q][1].slice(1)} quality`], also: ['gráficos', 'graphics'], icon: Settings, run: () => S.setState({ quality: q }), on: () => S.getState().quality === q })),
+  { id: 'settings', group: 'settings', name: ['Configuración', 'Settings'], also: ['ajustes', 'opciones', 'options', 'preferences'], icon: Settings, run: () => S.setState({ modal: 'settings' }) },
+  { id: 'help', group: 'settings', name: ['Ayuda y atajos de teclado', 'Help and keyboard shortcuts'], also: ['controles', 'controls'], icon: Compass, run: () => S.setState({ modal: 'help' }) },
+  { id: 'credits', group: 'settings', name: ['Créditos y fuentes', 'Credits and sources'], also: ['licencias', 'licenses', 'NASA', 'ESA'], icon: Star, run: () => S.setState({ modal: 'credits' }) },
+]

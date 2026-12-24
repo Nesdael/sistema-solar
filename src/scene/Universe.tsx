@@ -13,6 +13,7 @@ import { Belts } from './Belts'
 import { Bodies } from './Bodies'
 import { EarthLayers } from './EarthLayers'
 import { Effects } from './Effects'
+import { Capture } from './Capture'
 import { Comets } from './Comets'
 import { Encounters } from './Encounters'
 import { Engine } from './Engine'
@@ -71,6 +72,7 @@ export default function Universe() {
       <LightRay />
       <XRay />
       <Effects q={q} composer={composer} />
+      <Capture q={q} />
       <Warmup q={q} composer={composer} />
     </Canvas>
   )
