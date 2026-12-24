@@ -225,24 +225,17 @@ Use of this material follows the [NASA images and media guidelines](https://www.
 - **Cities and regions:** [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license. Cities were selected, names were translated with GeoNames data and population figures were rounded.
 - **Artificial satellite orbits:** [CelesTrak](https://celestrak.org/). Downloaded when that layer is turned on and kept for 12 hours in the browser.
 
-### Star catalog (3-clause BSD)
+### Stars, galaxies and cosmic background
 
-Data from [d3-celestial](https://github.com/ofrohn/d3-celestial), converted to a binary list of position, magnitude and color index. It holds 41,411 stars, down to magnitude 8.
+Prepared by `scripts/build-cosmos.mjs`, which selects, combines and rounds the data from these catalogues, obtained from [VizieR](https://vizier.cds.unistra.fr/) (CDS, Strasbourg; DOI [10.26093/cds/vizier](https://doi.org/10.26093/cds/vizier)):
 
-```text
-Copyright (c) 2015, Olaf Frohn
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
+- **Bright stars:** XHIP, Anderson & Francis 2012 (V/137D), based on Hipparcos (ESA).
+- **Nearby stars:** Gaia Catalogue of Nearby Stars, Gaia Collaboration, Smart et al. 2021 (J/A+A/649/A6). Data from the ESA mission [Gaia](https://www.cosmos.esa.int/gaia), processed by the [DPAC](https://www.cosmos.esa.int/web/gaia/dpac/consortium) consortium.
+- **Star names:** Working Group on Star Names of the [International Astronomical Union](https://www.iau.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence. Some have been translated.
+- **Local Group:** McConnachie 2012 (J/AJ/144/4).
+- **Galaxies:** Kourkchi & Tully 2017 (J/ApJ/843/16) and Tully 2015 (J/AJ/149/171).
+- **Quasars:** Milliquas 8, Flesch 2023 (VII/294).
+- **Cosmic microwave background:** nine-year WMAP ILC map, NASA/WMAP Science Team, at [LAMBDA](https://lambda.gsfc.nasa.gov/).
 
 ## 5. Sound
 

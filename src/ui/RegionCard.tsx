@@ -36,7 +36,7 @@ export function RegionCard() {
     rows.push([t(k), p ? au(Math.hypot(...p), lang) : t('rgNotYet')])
   }
   return (
-    <motion.aside key={id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="glass pointer-events-auto w-full overflow-y-auto rounded-2xl p-4 max-[899px]:max-w-md max-[899px]:p-3 min-[900px]:max-h-[calc(100dvh-335px)] short:py-1.5" aria-label={l(r.name)}>
+    <motion.aside key={id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="glass pointer-events-auto w-full overflow-y-auto rounded-2xl p-4 max-[899px]:max-w-md max-[899px]:p-3 max-[899px]:max-h-[calc(100dvh-23.8rem)] short:max-h-[calc(100dvh-17rem)]! min-[900px]:max-h-[calc(100dvh-21.8rem)] short:py-1.5" aria-label={l(r.name)}>
       <div className="flex items-start gap-2">
         <h2 className="min-w-0 flex-1 font-display text-xl leading-tight font-medium max-[899px]:text-base">{l(r.name)}</h2>
         <button type="button" className="icon-btn -mt-1 -mr-1.5" aria-label={t('close')} onClick={leaveRegion}><X size={16} /></button>

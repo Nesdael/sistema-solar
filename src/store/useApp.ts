@@ -1,3 +1,4 @@
+import type { Level } from '@/astronomy/cosmos'
 import { create } from 'zustand'
 import type { PlanetId } from '@/astronomy/planets'
 import { clock, RATES } from '@/engine/clock'
@@ -14,7 +15,7 @@ import type { ScaleMode } from '@/engine/scale'
 
 export type Lang = 'es' | 'en'
 export type MenuCategory = 'explore' | 'experiences' | 'science' | 'learning' | 'personal' | 'view'
-export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | null
+export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | 'scales' | null
 export type Modal = 'settings' | 'help' | 'date' | 'credits' | 'share' | null
 export type Lab = 'weight' | 'light' | 'align'
 
@@ -106,6 +107,12 @@ export interface AppState extends Persisted {
   /** Región que se está visitando y vista elegida. */
   region: RegionId | null
   regionStep: number
+  /** Lugar visitado fuera del sistema solar, nivel de escala actual y distancia de la cámara a lo que mira, en pársecs. */
+  deep: string | null
+  /** Ficha del lugar o del nivel a la vista. */
+  deepCard: boolean
+  level: Level
+  camPc: number
   /** Misión que se está viendo, su momento y si avanza sola. */
   mission: MissionId | null
   missionStep: number
@@ -150,7 +157,7 @@ export const useApp = create<AppState>()((set, get) => ({
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   compareData: false,
   selected: null, hovered: null, trail: [], tutorial: null, clean: false, photo: false, cine: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
-  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, region: null, regionStep: 0, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
+  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, region: null, regionStep: 0, deep: null, deepCard: true, level: 'outer', camPc: 1e-3, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
   rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, geo: null, place: null, sat: null, satHover: null, satStatus: 'idle', audio: false, toast: null,
   alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
 

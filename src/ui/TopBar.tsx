@@ -8,6 +8,7 @@ import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { arrowNav, IconButton } from './common'
 import { Logo } from './Intro'
+import { isBeyond, ScaleRuler } from './Scales'
 import { SHARE } from './Share'
 
 const SCALES: [ScaleMode, Key, Key][] = [['visual', 'scaleVisual', 'noteVisual'], ['real', 'scaleReal', 'noteReal'], ['compare', 'scaleCompare', 'noteCompare']]
@@ -46,10 +47,17 @@ export function ScaleNote() {
   const { t } = useT()
   const scale = useApp((s) => s.scale)
   const limited = useApp((s) => s.limited)
+  const beyond = useApp((s) => isBeyond(s.level))
+  const ruler = scale !== 'compare' && <ScaleRuler />
+  // Fuera del sistema solar todo está a escala real entre sí.
+  if (beyond && scale !== 'compare') return ruler
   return (
-    <p data-cover className="mx-auto mt-2 w-fit min-[900px]:mt-1 px-1 text-center text-xs leading-snug text-balance text-[#c3cede] [text-shadow:0_0_6px_#000,0_1px_3px_#000]">
+    <>
+    <p data-cover className="short:hidden mx-auto mt-2 w-fit min-[900px]:mt-1 px-1 text-center text-xs leading-snug text-balance text-[#c3cede] [text-shadow:0_0_6px_#000,0_1px_3px_#000]">
       {t(SCALES.find((s) => s[0] === scale)![2])}{limited && scale !== 'compare' && <span className="block text-[#fcd9a0]">{t('limited')}</span>}
     </p>
+    <div className="short:hidden">{ruler}</div>
+    </>
   )
 }
 

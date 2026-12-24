@@ -17,6 +17,7 @@ import { Labels } from './Labels'
 import { CompareBar, FreeHud, TourHud, TravelHud } from './Modes'
 import { MissionCard } from './MissionCard'
 import { RegionCard } from './RegionCard'
+import { DeepCard, isBeyond, ScaleSteps } from './Scales'
 import { SearchBox } from './SearchBox'
 import { SideMenu, WIDE } from './SideMenu'
 import { SkyHud } from './SkyHud'
@@ -46,7 +47,8 @@ export function Explore() {
   const event = useApp((s) => s.event)
   const region = useApp((s) => s.region)
   const mission = useApp((s) => s.mission)
-  const placed = place !== null || event !== null || region !== null || mission !== null
+  const beyond = useApp((s) => isBeyond(s.level) && s.scale !== 'compare'), far = useApp((s) => isBeyond(s.level) && s.scale !== 'compare' && s.deepCard && !s.region)
+  const placed = far || place !== null || event !== null || region !== null || mission !== null
   const geo = useApp((s) => s.geo !== null)
   const sky = useApp((s) => s.sky)
   const standing = sky !== null
@@ -68,12 +70,12 @@ export function Explore() {
       const side = Math.min(430, Math.max(320, innerWidth * 0.25)) + 16
       const quiet = free || travelling || bare
       rig.shift.gx = quiet || !panel ? 0 : short ? 0.21 : compact ? 0 : side / 2 / innerWidth
-      rig.shift.gy = quiet ? 0 : standing ? (innerHeight < 520 ? 0.24 : 0) : panel && short ? 0 : panel && compact ? 0.2 : compact && placed ? (event || region || mission ? 0.18 : 0.12) : comparing ? (table ? (compact ? 0.16 : 0.24) : 0.07) : touring ? (compact ? 0.18 : 0.12) : 0
+      rig.shift.gy = quiet ? 0 : standing ? (innerHeight < 520 ? 0.24 : 0) : panel && short ? 0 : panel && compact ? 0.2 : compact && placed ? (event || region || mission || far ? 0.18 : 0.12) : comparing ? (table ? (compact ? 0.16 : 0.24) : 0.07) : touring ? (compact ? 0.18 : 0.12) : 0
     }
     place()
     addEventListener('resize', place)
     return () => { removeEventListener('resize', place); rig.shift.gx = rig.shift.gy = 0 }
-  }, [panel, compact, short, free, travelling, touring, comparing, table, placed, event, region, mission, standing, bare])
+  }, [panel, compact, short, free, travelling, touring, comparing, table, placed, event, region, mission, far, standing, bare])
 
   const base = !free && !travelling && !touring && !sky && !bare
   return (
@@ -95,8 +97,8 @@ export function Explore() {
         {base && <div className="absolute top-42 left-3 z-20 min-[900px]:top-21 min-[900px]:left-4"><SideMenu /></div>}
         {base && !comparing && (compact ? (
           <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2">
-            {map && <Minimap />}
-            {!panel && (mission ? <MissionCard /> : region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />)}
+            {map && (beyond ? <ScaleSteps /> : <Minimap />)}
+            {!panel && !(map && beyond) && (far ? <DeepCard /> : mission ? <MissionCard /> : region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />)}
             <GeoHud />
             <div className="flex items-center gap-2"><TimeBar /><div className="glass pointer-events-auto rounded-xl p-0.5"><IconButton side="top" icon={MapIcon} label={t('showMap')} on={map} onClick={() => setMap(!map)} /></div></div>
             <div className={geo ? 'contents short:hidden' : 'contents'}><Dock /></div>
@@ -108,14 +110,14 @@ export function Explore() {
             <div className="relative justify-self-end">
               {narrow ? (
                 <>
-                  {map && <div className={`absolute bottom-full mb-12 ${panel ? 'right-[330px]' : 'right-0'}`}><Minimap /></div>}
+                  {map && <div className={`absolute bottom-full mb-12 ${panel ? 'right-[330px]' : 'right-0'}`}>{beyond ? <ScaleSteps /> : <Minimap />}</div>}
                   <div className="glass pointer-events-auto flex rounded-xl p-0.5">
                     <IconButton side="top" icon={Home} label={t('overview')} onClick={goOverview} />
                     <IconButton side="top" icon={RotateCcw} label={t('resetCam')} onClick={() => rig.resetView()} />
                     <IconButton side="top" icon={MapIcon} label={t('showMap')} on={map} onClick={() => setMap(!map)} />
                   </div>
                 </>
-              ) : <Minimap />}
+              ) : beyond ? <ScaleSteps /> : <Minimap />}
             </div>
           </footer>
         ))}
@@ -127,7 +129,7 @@ export function Explore() {
         {sky && !clean && <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 min-[900px]:inset-x-4 min-[900px]:bottom-4 min-[1300px]:grid min-[1300px]:grid-cols-[1fr_minmax(0,576px)_1fr] min-[1300px]:items-end"><div className="max-[1299px]:order-1 min-[1300px]:justify-self-start"><TimeBar /></div><SkyHud /></footer>}
       </motion.div>
       {base && <InfoPanel />}
-      {base && !comparing && !compact && !panel && placed && <div className={`pointer-events-none fixed ${mission ? 'top-21' : 'top-33'} right-4 z-20 w-[clamp(280px,22vw,340px)]`}>{mission ? <MissionCard /> : region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />}</div>}
+      {base && !comparing && !compact && !panel && placed && <div className={`pointer-events-none fixed ${mission ? 'top-21' : 'top-33'} right-4 z-20 w-[clamp(280px,22vw,340px)]`}>{far ? <DeepCard /> : mission ? <MissionCard /> : region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />}</div>}
       {base && !comparing && <SatCard />}
       {diagnostics && (
         <div className={`pointer-events-none fixed top-42 left-[60px] z-30 min-[900px]:top-21 ${drawer === null || !base ? 'min-[900px]:left-[68px]' : WIDE.includes(drawer) ? 'min-[900px]:left-[410px]' : 'min-[900px]:left-[350px]'}`}>

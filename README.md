@@ -121,7 +121,7 @@ src/
   audio/      Sonido sintetizado
   store/      Estado global
   i18n/       Textos de la interfaz
-public/       Texturas, modelos, fotografías y catálogo de estrellas
+public/       Texturas, modelos, fotografías y catálogos de estrellas y galaxias
 scripts/      Regeneración de los recursos
 ```
 
@@ -130,7 +130,8 @@ Los scripts solo hacen falta para volver a generar los recursos, y necesitan con
 ```bash
 node scripts/build-assets.mjs      # texturas, miniaturas y fotografías
 node scripts/build-extras.mjs      # asteroides y decodificador Draco
-node scripts/build-sky.mjs         # Vía Láctea, nebulosas y estrellas (descarga unos 140 MB)
+node scripts/build-sky.mjs         # Vía Láctea y nebulosas (descarga unos 140 MB)
+node scripts/build-cosmos.mjs      # estrellas, galaxias, cuásares y fondo de microondas
 node scripts/build-relief.mjs      # relieve (descarga unos 3,2 GB)
 node scripts/build-earth.mjs       # estaciones de la Tierra; necesita las texturas ya generadas
 node scripts/build-geo.mjs         # países, ciudades y fronteras (descarga unos 220 MB)

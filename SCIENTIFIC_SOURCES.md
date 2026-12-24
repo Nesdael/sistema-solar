@@ -27,7 +27,18 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Otras lunas, asteroides y cometas | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Orientativo lejos de las fechas de los datos |
 | Datos físicos | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL, [NASA Science](https://science.nasa.gov/solar-system/), ESA | |
 | Lunas conocidas de Júpiter y Saturno | [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), a partir del Minor Planet Center | 2026 |
-| Estrellas | [d3-celestial](https://github.com/ofrohn/d3-celestial) | 41 411 estrellas hasta magnitud 8: posición, magnitud y color; **sin distancias** |
+| Estrellas brillantes | XHIP (Anderson y Francis 2012), VizieR V/137D | 52 780 estrellas con distancia. Más allá de unos cientos de años luz el margen de error crece; las poco seguras se avisan |
+| Estrellas cercanas | Gaia Catalogue of Nearby Stars (2021), VizieR J/A+A/649/A6 | 7890 a menos de 30 pársecs. Desde fuera se realzan: casi todas son invisibles a simple vista |
+| Nombres de estrellas | Unión Astronómica Internacional | 301 estrellas |
+| Forma de la Vía Láctea | Brazos a partir de Reid et al. (2019); distancia al centro de GRAVITY (2019) | **Recreación** con semilla fija. Solo está medida la parte cercana; el resto se prolonga por simetría. Sus estrellas son representativas |
+| Grupo Local | McConnachie (2012), VizieR J/AJ/144/4 | 101 galaxias en su posición. Andrómeda y el Triángulo usan el dibujo de la Vía Láctea con su tamaño e inclinación |
+| Galaxias hasta unos 250 Mpc | Kourkchi y Tully (2017) y Tully (2015) | 51 818 galaxias. La orientación de cada una es inventada |
+| Laniakea | Tully et al. (2014) | El límite dibujado es un elipsoide aproximado, no el publicado |
+| Red cósmica lejana | Aproximación de Zeldóvich (1970) con el espectro de Bardeen et al. (1986) | **Simulación**: misma estadística, no un mapa. Rodea al catálogo real |
+| Cuásares | Milliquas 8 (Flesch 2023), VizieR VII/294 | 32 792. Solo hay donde se ha rastreado el cielo |
+| Fondo cósmico de microondas | Mapa ILC de nueve años de [WMAP](https://lambda.gsfc.nasa.gov/) | Colores artificiales |
+| Distancias cosmológicas | Universo plano, Planck 2018 (H0 = 67,4) | Comóviles: las de hoy |
+| Fusión con Andrómeda | Sawala et al. (2025) | Cerca del 50 % en 10 000 millones de años |
 | Vía Láctea | [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), NASA SVS, con datos de Gaia DR2 | Coordenadas galácticas J2000. Sin las estrellas más brillantes, que dibuja el catálogo |
 | Nebulosas del fondo | Mapa Hα de Finkbeiner (2003), [NASA LAMBDA](https://lambda.gsfc.nasa.gov/) | Resolución de 6 minutos de arco |
 | Color de las estrellas | Fórmula de Ballesteros (2012) | Aproximado |

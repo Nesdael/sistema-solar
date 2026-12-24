@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Building2, Flag, History, MapPin, Mountain, Rocket, Scale, Search, Star, Waves, X } from 'lucide-react'
+import { Building2, Flag, History, MapPin, Mountain, Orbit, Rocket, Scale, Search, Sparkle, Star, Waves, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BODIES, findBody, getBody, type BodyKind } from '@/data'
 import { REGIONS, REGION_IDS, type Region } from '@/data/regions'
+import { DEEP_PLACES, deepPlace, type DeepPlace } from '@/data/cosmos'
 import { SYNONYMS } from '@/data/synonyms'
 import type { L } from '@/data/types'
-import { changeScale, goToPlace, selectBody, travelTo, visitRegion } from '@/engine/actions'
+import { changeScale, goToPlace, selectBody, travelTo, visitDeep, visitRegion } from '@/engine/actions'
 import { loadAtlas, parseCoords, searchPlaces, type Atlas, type Place } from '@/engine/geo'
 import { command, find } from '@/engine/search'
 import { world } from '@/engine/world'
@@ -15,9 +16,10 @@ import { useApp, type Recent } from '@/store/useApp'
 import { BodyIcon, useCompact, useOutside } from './common'
 import { COMMANDS, type Command } from './commands'
 import { au, coords, km } from './format'
+import { farDistance, KIND } from './Scales'
 
 type Body = (typeof BODIES)[number]
-type Hit = { id: string } & ({ body: Body } | { place: Place } | { region: Region } | { cmd: Command })
+type Hit = { id: string } & ({ body: Body } | { place: Place } | { region: Region } | { deep: DeepPlace } | { cmd: Command })
 type Group = { title: L; hits: Hit[] }
 
 const PLACE_ICON = { country: Flag, city: Building2, point: MapPin, site: Rocket, feature: Mountain } as const
@@ -26,13 +28,14 @@ const KINDS: [L, BodyKind[]][] = [
   [['Asteroides y cometas', 'Asteroids and comets'], ['asteroid', 'comet', 'interstellar']], [['Misiones y naves', 'Missions and spacecraft'], ['probe', 'station']],
 ]
 const T = {
-  suggested: ['Sugerencias', 'Suggestions'], recent: ['Recientes', 'Recent'], clear: ['Borrar', 'Clear'], regions: ['Regiones y fenómenos', 'Regions and phenomena'], places: ['Lugares', 'Places'], tools: ['Herramientas', 'Tools'], settings: ['Configuración', 'Settings'],
+  suggested: ['Sugerencias', 'Suggestions'], recent: ['Recientes', 'Recent'], clear: ['Borrar', 'Clear'], regions: ['Regiones y fenómenos', 'Regions and phenomena'], places: ['Lugares', 'Places'], deep: ['Estrellas y galaxias', 'Stars and galaxies'], tools: ['Herramientas', 'Tools'], settings: ['Configuración', 'Settings'],
   travel: ['Viajar', 'Travel'], fav: ['Añadir a favoritos', 'Add to favorites'], unfav: ['Quitar de favoritos', 'Remove from favorites'], compare: ['Comparar con la Tierra', 'Compare with Earth'],
   keys: ['↑↓ elegir · Intro abrir · Ctrl Intro viajar', '↑↓ choose · Enter open · Ctrl Enter travel'], close: ['Quizá buscabas', 'Did you mean'], on: ['Activado', 'On'], off: ['Desactivado', 'Off'],
 } as const satisfies Record<string, L>
 
 const BODY_ENTRIES = BODIES.map((b) => ({ item: b, names: b.name, also: [...(SYNONYMS[b.id] ?? []), ...b.subtitle] }))
 const REGION_ENTRIES = REGION_IDS.map((id) => ({ item: REGIONS[id], names: REGIONS[id].name }))
+const DEEP_ENTRIES = DEEP_PLACES.map((p) => ({ item: p, names: p.name, also: p.also }))
 const COMMAND_ENTRIES = COMMANDS.map((c) => ({ item: c, names: c.name, also: c.also }))
 const SUGGESTED = ['earth', 'moon', 'mars', 'jupiter', 'saturn', 'titan', 'iss', 'apollo11']
 const comparable = (b: Body): boolean => b.kind === 'planet' || b.kind === 'dwarf' || b.id === 'sun' || b.id === 'moon'
@@ -40,6 +43,8 @@ const comparable = (b: Body): boolean => b.kind === 'planet' || b.kind === 'dwar
 const fromRecent = (r: Recent): Hit | null => {
   if (r.place) return { id: r.id, place: r.place }
   const [k, id] = [r.id.slice(0, r.id.indexOf(':')), r.id.slice(r.id.indexOf(':') + 1)]
+  const far = k === 'deep' ? deepPlace(id) : undefined
+  if (far) return { id: r.id, deep: far }
   const body = findBody(id), region = REGIONS[id as keyof typeof REGIONS] as Region | undefined, cmd = COMMANDS.find((c) => c.id === id)
   return k === 'body' && body ? { id: r.id, body } : k === 'region' && region ? { id: r.id, region } : k === 'cmd' && cmd ? { id: r.id, cmd } : null
 }
@@ -75,6 +80,8 @@ export function SearchBox() {
     if (!verb) {
       const regions = find(q, REGION_ENTRIES, 5), cmds = find(q, COMMAND_ENTRIES, 8), at = parseCoords(q), worlds = searchWorlds(q, features, 10)
       if (regions.length) out.push({ title: T.regions, best: regions[0]!.rank + 0.1, hits: regions.map((r) => ({ id: `region:${r.item.id}`, region: r.item })) })
+      const far = find(q, DEEP_ENTRIES, 8)
+      if (far.length) out.push({ title: T.deep, best: far[0]!.rank + 0.15, hits: far.map((r) => ({ id: `deep:${r.item.id}`, deep: r.item })) })
       const spots: Place[] = at ? [{ id: 'point', kind: 'point', name: [coords(at.lat, at.lon, 'es'), coords(at.lat, at.lon, 'en')], ...at, span: 30, pop: 0 }] : [...worlds.filter((p) => p.kind === 'site').slice(0, 5), ...(atlas ? searchPlaces(atlas, q) : []), ...worlds.filter((p) => p.kind === 'feature').slice(0, 5)]
       if (spots.length) out.push({ title: T.places, best: at ? 0 : 2.4, hits: spots.map((place) => ({ id: `place:${place.id}`, place })) })
       for (const [title, g] of [[T.tools, 'tools'], [T.settings, 'settings']] as const) {
@@ -103,6 +110,7 @@ export function SearchBox() {
     set({ searchOpen: false, recent: [keep, ...recent.filter((r) => r.id !== h.id)].slice(0, 6) })
     if ('body' in h) { if (how === 'travel') travelTo(h.body.id); else if (how === 'compare' && comparable(h.body)) compareWith(h.body.id); else selectBody(h.body.id) }
     else if ('region' in h) visitRegion(h.region.id)
+    else if ('deep' in h) visitDeep(h.deep.id)
     else if ('place' in h) goToPlace(h.place)
     else h.cmd.run()
   }
@@ -146,8 +154,8 @@ export function SearchBox() {
                       <div key={h.id} id={`r-${h.id}`} role="option" aria-selected={on} onPointerMove={() => setI(at)} onClick={() => go(h)} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1 ${on ? 'bg-white/9' : ''}`}>
                         <HitIcon hit={h} />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate">{verb === 'travel' && 'body' in h ? `${l(T.travel)}: ` : ''}{l('body' in h ? h.body.name : 'region' in h ? h.region.name : 'place' in h ? h.place.name : h.cmd.name)}</span>
-                          <span className="block truncate text-xs text-mist">{'body' in h ? l(h.body.subtitle) : 'region' in h ? t('rgKind') : 'place' in h ? about(h.place) : h.cmd.on ? l(h.cmd.on() ? T.on : T.off) : null}</span>
+                          <span className="block truncate">{verb === 'travel' && 'body' in h ? `${l(T.travel)}: ` : ''}{l('body' in h ? h.body.name : 'region' in h ? h.region.name : 'deep' in h ? h.deep.name : 'place' in h ? h.place.name : h.cmd.name)}</span>
+                          <span className="block truncate text-xs text-mist">{'body' in h ? l(h.body.subtitle) : 'region' in h ? t('rgKind') : 'deep' in h ? `${l(KIND[h.deep.kind])} · ${farDistance(Math.hypot(...h.deep.pos), lang)}` : 'place' in h ? about(h.place) : h.cmd.on ? l(h.cmd.on() ? T.on : T.off) : null}</span>
                         </span>
                         {'body' in h && on && !compact ? (
                           <span className="flex shrink-0">
@@ -176,6 +184,6 @@ const Quick = ({ label, onClick, children }: { label: string; onClick: () => voi
 
 function HitIcon({ hit }: { hit: Hit }) {
   if ('body' in hit) return <BodyIcon id={hit.body.id} size={28} />
-  const I = 'region' in hit ? Waves : 'cmd' in hit ? hit.cmd.icon : PLACE_ICON[hit.place.site?.kind === 'region' ? 'feature' : hit.place.kind]
+  const I = 'region' in hit ? Waves : 'deep' in hit ? (hit.deep.kind === 'star' ? Sparkle : Orbit) : 'cmd' in hit ? hit.cmd.icon : PLACE_ICON[hit.place.site?.kind === 'region' ? 'feature' : hit.place.kind]
   return <span className="grid h-7 w-7 shrink-0 place-items-center text-cyan" style={'region' in hit ? { color: hit.region.color } : undefined}><I size={17} strokeWidth={1.6} /></span>
 }

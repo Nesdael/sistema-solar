@@ -3,9 +3,8 @@
  *
  * - milkyway_2020_8k_gal.exr: https://svs.gsfc.nasa.gov/4851 (Vía Láctea de Gaia DR2, sin las estrellas brillantes)
  * - lambda_halpha_fwhm06_0512.fits: https://lambda.gsfc.nasa.gov (emisión Hα de Finkbeiner 2003: nebulosas reales)
- * - stars.8.json: catálogo de d3-celestial hasta magnitud 8
  *
- * Los dos mapas comparten proyección: coordenadas galácticas, centro en l = 0 y longitud creciente a la izquierda.
+ * Las estrellas las prepara build-cosmos.mjs. Los dos mapas comparten proyección: coordenadas galácticas, centro en l = 0 y longitud creciente a la izquierda.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -16,7 +15,6 @@ import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js'
 const SOURCES = {
   'milkyway_2020_8k_gal.exr': 'https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_8k_gal.exr',
   'lambda_halpha_fwhm06_0512.fits': 'https://lambda.gsfc.nasa.gov/data/foregrounds/halpha/lambda_halpha_fwhm06_0512.fits',
-  'stars.8.json': 'https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/stars.8.json',
 }
 const dir = process.argv[2] ?? '.assets-raw'
 fs.mkdirSync(dir, { recursive: true })
@@ -30,22 +28,7 @@ async function raw(name) {
   return fs.readFileSync(f)
 }
 
-// 1. Catálogo en 6 bytes por estrella: ascensión recta, declinación, magnitud y B−V. De más a menos brillante.
-const stars = JSON.parse(await raw('stars.8.json')).features
-  .map((f) => [((f.geometry.coordinates[0] % 360) + 360) % 360, f.geometry.coordinates[1], f.properties.mag, Number(f.properties.bv || 0.5) || 0.5])
-  .sort((a, b) => a[2] - b[2])
-const bin = Buffer.alloc(stars.length * 6)
-stars.forEach(([ra, dec, mag, bv], i) => {
-  bin.writeUInt16LE(Math.round((ra / 360) * 65535), i * 6)
-  bin.writeInt16LE(Math.round((dec / 90) * 32767), i * 6 + 2)
-  bin.writeUInt8(Math.round(Math.min(12.5, Math.max(0, mag + 2)) * 20), i * 6 + 4)
-  bin.writeUInt8(Math.round(Math.min(2.5, Math.max(-0.5, bv)) * 80 + 40), i * 6 + 5)
-})
-fs.mkdirSync('public/data', { recursive: true })
-fs.writeFileSync('public/data/stars.bin', bin)
-console.log('estrellas', stars.length, bin.length)
-
-// 2. Vía Láctea.
+// 1. Vía Láctea.
 const exr = await raw('milkyway_2020_8k_gal.exr')
 const loader = new EXRLoader()
 loader.setDataType(THREE.FloatType)

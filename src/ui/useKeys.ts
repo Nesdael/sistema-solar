@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { MAJOR_IDS } from '@/data'
-import { cancelTravel, enterFree, leaveGround, exitFree, goOverview, leaveSky, lookAtSun, selectBody, toggleXray } from '@/engine/actions'
+import { beyond, cancelTravel, enterFree, leaveGround, exitFree, goOverview, leaveSky, lookAtSun, selectBody, toggleXray } from '@/engine/actions'
 import { leaveCine } from '@/engine/cine'
 import { MOVE_KEYS, rig } from '@/engine/camera'
 import { useApp } from '@/store/useApp'
@@ -26,7 +26,7 @@ function escape(): void {
   else if (s.drawer) s.set({ drawer: null })
   else if (s.sat) s.set({ sat: null })
   else if (rig.mode === 'geo') leaveGround()
-  else if (s.region || s.mission) goOverview()
+  else if (s.region || s.mission || beyond()) goOverview()
   else if (s.tour || s.selected) goOverview()
 }
 

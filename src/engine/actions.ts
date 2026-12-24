@@ -17,7 +17,10 @@ import { NOSE } from '@/astronomy/regions'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { CENTER, GEO_OUT, MOVE_KEYS, rig, type Face } from './camera'
+import { LEVEL_PC, type Level } from '@/astronomy/cosmos'
+import { deepPlace } from '@/data/cosmos'
 import { clock } from './clock'
+import { deep, LEAVE_PC, type DeepTarget } from './deep'
 import { deferred } from './deferred'
 import { altitudeFor, loadAtlas, type Place } from './geo'
 import { readyOrbits, showMoment } from './missionPlayer'
@@ -27,7 +30,7 @@ import { surfaceOf } from './surfaces'
 import { world } from './world'
 
 const S = useApp
-const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null, region: null, mission: null, missionPlay: false, cine: null } as const
+const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null, region: null, deep: null, mission: null, missionPlay: false, cine: null } as const
 const isCompact = (): boolean => innerWidth < 900
 
 function ensureExists(id: string): boolean {
@@ -99,6 +102,8 @@ export function changeScale(mode: ScaleMode, focus?: string): void {
   if (S.getState().free) exitFree(false)
   if (world.mode === mode && !focus) return
   if (mode !== 'compare') returnScale = mode
+  // Más allá del sistema solar las dos escalas son la misma: no hace falta moverse.
+  if (beyond() && mode !== 'compare' && world.mode !== 'compare' && !focus) { world.mode = mode; world.update(0); S.setState({ scale: mode }); return }
   // La región que se visita se vuelve a encuadrar en la escala nueva.
   const { region, regionStep, mission, missionStep, missionPlay } = S.getState()
   S.setState({ ...clearModes, veil: true, tour: null, light: null, hovered: null })
@@ -306,6 +311,48 @@ export function visitRegion(id: RegionId, step = 0): void {
   const reach = v.body ? (world.mode === 'real' ? v.span : squeeze(v.span)) : Math.hypot(...heliocentricToScene([v.span, 0, 0], world.mode)) / rig.targetRadius(CENTER)
   rig.flyToView(to, dir, reach * (v.from === 'above' ? 3.25 : 3))
 }
+/* ---------- Más allá del sistema solar ---------- */
+// Al alejarse con la rueda, la cámara suelta el cuerpo que seguía: su ficha se cierra.
+rig.onLeave = () => { const s = S.getState(); if (s.selected || s.place || s.sat || s.mission || s.event) S.setState({ ...clearModes, region: s.region, deep: s.deep, selected: null, hovered: null }) }
+function goDeep(target: DeepTarget | null, pc: number, id: string | null, pitch?: number): void {
+  if (S.getState().free) exitFree(false)
+  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => goDeep(target, pc, id, pitch), 700); return }
+  S.setState({ ...clearModes, tour: null, light: null, deep: id, deepCard: true, selected: null, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  sfx('warp')
+  rig.flyDeep(target, pc * rig.aspectFit, { pitch })
+}
+/** Viaja a una estrella, una galaxia o un cúmulo. */
+export function visitDeep(id: string): void {
+  const p = deepPlace(id)
+  if (p) goDeep({ id, pos: p.pos, radius: p.kind === 'arm' ? 400 : p.kind === 'star' ? 0.3 : p.radius * 0.4 }, p.kind === 'star' ? 0.75 : p.radius * 2.9, id)
+}
+export function leaveDeep(): void { S.setState({ deep: null }); sfx('back') }
+/** Cambia a uno de los dieciséis niveles, del suelo al universo observable. */
+export function visitLevel(level: Level): void {
+  const pc = LEVEL_PC[level]
+  if (pc) { goDeep(null, pc, null, level === 'arm' ? 1 : level === 'galaxy' ? 0.42 : undefined); return }
+  if (level === 'kuiper' || level === 'heliosphere' || level === 'oort') { visitRegion(level); return }
+  if (S.getState().free) exitFree(false)
+  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => visitLevel(level), 700); return }
+  if (level === 'surface' || level === 'orbit') {
+    const { lon, lat } = rig.mode === 'geo' && rig.geoBody === 'earth' ? rig.geo : { lon: -112.11, lat: 36.1 }
+    goToEarth(lon, lat, level === 'surface' ? 12 : 420)
+    return
+  }
+  if (level === 'moon') { selectBody('earth', { zoom: 5 }); S.setState({ panelOpen: false }); return }
+  S.setState({ ...clearModes, tour: null, light: null, selected: null, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  sfx('select')
+  rig.flyToView(CENTER, new Vector3(Math.cos(rig.cur.yaw), 0.62, -Math.sin(rig.cur.yaw)), (Math.hypot(...heliocentricToScene([level === 'inner' ? 2.1 : 31, 0, 0], world.mode)) * 2.5) / rig.targetRadius(CENTER))
+}
+/** Baja sobre la Tierra hasta una altura en kilómetros. */
+function goToEarth(lon: number, lat: number, km: number): void {
+  S.setState({ ...clearModes, tour: null, light: null, selected: 'earth', panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  sfx('select')
+  rig.flyToGround('earth', { lon, lat, alt: km / surfaceOf('earth').km })
+}
+/** Ya se ha salido del sistema solar. */
+export const beyond = (): boolean => rig.mode === 'deep' && deep.pc > LEAVE_PC * 0.9
+
 export function leaveRegion(): void {
   const { selected } = S.getState()
   if (selected) selectBody(selected)

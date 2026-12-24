@@ -21,19 +21,23 @@ void main(){
   gl_FragColor=vec4(max(c,0.)*uDim,1.);
 }`
 
-/** Catálogo real. Están tan lejos que moverse por el sistema solar no cambia su posición. */
+/** Catálogo real, en pársecs y ejes galácticos: su brillo y su sitio dependen de dónde está la cámara. */
 export const STAR_VERT = /* glsl */ `
-attribute float aMag;attribute vec3 aColor;
-uniform float uPx;uniform float uDim;
+attribute float aMag;attribute float aKind;attribute vec3 aColor;
+uniform float uPx;uniform float uDim;uniform vec3 uCam;uniform float uOut;uniform float uFade;uniform float uSun;uniform mat3 uToScene;
 varying vec3 vC;varying float vA;varying float vK;
 void main(){
-  vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;
-  float f=pow(2.512,-(aMag-2.2));
+  vec3 r=position-uCam;float d=max(length(r),1e-4);
+  vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*(uToScene*(r/d)),1.);gl_Position=p.xyww;
+  float m=aMag+2.1714724*log(d/10.);
+  // Desde fuera, ninguna estrella del catálogo se pierde por débil: si no, el vecindario parecería vacío.
+  m=mix(m,min(m,6.4),uOut);
+  float f=pow(2.512,-(m-2.2));
   float s=clamp(1.5+pow(f,.36)*3.4,1.6,16.);
   gl_PointSize=s*uPx;
   // En las brillantes, un núcleo pequeño y un halo tenue; en las débiles, un solo punto.
   vK=smoothstep(3.,9.,s);
-  vA=clamp(pow(f,.5)*1.45,.05,1.7)*uDim;vC=aColor;
+  vA=clamp(pow(f,.5)*1.45,.05,1.7)*uDim*uFade*(aKind>1.5?uSun:aKind>.5?uOut:1.);vC=aColor;
 }`
 export const STAR_FRAG = /* glsl */ `
 precision highp float;varying vec3 vC;varying float vA;varying float vK;

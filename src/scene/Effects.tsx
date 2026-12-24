@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, type Ref } from 'react'
 import * as THREE from 'three'
 import { project, rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
+import { deep } from '@/engine/deep'
 import { optics } from '@/engine/optics'
 import type { QualityConfig } from '@/engine/quality'
 import { world } from '@/engine/world'
@@ -53,7 +54,7 @@ export function Effects({ q, composer }: { q: QualityConfig; composer: Ref<Compo
     // Dentro de la corona el destello estorba: se apaga al acercarse.
     const near = 1 - THREE.MathUtils.smoothstep(px, 0.18, 0.5)
     // De pie en Marte, el Sol y su resplandor los dibuja `MarsSky`.
-    const hidden = world.mode === 'compare' || rig.mode === 'sky'
+    const hidden = world.mode === 'compare' || rig.mode === 'sky' || !deep.solar
     const open = hidden ? 0 : inside * sunVisibility()
     const vis = open * near
     const k = Math.min(1, dt * 7)

@@ -1,6 +1,8 @@
 /** Direcciones de la aplicación: qué se está viendo, escrito en la URL. Cálculo puro. */
 import { BODIES, findBody, getBody } from '@/data'
 import type { L } from '@/data/types'
+import { LEVELS, type Level } from '@/astronomy/cosmos'
+import { DEEP_PLACES, deepPlace, LEVEL_INFO } from '@/data/cosmos'
 import { MISSIONS, type MissionId } from '@/data/missions'
 import { REGIONS, REGION_IDS, type RegionId } from '@/data/regions'
 import { norm } from './geo'
@@ -13,6 +15,9 @@ export type Route =
   | { kind: 'mission'; id: MissionId; step: number }
   | { kind: 'compare'; ids: string[] }
   | { kind: 'lab' }
+  /** Un nivel de escala o un lugar más allá del sistema solar. */
+  | { kind: 'level'; id: Level }
+  | { kind: 'deep'; id: string }
 /** Lo que se añade al compartir. Los ángulos van en radianes y la distancia, en radios del objetivo. */
 export interface View {
   route: Route
@@ -26,7 +31,7 @@ export interface View {
 type Lang = 'es' | 'en'
 
 export const slug = (s: string): string => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-const PATHS = { body: ['explorar', 'explore'], region: ['regiones', 'regions'], mission: ['misiones', 'missions'], compare: ['comparar', 'compare'], lab: ['laboratorio', 'laboratory'] } as const satisfies Record<Exclude<Route['kind'], 'home'>, L>
+const PATHS = { body: ['explorar', 'explore'], region: ['regiones', 'regions'], mission: ['misiones', 'missions'], compare: ['comparar', 'compare'], lab: ['laboratorio', 'laboratory'], level: ['escalas', 'scales'], deep: ['cosmos', 'cosmos'] } as const satisfies Record<Exclude<Route['kind'], 'home'>, L>
 
 /** Todos los nombres con los que se llega a cada cuerpo: su id y su nombre en los dos idiomas. */
 function indexOf<T extends string>(list: readonly { id: T; name: L }[]): Map<string, T> {
@@ -35,6 +40,7 @@ function indexOf<T extends string>(list: readonly { id: T; name: L }[]): Map<str
   return m
 }
 const BODY_SLUGS = indexOf(BODIES), REGION_SLUGS = indexOf(REGION_IDS.map((id) => ({ id, name: REGIONS[id].name })))
+const LEVEL_SLUGS = indexOf(LEVELS.map((id) => ({ id, name: LEVEL_INFO[id].name }))), DEEP_SLUGS = indexOf(DEEP_PLACES)
 const ix = (l: Lang): 0 | 1 => (l === 'es' ? 0 : 1)
 
 export function pathOf(r: Route, l: Lang = 'es'): string {
@@ -42,6 +48,8 @@ export function pathOf(r: Route, l: Lang = 'es'): string {
   if (r.kind === 'home') return ''
   if (r.kind === 'lab') return PATHS.lab[i]
   if (r.kind === 'compare') return `${PATHS.compare[i]}/${r.ids.map((id) => slug(getBody(id).name[i])).join('+')}`
+  if (r.kind === 'level') return `${PATHS.level[i]}/${slug(LEVEL_INFO[r.id].name[i])}`
+  if (r.kind === 'deep') return `${PATHS.deep[i]}/${slug(deepPlace(r.id)!.name[i])}`
   if (r.kind === 'body') return `${PATHS.body[i]}/${slug(getBody(r.id).name[i])}`
   const name = r.kind === 'region' ? REGIONS[r.id].name[i] : getBody(r.id).name[i]
   return `${PATHS[r.kind][i]}/${slug(name)}${r.step ? `/${r.step + 1}` : ''}`
@@ -61,6 +69,8 @@ export function routeOf(path: string): Route | null {
     const ids = [...new Set(name.split(/[+, ]/).map((s) => BODY_SLUGS.get(slug(s))).filter((x) => x !== undefined))]
     return ids.length > 1 ? { kind: 'compare', ids } : null
   }
+  if (kind === 'level') { const id = LEVEL_SLUGS.get(slug(name)); return id ? { kind, id } : null }
+  if (kind === 'deep') { const id = DEEP_SLUGS.get(slug(name)); return id ? { kind, id } : null }
   if (kind === 'region') {
     const id = REGION_SLUGS.get(slug(name))
     return id ? { kind, id, step: Math.min(step, REGIONS[id].views.length - 1) } : null
@@ -110,4 +120,4 @@ export function viewOf(path: string, search: string): View | null {
   return v
 }
 
-export const routeName = (r: Route): L | null => (r.kind === 'body' || r.kind === 'mission' ? (findBody(r.id)?.name ?? null) : r.kind === 'region' ? REGIONS[r.id].name : r.kind === 'compare' ? ['Comparador', 'Compare'] : r.kind === 'lab' ? ['Laboratorio', 'Laboratory'] : null)
+export const routeName = (r: Route): L | null => (r.kind === 'body' || r.kind === 'mission' ? (findBody(r.id)?.name ?? null) : r.kind === 'region' ? REGIONS[r.id].name : r.kind === 'level' ? LEVEL_INFO[r.id].name : r.kind === 'deep' ? (deepPlace(r.id)?.name ?? null) : r.kind === 'compare' ? ['Comparador', 'Compare'] : r.kind === 'lab' ? ['Laboratorio', 'Laboratory'] : null)

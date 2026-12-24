@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 1.5.0: 2026-12-24
+
+- **Del suelo al universo observable:** dieciséis niveles de escala en un solo viaje. Se llega girando la rueda sin parar o desde «Escalas del universo».
+- **60 670 estrellas en su lugar real**, medido por Hipparcos y Gaia. Al alejarse del Sol, el cielo cambia de verdad.
+- **La Vía Láctea en volumen**, con sus brazos, su barra y su polvo. Es una recreación con datos reales, y se indica.
+- **Grupo Local, cúmulos y Laniakea** con 51 919 galaxias catalogadas, red cósmica, cuásares y el fondo de microondas medido por WMAP.
+- **Regla de escala** que cambia de metros a miles de millones de pársecs, con el nivel en el que se está.
+- El buscador y los enlaces llegan a estrellas, brazos, galaxias y cúmulos (`/cosmos/andromeda`, `/escalas/via-lactea`).
+
 ## 1.4.0: 2026-12-24
 
 - **Buscador:** entiende errores al escribir y sinónimos, agrupa los resultados, recuerda los últimos y muestra la distancia a la Tierra. También encuentra herramientas y ajustes, y acepta «viajar a Marte» o «comparar Tierra y Marte».

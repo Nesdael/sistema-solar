@@ -1,8 +1,10 @@
 /** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
-import { CalendarDays, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { Expand, CalendarDays, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Volume2, Waves, type LucideIcon } from 'lucide-react'
 import { setAudio } from '@/audio/audio'
+import { LEVELS as SCALES } from '@/astronomy/cosmos'
+import { LEVEL_INFO } from '@/data/cosmos'
 import type { L } from '@/data/types'
-import { changeScale, crossRings, enterFree, goOverview, selectBody, startTour, toggleXray } from '@/engine/actions'
+import { changeScale, crossRings, enterFree, goOverview, selectBody, startTour, toggleXray, visitLevel } from '@/engine/actions'
 import { LEVELS } from '@/engine/quality'
 import { useApp, type Drawer, type Lab } from '@/store/useApp'
 
@@ -20,6 +22,9 @@ export const COMMANDS: readonly Command[] = [
   { id: 'tour', group: 'tools', name: ['Recorrido guiado', 'Guided tour'], also: ['visita', 'narración', 'narration'], icon: Route, run: startTour },
   { id: 'free', group: 'tools', name: ['Cámara libre', 'Free camera'], also: ['volar', 'primera persona', 'first person', 'WASD'], icon: Navigation, run: enterFree },
   { id: 'missions', group: 'tools', name: ['Misiones espaciales', 'Space missions'], also: ['sondas', 'naves', 'probes', 'spacecraft'], icon: Rocket, run: drawer('missions') },
+  { id: 'scales', group: 'tools', name: ['Escalas del universo', 'Scales of the universe'], also: ['niveles', 'zoom', 'levels', 'cosmos', 'fuera del sistema solar'], icon: Expand, run: drawer('scales') },
+  // Los niveles 6 a 8 ya salen entre las regiones.
+  ...SCALES.filter((id) => !['kuiper', 'heliosphere', 'oort'].includes(id)).map((id): Command => ({ id: `level-${id}`, group: 'tools', name: LEVEL_INFO[id].name, icon: Expand, run: () => visitLevel(id) })),
   { id: 'regions', group: 'tools', name: ['Regiones del sistema solar', 'Regions of the solar system'], also: ['cinturones', 'belts'], icon: Waves, run: drawer('regions') },
   { id: 'weight', group: 'tools', name: ['¿Cuánto pesarías?', 'How much would you weigh?'], also: ['peso', 'masa', 'gravedad', 'weight', 'mass', 'gravity'], icon: Gauge, run: lab('weight') },
   { id: 'light', group: 'tools', name: ['Velocidad de la luz', 'Speed of light'], also: ['rayo de luz', 'light ray'], icon: Lightbulb, run: lab('light') },

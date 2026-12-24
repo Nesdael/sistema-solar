@@ -12,7 +12,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | 1.2 | Realismo planetario | ✅ |
 | 1.3 | Expansión del sistema solar | ✅ |
 | 1.4 | Experiencia de usuario | ✅ |
-| 1.5 | Motor del universo | ⬜ |
+| 1.5 | Motor del universo | ✅ |
 | 2.0 | Exploración interestelar | ⬜ |
 | 2.1 | Fenómenos extremos | ⬜ |
 | 2.2 | Laboratorio | ⬜ |
@@ -170,8 +170,9 @@ Comprobado en JPL Horizons el 2026-12-23:
 - ✅ Tamaño de letra configurable (§37).
 
 ## 1.5 Motor del universo (§6, §34)
-- 🟡 Origen flotante y doble precisión: existen dentro del sistema solar.
-- ⬜ Coordenadas jerárquicas, 16 niveles de escala, indicador de escala, carga por proximidad, generación por semilla y catálogo de estrellas con distancias.
+- ✅ Origen flotante y doble precisión en todas las escalas; coordenadas jerárquicas en cuatro marcos.
+- ✅ Dieciséis niveles, indicador de escala, carga al salir del sistema solar, Web Worker, generación por semilla y catálogos de estrellas y galaxias con distancias.
+- ⬜ KTX2 y octrees: con las cantidades actuales no hacen falta. Se verán si la 2.0 los necesita.
 
 ## 2.0 Exploración interestelar (§7, §9–11, §14, §21)
 - ⬜ Estrellas, sistemas, exoplanetas con buscador, nebulosas volumétricas, galaxias, estructuras a gran escala, universo observable y viajes a distintas velocidades.

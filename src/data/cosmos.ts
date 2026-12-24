@@ -1,0 +1,114 @@
+/** Lugares más allá del sistema solar y textos de los dieciséis niveles de escala. Posiciones en pársecs desde el Sol, ejes galácticos. */
+import type { Vec3 } from '@/astronomy/constants'
+import { equatorialDir, galacticDir, LY_PC, SUN_GC, type Level } from '@/astronomy/cosmos'
+import type { L } from './types'
+import raw from './deepsky.json'
+
+export type DeepKind = 'star' | 'arm' | 'centre' | 'galaxy' | 'cluster'
+export interface DeepPlace {
+  id: string
+  kind: DeepKind
+  name: L
+  also: readonly string[]
+  pos: Vec3
+  /** Radio que se encuadra, en pársecs. */
+  radius: number
+  text?: L
+  /** Distancia mal conocida. */
+  loose?: boolean
+  spectral?: string
+  mag?: number
+  /** Magnitud absoluta visual. */
+  abs?: number
+  type?: string
+  group?: string
+}
+const at = (l: number, b: number, pc: number): Vec3 => { const d = galacticDir(l, b); return [d[0] * pc, d[1] * pc, d[2] * pc] }
+const slug = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+/** Nombres tradicionales en español; el resto conserva el de la Unión Astronómica Internacional. */
+const ES: Record<string, string> = { Sirius: 'Sirio', Canopus: 'Canopo', Arcturus: 'Arturo', Procyon: 'Proción', Aldebaran: 'Aldebarán', Spica: 'Espiga', Pollux: 'Pólux', Castor: 'Cástor', Regulus: 'Régulo', Rigil: 'Rigil', 'Rigil Kentaurus': 'Alfa Centauri A', Toliman: 'Alfa Centauri B', Polaris: 'Estrella Polar', Algol: 'Algol', Capella: 'Capela', Mirach: 'Mirach', Bellatrix: 'Bellatrix' }
+const EN: Record<string, string> = { 'Rigil Kentaurus': 'Alpha Centauri A', Toliman: 'Alpha Centauri B' }
+const stars: DeepPlace[] = (raw.stars as [string, string, number, number, number, number, string, number, number][]).map(([es, en, ra, dec, pc, mag, spectral, safe]) => {
+  const d = equatorialDir(ra, dec)
+  return { id: `star-${slug(en)}`, kind: 'star', name: [ES[es] ?? es, EN[en] ?? en], also: [en], pos: [d[0] * pc, d[1] * pc, d[2] * pc], radius: 0.6, spectral, mag, abs: mag - 5 * Math.log10(pc / 10), loose: !safe }
+})
+
+/** Nombres y textos de las galaxias más conocidas del Grupo Local; las demás usan el del catálogo. */
+const NAMED: Record<string, { name: L; radius?: number; text: L; also?: string[] }> = {
+  Andromeda: { name: ['Andrómeda', 'Andromeda'], radius: 24e3, also: ['M31'], text: ['La mayor galaxia del Grupo Local. Se acerca a la Vía Láctea; los últimos cálculos dan cerca de un 50 % de probabilidad de que se fusionen en los próximos 10 000 millones de años.', 'The largest galaxy in the Local Group. It is approaching the Milky Way; recent calculations give about a 50% chance that they merge within the next 10 billion years.'] },
+  Triangulum: { name: ['Galaxia del Triángulo', 'Triangulum Galaxy'], radius: 9e3, also: ['M33'], text: ['Tercera galaxia del Grupo Local por tamaño, sin apenas bulbo y con mucha formación estelar.', 'Third largest galaxy in the Local Group, almost without a bulge and rich in star formation.'] },
+  LMC: { name: ['Gran Nube de Magallanes', 'Large Magellanic Cloud'], radius: 4.5e3, text: ['Galaxia satélite visible a simple vista desde el hemisferio sur. En ella se vio la supernova de 1987.', 'Satellite galaxy visible to the naked eye from the southern hemisphere. The 1987 supernova was seen in it.'] },
+  SMC: { name: ['Pequeña Nube de Magallanes', 'Small Magellanic Cloud'], radius: 3e3, text: ['Galaxia enana irregular. Sus estrellas variables sirvieron a Henrietta Leavitt para descubrir cómo medir distancias.', 'Irregular dwarf galaxy. Its variable stars let Henrietta Leavitt discover how to measure distances.'] },
+}
+export interface LocalGalaxy { id: string; type: string; pos: Vec3; mv: number; half: number; pa: number; e: number }
+const group = raw.localGroup as [string, string, string, string, number, number, number, number | null, number | null, number | null, number | null][]
+const MV: Record<string, number> = { Andromeda: -21.5 }
+/** Ángulo de posición y achatamiento que faltan en el catálogo para la espiral de Andrómeda. */
+const SHAPE: Record<string, [number, number]> = { Andromeda: [38, 0.78], Triangulum: [23, 0.44] }
+export const LOCAL: readonly LocalGalaxy[] = group.map(([n, , type, , l, b, kpc, mv, half, pa, e]) => ({ id: `gal-${slug(n)}`, type, pos: at(l, b, kpc * 1000), mv: mv ?? MV[n] ?? -8, half: half ?? 300 * 10 ** (-0.12 * ((mv ?? MV[n] ?? -8) + 8)), pa: SHAPE[n]?.[0] ?? pa ?? 0, e: SHAPE[n]?.[1] ?? e ?? 0.2 }))
+const galaxies: DeepPlace[] = group.map(([n, alt, type, sub, , , , mv], i) => {
+  const g = LOCAL[i]!, x = NAMED[n]
+  return { id: g.id, kind: 'galaxy', name: x?.name ?? [n, n], also: [n, ...alt.split(',').filter(Boolean), ...(x?.also ?? [])], pos: g.pos, radius: x?.radius ?? Math.max(400, g.half * 4), text: x?.text, type, abs: mv ?? MV[n], group: sub }
+})
+
+const arm = (id: string, name: L, l: number, b: number, kpc: number, text: L): DeepPlace => ({ id: `arm-${id}`, kind: 'arm', name, also: [], pos: at(l, b, kpc * 1000), radius: 2200, text })
+const regions: DeepPlace[] = [
+  { id: 'centre', kind: 'centre', name: ['Centro galáctico · Sagitario A*', 'Galactic centre · Sagittarius A*'], also: ['Sgr A*', 'Sagitario A', 'agujero negro', 'black hole', 'centro de la galaxia'], pos: [-SUN_GC[0], 0, -SUN_GC[2]], radius: 3200, text: ['En el centro de la Vía Láctea hay un agujero negro de unos 4,3 millones de masas solares, rodeado por la barra y el bulbo de estrellas viejas.', 'At the centre of the Milky Way there is a black hole of about 4.3 million solar masses, surrounded by the bar and the bulge of old stars.'] },
+  arm('orion', ['Brazo de Orión', 'Orion Arm'], 75, 0, 2, ['El brazo local, donde está el Sol. Es más corto que los principales y no se sabe con seguridad si es una rama o un segmento suelto.', 'The local arm, home of the Sun. It is shorter than the main ones, and it is not certain whether it is a branch or a separate segment.']),
+  arm('perseus', ['Brazo de Perseo', 'Perseus Arm'], 125, 0, 2.6, ['Uno de los brazos principales, por fuera de la órbita del Sol. Contiene los restos de Casiopea A y la nebulosa del Cangrejo.', 'One of the main arms, outside the Sun’s orbit. It holds the Cassiopeia A remnant and the Crab Nebula.']),
+  arm('sagittarius', ['Brazo de Sagitario-Carina', 'Sagittarius–Carina Arm'], 330, 0, 1.6, ['El brazo que queda justo hacia dentro del Sol. En él están las nebulosas del Águila y de Carina.', 'The arm just inwards from the Sun. The Eagle and Carina nebulae lie in it.']),
+  arm('scutum', ['Brazo de Escudo-Centauro', 'Scutum–Centaurus Arm'], 318, 0, 4.6, ['Brazo principal que nace en un extremo de la barra.', 'Main arm that starts at one end of the bar.']),
+  arm('norma', ['Brazo de Norma', 'Norma Arm'], 338, 0, 6, ['Brazo interior, oculto en luz visible por el polvo; se estudia en radio e infrarrojo.', 'Inner arm, hidden in visible light by dust; it is studied in radio and infrared.']),
+]
+const cluster = (id: string, name: L, l: number, b: number, mpc: number, r: number, text: L): DeepPlace => ({ id: `cl-${id}`, kind: 'cluster', name, also: [], pos: at(l, b, mpc * 1e6), radius: r * 1e6, text })
+const clusters: DeepPlace[] = [
+  cluster('virgo', ['Cúmulo de Virgo', 'Virgo Cluster'], 283.8, 74.5, 16.5, 2.5, ['El cúmulo grande más cercano, con más de mil galaxias. En su centro está M87, la del primer agujero negro fotografiado.', 'The nearest large cluster, with more than a thousand galaxies. At its centre is M87, home of the first black hole ever imaged.']),
+  cluster('fornax', ['Cúmulo de Fornax', 'Fornax Cluster'], 236.7, -53.6, 20, 1.6, ['Segundo cúmulo más rico en nuestro entorno, después de Virgo.', 'Second richest cluster in our neighbourhood, after Virgo.']),
+  cluster('centaurus', ['Cúmulo de Centauro', 'Centaurus Cluster'], 302.4, 21.6, 52, 4, ['Forma parte de Laniakea, el supercúmulo en el que vivimos.', 'Part of Laniakea, the supercluster we live in.']),
+  cluster('hydra', ['Cúmulo de Hidra', 'Hydra Cluster'], 269.6, 26.5, 58, 4, ['También dentro de Laniakea.', 'Also within Laniakea.']),
+  cluster('norma', ['Cúmulo de Norma', 'Norma Cluster'], 325.3, -7.2, 68, 4, ['Cerca del Gran Atractor, la zona hacia la que fluyen las galaxias de Laniakea.', 'Near the Great Attractor, the region towards which Laniakea’s galaxies flow.']),
+  cluster('perseus', ['Cúmulo de Perseo', 'Perseus Cluster'], 150.6, -13.3, 74, 5, ['Uno de los cúmulos más brillantes en rayos X. Pertenece al supercúmulo vecino Perseo-Piscis.', 'One of the brightest clusters in X-rays. It belongs to the neighbouring Perseus–Pisces supercluster.']),
+  cluster('coma', ['Cúmulo de Coma', 'Coma Cluster'], 58.1, 88, 100, 6, ['Con él dedujo Fritz Zwicky en 1933 que faltaba materia: la materia oscura.', 'With it, Fritz Zwicky inferred in 1933 that matter was missing: dark matter.']),
+  cluster('shapley', ['Supercúmulo de Shapley', 'Shapley Supercluster'], 312, 30.7, 205, 25, ['La mayor concentración de galaxias de nuestro entorno. Atrae también a la Vía Láctea.', 'The largest concentration of galaxies in our surroundings. It also pulls on the Milky Way.']),
+  { id: 'cl-m81', kind: 'cluster', name: ['Grupo de M81', 'M81 Group'], also: ['M81', 'M82', 'Bode'], pos: at(142.1, 40.9, 3.6e6), radius: 0.5e6, text: ['Grupo vecino del nuestro, con la galaxia de Bode y la del Cigarro.', 'A neighbour of our group, with Bode’s Galaxy and the Cigar Galaxy.'] },
+  { id: 'cl-cena', kind: 'cluster', name: ['Grupo de Centaurus A', 'Centaurus A Group'], also: ['Centaurus A', 'M83', 'NGC 5128'], pos: at(309.5, 19.4, 3.7e6), radius: 0.6e6, text: ['Contiene la radiogalaxia más cercana.', 'Home to the nearest radio galaxy.'] },
+]
+export const DEEP_PLACES: readonly DeepPlace[] = [...regions, ...stars, ...galaxies, ...clusters]
+const BY_ID = new Map(DEEP_PLACES.map((p) => [p.id, p]))
+export const deepPlace = (id: string): DeepPlace | undefined => BY_ID.get(id)
+
+/** Rótulos: entre qué distancias de la cámara (pc) se ofrece cada nombre. */
+export const DEEP_LABELS: readonly { id: string; name: L; pos: Vec3; from: number; to: number }[] = [
+  { id: 'sun', name: ['Sol', 'Sun'], pos: [0, 0, 0], from: 9, to: 9000 },
+  { id: 'us', name: ['Estás aquí · Vía Láctea', 'You are here · Milky Way'], pos: [-SUN_GC[0], 0, 0], from: 26e4, to: 1.2e9 },
+  ...regions.map((p) => ({ id: p.id, name: p.id === 'centre' ? (['Centro galáctico', 'Galactic centre'] as L) : p.name, pos: p.pos, from: 1500, to: 9e4 })),
+  // Las estrellas más brillantes y las más cercanas; el catálogo ya viene ordenado por brillo.
+  ...stars.filter((p) => !p.loose && (p.mag! < 1.6 || Math.hypot(...p.pos) < 6)).map((p) => ({ id: p.id, name: p.name, pos: p.pos, from: 0.5, to: Math.max(30, Math.hypot(...p.pos) * 7) })),
+  ...galaxies.filter((p) => p.abs !== undefined && p.abs < -13.2).map((p) => ({ id: p.id, name: p.name, pos: p.pos, from: Math.hypot(...p.pos) * 0.3, to: p.abs! < -18 ? 6e6 : 2.6e6 })),
+  ...clusters.map((p) => ({ id: p.id, name: p.name, pos: p.pos, from: p.radius * 1.2, to: Math.hypot(...p.pos) * 6 })),
+  { id: 'laniakea', name: ['Laniakea', 'Laniakea'], pos: at(307, 9, 62e6), from: 1.1e8, to: 9e8 },
+  { id: 'cmb', name: ['Fondo cósmico de microondas', 'Cosmic microwave background'], pos: at(90, 45, 13.87e9), from: 12e9, to: 1e12 },
+]
+
+export type Provenance = 'observed' | 'mixed' | 'artistic'
+/** Textos de cada nivel. `made`: qué parte de lo que se ve está medida. */
+export const LEVEL_INFO: Record<Level, { name: L; size: L; text: L; made: Provenance }> = {
+  surface: { name: ['Superficie terrestre', 'Earth’s surface'], size: ['Kilómetros', 'Kilometres'], text: ['El suelo que pisamos, con imágenes de satélite.', 'The ground we walk on, with satellite imagery.'], made: 'observed' },
+  orbit: { name: ['Órbita baja', 'Low orbit'], size: ['400 km de altura', '400 km up'], text: ['Donde vuelan la Estación Espacial Internacional y la mayoría de los satélites.', 'Where the International Space Station and most satellites fly.'], made: 'observed' },
+  moon: { name: ['Sistema Tierra-Luna', 'Earth–Moon system'], size: ['384 400 km', '384,400 km'], text: ['La luz tarda 1,3 segundos en ir de la Luna a la Tierra.', 'Light takes 1.3 seconds to travel from the Moon to the Earth.'], made: 'observed' },
+  inner: { name: ['Sistema solar interior', 'Inner solar system'], size: ['Hasta 5 UA', 'Out to 5 AU'], text: ['Los cuatro planetas rocosos y el cinturón de asteroides.', 'The four rocky planets and the asteroid belt.'], made: 'observed' },
+  outer: { name: ['Sistema solar exterior', 'Outer solar system'], size: ['Hasta 30 UA', 'Out to 30 AU'], text: ['Los gigantes: Júpiter, Saturno, Urano y Neptuno.', 'The giants: Jupiter, Saturn, Uranus and Neptune.'], made: 'observed' },
+  kuiper: { name: ['Cinturón de Kuiper', 'Kuiper belt'], size: ['De 30 a 50 UA', '30 to 50 AU'], text: ['Mundos helados como Plutón, Haumea y Makemake.', 'Icy worlds such as Pluto, Haumea and Makemake.'], made: 'mixed' },
+  heliosphere: { name: ['Heliosfera', 'Heliosphere'], size: ['Unas 120 UA', 'About 120 AU'], text: ['La burbuja del viento solar. Solo las dos Voyager la han cruzado.', 'The bubble of the solar wind. Only the two Voyagers have crossed it.'], made: 'mixed' },
+  oort: { name: ['Nube de Oort', 'Oort cloud'], size: ['Hasta 1,6 años luz', 'Out to 1.6 light-years'], text: ['Reserva de cometas que nadie ha visto directamente; se deduce de sus órbitas.', 'A reservoir of comets nobody has seen directly; it is inferred from their orbits.'], made: 'mixed' },
+  stars: { name: ['Vecindario estelar', 'Stellar neighbourhood'], size: ['Decenas de años luz', 'Tens of light-years'], text: ['Las estrellas más próximas en su lugar real, medido por Hipparcos y Gaia. La mayoría son enanas rojas que no se ven a simple vista: aquí se realzan.', 'The nearest stars in their real places, measured by Hipparcos and Gaia. Most are red dwarfs invisible to the naked eye: they are enhanced here.'], made: 'observed' },
+  arm: { name: ['Brazo de Orión', 'Orion Arm'], size: ['Miles de años luz', 'Thousands of light-years'], text: ['Nuestro rincón de la galaxia, entre los brazos de Sagitario y de Perseo.', 'Our corner of the galaxy, between the Sagittarius and Perseus arms.'], made: 'mixed' },
+  galaxy: { name: ['Vía Láctea', 'Milky Way'], size: ['100 000 años luz', '100,000 light-years'], text: ['Una galaxia espiral barrada de entre 100 000 y 400 000 millones de estrellas. Nadie la ha visto desde fuera: la forma sale de mapas de radio y de estrellas, y las estrellas dibujadas son representativas.', 'A barred spiral galaxy of 100 to 400 billion stars. Nobody has seen it from outside: its shape comes from radio and star maps, and the stars drawn are representative.'], made: 'mixed' },
+  local: { name: ['Grupo Local', 'Local Group'], size: ['10 millones de años luz', '10 million light-years'], text: ['La Vía Láctea, Andrómeda, el Triángulo y unas cien galaxias enanas, en su posición real.', 'The Milky Way, Andromeda, Triangulum and about a hundred dwarf galaxies, in their real positions.'], made: 'observed' },
+  virgo: { name: ['Supercúmulo de Virgo', 'Virgo Supercluster'], size: ['110 millones de años luz', '110 million light-years'], text: ['Decenas de grupos y cúmulos alrededor del de Virgo. Cada punto es una galaxia catalogada.', 'Dozens of groups and clusters around Virgo. Each point is a catalogued galaxy.'], made: 'observed' },
+  laniakea: { name: ['Laniakea', 'Laniakea'], size: ['520 millones de años luz', '520 million light-years'], text: ['La cuenca de galaxias que fluyen hacia una misma zona. Su límite, dibujado de forma aproximada, se definió en 2014 y sigue en estudio.', 'The basin of galaxies flowing towards the same region. Its boundary, drawn approximately, was defined in 2014 and is still being studied.'], made: 'mixed' },
+  web: { name: ['Red cósmica', 'Cosmic web'], size: ['Miles de millones de años luz', 'Billions of light-years'], text: ['Filamentos y vacíos. El centro son galaxias reales; el resto es una simulación con las mismas estadísticas, no un mapa.', 'Filaments and voids. The centre shows real galaxies; the rest is a simulation with the same statistics, not a map.'], made: 'mixed' },
+  universe: { name: ['Universo observable', 'Observable universe'], size: ['93 000 millones de años luz', '93 billion light-years'], text: ['Todo lo que la luz ha tenido tiempo de mostrarnos. El borde es el fondo de microondas que midió WMAP, de cuando el universo tenía 380 000 años. Los puntos son cuásares reales, solo hacia donde se ha rastreado el cielo. No es el límite del universo, solo el de lo que vemos.', 'Everything light has had time to show us. The edge is the microwave background measured by WMAP, from when the universe was 380,000 years old. The dots are real quasars, only where the sky has been surveyed. It is not the edge of the universe, only of what we can see.'], made: 'observed' },
+}
+export const ly = (pc: number): number => pc / LY_PC

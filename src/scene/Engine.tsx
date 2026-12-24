@@ -2,7 +2,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { AU_KM } from '@/astronomy/constants'
+import { levelAt, PC_KM, type Level } from '@/astronomy/cosmos'
 import { rig } from '@/engine/camera'
+import { deep } from '@/engine/deep'
 import { loadAtlas } from '@/engine/geo'
 import { groundBytes, groundOf } from '@/engine/ground'
 import { clock } from '@/engine/clock'
@@ -22,11 +24,12 @@ import { bodySegments } from './geometry'
 /** Distancia física aproximada de la cámara a la superficie del objetivo. */
 function cameraKm(): number | null {
   if (world.mode === 'compare') return null
+  if (rig.mode === 'deep') return deep.pc * PC_KM
   const id = rig.target === 'center' ? 'sun' : rig.target
   const s = world.get(id)
   if (world.mode === 'real') return Math.max(0, s.camDist - s.radius) / KM_TO_REAL
   // Modo visual: cerca, en radios del cuerpo; en la vista general, invirtiendo la compresión.
-  if (rig.target === 'center') return (s.camDist / 60) ** (1 / 0.55) * AU_KM
+  if (rig.target === 'center') return ((s.camDist / 60) ** (1 / 0.55)) * AU_KM
   return Math.max(0, s.camDist / s.radius - 1) * s.data.radiusKm
 }
 
@@ -60,6 +63,16 @@ function probe(gl: THREE.WebGLRenderer, scene: THREE.Scene, q: QualityConfig): S
     active, objects, gpuBytes: textureBytes() + groundBytes() + buffers + target, heap: heap?.usedJSHeapSize ?? null,
     detail: { id: s.data.id, map: map?.ready ? Math.round(1 / map.texelSize) : null, segments: s.data.id === 'sun' ? Math.min(128, q.segments) : bodySegments(s.px, q.segments) },
   }
+}
+
+/** Nivel de escala en el que está la cámara. Cerca de la Tierra manda su altura; en el resto, lo lejos que está del Sol. */
+function currentLevel(pc: number): Level {
+  const km = pc * PC_KM, { region } = useApp.getState()
+  if (region === 'kuiper' || region === 'heliosphere' || region === 'oort') return region
+  if (rig.mode === 'geo') return rig.geoBody !== 'earth' ? levelAt(Math.hypot(...deep.cam)) : km < 120 ? 'surface' : 'orbit'
+  if (rig.mode !== 'deep' && ['earth', 'moon', 'iss'].includes(rig.target)) { if (km < 20000) return 'orbit'; if (km < 1.6e6) return 'moon' }
+  // Cerca de una estrella ajena se sigue en su vecindario, y cerca de una galaxia, en su grupo.
+  return levelAt(deep.target ? Math.max(2, deep.pc, Math.hypot(...deep.target.pos) * 0.3) : Math.max(deep.pc, Math.hypot(...deep.cam)))
 }
 
 /** Orden por fotograma: reloj → universo → cámara → (objetos) → composición. */
@@ -144,6 +157,12 @@ export function Engine({ q }: { q: QualityConfig }) {
       const seconds = Math.min(s.light.total, (clock.elapsed - s.light.startedAt) * s.light.speed)
       if (seconds !== s.light.seconds) patch.light = { ...s.light, seconds }
     }
+    const at = world.get(rig.target === 'center' ? 'sun' : rig.target)
+    // Hasta el centro de lo que se mira, no hasta su superficie: ahí se mide la regla de la imagen.
+    patch.camPc = rig.mode === 'geo' ? (rig.geo.alt * surfaceOf(rig.geoBody).km) / PC_KM : rig.mode === 'deep' ? deep.pc : ((patch.camDistKm ?? 0) + (rig.target === 'center' ? 0 : at.data.radiusKm)) / PC_KM
+    patch.level = currentLevel(patch.camPc)
+    // Lejos de lo que se visitaba, su ficha ya no viene a cuento.
+    if (s.deep && !rig.flying && (rig.mode !== 'deep' || deep.pc > Math.max(40, (deep.target?.radius ?? 0) * 60))) patch.deep = null
     if (rig.mode === 'geo') {
       const body = rig.geoBody, g = groundOf(body)
       patch.geo = { body, lon: rig.geo.lon, lat: rig.geo.lat, km: rig.geo.alt * surfaceOf(body).km, imagery: g.imagery, failed: g.failed }

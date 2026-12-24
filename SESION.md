@@ -113,6 +113,11 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
 - Revisado en 7 resoluciones: 10 problemas (A1–A10) en `ROADMAP.md`. Sin errores de consola.
 - Mediciones de partida en `PERFORMANCE.md`.
+- **Versión 1.5 (motor del universo): terminada.** Archivos nuevos: `astronomy/cosmos.ts`, `engine/deep.ts`, `cosmosGen.ts`, `cosmosData.ts` y `cosmos.worker.ts`, `scene/Cosmos.tsx` y `shaders/cosmos.ts`, `ui/Scales.tsx`, `data/cosmos.ts` y `deepsky.json`, `scripts/build-cosmos.mjs`, `public/data/galaxies.bin`, `public/textures/cmb.webp` y dos archivos de pruebas. `stars.bin` cambia de formato (8 bytes, con distancia).
+  - Modo de cámara `deep`: distancia en pársecs y en logaritmo. `deep.target` es el lugar visitado; sin él, el centro pasa del Sol a la galaxia, al Grupo Local, a Virgo y a Laniakea.
+  - Cualquier vuelo a un cuerpo desde `deep` vuelve primero junto al Sol (`flyTo`).
+  - Los servidores del CDS no respondían: el script usa el espejo de VizieR de Harvard.
+  - 389/389 pruebas.
 
 ## Estado de la versión 1
 
@@ -222,4 +227,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 1.5: motor del universo** (§6 y §34 de `CLAUDE2.md`): coordenadas jerárquicas, niveles e indicador de escala, carga por proximidad, generación por semilla y catálogo de estrellas con distancias. Cada cuerpo nuevo necesita su entrada en `data/evidence.ts` si no le vale la regla de su tipo.
+**Versión 2.0: exploración interestelar** (§7, §9–11, §14 y §21 de `CLAUDE2.md`): estrellas vistas de cerca, sistemas y exoplanetas con buscador, nebulosas, galaxias y viajes a distintas velocidades. Se apoya en el modo `deep` de la 1.5.
+
+El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

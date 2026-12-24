@@ -17,6 +17,9 @@ import { useApp } from '@/store/useApp'
 import { au, km } from './format'
 import { OrbitMarks } from './OrbitMarks'
 import { RegionMarks } from './RegionMarks'
+import { CosmosMarks } from './Scales'
+import { deep, GAL_TO_SCENE } from '@/engine/deep'
+import { DEEP_LABELS } from '@/data/cosmos'
 import { regionMarks } from '@/engine/regionMarks'
 import { SITE_COLOR } from './WorldPanel'
 
@@ -58,6 +61,7 @@ export function Labels() {
     const marks = root.current!.getElementsByClassName('orbit-mark') as HTMLCollectionOf<HTMLElement>
     const spots = root.current!.getElementsByClassName('region-mark') as HTMLCollectionOf<HTMLElement>
     const towns = root.current!.getElementsByClassName('place') as HTMLCollectionOf<HTMLElement>
+    const far = root.current!.getElementsByClassName('cosmos-mark') as HTMLCollectionOf<HTMLElement>
     let raf = 0, last = 0, listed = -Infinity, scanned = -Infinity, fonts = 0
     let panels: Box[] = []
     let fast = false
@@ -146,7 +150,7 @@ export function Labels() {
       const list: { b: BodyData; a: Anchor; px: number; dist: number }[] = []
       for (const b of ORDER) {
         const w = world.get(b.id)
-        let show = on && !low && w.visible && !view.off.includes(GROUP_OF[b.kind]) && !view.hidden.includes(b.id)
+        let show = on && !low && deep.solar && w.visible && !view.off.includes(GROUP_OF[b.kind]) && !view.hidden.includes(b.id)
         const sat = b.parent !== undefined && b.parent !== 'sun'
         if (show && b.id === focus) show = w.px < H * 0.3
         else if (show && sat && world.mode !== 'compare') {
@@ -204,6 +208,28 @@ export function Labels() {
           if (spot) {
             taken.push(spot.box)
             put(el, g, a, spot, k)
+          }
+        }
+        toggle(el, show)
+      }
+
+      // Estrellas, galaxias y cúmulos: la dirección se calcula desde la cámara, en pársecs.
+      for (const el of far) {
+        const p = DEEP_LABELS[Number(el.dataset.i)]!, mine = s.deep === p.id
+        let show = on && rig.mode === 'deep' && ((deep.pc > p.from && deep.pc < p.to) || mine)
+        if (show) {
+          const c = deep.cam
+          spot.set(p.pos[0] - c[0], p.pos[1] - c[1], p.pos[2] - c[2]).applyMatrix3(GAL_TO_SCENE).normalize().multiplyScalar(rig.cur.dist).add(rig.camera.position)
+          projectPoint([spot.x, spot.y, spot.z], o)
+          show = o.z > 0 && o.x > 0 && o.x < W && o.y > 0 && o.y < H && !panels.some((q) => inside(q, o.x, o.y))
+        }
+        if (show) {
+          const a = { x: o.x, y: o.y, r: 6, rx: 6 }, g = size(el, (mine ? 13.5 : 12) * view.size), at = placeLabel(a, g.w, g.h, SIDE, g.slot, area)
+          show = at !== null
+          if (at) {
+            taken.push(at.box)
+            put(el, g, a, at, k)
+            el.classList.toggle('chosen', mine)
           }
         }
         toggle(el, show)
@@ -293,6 +319,7 @@ export function Labels() {
       ))}
       <OrbitMarks />
       <RegionMarks />
+      <CosmosMarks />
       {places.map((p, i) => p.kind === 'city' || p.kind === 'site' || p.kind === 'region'
         ? <button key={p.key} type="button" tabIndex={-1} data-i={i} data-key={p.key} className={`label minor place ${p.kind === 'region' ? 'region' : 'dot'}`} onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021), { x: e.clientX, y: e.clientY })} onClick={() => goToPlace(p.place)}>{p.kind !== 'region' && <i style={p.place.site && { color: SITE_COLOR[p.place.site.kind] }} />}<span className="tag">{l(p.place.name)}</span></button>
         : <span key={p.key} data-i={i} data-key={p.key} className={`label place ${p.kind === 'pin' ? 'chosen dot' : `minor ${p.kind}`}`}>{p.kind === 'pin' && <i />}<span className="tag">{l(p.place.name)}</span></span>)}

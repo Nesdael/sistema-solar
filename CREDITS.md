@@ -225,24 +225,17 @@ El uso de este material sigue las [normas de imágenes y medios de la NASA](http
 - **Ciudades y regiones:** [GeoNames](https://www.geonames.org/), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se seleccionaron las ciudades, se tradujeron los nombres con los datos de GeoNames y se redondearon las cifras de población.
 - **Órbitas de satélites artificiales:** [CelesTrak](https://celestrak.org/). Se descargan al activar esa capa y se guardan 12 horas en el navegador.
 
-### Catálogo de estrellas (BSD de 3 cláusulas)
+### Estrellas, galaxias y fondo cósmico
 
-Datos de [d3-celestial](https://github.com/ofrohn/d3-celestial), convertidos a una lista binaria de posición, magnitud e índice de color. Son 41 411 estrellas, hasta la magnitud 8.
+Los prepara `scripts/build-cosmos.mjs`, que selecciona, combina y redondea los datos de estos catálogos, obtenidos de [VizieR](https://vizier.cds.unistra.fr/) (CDS, Estrasburgo; DOI [10.26093/cds/vizier](https://doi.org/10.26093/cds/vizier)):
 
-```text
-Copyright (c) 2015, Olaf Frohn
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
+- **Estrellas brillantes:** XHIP, Anderson y Francis 2012 (V/137D), a partir de Hipparcos (ESA).
+- **Estrellas cercanas:** Gaia Catalogue of Nearby Stars, Gaia Collaboration, Smart et al. 2021 (J/A+A/649/A6). Datos de la misión [Gaia](https://www.cosmos.esa.int/gaia) de la ESA, procesados por el consorcio [DPAC](https://www.cosmos.esa.int/web/gaia/dpac/consortium).
+- **Nombres de estrellas:** Grupo de Trabajo sobre Nombres de Estrellas de la [Unión Astronómica Internacional](https://www.iau.org/), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Algunos se han traducido.
+- **Grupo Local:** McConnachie 2012 (J/AJ/144/4).
+- **Galaxias:** Kourkchi y Tully 2017 (J/ApJ/843/16) y Tully 2015 (J/AJ/149/171).
+- **Cuásares:** Milliquas 8, Flesch 2023 (VII/294).
+- **Fondo cósmico de microondas:** mapa ILC de nueve años de WMAP, NASA/WMAP Science Team, en [LAMBDA](https://lambda.gsfc.nasa.gov/).
 
 ## 5. Sonido
 

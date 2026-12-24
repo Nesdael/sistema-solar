@@ -11,6 +11,7 @@ import { EarthPanel } from './EarthPanel'
 import { LabelPanel } from './LabelPanel'
 import { LabPanel } from './Lab'
 import { RegionPanel } from './RegionPanel'
+import { ScalePanel } from './Scales'
 import { MissionPanel } from './MissionPanel'
 import { CamerasPanel, CinePanel, PhotosPanel } from './Cinema'
 import { CATEGORIES, categoryOf, parentOf } from './menu'
@@ -18,7 +19,7 @@ import { OrbitPanel } from './OrbitPanel'
 import { WorldPanel } from './WorldPanel'
 
 /** Cajones con texto, más anchos que las listas. */
-export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'missions', 'cine', 'cameras', 'photos']
+export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'scales', 'missions', 'cine', 'cameras', 'photos']
 /** Títulos de los cajones que son una lista. */
 const TITLES: Partial<Record<Exclude<Drawer, null>, Key>> = { planets: 'planets', moons: 'moons', asteroids: 'asteroids', missions: 'missions', favorites: 'favorites' }
 
@@ -113,6 +114,7 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   if (drawer === 'labels') return <LabelPanel />
   if (drawer === 'earth') return <EarthPanel />
   if (drawer === 'regions') return <RegionPanel />
+  if (drawer === 'scales') return <ScalePanel />
   if (drawer === 'world') return <WorldPanel />
   const groups: [string | null, string[]][] =
     drawer === 'planets' ? [[null, byKind('star', 'planet', 'dwarf', 'tno').map((b) => b.id)]]

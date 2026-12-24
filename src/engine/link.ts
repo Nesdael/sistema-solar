@@ -1,7 +1,8 @@
 /** Une la dirección del navegador con lo que se ve: la abre, la mantiene al día y la prepara para compartir. */
+import { LEVELS } from '@/astronomy/cosmos'
 import { clampJd } from '@/astronomy/time'
 import { useApp } from '@/store/useApp'
-import { beginExploration, changeScale, goOverview, playMission, selectBody, visitRegion } from './actions'
+import { beyond, beginExploration, changeScale, goOverview, playMission, selectBody, visitDeep, visitLevel, visitRegion } from './actions'
 import { CENTER, rig } from './camera'
 import { clock } from './clock'
 import { readyOrbits } from './missionPlayer'
@@ -22,6 +23,8 @@ export function currentRoute(): Route {
   if (s.scale === 'compare') return { kind: 'compare', ids: s.compareIds }
   if (s.mission) return { kind: 'mission', id: s.mission, step: s.missionStep }
   if (s.region) return { kind: 'region', id: s.region, step: s.regionStep }
+  if (s.deep) return { kind: 'deep', id: s.deep }
+  if (beyond() && LEVELS.indexOf(s.level) >= 8) return { kind: 'level', id: s.level }
   if (s.selected) return { kind: 'body', id: s.selected }
   return s.drawer === 'lab' ? { kind: 'lab' } : { kind: 'home' }
 }
@@ -32,6 +35,7 @@ export function shareLink(o: { date: boolean; camera: boolean; display: boolean 
   if (o.date) v.jd = clock.jd
   if (o.camera && s.scale !== 'compare') {
     if (rig.mode === 'geo') v.ground = { lat: rig.geo.lat, lon: rig.geo.lon, km: rig.geo.alt * surfaceOf(rig.geoBody).km }
+    else if (rig.mode === 'deep') v.cam = { yaw: rig.goal.yaw, pitch: rig.goal.pitch, dist: rig.deepGoal }
     else v.cam = { yaw: rig.goal.yaw, pitch: rig.goal.pitch, dist: rig.goal.dist / rig.targetRadius() }
   }
   if (s.scale === 'real') v.scale = 'real'
@@ -54,12 +58,15 @@ export async function openView(v: View): Promise<void> {
   if (r.kind === 'body') selectBody(r.id)
   else if (r.kind === 'region') visitRegion(r.id, r.step)
   else if (r.kind === 'mission') playMission(r.id, r.step, false)
+  else if (r.kind === 'level') visitLevel(r.id)
+  else if (r.kind === 'deep') visitDeep(r.id)
   else if (r.kind === 'compare') { s.set({ compareIds: r.ids }); if (world.mode !== 'compare') changeScale('compare') }
   else { if (s.phase === 'explore' || r.kind === 'lab') goOverview(); if (r.kind === 'lab') s.set({ drawer: 'lab', menuOpen: true }) }
   if (r.kind === 'compare' || (!v.cam && !v.ground)) return
   // La fecha de la dirección manda sobre la del momento de la misión.
   if (v.jd !== undefined && r.kind === 'mission') { clock.set(clampJd(v.jd)); world.update(0) }
   await frame()
+  if (rig.mode === 'deep' && (r.kind === 'level' || r.kind === 'deep')) { if (v.cam) rig.placeDeep(v.cam.yaw, v.cam.pitch, v.cam.dist); return }
   if (v.ground && r.kind === 'body') rig.flyToGround(r.id, { lon: v.ground.lon, lat: v.ground.lat, alt: v.ground.km / surfaceOf(r.id).km })
   else if (v.cam && world.get(rig.target === CENTER ? 'sun' : rig.target).exists) rig.place(v.cam.yaw, v.cam.pitch, v.cam.dist * rig.targetRadius())
 }
@@ -82,7 +89,7 @@ export function syncLinks(): () => void {
     last = p
     title()
     // Cambiar de momento, de mundos comparados o de idioma no merece una entrada en el historial.
-    const same = old && old.kind === r.kind && (r.kind === 'compare' || ('id' in r && 'id' in old && r.id === old.id))
+    const same = old && old.kind === r.kind && (r.kind === 'compare' || r.kind === 'level' || ('id' in r && 'id' in old && r.id === old.id))
     if (applying || same) history.replaceState(null, '', BASE + p)
     else history.pushState(null, '', BASE + p)
   })

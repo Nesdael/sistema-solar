@@ -59,7 +59,9 @@ astronomy → data → engine → scene
 - Cielo de Marte: modo de cámara `sky`. `scene/MarsSky.tsx` pinta un cuadro a pantalla completa que tapa la escena y deja ver las estrellas. `astronomy/sunlight.ts` y `phases.ts` calculan el Sol en cada mundo y las fases de la Luna.
 - Por debajo de unos 5000 km la cámara pasa al modo `geo` (`engine/camera.ts`): va unida al suelo y gira con el planeta. `rig.canLand` lo impide en rayos X, recorrido y comparador.
 - `satellite.js` se queda en la versión 6: la 7 incluye WebAssembly y rompe la compilación.
-- El cielo es una sola textura (`milky_way`) en coordenadas galácticas, preparada por `scripts/build-sky.mjs`. Las estrellas van en `public/data/stars.bin`, 6 bytes cada una y de más a menos brillante: la calidad decide cuántas se usan.
+- El cielo es una sola textura (`milky_way`) en coordenadas galácticas, preparada por `scripts/build-sky.mjs`. Las estrellas van en `public/data/stars.bin`, 8 bytes cada una y con su distancia: la calidad decide cuántas se usan, y el sombreador calcula su brillo y su sitio desde donde está la cámara.
+- **Más allá del sistema solar:** `astronomy/cosmos.ts` define los marcos (solar, estrellas, galaxia y universo), las unidades y los dieciséis niveles. `engine/deep.ts` guarda la cámara en pársecs y en doble precisión; el modo `deep` de `CameraRig` la mueve en escala logarítmica. `scene/Cosmos.tsx` dibuja todo respecto a la cámara y sin profundidad, detrás del sistema solar, que se oculta a partir de 9 pársecs (`deep.solar`).
+- **Generación con semilla:** `engine/cosmosGen.ts` crea la forma de la galaxia y la red cósmica en un Web Worker, la primera vez que se sale del sistema solar. Nada de esto se descarga ni se calcula al arrancar. Los lugares y textos están en `data/cosmos.ts`.
 - La escena 3D se descarga aparte (`Universe`), igual que los créditos y la versión en texto.
 - La resolución interna se adapta a los fps (`DynamicResolution`). Para recuperarla mira también el tiempo de GPU: una pantalla de 50 o 56 Hz nunca llega a 57 fps. En automático, `AutoQuality` cambia además el nivel; los vuelos y el recorrido no lo cambian.
 - **Arranque:** `App` monta la escena, aún oculta, con los anillos y las estrellas (`stage`). `scene/Warmup.tsx` compila los sombreadores sin bloquear, espera a los mapas, los sube uno a uno y entonces pone en marcha el dibujo. Se repite al cambiar de calidad. El `Canvas` queda en `frameloop="never"`: solo `Warmup` lo cambia.
@@ -84,7 +86,7 @@ astronomy → data → engine → scene
 | Cada función nueva grande va en `src/features/<nombre>` y se carga bajo demanda | No aumenta la carga inicial ni toca el núcleo |
 | Las fuentes, la fecha y la certeza van en `data/evidence.ts`, no en cada ficha | Lo exige §34. Casi todo se deduce del tipo de cuerpo: repetirlo en 61 fichas invitaría a errores |
 | Las rutas usan `base` absoluta y reescrituras en Vercel | Con `--base=./` se desactivan y la aplicación sigue funcionando en cualquier carpeta |
-| La 1.5 añadirá sistemas de referencia por encima de `world` | El sistema solar conserva su motor actual |
+| La cámara lejana y sus marcos van aparte de `world` | El sistema solar conserva su motor actual |
 
 ## Límites conocidos
 

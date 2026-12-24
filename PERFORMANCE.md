@@ -336,6 +336,22 @@ Hasta «Alta», todas a 60 fps. En «Ultra», las vistas con una nave de cerca b
 - **La ISS no necesita recortes:** 2,3 ms en baja y 9,9 ms en alta. Los 11,1 ms de la parte 6 se debían al límite de 30 fps.
 - **Memoria:** tras dos vueltas por los mismos mundos y misiones, 283 MB de GPU y 102 MB de JavaScript en las dos. No crece.
 
+## Versión 1.5: más allá del sistema solar (2026-12-24)
+
+Tiempo de GPU por fotograma, en ms, a 1366 × 768. **Orientativo:** el portátil iba con batería y otro programa usaba la GPU, así que solo sirve para comparar vistas de la misma tanda.
+
+| Vista | Baja | Media | Alta |
+|---|---|---|---|
+| Vista general | 1,2 | 12,2 | 17,6 |
+| Vía Láctea | 8,0 | 3,0 | 15,0 |
+| Red cósmica | 1,0 | 10,4 | 20,9 |
+| Universo observable | 0,3 | 7,5 | 16,1 |
+
+- La red cósmica dibujaba 1,6 millones de puntos en alta; ahora son unos 750 000.
+- **Descarga:** al arrancar, 0,24 MB más de estrellas. Las galaxias (0,6 MB) y el fondo de microondas (0,05 MB) se piden al salir del sistema solar.
+- La forma de la galaxia y la red se calculan en un Web Worker, sin parar la imagen.
+- Falta repetir la medida con el equipo enchufado y en reposo.
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:
