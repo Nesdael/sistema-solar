@@ -8,6 +8,7 @@ import { SYNONYMS } from '@/data/synonyms'
 import type { L } from '@/data/types'
 import { changeScale, goToPlace, selectBody, travelTo, visitDeep, visitRegion } from '@/engine/actions'
 import { loadAtlas, parseCoords, searchPlaces, type Atlas, type Place } from '@/engine/geo'
+import { exoNow, filterExo, loadExo, NO_FILTER, type Exo } from '@/engine/exo'
 import { command, find } from '@/engine/search'
 import { world } from '@/engine/world'
 import { featuresNow, loadFeatures, searchWorlds, type Features } from '@/engine/worlds'
@@ -28,7 +29,7 @@ const KINDS: [L, BodyKind[]][] = [
   [['Asteroides y cometas', 'Asteroids and comets'], ['asteroid', 'comet', 'interstellar']], [['Misiones y naves', 'Missions and spacecraft'], ['probe', 'station']],
 ]
 const T = {
-  suggested: ['Sugerencias', 'Suggestions'], recent: ['Recientes', 'Recent'], clear: ['Borrar', 'Clear'], regions: ['Regiones y fenómenos', 'Regions and phenomena'], places: ['Lugares', 'Places'], deep: ['Estrellas y galaxias', 'Stars and galaxies'], tools: ['Herramientas', 'Tools'], settings: ['Configuración', 'Settings'],
+  suggested: ['Sugerencias', 'Suggestions'], recent: ['Recientes', 'Recent'], clear: ['Borrar', 'Clear'], regions: ['Regiones y fenómenos', 'Regions and phenomena'], places: ['Lugares', 'Places'], deep: ['Estrellas y galaxias', 'Stars and galaxies'], exo: ['Exoplanetas', 'Exoplanets'], tools: ['Herramientas', 'Tools'], settings: ['Configuración', 'Settings'],
   travel: ['Viajar', 'Travel'], fav: ['Añadir a favoritos', 'Add to favorites'], unfav: ['Quitar de favoritos', 'Remove from favorites'], compare: ['Comparar con la Tierra', 'Compare with Earth'],
   keys: ['↑↓ elegir · Intro abrir · Ctrl Intro viajar', '↑↓ choose · Enter open · Ctrl Enter travel'], close: ['Quizá buscabas', 'Did you mean'], on: ['Activado', 'On'], off: ['Desactivado', 'Off'],
 } as const satisfies Record<string, L>
@@ -60,6 +61,7 @@ export function SearchBox() {
   const open = useApp((s) => s.searchOpen), set = useApp((s) => s.set), recent = useApp((s) => s.recent), favorites = useApp((s) => s.favorites)
   const [atlas, setAtlas] = useState<Atlas | null>(null)
   const [features, setFeatures] = useState<Features | null>(featuresNow)
+  const [exo, setExo] = useState<Exo | null>(exoNow)
   const compact = useCompact()
   const [q, setQ] = useState('')
   const [i, setI] = useState(0)
@@ -82,6 +84,8 @@ export function SearchBox() {
       if (regions.length) out.push({ title: T.regions, best: regions[0]!.rank + 0.1, hits: regions.map((r) => ({ id: `region:${r.item.id}`, region: r.item })) })
       const far = find(q, DEEP_ENTRIES, 8)
       if (far.length) out.push({ title: T.deep, best: far[0]!.rank + 0.15, hits: far.map((r) => ({ id: `deep:${r.item.id}`, deep: r.item })) })
+      const worldsFar = exo && q.trim().length > 2 ? filterExo(exo, { ...NO_FILTER, text: q }).slice(0, 7) : []
+      if (worldsFar.length) out.push({ title: T.exo, best: 1.4, hits: worldsFar.map((p) => ({ id: `deep:${p.id}`, deep: deepPlace(p.id)! })) })
       const spots: Place[] = at ? [{ id: 'point', kind: 'point', name: [coords(at.lat, at.lon, 'es'), coords(at.lat, at.lon, 'en')], ...at, span: 30, pop: 0 }] : [...worlds.filter((p) => p.kind === 'site').slice(0, 5), ...(atlas ? searchPlaces(atlas, q) : []), ...worlds.filter((p) => p.kind === 'feature').slice(0, 5)]
       if (spots.length) out.push({ title: T.places, best: at ? 0 : 2.4, hits: spots.map((place) => ({ id: `place:${place.id}`, place })) })
       for (const [title, g] of [[T.tools, 'tools'], [T.settings, 'settings']] as const) {
@@ -94,11 +98,12 @@ export function SearchBox() {
     const shown = exact.length ? exact : out.map((g) => ({ ...g, title: T.close }))
     shown.sort((a, b) => a.best - b.best)
     return exact.length ? shown : shown.length ? [{ title: T.close, hits: shown.flatMap((g) => g.hits).slice(0, 6) }] : []
-  }, [q, rest, verb, recent, atlas, features])
+  }, [q, rest, verb, recent, atlas, features, exo])
   const flat = useMemo(() => groups.flatMap((g) => g.hits), [groups])
 
   // Los lugares pesan unos 800 KB: solo se descargan si se va a buscar.
   useEffect(() => { if (open && !features) loadFeatures().then(setFeatures).catch(() => undefined) }, [open, features])
+  useEffect(() => { if (open && !exo) loadExo().then(setExo).catch(() => undefined) }, [open, exo])
   useEffect(() => { if (open && !atlas) loadAtlas().then(setAtlas).catch(() => useApp.getState().notify(tr('geoError'))) }, [open, atlas])
   useEffect(() => { if (open) input.current?.focus(); else { setQ(''); input.current?.blur() } }, [open])
   useEffect(() => setI(0), [q])

@@ -13,7 +13,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | 1.3 | Expansión del sistema solar | ✅ |
 | 1.4 | Experiencia de usuario | ✅ |
 | 1.5 | Motor del universo | ✅ |
-| 2.0 | Exploración interestelar | ⬜ |
+| 2.0 | Exploración interestelar | 🟡 |
 | 2.1 | Fenómenos extremos | ⬜ |
 | 2.2 | Laboratorio | ⬜ |
 | 2.3 | Exploración inmersiva | ⬜ |
@@ -175,7 +175,11 @@ Comprobado en JPL Horizons el 2026-12-23:
 - ⬜ KTX2 y octrees: con las cantidades actuales no hacen falta. Se verán si la 2.0 los necesita.
 
 ## 2.0 Exploración interestelar (§7, §9–11, §14, §21)
-- ⬜ Estrellas, sistemas, exoplanetas con buscador, nebulosas volumétricas, galaxias, estructuras a gran escala, universo observable y viajes a distintas velocidades.
+- ✅ **Parte 1. Estrellas y exoplanetas** (§7 y §9): acercarse a una estrella hasta ver su disco, sistemas planetarios a escala real, clases de estrellas, estrellas destacadas con sus márgenes de error y buscador con el catálogo de NASA Exoplanet Archive.
+- ⬜ **Parte 2. Nebulosas** (§10): quince, en volumen, con modo cinematográfico y modo científico.
+- ⬜ **Parte 3. Galaxias** (§11): doce, con sus tipos, y entrada en la Vía Láctea hasta las estrellas.
+- ⬜ **Parte 4. Gran escala** (§14): cúmulos, vacíos y láminas sobre expansión, corrimiento al rojo y materia oscura.
+- ⬜ **Parte 5. Viajes** (§21): cualquier origen y destino, doce velocidades, y los recorridos guiados que faltaban.
 
 ## 2.1 Fenómenos extremos (§12, §13)
 - ⬜ Agujeros negros con lente gravitacional y sección «Eventos cósmicos».

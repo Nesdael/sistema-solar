@@ -1,5 +1,5 @@
 /** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
-import { Expand, CalendarDays, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { Earth, Expand, Sparkle, CalendarDays, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Volume2, Waves, type LucideIcon } from 'lucide-react'
 import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
@@ -23,6 +23,8 @@ export const COMMANDS: readonly Command[] = [
   { id: 'free', group: 'tools', name: ['Cámara libre', 'Free camera'], also: ['volar', 'primera persona', 'first person', 'WASD'], icon: Navigation, run: enterFree },
   { id: 'missions', group: 'tools', name: ['Misiones espaciales', 'Space missions'], also: ['sondas', 'naves', 'probes', 'spacecraft'], icon: Rocket, run: drawer('missions') },
   { id: 'scales', group: 'tools', name: ['Escalas del universo', 'Scales of the universe'], also: ['niveles', 'zoom', 'levels', 'cosmos', 'fuera del sistema solar'], icon: Expand, run: drawer('scales') },
+  { id: 'stars', group: 'tools', name: ['Estrellas', 'Stars'], also: ['clases', 'enana', 'gigante', 'supergigante', 'dwarf', 'giant', 'classes'], icon: Sparkle, run: drawer('stars') },
+  { id: 'exo', group: 'tools', name: ['Exoplanetas', 'Exoplanets'], also: ['otros mundos', 'zona habitable', 'habitable zone', 'NASA'], icon: Earth, run: drawer('exo') },
   // Los niveles 6 a 8 ya salen entre las regiones.
   ...SCALES.filter((id) => !['kuiper', 'heliosphere', 'oort'].includes(id)).map((id): Command => ({ id: `level-${id}`, group: 'tools', name: LEVEL_INFO[id].name, icon: Expand, run: () => visitLevel(id) })),
   { id: 'regions', group: 'tools', name: ['Regiones del sistema solar', 'Regions of the solar system'], also: ['cinturones', 'belts'], icon: Waves, run: drawer('regions') },

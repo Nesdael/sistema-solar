@@ -35,6 +35,11 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Galaxias hasta unos 250 Mpc | Kourkchi y Tully (2017) y Tully (2015) | 51 818 galaxias. La orientación de cada una es inventada |
 | Laniakea | Tully et al. (2014) | El límite dibujado es un elipsoide aproximado, no el publicado |
 | Red cósmica lejana | Aproximación de Zeldóvich (1970) con el espectro de Bardeen et al. (1986) | **Simulación**: misma estadística, no un mapa. Rodea al catálogo real |
+| Exoplanetas y sus estrellas | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), tabla PSCompPars, DOI 10.26133/NEA13 | 6460 planetas de 4849 estrellas. Combina medidas de varios estudios, no siempre coherentes entre sí |
+| Zona habitable | Kopparapu et al. 2013 | Límites conservadores |
+| Radio de un planeta según su masa | Chen y Kipping 2017 | Solo si falta el dato; muy aproximado |
+| Temperatura según el tipo espectral | Pecaut y Mamajek 2013; Cox 2000 | Solo si falta el dato |
+| Medidas de estrellas destacadas | Estudios de cada una, resumidos en `data/stars.ts` (entre otros: Akeson et al. 2021, Alfa Centauri; Joyce et al. 2020, Betelgeuse; Kalari et al. 2022, R136a1) | Con su intervalo |
 | Cuásares | Milliquas 8 (Flesch 2023), VizieR VII/294 | 32 792. Solo hay donde se ha rastreado el cielo |
 | Fondo cósmico de microondas | Mapa ILC de nueve años de [WMAP](https://lambda.gsfc.nasa.gov/) | Colores artificiales |
 | Distancias cosmológicas | Universo plano, Planck 2018 (H0 = 67,4) | Comóviles: las de hoy |
@@ -104,6 +109,13 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 
 ## Aproximaciones que deben seguir avisándose
 
+- **La superficie de las estrellas y el aspecto de los exoplanetas son recreaciones.** De los planetas solo se conocen, y no siempre, el tamaño, la masa, la órbita y la luz que reciben.
+- La orientación de las órbitas en el cielo y la posición de cada exoplaneta en la suya son inventadas (con semilla fija): casi nunca se han medido. El periodo y la excentricidad, si constan, son reales.
+- «Zona habitable» solo indica que podría haber agua líquida con una atmósfera adecuada.
+- La temperatura de los exoplanetas es la de equilibrio: no cuenta el efecto invernadero.
+- Cuando falta el radio o la masa, se estima uno a partir del otro y la ficha lo dice.
+- El brillo de las estrellas de cerca está reducido, y su color, algo más saturado que a simple vista.
+
 - El relieve de Mercurio, Venus, la Tierra, la Luna y Marte es real, con la altura aumentada 2, 4, 3, 1,5 y 3 veces. En los demás mundos sale del brillo del mapa.
 - Las estaciones de la Tierra son las de un año típico: no reflejan la nieve ni el hielo de una fecha concreta.
 - Los huracanes son inventados. Su número, su temporada y su zona son aproximados a partir de medias climáticas. Una misma fecha da siempre los mismos.
@@ -158,7 +170,6 @@ Pendientes de comprobar: licencia, formato y tamaño, antes de usar cada una.
 |---|---|---|
 | Planetas enanos, asteroides, objetos interestelares y sondas | JPL Horizons, Minor Planet Center | 1.3 |
 | Estrellas con distancias | Hipparcos, Gaia | 1.5 |
-| Exoplanetas | NASA Exoplanet Archive | 2.0 |
 | Datos de estrellas y galaxias | SIMBAD | 2.0 |
 | Imágenes de nebulosas y galaxias | ESA/Hubble, James Webb | 2.0 |
 

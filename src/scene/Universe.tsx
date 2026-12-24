@@ -31,6 +31,7 @@ import { Regions } from './Regions'
 import { Sky } from './Sky'
 import { SmallBodies } from './SmallBodies'
 import { Sun } from './Sun'
+import { Systems } from './Systems'
 import { Warmup } from './Warmup'
 import { WorldLayers } from './WorldLayers'
 import { XRay } from './XRay'
@@ -84,6 +85,7 @@ export default function Universe() {
       <LightRay />
       <XRay />
       </Solar>
+      <Systems q={q} />
       <Effects q={q} composer={composer} />
       <Capture q={q} />
       <Warmup q={q} composer={composer} />

@@ -27,7 +27,7 @@ export function Sky({ q }: { q: QualityConfig }) {
   const v = useMemo(() => {
     const root = new THREE.Group()
     const time = { value: 0 }, px = { value: 1 }, dim = { value: 1 }, focus = { value: new THREE.Vector4() }
-    const pano = { value: 1 }, cam = { value: new THREE.Vector3() }, near = { value: 0 }, fade = { value: 1 }, sun = { value: 0 }
+    const pano = { value: 1 }, cam = { value: new THREE.Vector3() }, near = { value: 0 }, fade = { value: 1 }, sun = { value: 0 }, hide = { value: 0 }
     const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: { uMap: adaptive('milky_way').uniform, uGal: { value: SCENE_TO_GAL }, uDim: pano }, side: THREE.BackSide, depthWrite: false, depthTest: false }))
     sky.renderOrder = -100
 
@@ -53,7 +53,7 @@ export function Sky({ q }: { q: QualityConfig }) {
     g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1))
     g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1))
     const add = { transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending } as const
-    const stars = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: STAR_VERT, fragmentShader: STAR_FRAG, uniforms: { uPx: px, uDim: dim, uCam: cam, uOut: near, uFade: fade, uSun: sun, uToScene: { value: GAL_TO_SCENE } }, ...add, transparent: false }))
+    const stars = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: STAR_VERT, fragmentShader: STAR_FRAG, uniforms: { uPx: px, uDim: dim, uCam: cam, uOut: near, uFade: fade, uSun: sun, uHide: hide, uToScene: { value: GAL_TO_SCENE } }, ...add, transparent: false }))
     // Sin `transparent` van en la cola opaca, antes que los planetas: si no, se verían a través de ellos.
     stars.renderOrder = -99
 
@@ -85,7 +85,7 @@ export function Sky({ q }: { q: QualityConfig }) {
     warp.renderOrder = 20
     root.add(sky, stars, ...dust, warp)
     root.traverse((o) => { o.frustumCulled = false })
-    return { root, sky, stars, dust, warp, time, px, dim, focus, pano, cam, near, fade, sun }
+    return { root, sky, stars, dust, warp, time, px, dim, focus, pano, cam, near, fade, sun, hide }
   }, [q])
 
   useEffect(() => {
@@ -128,6 +128,7 @@ export function Sky({ q }: { q: QualityConfig }) {
     v.near.value = step(Math.log10(Math.max(far, 1e-9)), -0.3, 0.7)
     v.fade.value = (1 - 0.75 * step(Math.log10(Math.max(far, 1e-9)), 2, 3)) * (1 - step(Math.log10(Math.max(far, 1e-9)), 3.1, 3.8))
     v.sun.value = step(far, 0.02, 0.2)
+    v.hide.value = deep.near ? 1 : 0
     v.stars.visible = v.fade.value > 0
     v.pano.value = v.dim.value * (1 - (deep.ready ? 1 : 0) * step(Math.log10(Math.max(far, 1e-9)), 2.5, 3.3))
     v.sky.visible = v.pano.value > 0

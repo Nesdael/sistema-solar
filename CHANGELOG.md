@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## 2.0.0 (en desarrollo)
+
+### Parte 1. Estrellas y exoplanetas (2026-12-24)
+- **Las estrellas se ven de cerca:** al acercarse, el punto se convierte en un disco con su color, su tamaño y su superficie. Hay dieciocho destacadas, de Próxima Centauri a R136a1, con sus medidas y sus márgenes de error.
+- **6460 planetas de otras estrellas**, del catálogo de la NASA, cada uno en su órbita. Buscador con filtros por tipo, tamaño, temperatura, estrella, distancia y año.
+- **Sistemas a escala real**, con la zona habitable, estrellas dobles y discos de polvo. También un planeta errante, sin estrella.
+- La ficha compara cada estrella con el Sol y cada planeta con la Tierra, a la misma escala.
+- El aspecto de los planetas es una recreación a partir de su tamaño y su temperatura, y se indica.
+- Direcciones propias (`/exoplanetas/trappist-1-e`).
+
 ## 1.5.0: 2026-12-24
 
 - **Del suelo al universo observable:** dieciséis niveles de escala en un solo viaje. Se llega girando la rueda sin parar o desde «Escalas del universo».

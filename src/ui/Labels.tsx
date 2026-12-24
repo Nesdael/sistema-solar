@@ -18,6 +18,7 @@ import { au, km } from './format'
 import { OrbitMarks } from './OrbitMarks'
 import { RegionMarks } from './RegionMarks'
 import { CosmosMarks } from './Scales'
+import { SystemMarks } from './Stars'
 import { deep, GAL_TO_SCENE } from '@/engine/deep'
 import { DEEP_LABELS } from '@/data/cosmos'
 import { regionMarks } from '@/engine/regionMarks'
@@ -216,7 +217,7 @@ export function Labels() {
       // Estrellas, galaxias y cúmulos: la dirección se calcula desde la cámara, en pársecs.
       for (const el of far) {
         const p = DEEP_LABELS[Number(el.dataset.i)]!, mine = s.deep === p.id
-        let show = on && rig.mode === 'deep' && ((deep.pc > p.from && deep.pc < p.to) || mine)
+        let show = on && rig.mode === 'deep' && ((deep.pc > p.from && deep.pc < p.to) || mine) && !deep.near
         if (show) {
           const c = deep.cam
           spot.set(p.pos[0] - c[0], p.pos[1] - c[1], p.pos[2] - c[2]).applyMatrix3(GAL_TO_SCENE).normalize().multiplyScalar(rig.cur.dist).add(rig.camera.position)
@@ -320,6 +321,7 @@ export function Labels() {
       <OrbitMarks />
       <RegionMarks />
       <CosmosMarks />
+      <SystemMarks />
       {places.map((p, i) => p.kind === 'city' || p.kind === 'site' || p.kind === 'region'
         ? <button key={p.key} type="button" tabIndex={-1} data-i={i} data-key={p.key} className={`label minor place ${p.kind === 'region' ? 'region' : 'dot'}`} onWheel={(e) => rig.zoom(Math.exp(Math.max(-140, Math.min(140, e.deltaY)) * 0.0021), { x: e.clientX, y: e.clientY })} onClick={() => goToPlace(p.place)}>{p.kind !== 'region' && <i style={p.place.site && { color: SITE_COLOR[p.place.site.kind] }} />}<span className="tag">{l(p.place.name)}</span></button>
         : <span key={p.key} data-i={i} data-key={p.key} className={`label place ${p.kind === 'pin' ? 'chosen dot' : `minor ${p.kind}`}`}>{p.kind === 'pin' && <i />}<span className="tag">{l(p.place.name)}</span></span>)}

@@ -29,9 +29,10 @@ function passMaterials(root: object): THREE.Material[] {
 }
 
 type Late = THREE.Mesh<THREE.BufferGeometry, THREE.Material>
-/** Aplaza la compilación de una malla que no se ve al arrancar. No se dibuja hasta que está lista. */
-export function defer<T extends THREE.Mesh | THREE.Points>(m: T): T {
+/** Aplaza la compilación de una malla que no se ve al arrancar. No se dibuja hasta que está lista. `want`: hace falta ya, así que pasa delante. */
+export function defer<T extends THREE.Mesh | THREE.Points>(m: T, want?: () => boolean): T {
   m.userData.deferred = true
+  m.userData.want = want
   ;(m.material as THREE.Material).visible = false
   return m
 }
@@ -100,8 +101,10 @@ export function Warmup({ q, composer }: { q: QualityConfig; composer: RefObject<
 
     const compileLate = async (): Promise<void> => {
       // De uno en uno, para no quitarle fluidez a lo que ya se ve.
-      for (const m of pending(scene)) {
+      for (;;) {
+        const queue = pending(scene), m = queue.find((x) => (x.userData.want as (() => boolean) | undefined)?.()) ?? queue[0]
         if (!live) return
+        if (!m) break
         const known = new Set(gl.info.programs), before = gl.getRenderTarget()
         gl.setRenderTarget(composer.current?.inputBuffer ?? null)
         gl.compile(m, camera, scene)
@@ -110,6 +113,8 @@ export function Warmup({ q, composer }: { q: QualityConfig; composer: RefObject<
         const t0 = performance.now()
         while (live && added.some((p) => !p.isReady()) && performance.now() - t0 < LIMIT) await wait(60)
         if (live) m.material.visible = true
+        // Si el siguiente no puede esperar, que no lo tape uno lento: se vuelve a mirar la cola.
+        await wait()
       }
       if (live) deferred.ready = true
     }

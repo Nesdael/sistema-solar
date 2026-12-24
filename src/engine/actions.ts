@@ -16,12 +16,15 @@ import { TOUR } from '@/data/tour'
 import { NOSE } from '@/astronomy/regions'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
-import { CENTER, GEO_OUT, MOVE_KEYS, rig, type Face } from './camera'
+import { anglesOf, CENTER, GEO_OUT, MOVE_KEYS, rig, type Face } from './camera'
 import { LEVEL_PC, type Level } from '@/astronomy/cosmos'
+import { PC_AU } from '@/astronomy/cosmos'
+import { RSUN_PC } from '@/astronomy/starPhysics'
 import { deepPlace } from '@/data/cosmos'
 import { clock } from './clock'
 import { deep, LEAVE_PC, type DeepTarget } from './deep'
 import { deferred } from './deferred'
+import { loadExo, planetAt, starBody, systemOf } from './exo'
 import { altitudeFor, loadAtlas, type Place } from './geo'
 import { readyOrbits, showMoment } from './missionPlayer'
 import { satLayer } from './satLayer'
@@ -314,17 +317,35 @@ export function visitRegion(id: RegionId, step = 0): void {
 /* ---------- Más allá del sistema solar ---------- */
 // Al alejarse con la rueda, la cámara suelta el cuerpo que seguía: su ficha se cierra.
 rig.onLeave = () => { const s = S.getState(); if (s.selected || s.place || s.sat || s.mission || s.event) S.setState({ ...clearModes, region: s.region, deep: s.deep, selected: null, hovered: null }) }
-function goDeep(target: DeepTarget | null, pc: number, id: string | null, pitch?: number): void {
+function goDeep(target: DeepTarget | null, pc: number, id: string | null, pitch?: number, yaw?: number): void {
   if (S.getState().free) exitFree(false)
-  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => goDeep(target, pc, id, pitch), 700); return }
+  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => goDeep(target, pc, id, pitch, yaw), 700); return }
   S.setState({ ...clearModes, tour: null, light: null, deep: id, deepCard: true, selected: null, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
   sfx('warp')
-  rig.flyDeep(target, pc * rig.aspectFit, { pitch })
+  rig.flyDeep(target, pc * rig.aspectFit, { pitch, yaw })
 }
 /** Viaja a una estrella, una galaxia o un cúmulo. */
 export function visitDeep(id: string): void {
   const p = deepPlace(id)
-  if (p) goDeep({ id, pos: p.pos, radius: p.kind === 'arm' ? 400 : p.kind === 'star' ? 0.3 : p.radius * 0.4 }, p.kind === 'star' ? 0.75 : p.radius * 2.9, id)
+  if (p?.kind === 'star') { const r = starBody(p).radius * RSUN_PC; goDeep({ id, pos: p.pos, radius: r }, r * 6.5, id, 0.16); return }
+  if (p?.kind === 'planet') {
+    // Se llega por el lado iluminado, con la estrella a un costado.
+    const s = systemOf(id)!, x = new Vector3(...planetAt(s, s.planets.find((q) => q.id === id)!))
+    goDeep({ id, get pos() { return p.pos }, radius: p.radius }, p.radius * 4.4, id, 0.2, x.lengthSq() > 0 ? anglesOf(x.negate().normalize()).yaw + 0.85 : undefined)
+    return
+  }
+  if (p) goDeep({ id, pos: p.pos, radius: p.kind === 'arm' ? 400 : p.radius * 0.4 }, p.radius * 2.9, id)
+}
+/** Se aleja hasta que cabe todo el sistema de una estrella. */
+export function visitSystem(id: string): void {
+  const s = systemOf(id)
+  if (!s) return
+  const r = s.star.radius * RSUN_PC
+  goDeep({ id: s.place.id, pos: s.place.pos, radius: r }, Math.max(r * 8, (s.reach * 2.9) / PC_AU), s.place.id, 0.75)
+}
+/** Abre un planeta o una estrella del catálogo, que se descarga si hace falta. */
+export function visitExo(id: string): Promise<void> {
+  return loadExo().then(() => { if (deepPlace(id)) visitDeep(id); else S.getState().notify(t('exoMissing')) }).catch(() => S.getState().notify(t('exoError')))
 }
 export function leaveDeep(): void { S.setState({ deep: null }); sfx('back') }
 /** Cambia a uno de los dieciséis niveles, del suelo al universo observable. */

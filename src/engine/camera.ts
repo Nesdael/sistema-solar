@@ -43,7 +43,7 @@ const smooth = (a: number, b: number, x: number): number => {
 }
 const dirOf = (yaw: number, pitch: number, out: THREE.Vector3): THREE.Vector3 =>
   out.set(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), -Math.cos(pitch) * Math.sin(yaw))
-const anglesOf = (d: THREE.Vector3): { yaw: number; pitch: number } => ({ yaw: Math.atan2(-d.z, d.x), pitch: Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) })
+export const anglesOf = (d: THREE.Vector3): { yaw: number; pitch: number } => ({ yaw: Math.atan2(-d.z, d.x), pitch: Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) })
 
 export const MOVE_KEYS = { forward: false, back: false, left: false, right: false, up: false, down: false, fast: false, slow: false }
 export const CENTER = 'center'
@@ -109,6 +109,10 @@ class CameraRig {
   private pcGoal = 1
   private deepFlight: DeepFlight | null = null
   get deepGoal(): number { return this.deepFlight?.pc[1] ?? this.pcGoal }
+  /** Lugar lejano al que se va, o en el que se está. */
+  get deepHeading(): DeepTarget | null { return this.deepFlight ? this.deepFlight.to : deep.target }
+  /** El que se ve ahora: en un vuelo, el de salida o el de llegada. */
+  get deepTarget(): DeepTarget | null { const f = this.deepFlight; return f ? (f.s > 0.5 ? f.to : f.from) : deep.target }
   /** Avisa de que la cámara ha soltado el cuerpo que seguía. */
   onLeave: (() => void) | null = null
   private flight: Flight | null = null
@@ -218,7 +222,7 @@ class CameraRig {
     const peak = Math.max(deep.pc, pc, gap * 0.9), span = Math.log10(peak / deep.pc) + Math.log10(peak / pc)
     const f: DeepFlight = { s: 0, pc: [deep.pc, pc], peak, from, to, yaw: [this.cur.yaw, opts.yaw ?? this.cur.yaw + 0.35 * Math.min(2, span)], pitch: [this.cur.pitch, opts.pitch ?? THREE.MathUtils.clamp(this.cur.pitch, 0.18, 0.62)], tween: null, done: opts.done }
     this.deepFlight = f
-    f.tween = gsap.to(f, { s: 1, duration: this.reduced ? 0.01 : (opts.duration ?? THREE.MathUtils.clamp(2.2 + span * 0.75, 2.4, 11)), ease: 'sine.inOut', onComplete: () => {
+    f.tween = gsap.to(f, { s: 1, duration: this.reduced ? 0.01 : (opts.duration ?? THREE.MathUtils.clamp(2.2 + Math.min(span, 9) * 0.75 + Math.max(0, span - 9) * 0.15, 2.4, 11)), ease: 'sine.inOut', onComplete: () => {
       if (this.deepFlight !== f) return
       this.deepFlight = null
       deep.target = to
@@ -253,7 +257,8 @@ class CameraRig {
       focus = focusAt(deep.target, deep.pc)
     }
     this.pan.lerp(this.panGoal, 1 - Math.exp(-dt * 3))
-    this.cur.dist = this.goal.dist = sceneDist(deep.pc, world.mode)
+    // Junto a otra estrella, la escala real no aporta nada y resta precisión.
+    this.cur.dist = this.goal.dist = sceneDist(deep.pc, Math.hypot(...focus) > 0.5 ? 'visual' : world.mode)
     world.origin = [0, 0, 0]
     const frame = deepFrame(deep.pc, this.qf)
     dirOf(this.cur.yaw, this.cur.pitch, this.a).applyQuaternion(frame)
@@ -695,6 +700,7 @@ class CameraRig {
     cam.near = THREE.MathUtils.clamp(this.nearest * 0.25, 5e-5, Math.max(world.mode === 'real' ? 50 : 1, this.cur.dist * 1e-3))
     // Desde muy lejos, la nube de Oort debe caber entera.
     cam.far = Math.max(world.mode === 'real' ? 1.2e7 : 9000, this.cur.dist * 4)
+    if (deep.near) { cam.near = this.cur.dist * 0.02; cam.far = this.cur.dist * 3e5 }
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
     this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse))

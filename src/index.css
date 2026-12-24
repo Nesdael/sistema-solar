@@ -118,6 +118,9 @@
 .label.chosen { color: #a5f0fc; }
 .label.orbit-mark, .label.region-mark { pointer-events: none; }
 .label.region-mark { color: #ffe3b8; }
+.label.system-mark { color: #dbe4f0; }
+.label.system-mark.chosen { color: #a5f0fc; }
+button.label.system-mark.on { pointer-events: auto; }
 .label.place.country .tag { background: none; letter-spacing: .09em; text-transform: uppercase; color: #ffe9b8; }
 .label.place.region .tag { background: none; letter-spacing: .05em; color: #e8d9b8; }
 .label.place.region:hover .tag { background: rgb(13 27 52 / .88); }

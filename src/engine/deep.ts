@@ -8,7 +8,7 @@ import { convert, eclipticToGalactic, galacticDir, PC_AU, SUN_GC, type Level } f
 import { REAL_AU, visualDistance, type ScaleMode } from './scale'
 
 /** Lugar fuera del sistema solar: posición en pársecs respecto al Sol, en ejes galácticos, y tamaño. */
-export interface DeepTarget { id: string; pos: Vec3; /** Radio en pársecs. */ radius: number }
+export interface DeepTarget { id: string; /** Puede moverse: un planeta sigue su órbita. */ readonly pos: Vec3; /** Radio en pársecs. */ radius: number }
 
 const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const at = (l: number, b: number, pc: number): Vec3 => { const d = galacticDir(l, b); return [d[0] * pc, d[1] * pc, d[2] * pc] }
@@ -72,9 +72,12 @@ export const deep = {
   camUni: [0, 0, 0] as Vec3,
   /** El sistema solar se dibuja. */
   solar: true,
-  /** Lo que se mira, a cuántos pársecs está del Sol. */
+  /** Lo que se mira, en pársecs, y a cuántos está del Sol. */
+  focus: [0, 0, 0] as Vec3,
   off: 0,
   level: 'outer' as Level,
+  /** Se está dibujando de cerca otra estrella: el cielo no debe repetirla como un punto. */
+  near: false,
   /** El dibujo de la galaxia ya está listo. */
   ready: false,
 }
@@ -83,6 +86,7 @@ const dir = new THREE.Vector3()
 export function setDeep(focus: Vec3, pc: number, d: THREE.Vector3): void {
   dir.copy(d).applyMatrix3(SCENE_TO_GAL)
   deep.pc = pc
+  deep.focus = focus
   deep.off = Math.hypot(...focus)
   deep.cam = [focus[0] + dir.x * pc, focus[1] + dir.y * pc, focus[2] + dir.z * pc]
   deep.camGal = convert(deep.cam, 'stars', 'galaxy')

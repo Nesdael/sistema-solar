@@ -11,6 +11,7 @@ import { useT } from '@/i18n'
 import { useApp, type Lang } from '@/store/useApp'
 import { IconButton } from './common'
 import { num } from './format'
+import { PlanetCard, StarCard } from './Stars'
 
 /** Fuera del sistema solar: del vecindario estelar en adelante. */
 export const isBeyond = (l: Level): boolean => LEVELS.indexOf(l) >= LEVELS.indexOf('stars')
@@ -18,11 +19,11 @@ export const isBeyond = (l: Level): boolean => LEVELS.indexOf(l) >= LEVELS.index
 const T = {
   title: ['Escalas del universo', 'Scales of the universe'], intro: ['Dieciséis niveles, del suelo al universo observable. También puedes llegar girando la rueda.', 'Sixteen levels, from the ground to the observable universe. You can also get there with the wheel.'],
   here: ['Estás aquí', 'You are here'], bigger: ['Más lejos', 'Farther'], smaller: ['Más cerca', 'Closer'], ruler: ['Escala de la imagen', 'Image scale'], open: ['Ver las escalas del universo', 'See the scales of the universe'],
-  dist: ['Distancia al Sol', 'Distance to the Sun'], light: ['Su luz ha viajado', 'Its light has travelled'], type: ['Tipo espectral', 'Spectral type'], mag: ['Brillo desde la Tierra', 'Brightness from Earth'], sun: ['Frente al Sol', 'Compared with the Sun'], galType: ['Tipo de galaxia', 'Galaxy type'], group: ['Pertenece a', 'Belongs to'], size: ['Tamaño', 'Size'],
+  dist: ['Distancia al Sol', 'Distance to the Sun'], light: ['Su luz ha viajado', 'Its light has travelled'], galType: ['Tipo de galaxia', 'Galaxy type'], group: ['Pertenece a', 'Belongs to'], size: ['Tamaño', 'Size'],
   loose: ['Distancia poco segura: la medida tiene mucho margen de error.', 'Uncertain distance: the measurement has a large margin of error.'],
   comoving: ['Es la distancia actual: el espacio se ha estirado mientras la luz viajaba.', 'This is the distance today: space has stretched while the light was travelling.'],
 } as const satisfies Record<string, L>
-export const KIND: Record<DeepKind, L> = { star: ['Estrella', 'Star'], arm: ['Brazo de la Vía Láctea', 'Arm of the Milky Way'], centre: ['Centro de la Vía Láctea', 'Centre of the Milky Way'], galaxy: ['Galaxia del Grupo Local', 'Local Group galaxy'], cluster: ['Grupo o cúmulo de galaxias', 'Galaxy group or cluster'] }
+export const KIND: Record<DeepKind, L> = { star: ['Estrella', 'Star'], planet: ['Exoplaneta', 'Exoplanet'], arm: ['Brazo de la Vía Láctea', 'Arm of the Milky Way'], centre: ['Centro de la Vía Láctea', 'Centre of the Milky Way'], galaxy: ['Galaxia del Grupo Local', 'Local Group galaxy'], cluster: ['Grupo o cúmulo de galaxias', 'Galaxy group or cluster'] }
 const MADE: Record<Provenance, readonly [L, string]> = { observed: [['A partir de observaciones', 'From observations'], '#22d3ee'], mixed: [['Datos reales y recreación', 'Real data and recreation'], '#fbbf24'], artistic: [['Recreación', 'Recreation'], '#a78bfa'] }
 const UNITS: Record<Unit, L> = { m: ['m', 'm'], km: ['km', 'km'], AU: ['UA', 'AU'], ly: ['años luz', 'light-years'], pc: ['pc', 'pc'], kpc: ['kpc', 'kpc'], Mpc: ['Mpc', 'Mpc'], Gpc: ['Gpc', 'Gpc'] }
 /** Cantidades muy grandes, con palabras. */
@@ -94,9 +95,6 @@ function rowsOf(p: DeepPlace, lang: Lang): [L, string][] {
   const pc = Math.hypot(...p.pos), out: [L, string][] = [[T.dist, `${p.loose ? '≈ ' : ''}${farDistance(pc, lang)}`]]
   // Muy lejos, el tiempo de viaje y la distancia actual dejan de coincidir.
   if (pc > 3e7) out.push([T.light, `${big(lookback(redshiftAt(pc / 1e6)) * 1e9, lang)}${lang === 'es' ? ' de años' : ' years'}`])
-  if (p.spectral) out.push([T.type, p.spectral])
-  if (p.kind === 'star' && p.mag !== undefined) out.push([T.mag, `${lang === 'es' ? 'magnitud' : 'magnitude'} ${num(p.mag, lang).replace('-', '−')}`])
-  if (p.kind === 'star' && p.abs !== undefined && !p.loose) { const k = 10 ** ((4.83 - p.abs) / 2.5); out.push([T.sun, k >= 1 ? `${num(+k.toPrecision(2), lang)} ${lang === 'es' ? 'veces su luz visible' : 'times its visible light'}` : `${num(+(k * 100).toPrecision(2), lang)} % ${lang === 'es' ? 'de su luz visible' : 'of its visible light'}`]) }
   if (p.type) out.push([T.galType, p.type])
   if (p.group && GROUPS[p.group]) out.push([T.group, GROUPS[p.group]![lang === 'es' ? 0 : 1]])
   return out
@@ -107,22 +105,24 @@ export function DeepCard() {
   const { t, l, lang } = useT()
   const id = useApp((s) => s.deep), level = useApp((s) => s.level)
   const p = id ? deepPlace(id) : undefined, info = LEVEL_INFO[level]
-  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' ? 'mixed' : 'observed') : info.made]
+  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' || p.kind === 'star' || p.kind === 'planet' ? 'mixed' : 'observed') : info.made]
   const rows = p ? rowsOf(p, lang) : ([[T.size, l(info.size)]] as [L, string][]), text = p ? p.text : info.text
   const close = (): void => { if (p) leaveDeep(); else sfx('back'); useApp.setState({ deepCard: false }) }
   return (
-    <motion.aside key={id ?? level} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="glass pointer-events-auto w-full overflow-y-auto rounded-2xl p-4 max-[899px]:max-w-md max-[899px]:max-h-[calc(100dvh-23.8rem)] max-[899px]:p-3 min-[900px]:max-h-[calc(100dvh-25.6rem)] short:hidden" aria-label={l(p?.name ?? info.name)}>
+    <motion.aside key={id ?? level} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`glass pointer-events-auto w-full overflow-y-auto rounded-2xl p-4 max-[899px]:max-w-md max-[899px]:max-h-[min(44dvh,calc(100dvh-23.8rem))] max-[899px]:p-3 short:fixed short:top-29 short:right-3 short:w-56 short:max-h-[calc(100dvh-13.5rem)] ${id ? 'min-[900px]:max-h-[calc(100dvh-15.6rem)]' : 'min-[900px]:max-h-[calc(100dvh-25.6rem)]'}`} aria-label={l(p?.name ?? info.name)}>
       <div className="flex items-start gap-2">
         <h2 className="min-w-0 flex-1 font-display text-xl leading-tight font-medium max-[899px]:text-base">{l(p?.name ?? info.name)}</h2>
         <button type="button" className="icon-btn -mt-1 -mr-1.5" aria-label={t('close')} onClick={close}><X size={16} /></button>
       </div>
+      {p?.kind === 'star' ? <StarCard place={p} /> : p?.kind === 'planet' ? <PlanetCard place={p} /> : <>
       {p && <p className="mt-0.5 text-xs text-mist">{l(KIND[p.kind])}</p>}
-      {text && <p className="mt-2 text-[0.8438rem] leading-relaxed text-snow/85 max-[899px]:text-xs short:hidden">{l(text)}</p>}
-      <dl className="mt-2 text-[0.8125rem] short:hidden">
+      {text && <p className="mt-2 text-[0.8438rem] leading-relaxed text-snow/85 max-[899px]:text-xs">{l(text)}</p>}
+      <dl className="mt-2 text-[0.8125rem]">
         {rows.map(([a, b]) => <div key={a[0]} className="flex justify-between gap-4 py-0.5"><dt className="max-w-[52%] shrink-0 text-mist">{l(a)}</dt><dd className="tnum text-right">{b}</dd></div>)}
       </dl>
       {p?.loose && <p className="mt-1 text-xs leading-relaxed text-[#fcd9a0] short:hidden">{l(T.loose)}</p>}
       {p && Math.hypot(...p.pos) > 3e7 && <p className="mt-1 text-xs leading-relaxed text-mist max-[899px]:hidden">{l(T.comoving)}</p>}
+      </>}
       <p className="mt-2 flex items-center gap-2 border-t border-white/10 pt-2 text-xs text-mist short:hidden"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />{l(made)}</p>
     </motion.aside>
   )
@@ -138,10 +138,17 @@ export function ScaleSteps() {
       <Icon size={16} className="shrink-0 text-cyan" /><span className="min-w-0"><span className="block text-xs text-mist">{l(name)}</span><span className="block truncate text-[0.8125rem]">{to ? l(LEVEL_INFO[to].name) : '—'}</span></span>
     </button>
   )
+  // Visitando un lugar, la ficha necesita el sitio.
+  if (deep) return (
+    <section className="glass pointer-events-auto flex w-60 items-center gap-1 rounded-2xl p-1.5 pl-3" aria-label={l(T.title)}>
+      <span className="tnum min-w-0 flex-1 text-xs text-mist">{t('camDist')}<span className="block truncate text-[0.8125rem] text-snow">{farDistance(pc, lang)}</span></span>
+      <IconButton side="top" icon={Home} label={t('overview')} onClick={goOverview} /><IconButton side="top" icon={RotateCcw} label={t('resetCam')} onClick={() => rig.resetView()} />
+    </section>
+  )
   return (
     <section className="glass pointer-events-auto w-60 rounded-2xl p-2" aria-label={l(T.title)}>
       {step(up, T.bigger, ChevronUp)}
-      <div className="mx-2 my-1 border-y border-white/10 py-1.5"><span className="text-xs text-mist">{l(T.here)}</span><span className="block text-[0.8125rem] font-medium">{l(LEVEL_INFO[level].name)}</span><span className="tnum block text-xs text-mist">{t('camDist')}{deep ? '' : ` ${t('camSun')}`}: {farDistance(pc, lang)}</span></div>
+      <div className="mx-2 my-1 border-y border-white/10 py-1.5"><span className="text-xs text-mist">{l(T.here)}</span><span className="block text-[0.8125rem] font-medium">{l(LEVEL_INFO[level].name)}</span><span className="tnum block text-xs text-mist">{t('camDist')} {t('camSun')}: {farDistance(pc, lang)}</span></div>
       {step(down, T.smaller, ChevronDown)}
       <div className="flex justify-end"><IconButton side="top" icon={Home} label={t('overview')} onClick={goOverview} /><IconButton side="top" icon={RotateCcw} label={t('resetCam')} onClick={() => rig.resetView()} /></div>
     </section>

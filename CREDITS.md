@@ -237,6 +237,10 @@ Los prepara `scripts/build-cosmos.mjs`, que selecciona, combina y redondea los d
 - **Cuásares:** Milliquas 8, Flesch 2023 (VII/294).
 - **Fondo cósmico de microondas:** mapa ILC de nueve años de WMAP, NASA/WMAP Science Team, en [LAMBDA](https://lambda.gsfc.nasa.gov/).
 
+### Exoplanetas
+
+This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Tabla «Planetary Systems Composite Parameters», DOI [10.26133/NEA13](https://doi.org/10.26133/NEA13), agrupada por estrella y redondeada con `scripts/build-exoplanets.mjs`.
+
 ## 5. Sonido
 
 La música y los efectos se sintetizan en el navegador con código propio (Web Audio), sin grabaciones ni muestras de terceros. La narración usa las voces del navegador o del sistema. En el espacio no hay sonido audible: es una **representación artística**.

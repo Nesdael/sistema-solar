@@ -237,6 +237,10 @@ Prepared by `scripts/build-cosmos.mjs`, which selects, combines and rounds the d
 - **Quasars:** Milliquas 8, Flesch 2023 (VII/294).
 - **Cosmic microwave background:** nine-year WMAP ILC map, NASA/WMAP Science Team, at [LAMBDA](https://lambda.gsfc.nasa.gov/).
 
+### Exoplanets
+
+This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Table “Planetary Systems Composite Parameters”, DOI [10.26133/NEA13](https://doi.org/10.26133/NEA13), grouped by star and rounded with `scripts/build-exoplanets.mjs`.
+
 ## 5. Sound
 
 Music and effects are synthesized in the browser by original code (Web Audio), with no third-party recordings or samples. Narration uses the voices of the browser or system. There is no audible sound in space: this is an **artistic rendering**.

@@ -1,16 +1,17 @@
 /** Lugares más allá del sistema solar y textos de los dieciséis niveles de escala. Posiciones en pársecs desde el Sol, ejes galácticos. */
 import type { Vec3 } from '@/astronomy/constants'
 import { equatorialDir, galacticDir, LY_PC, SUN_GC, type Level } from '@/astronomy/cosmos'
+import { EXTRA_STARS } from './stars'
 import type { L } from './types'
 import raw from './deepsky.json'
 
-export type DeepKind = 'star' | 'arm' | 'centre' | 'galaxy' | 'cluster'
+export type DeepKind = 'star' | 'planet' | 'arm' | 'centre' | 'galaxy' | 'cluster'
 export interface DeepPlace {
   id: string
   kind: DeepKind
   name: L
   also: readonly string[]
-  pos: Vec3
+  readonly pos: Vec3
   /** Radio que se encuadra, en pársecs. */
   radius: number
   text?: L
@@ -22,6 +23,9 @@ export interface DeepPlace {
   abs?: number
   type?: string
   group?: string
+  /** Estrella anfitriona y planeta en el catálogo de exoplanetas. */
+  host?: string
+  planet?: string
 }
 const at = (l: number, b: number, pc: number): Vec3 => { const d = galacticDir(l, b); return [d[0] * pc, d[1] * pc, d[2] * pc] }
 const slug = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -33,6 +37,8 @@ const stars: DeepPlace[] = (raw.stars as [string, string, number, number, number
   const d = equatorialDir(ra, dec)
   return { id: `star-${slug(en)}`, kind: 'star', name: [ES[es] ?? es, EN[en] ?? en], also: [en], pos: [d[0] * pc, d[1] * pc, d[2] * pc], radius: 0.6, spectral, mag, abs: mag - 5 * Math.log10(pc / 10), loose: !safe }
 })
+
+const extra: DeepPlace[] = EXTRA_STARS.map(({ ra, dec, pc, ...x }) => { const d = equatorialDir(ra, dec); return { ...x, kind: 'star', pos: [d[0] * pc, d[1] * pc, d[2] * pc], radius: 0.6 } })
 
 /** Nombres y textos de las galaxias más conocidas del Grupo Local; las demás usan el del catálogo. */
 const NAMED: Record<string, { name: L; radius?: number; text: L; also?: string[] }> = {
@@ -74,9 +80,11 @@ const clusters: DeepPlace[] = [
   { id: 'cl-m81', kind: 'cluster', name: ['Grupo de M81', 'M81 Group'], also: ['M81', 'M82', 'Bode'], pos: at(142.1, 40.9, 3.6e6), radius: 0.5e6, text: ['Grupo vecino del nuestro, con la galaxia de Bode y la del Cigarro.', 'A neighbour of our group, with Bode’s Galaxy and the Cigar Galaxy.'] },
   { id: 'cl-cena', kind: 'cluster', name: ['Grupo de Centaurus A', 'Centaurus A Group'], also: ['Centaurus A', 'M83', 'NGC 5128'], pos: at(309.5, 19.4, 3.7e6), radius: 0.6e6, text: ['Contiene la radiogalaxia más cercana.', 'Home to the nearest radio galaxy.'] },
 ]
-export const DEEP_PLACES: readonly DeepPlace[] = [...regions, ...stars, ...galaxies, ...clusters]
+export const DEEP_PLACES: readonly DeepPlace[] = [...regions, ...stars, ...extra, ...galaxies, ...clusters]
 const BY_ID = new Map(DEEP_PLACES.map((p) => [p.id, p]))
 export const deepPlace = (id: string): DeepPlace | undefined => BY_ID.get(id)
+/** Añade los lugares de un catálogo que se descarga aparte. */
+export const registerPlaces = (list: readonly DeepPlace[]): void => { for (const p of list) if (!BY_ID.has(p.id)) BY_ID.set(p.id, p) }
 
 /** Rótulos: entre qué distancias de la cámara (pc) se ofrece cada nombre. */
 export const DEEP_LABELS: readonly { id: string; name: L; pos: Vec3; from: number; to: number }[] = [

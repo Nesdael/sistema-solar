@@ -2,7 +2,7 @@
 import { LEVELS } from '@/astronomy/cosmos'
 import { clampJd } from '@/astronomy/time'
 import { useApp } from '@/store/useApp'
-import { beyond, beginExploration, changeScale, goOverview, playMission, selectBody, visitDeep, visitLevel, visitRegion } from './actions'
+import { beyond, beginExploration, changeScale, goOverview, playMission, selectBody, visitDeep, visitExo, visitLevel, visitRegion } from './actions'
 import { CENTER, rig } from './camera'
 import { clock } from './clock'
 import { readyOrbits } from './missionPlayer'
@@ -23,7 +23,7 @@ export function currentRoute(): Route {
   if (s.scale === 'compare') return { kind: 'compare', ids: s.compareIds }
   if (s.mission) return { kind: 'mission', id: s.mission, step: s.missionStep }
   if (s.region) return { kind: 'region', id: s.region, step: s.regionStep }
-  if (s.deep) return { kind: 'deep', id: s.deep }
+  if (s.deep) return s.deep.startsWith('exo-') ? { kind: 'exo', id: s.deep.slice(4) } : { kind: 'deep', id: s.deep }
   if (beyond() && LEVELS.indexOf(s.level) >= 8) return { kind: 'level', id: s.level }
   if (s.selected) return { kind: 'body', id: s.selected }
   return s.drawer === 'lab' ? { kind: 'lab' } : { kind: 'home' }
@@ -60,13 +60,14 @@ export async function openView(v: View): Promise<void> {
   else if (r.kind === 'mission') playMission(r.id, r.step, false)
   else if (r.kind === 'level') visitLevel(r.id)
   else if (r.kind === 'deep') visitDeep(r.id)
+  else if (r.kind === 'exo') await visitExo(`exo-${r.id}`)
   else if (r.kind === 'compare') { s.set({ compareIds: r.ids }); if (world.mode !== 'compare') changeScale('compare') }
   else { if (s.phase === 'explore' || r.kind === 'lab') goOverview(); if (r.kind === 'lab') s.set({ drawer: 'lab', menuOpen: true }) }
   if (r.kind === 'compare' || (!v.cam && !v.ground)) return
   // La fecha de la dirección manda sobre la del momento de la misión.
   if (v.jd !== undefined && r.kind === 'mission') { clock.set(clampJd(v.jd)); world.update(0) }
   await frame()
-  if (rig.mode === 'deep' && (r.kind === 'level' || r.kind === 'deep')) { if (v.cam) rig.placeDeep(v.cam.yaw, v.cam.pitch, v.cam.dist); return }
+  if (rig.mode === 'deep' && (r.kind === 'level' || r.kind === 'deep' || r.kind === 'exo')) { if (v.cam) rig.placeDeep(v.cam.yaw, v.cam.pitch, v.cam.dist); return }
   if (v.ground && r.kind === 'body') rig.flyToGround(r.id, { lon: v.ground.lon, lat: v.ground.lat, alt: v.ground.km / surfaceOf(r.id).km })
   else if (v.cam && world.get(rig.target === CENTER ? 'sun' : rig.target).exists) rig.place(v.cam.yaw, v.cam.pitch, v.cam.dist * rig.targetRadius())
 }

@@ -18,6 +18,8 @@ export type Route =
   /** Un nivel de escala o un lugar más allá del sistema solar. */
   | { kind: 'level'; id: Level }
   | { kind: 'deep'; id: string }
+  /** Planeta o estrella del catálogo de exoplanetas, que se descarga aparte: `id` es su nombre en la dirección. */
+  | { kind: 'exo'; id: string }
 /** Lo que se añade al compartir. Los ángulos van en radianes y la distancia, en radios del objetivo. */
 export interface View {
   route: Route
@@ -31,7 +33,7 @@ export interface View {
 type Lang = 'es' | 'en'
 
 export const slug = (s: string): string => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-const PATHS = { body: ['explorar', 'explore'], region: ['regiones', 'regions'], mission: ['misiones', 'missions'], compare: ['comparar', 'compare'], lab: ['laboratorio', 'laboratory'], level: ['escalas', 'scales'], deep: ['cosmos', 'cosmos'] } as const satisfies Record<Exclude<Route['kind'], 'home'>, L>
+const PATHS = { body: ['explorar', 'explore'], region: ['regiones', 'regions'], mission: ['misiones', 'missions'], compare: ['comparar', 'compare'], lab: ['laboratorio', 'laboratory'], level: ['escalas', 'scales'], deep: ['cosmos', 'cosmos'], exo: ['exoplanetas', 'exoplanets'] } as const satisfies Record<Exclude<Route['kind'], 'home'>, L>
 
 /** Todos los nombres con los que se llega a cada cuerpo: su id y su nombre en los dos idiomas. */
 function indexOf<T extends string>(list: readonly { id: T; name: L }[]): Map<string, T> {
@@ -50,6 +52,7 @@ export function pathOf(r: Route, l: Lang = 'es'): string {
   if (r.kind === 'compare') return `${PATHS.compare[i]}/${r.ids.map((id) => slug(getBody(id).name[i])).join('+')}`
   if (r.kind === 'level') return `${PATHS.level[i]}/${slug(LEVEL_INFO[r.id].name[i])}`
   if (r.kind === 'deep') return `${PATHS.deep[i]}/${slug(deepPlace(r.id)!.name[i])}`
+  if (r.kind === 'exo') return `${PATHS.exo[i]}/${r.id}`
   if (r.kind === 'body') return `${PATHS.body[i]}/${slug(getBody(r.id).name[i])}`
   const name = r.kind === 'region' ? REGIONS[r.id].name[i] : getBody(r.id).name[i]
   return `${PATHS[r.kind][i]}/${slug(name)}${r.step ? `/${r.step + 1}` : ''}`
@@ -71,6 +74,7 @@ export function routeOf(path: string): Route | null {
   }
   if (kind === 'level') { const id = LEVEL_SLUGS.get(slug(name)); return id ? { kind, id } : null }
   if (kind === 'deep') { const id = DEEP_SLUGS.get(slug(name)); return id ? { kind, id } : null }
+  if (kind === 'exo') return slug(name) ? { kind, id: slug(name) } : null
   if (kind === 'region') {
     const id = REGION_SLUGS.get(slug(name))
     return id ? { kind, id, step: Math.min(step, REGIONS[id].views.length - 1) } : null
@@ -120,4 +124,4 @@ export function viewOf(path: string, search: string): View | null {
   return v
 }
 
-export const routeName = (r: Route): L | null => (r.kind === 'body' || r.kind === 'mission' ? (findBody(r.id)?.name ?? null) : r.kind === 'region' ? REGIONS[r.id].name : r.kind === 'level' ? LEVEL_INFO[r.id].name : r.kind === 'deep' ? (deepPlace(r.id)?.name ?? null) : r.kind === 'compare' ? ['Comparador', 'Compare'] : r.kind === 'lab' ? ['Laboratorio', 'Laboratory'] : null)
+export const routeName = (r: Route): L | null => (r.kind === 'body' || r.kind === 'mission' ? (findBody(r.id)?.name ?? null) : r.kind === 'region' ? REGIONS[r.id].name : r.kind === 'level' ? LEVEL_INFO[r.id].name : r.kind === 'deep' || r.kind === 'exo' ? (deepPlace(r.kind === 'exo' ? `exo-${r.id}` : r.id)?.name ?? null) : r.kind === 'compare' ? ['Comparador', 'Compare'] : r.kind === 'lab' ? ['Laboratorio', 'Laboratory'] : null)

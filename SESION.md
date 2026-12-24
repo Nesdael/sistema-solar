@@ -118,6 +118,11 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Cualquier vuelo a un cuerpo desde `deep` vuelve primero junto al Sol (`flyTo`).
   - Los servidores del CDS no respondían: el script usa el espejo de VizieR de Harvard.
   - 389/389 pruebas.
+- **Versión 2.0, parte 1 de 5 (estrellas y exoplanetas): terminada.** Archivos nuevos: `astronomy/starPhysics.ts`, `data/stars.ts` y `exoplanets.ts`, `engine/exo.ts`, `scene/Systems.tsx`, `scene/shaders/stars.ts`, `ui/Stars.tsx`, `scripts/build-exoplanets.mjs`, `public/data/exoplanets.json` y dos archivos de pruebas.
+  - Solo se dibuja el sistema visitado. `deep.near` avisa a la cámara de que hay algo muy cerca.
+  - Al visitar un lugar lejano, el panel de escalas se reduce a la distancia y dos botones, para dejar sitio a la ficha.
+  - Los púlsares, magnetares y agujeros negros, con su aspecto propio, van en la 2.1.
+  - 60 FPS en baja, media y alta. Revisado a 1366×768, 1024×768, 390×844, 360×800 y 844×390, y en inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
 
 ## Estado de la versión 1
 
@@ -227,6 +232,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.0: exploración interestelar** (§7, §9–11, §14 y §21 de `CLAUDE2.md`): estrellas vistas de cerca, sistemas y exoplanetas con buscador, nebulosas, galaxias y viajes a distintas velocidades. Se apoya en el modo `deep` de la 1.5.
+**Versión 2.0, parte 2: nebulosas** (§10 de `CLAUDE2.md`): quince, en volumen, con modo cinematográfico y científico. Después, galaxias, gran escala y viajes (`ROADMAP.md`). Se apoya en el modo `deep` de la 1.5.
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

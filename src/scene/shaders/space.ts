@@ -24,7 +24,7 @@ void main(){
 /** Catálogo real, en pársecs y ejes galácticos: su brillo y su sitio dependen de dónde está la cámara. */
 export const STAR_VERT = /* glsl */ `
 attribute float aMag;attribute float aKind;attribute vec3 aColor;
-uniform float uPx;uniform float uDim;uniform vec3 uCam;uniform float uOut;uniform float uFade;uniform float uSun;uniform mat3 uToScene;
+uniform float uPx;uniform float uDim;uniform vec3 uCam;uniform float uOut;uniform float uFade;uniform float uSun;uniform float uHide;uniform mat3 uToScene;
 varying vec3 vC;varying float vA;varying float vK;
 void main(){
   vec3 r=position-uCam;float d=max(length(r),1e-4);
@@ -37,7 +37,7 @@ void main(){
   gl_PointSize=s*uPx;
   // En las brillantes, un núcleo pequeño y un halo tenue; en las débiles, un solo punto.
   vK=smoothstep(3.,9.,s);
-  vA=clamp(pow(f,.5)*1.45,.05,1.7)*uDim*uFade*(aKind>1.5?uSun:aKind>.5?uOut:1.);vC=aColor;
+  vA=clamp(pow(f,.5)*1.45,.05,1.7)*uDim*uFade*(aKind>1.5?uSun:aKind>.5?uOut:1.);vA*=mix(1.,smoothstep(.015,.04,d),uHide);vC=aColor;
 }`
 export const STAR_FRAG = /* glsl */ `
 precision highp float;varying vec3 vC;varying float vA;varying float vK;
