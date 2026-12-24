@@ -23,7 +23,8 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 |---|---|---|
 | Órbitas de los planetas | [Elementos de Standish, JPL](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | 1800–2050 con más precisión; 3000 a. C.–3000 d. C. en total |
 | Luna | Meeus, *Astronomical Algorithms*, serie abreviada | Menos de 0,2° en las fechas de prueba |
-| Otras lunas, asteroides, cometas y sondas | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Orientativo lejos de las fechas de los datos |
+| Sondas | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Trayectorias resumidas en puntos; distancias y velocidades comprobadas con los valores publicados |
+| Otras lunas, asteroides y cometas | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Orientativo lejos de las fechas de los datos |
 | Datos físicos | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), JPL, [NASA Science](https://science.nasa.gov/solar-system/), ESA | |
 | Lunas conocidas de Júpiter y Saturno | [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), a partir del Minor Planet Center | 2026 |
 | Estrellas | [d3-celestial](https://github.com/ofrohn/d3-celestial) | 41 411 estrellas hasta magnitud 8: posición, magnitud y color; **sin distancias** |
@@ -75,6 +76,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | 3I/ATLAS | [Hui y otros (2026)](https://arxiv.org/abs/2601.21569), [Gillan y otros (2026)](https://arxiv.org/abs/2603.01383) | Radio de 1,3 ± 0,2 km y giro de unas 16 h |
 | Troyanos y disco disperso | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html) | 7000 troyanos más brillantes de 17 008, y 807 objetos del disco con órbita fiable de 1658. Consultado el 2026-12-23 |
 | Dirección, velocidad y temperatura del viento interestelar | [McComas y otros (2015)](https://doi.org/10.1088/0067-0049/220/2/22) | Medido por IBEX |
+| Fechas, hallazgos y estado de las misiones | NASA: [Voyager](https://science.nasa.gov/mission/voyager/where-are-voyager-1-and-voyager-2-now/) y [su blog](https://science.nasa.gov/blogs/voyager/), [Pioneer 10](https://science.nasa.gov/mission/pioneer-10/), [Pioneer 11](https://science.nasa.gov/mission/pioneer-11/), [Galileo](https://science.nasa.gov/mission/galileo/), [Cassini](https://science.nasa.gov/mission/cassini/), [New Horizons](https://science.nasa.gov/mission/new-horizons/), [Juno](https://science.nasa.gov/mission/juno/), [Parker](https://science.nasa.gov/mission/parker-solar-probe/) | Estado consultado el 2026-12-23. El de Juno, además, en Wikipedia |
 | Forma de la heliopausa | [Parker (1961)](https://doi.org/10.1086/147153) | Modelo sencillo, ajustado a los cruces de las Voyager con menos del 6 % de error |
 | Cruces de las Voyager | [NASA](https://science.nasa.gov/mission/voyager/interstellar-mission/), JPL Horizons | Fechas de la NASA y distancias calculadas con Horizons |
 | Magnetopausa | [Shue y otros (1997)](https://doi.org/10.1029/97JA00196) | Forma pensada para la Tierra y aplicada a los demás planetas |
@@ -126,7 +128,9 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - En la escala visual, L1 y L2 de la Tierra se alejan con la misma compresión que la Luna.
 - Los troyanos avanzan a la par de Júpiter, sin su vaivén de unos 150 años.
 - Los puntos tenues del disco disperso repiten órbitas reales en posiciones al azar.
-- Las sondas se extrapolan en línea recta después de 2030.
+- Las sondas solo se muestran entre su lanzamiento y el final de los datos de JPL Horizons. Las trayectorias futuras son predicciones.
+- Las sondas se dibujan muy ampliadas y con la antena, o el escudo de Parker, hacia el Sol: su orientación real en cada momento no se reproduce.
+- En la escala visual, las trayectorias se deforman junto a los planetas y al Sol, que están ampliados, para no atravesarlos.
 
 ## Fuentes candidatas para la versión 2
 

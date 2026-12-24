@@ -4,6 +4,7 @@ import { AU_KM } from '@/astronomy/constants'
 import { planetPosition, type PlanetId } from '@/astronomy/planets'
 import { byKind, findBody, getBody, MAJOR_IDS, type BodyData, type BodyKind } from '@/data'
 import { clock } from '@/engine/clock'
+import { readyOrbits } from '@/engine/missionPlayer'
 import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
@@ -151,6 +152,8 @@ const Part = ({ title, children }: { title: string; children: ReactNode }) => <s
 
 function Sheet({ b }: { b: BodyData }) {
   const { t, l } = useT()
+  // Galileo, Cassini y Juno necesitan sus años en órbita para saber dónde están.
+  useEffect(() => { if (b.kind === 'probe') readyOrbits().catch(() => undefined) }, [b])
   return (
     <div className="max-w-[70ch]">
       <div className="mt-6"><General b={b} onPick={openBody} /></div>

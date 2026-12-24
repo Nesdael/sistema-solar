@@ -19,6 +19,7 @@ import { Engine } from './Engine'
 import { IceWorlds } from './IceWorlds'
 import { LightRay } from './LightRay'
 import { MarsSky } from './MarsSky'
+import { Missions } from './Missions'
 import { Orbits } from './Orbits'
 import { Plumes } from './Plumes'
 import { Pointer } from './Pointer'
@@ -66,6 +67,7 @@ export default function Universe() {
       <SmallBodies />
       <Encounters />
       <Orbits />
+      <Missions />
       <LightRay />
       <XRay />
       <Effects q={q} composer={composer} />

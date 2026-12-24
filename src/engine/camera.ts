@@ -11,7 +11,7 @@ import { arcBetween, lonLat, wrapLon } from './geo'
 import type { Box } from './labelLayout'
 import { REAL_AU, visualDistance } from './scale'
 import { autoLand, surfaceOf } from './surfaces'
-import { world } from './world'
+import { isMinorCraft, world } from './world'
 
 /** `geo`: sobre un mundo, unida a su superficie y mirando hacia abajo. `sky`: de pie en Marte. */
 export type RigMode = 'intro' | 'orbit' | 'flight' | 'free' | 'geo' | 'sky'
@@ -771,6 +771,7 @@ export function pick(x: number, y: number, slack: number): string | null {
     // Lunas y naves solo cuando su planeta se ve de cerca.
     const parent = s.data.parent && s.data.parent !== 'sun' ? world.get(s.data.parent) : null
     if (parent && parent.px < 26 && s.px < 4) continue
+    if (s.px < 4 && !world.crafts && s.data.id !== rig.target && isMinorCraft(s.data.id)) continue
     project(s.data.id, o)
     if (o.z <= 0) continue
     const r = s.px / 2

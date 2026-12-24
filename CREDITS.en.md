@@ -102,7 +102,9 @@ The browser requests them directly from NASA's server when you get close, which 
 
 From [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources):
 
-- **International Space Station** and **Voyager**: unmodified.
+- **International Space Station**: unmodified.
+- **Voyager, Pioneer 10, Galileo, Cassini-Huygens, Juno and Parker Solar Probe**: textures reduced and converted to WebP. The Pioneer 10 model is also used for Pioneer 11, its twin. Galileo's body, violet in the original, has been painted black.
+- **New Horizons**: from [NASA Science](https://science.nasa.gov/mission/new-horizons/), with textures reduced as well.
 - **Bennu and Vesta**: shapes from OSIRIS-REx and Dawn.
 
 From other sources:
@@ -170,6 +172,20 @@ From the [NASA Image and Video Library](https://images.nasa.gov/). Uniform borde
 | Sedna | PIA05568 | NASA/Caltech |
 | ISS | s132e013215, iss066e080651 | NASA |
 | Voyager 1 and 2 | PIA21741 | NASA/JPL-Caltech |
+| Voyager 1 | PIA23645 | NASA/JPL-Caltech |
+| Voyager 1 | PIA21746 | NASA/JPL-Caltech/KSC |
+| Pioneer 10 | ARC-1972-AC72-2135, ARC-1972-AC72-1338 | NASA Ames |
+| Pioneer 11 (illustration) | ARC-2000-80-HC-251 | NASA Ames |
+| Galileo | s34-72-070 | NASA/JSC |
+| Galileo | PIA00342 | NASA/JPL/USGS |
+| Galileo | PIA00139 | NASA/JPL |
+| Cassini-Huygens | PIA04603 | NASA/JPL |
+| New Horizons | KSC-05pd2460 | NASA/KSC |
+| Juno | PIA21390 | NASA/JPL-Caltech/SwRI/MSSS |
+| Juno | PIA26234 | NASA/JPL-Caltech/SwRI/MSSS; Ted Stryk |
+| Juno | PIA13905 | NASA/JPL-Caltech/LMSS |
+| Parker Solar Probe | KSC-20180419-PH_KLS01_0054 | NASA/Kim Shiflett |
+| Parker Solar Probe | KSC-20180812-PH_GEB01_0033 | NASA/Glenn Benson |
 
 Use of this material follows the [NASA images and media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). Review them before any commercial use, especially for identifiable people or material from other organizations such as ESA.
 

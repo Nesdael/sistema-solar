@@ -57,10 +57,11 @@ void main(){
 
 /** Líneas de corriente: trazos que avanzan. Usa el vértice de las órbitas. */
 export const FLOW_FRAG = /* glsl */ `
-precision highp float;uniform vec3 uColor;uniform float uOpacity;uniform float uWidth;uniform float uTime;uniform float uDash;uniform float uSpeed;varying float vT;varying float vD;varying float vPx;
+precision highp float;uniform vec3 uColor;uniform float uOpacity;uniform float uWidth;uniform float uTime;uniform float uDash;uniform float uSpeed;uniform float uNearFade;varying float vT;varying vec3 vV;varying float vPx;
 void main(){
   float w=uDash>0.?smoothstep(0.,.55,fract(vT*uDash-uTime*uSpeed))*smoothstep(1.,.93,fract(vT*uDash-uTime*uSpeed)):1.;
   float ends=uDash>0.?smoothstep(0.,.12,vT)*smoothstep(1.,.8,vT):1.;
+  float vD=uNearFade>0.?smoothstep(uNearFade*.12,uNearFade,length(vV)):1.;
   float a=(uDash>0.?.1+.9*w:1.)*ends*uOpacity*vD*(1.-smoothstep(uWidth-.5,uWidth+.5,abs(vPx)));if(a<.002)discard;
   gl_FragColor=vec4(uColor*a,1.);
 }`

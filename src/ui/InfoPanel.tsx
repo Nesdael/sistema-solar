@@ -6,9 +6,11 @@ import { apsides } from '@/astronomy/apsides'
 import { COMET_MODELS } from '@/astronomy/comets'
 import { AU_KM } from '@/astronomy/constants'
 import { semiMajorAxisAu } from '@/astronomy/ephemeris'
+import { probeSpeed } from '@/astronomy/probes'
 import { visViva } from '@/astronomy/kepler'
 import { dateFromJd } from '@/astronomy/time'
 import { sfx } from '@/audio/audio'
+import { missionOf } from '@/data/missions'
 import { childrenOf, getBody, isWorld, meanSpeed, physical, type BodyData } from '@/data'
 import { changeScale, enterSky, goOverview, selectBody, toggleXray, travelTo } from '@/engine/actions'
 import { RELIEF } from '@/engine/relief'
@@ -19,6 +21,7 @@ import { useApp } from '@/store/useApp'
 import { CometNow } from './CometNow'
 import { arrowNav, Bar, BodyIcon, Counter, useCompact, useOutside } from './common'
 import { EncounterButton } from './EncounterCard'
+import { MissionButton, MissionFacts } from './MissionCard'
 import { RegionButton } from './RegionCard'
 import { EvidenceNote } from './Evidence'
 import { approxDate, au, duration, km, num, sci } from './format'
@@ -37,8 +40,9 @@ export function InfoPanel() {
   const xray = useApp((s) => s.xray)
   const set = useApp((s) => s.set)
   const compact = useCompact()
-  const placed = useApp((s) => s.place !== null || s.event !== null || s.region !== null)
+  const placed = useApp((s) => s.place !== null || s.event !== null || s.region !== null || s.mission !== null)
   const drawer = useApp((s) => s.drawer)
+  const mission = useApp((s) => s.mission !== null)
   const [tall, setTall] = useState(false)
   const drag = useDragControls()
   useEffect(() => setTall(false), [selected])
@@ -69,7 +73,7 @@ export function InfoPanel() {
         )}
       </AnimatePresence>
       {/* En móvil, la ficha del lugar ocupa ese hueco. */}
-      {selected && !open && !(compact && (placed || drawer)) && (
+      {selected && !open && !mission && !(compact && (placed || drawer)) && (
         <motion.button type="button" className="glass pointer-events-auto fixed top-20 right-4 z-20 flex items-center gap-2.5 rounded-xl px-3 py-2 max-[899px]:top-auto max-[899px]:right-3 max-[899px]:bottom-42" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => { sfx('open'); set({ panelOpen: true }) }} aria-label={t('showPanel')}>
           <ChevronLeft size={16} className="text-mist" /><BodyIcon id={selected} size={24} /><PanelName id={selected} />
         </motion.button>
@@ -109,7 +113,7 @@ function Content({ b }: { b: BodyData }) {
           {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => { sfx('click'); set({ venusRadar: !venusRadar }) }}>{venusRadar ? <CloudOff size={15} /> : <Cloud size={15} />}{t('noAir')}</button>}
           {b.id === 'titan' && <button type="button" className="chip" aria-pressed={titanClear} onClick={() => { sfx('click'); set({ titanClear: !titanClear }) }}>{titanClear ? <CloudOff size={15} /> : <Cloud size={15} />}{t('titanAir')}</button>}
           <WorldActions id={b.id} />
-          <EncounterButton id={b.id} /><RegionButton id={b.id} />
+          <MissionButton id={b.id} /><EncounterButton id={b.id} /><RegionButton id={b.id} />
           {b.id === 'mars' && <button type="button" className="chip" onClick={() => enterSky(SKY_PLACE)}><Sunrise size={15} />{t('marsSky')}</button>}
         </div>
       )}
@@ -167,6 +171,7 @@ export function General({ b, onPick }: { b: BodyData; onPick: (id: string) => vo
   return (
     <>
       <p className="text-[15px] leading-relaxed text-pretty">{l(b.desc)}</p>
+      <MissionFacts id={b.id} />
       {b.origin && <><H>{t('origin')}</H><p className="leading-relaxed text-snow/85">{l(b.origin)}</p></>}
       {b.features && <><H>{t('features')}</H><ul className="space-y-1.5">{b.features.map((f, i) => <li key={i} className="flex gap-2.5 text-snow/85"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-cyan" />{l(f)}</li>)}</ul></>}
       {moons.length > 0 && <><H>{t('satellites')}</H><div className="flex flex-wrap gap-1.5">{moons.map((m) => <button key={m.id} type="button" className="chip px-2" onClick={() => onPick(m.id)}><BodyIcon id={m.id} size={20} />{l(m.name)}</button>)}</div></>}
@@ -229,7 +234,8 @@ export function OrbitTab({ b }: { b: BodyData }) {
   const day = useApp((s) => Math.floor(s.jd))
   const aps = useMemo(() => apsides(b.id, day), [b.id, day])
   const incl = inclinationOf(b.id, day)
-  const [near, away] = apsisNames(b)
+  const [near, away] = apsisNames(b), craft = b.kind === 'probe' ? probeSpeed(b.id, s.orbitJd) : null
+  useApp((q) => q.orbits)
   // En una órbita tan alargada la velocidad media no dice nada: se da la de ahora.
   const a = COMET_MODELS[b.id] && semiMajorAxisAu(b.id, day), open = b.ecc !== undefined && b.ecc >= 1
   return (
@@ -239,14 +245,16 @@ export function OrbitTab({ b }: { b: BodyData }) {
       <dl>
         {b.distAu && <Stat k={t('distSun')} sub={km(b.distAu * AU_KM, lang)}>{au(b.distAu, lang)}</Stat>}
         {b.distKm && sat && <Stat k={`${t('distParent')} ${l(getBody(b.parent!).name)}`}>{km(b.distKm, lang)}</Stat>}
-        {b.id !== 'sun' && <Stat k={t('distSunNow')} sub={km(r * AU_KM, lang)}>{au(r, lang)}</Stat>}
+        {b.id !== 'sun' && s.exists && <Stat k={t('distSunNow')} sub={km(r * AU_KM, lang)}>{au(r, lang)}</Stat>}
         {aps && ([[near, aps.peri], [away, aps.aph]] as const).map(([k, p]) => p && <Stat key={k} k={t(k)} sub={approxDate(dateFromJd(p.jd), p.precision, lang) || undefined}>{sat ? km(p.au * AU_KM, lang) : au(p.au, lang)}</Stat>)}
         {incl !== undefined && <Stat k={t('inclination')}>{num(incl, lang)}°</Stat>}
-        {b.id !== 'earth' && <Stat k={t('distEarthNow')}>{km(world.distanceKm('earth', b.id), lang)}</Stat>}
+        {b.id !== 'earth' && s.exists && <Stat k={t('distEarthNow')}>{km(world.distanceKm('earth', b.id), lang)}</Stat>}
         {b.rotationH !== undefined && <Stat k={t('dayLen')} sub={b.rotationH < 0 ? t('retro') : undefined}>{duration(Math.abs(b.rotationH) / 24, lang)}</Stat>}
         {b.yearDays && <Stat k={t('yearLen')}>{duration(b.yearDays, lang)}</Stat>}
         {a !== undefined && <Stat k={t('speedNow')}>{num(visViva(r, a), lang)} km/s</Stat>}
         {a !== undefined && open && <Stat k={t('speedInf')}>{num(visViva(Infinity, a), lang)} km/s</Stat>}
+        {craft !== null && <Stat k={t('speedNow')}>{num((craft * AU_KM) / 86400, lang)} km/s</Stat>}
+        {b.kind === 'probe' && !s.exists && <p className="py-2.5 text-mist">{l(missionOf(b.id)!.state)}</p>}
         {v !== undefined && a === undefined && <Stat k={t('speed')}><Counter value={v} format={(x) => `${num(x, lang)} km/s`} /></Stat>}
         {b.tilt !== undefined && <Stat k={t('tilt')}><span className="inline-flex items-center gap-2.5"><Tilt deg={b.tilt} color={b.color} />{num(b.tilt, lang)}°</span></Stat>}
         {b.moons !== undefined && <Stat k={t('moonCount')}><Counter value={b.moons} format={(x) => String(Math.round(x))} /></Stat>}
@@ -297,7 +305,7 @@ export function ExploreTab({ b }: { b: BodyData }) {
     <>
       {b.discovery && <><H>{t('discovery')}</H><p>{l(b.discovery)}</p></>}
       {photos.length > 0 && <><H>{t(photos.every((p) => p.drawing) ? 'illustration' : 'photos')}</H><div className="space-y-4">{photos.map((p) => <figure key={p.id}><img src={`${import.meta.env.BASE_URL}photos/${p.id}.webp`} alt={l(p.caption)} loading="lazy" onError={() => setBroken((x) => [...x, p.id])} className="max-h-72 w-full rounded-xl bg-black object-contain" /><figcaption className="mt-1.5 text-[13px]">{l(p.caption)}<span className="block text-xs text-mist">{p.credit}</span></figcaption></figure>)}</div></>}
-      {b.missions && <><H>{t('timeline')}</H><ol className="relative ml-1 border-l border-white/15">{b.missions.map((m) => <li key={m.name} className="relative pb-4 pl-5 last:pb-0"><span className="absolute top-1.5 -left-[4.5px] h-2 w-2 rounded-full bg-cyan" /><span className="tnum text-xs text-cyan">{m.year}</span><div className="font-medium">{m.name}</div><div className="text-mist">{l(m.note)}</div></li>)}</ol></>}
+      {b.missions && <><H>{t('timeline')}</H><ol className="relative ml-1 border-l border-white/15">{b.missions.map((m) => <li key={m.year + String(m.name)} className="relative pb-4 pl-5 last:pb-0"><span className="absolute top-1.5 -left-[4.5px] h-2 w-2 rounded-full bg-cyan" /><span className="tnum text-xs text-cyan">{m.year}</span><div className="font-medium">{typeof m.name === 'string' ? m.name : l(m.name)}</div><div className="text-mist">{l(m.note)}</div></li>)}</ol></>}
       {b.findings && <><H>{t('findings')}</H><ul className="space-y-2">{b.findings.map((f, i) => <li key={i} className="text-snow/85">{l(f)}</li>)}</ul></>}
     </>
   )

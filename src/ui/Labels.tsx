@@ -10,7 +10,7 @@ import { localDirection } from '@/engine/cyclones'
 import { groundLabels, worldLabels, type GroundLabel } from '@/engine/ground'
 import { orbitMarks, type MarkKind } from '@/engine/orbitMarks'
 import { canVisit, isHidden, shapeOf } from '@/engine/surfaces'
-import { world } from '@/engine/world'
+import { isMinorCraft, world } from '@/engine/world'
 import { useT } from '@/i18n'
 import { pointer } from '@/scene/Pointer'
 import { useApp } from '@/store/useApp'
@@ -144,7 +144,7 @@ export function Labels() {
         else if (show && sat && world.mode !== 'compare') {
           const p = world.get(b.parent!)
           show = p.px > (b.id === 'moon' ? 34 : 70) && w.camDist < p.camDist * 3 && w.px < H * 0.4
-        } else if (show && (b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar')) show = s.drawer === 'asteroids' || w.px > 4 || w.camDist < rig.cur.dist * 0.6
+        } else if (show && (b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar' || (b.kind === 'probe' && isMinorCraft(b.id)))) show = (b.kind === 'probe' && s.drawer === 'missions') || s.drawer === 'asteroids' || w.px > 4 || w.camDist < rig.cur.dist * 0.6
         if (show && b.id !== focus && !sat && front && world.mode === 'visual' && rig.mode === 'orbit' && rig.cur.dist < front.radius * 14 && b.kind !== 'planet' && b.kind !== 'star') show = false
         if (s.event === 'apophis' && b.id === 'apophis') show = on && w.visible
         if (show) {

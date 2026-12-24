@@ -3,6 +3,7 @@
  * unidades de escena. Marco de escena: +Y = norte de la eclíptica.
  */
 import { AU_KM, type Vec3 } from '@/astronomy/constants'
+import { planetAt, type ProbeState } from '@/astronomy/probes'
 import { getBody, reachOf, type BodyData } from '@/data'
 
 export type ScaleMode = 'visual' | 'real' | 'compare'
@@ -78,6 +79,34 @@ export function nearEarthToScene(rel: Vec3, earth: Vec3, mode: ScaleMode): Vec3 
   // La escala visual comprime más en la dirección del Sol: de cerca manda la dirección real.
   const mix = [0, 1, 2].map((k) => dir[k]! * w + (far[k]! / L) * (1 - w)), m = Math.hypot(...mix)
   return mix.map((v) => (v / m) * len) as unknown as Vec3
+}
+
+/** Lo más cerca del centro que pasa una sonda en la escala visual: el Sol ampliado mide 11. */
+const SUN_CLEAR = 16
+/** Radios de planeta a partir de los que un sobrevuelo usa las distancias al Sol. En órbita no hay límite. */
+const FLYBY_REACH = 30
+
+/** Posición de una sonda. Junto a un planeta ampliado se separa de él como sus lunas, y lejos vuelve a su sitio. */
+export function probeToScene(st: ProbeState, jd: number, mode: ScaleMode): Vec3 {
+  const p = heliocentricToScene(st.au, mode)
+  if (mode !== 'visual') return p
+  const r = Math.hypot(...p), k = (r ** 4 + SUN_CLEAR ** 4) ** 0.25 / r
+  const free: Vec3 = [p[0] * k, p[1] * k, p[2] * k]
+  if (!st.near) return free
+  const { planet, rel, w, stay } = st.near, c = heliocentricToScene(planetAt(planet, jd), mode), b = getBody(planet)
+  const far = [free[0] - c[0], free[1] - c[1], free[2] - c[2]], L = Math.hypot(...far), d = Math.hypot(...rel)
+  const x = (d * AU_KM) / b.radiusKm, base = bodyRadius(b, mode) * squeeze(stay ? x : 1 / Math.hypot(1 / x, 1 / FLYBY_REACH))
+  const len = Math.hypot(base * w, stay ? L * (1 - w) : L), dir = toScene([rel[0] / d, rel[1] / d, rel[2] / d])
+  // La escala visual comprime más en la dirección del Sol: de cerca manda la dirección real.
+  const mix = [0, 1, 2].map((i) => dir[i]! * w + (far[i]! / L) * (1 - w)), m = Math.hypot(...mix)
+  return [0, 1, 2].map((i) => c[i]! + (mix[i]! / m) * len) as unknown as Vec3
+}
+
+/** Vector respecto a un planeta en torno al que gira una sonda. */
+export function orbitToScene(rel: Vec3, planet: string, mode: ScaleMode): Vec3 {
+  const b = getBody(planet), d = Math.hypot(...rel)
+  const k = mode === 'visual' ? (bodyRadius(b, mode) * squeeze((d * AU_KM) / b.radiusKm)) / d : REAL_AU
+  return toScene([rel[0] * k, rel[1] * k, rel[2] * k])
 }
 
 export interface CompareSlot { id: string; x: number }

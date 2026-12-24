@@ -33,7 +33,7 @@ const moons = {
   miranda: [705, 799, 1.413479], ariel: [701, 799, 2.520379], umbriel: [702, 799, 4.144177], titania: [703, 799, 8.705872], oberon: [704, 799, 13.463239], triton: [801, 899, 5.876854], charon: [901, 999, 6.38723],
   dysnomia: [120136199, 920136199, 15.785899],
 }
-const MOONS = 'src/astronomy/data/moons.json', SMALL = 'src/astronomy/data/small-bodies.json', PROBES = 'src/astronomy/data/probes.json', FIXTURES = 'src/astronomy/__tests__/horizons-fixtures.json'
+const MOONS = 'src/astronomy/data/moons.json', SMALL = 'src/astronomy/data/small-bodies.json', FIXTURES = 'src/astronomy/__tests__/horizons-fixtures.json'
 const out = read(MOONS)
 for (const [id, [cmd, c, P]] of Object.entries(moons)) {
   if (out[id]) continue
@@ -152,15 +152,6 @@ if (ALL || !fs.existsSync(FLYBY)) {
     rows.push(...(await vectors('99942;', '500@399', { START_TIME: `'${a}'`, STOP_TIME: `'${b}'`, STEP_SIZE: `'${step}'` })))
   fs.writeFileSync(FLYBY, JSON.stringify(rows.map((r) => r.map((v, k) => (k ? +v.toPrecision(8) : +v.toFixed(6))))))
 }
-
-const probes = read(PROBES)
-for (const [id, cmd, start] of [['voyager1', -31, '1977-09-07'], ['voyager2', -32, '1977-08-22']]) {
-  if (probes[id]) continue
-  const early = await vectors(cmd, '500@10', { START_TIME: `'${start}'`, STOP_TIME: "'1990-01-01'", STEP_SIZE: "'20d'" })
-  const late = await vectors(cmd, '500@10', { START_TIME: "'1990-02-01'", STOP_TIME: "'2030-01-01'", STEP_SIZE: "'730d'" })
-  probes[id] = [...early, ...late].map((r) => r.map((v, k) => (k ? +v.toFixed(k > 3 ? 7 : 5) : v)))
-}
-fs.writeFileSync(PROBES, JSON.stringify(probes))
 
 const TLIST = "'2378500.5 2415020.5 2440422.5 2451545.0 2460310.5 2469000.5'"
 const fx = read(FIXTURES)

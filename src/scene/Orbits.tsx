@@ -5,7 +5,6 @@ import { apsides, helioElements } from '@/astronomy/apsides'
 import type { Vec3 } from '@/astronomy/constants'
 import { orbitEpoch, relativePosition } from '@/astronomy/ephemeris'
 import { eccentricAnomaly, positionFromEccentric } from '@/astronomy/kepler'
-import { probeSamples } from '@/astronomy/probes'
 import { BODIES } from '@/data'
 import { rig } from '@/engine/camera'
 import { orbitMarks } from '@/engine/orbitMarks'
@@ -21,15 +20,12 @@ const turn = (x: number): number => ((x % 1) + 1) % 1
 const SQUEEZE = 4
 /** Hasta dónde se dibuja una órbita abierta, en UA. */
 const OPEN_REACH = 60
-/** Las sondas y los objetos interestelares no cierran una órbita: ese tramo equivale a diez años. */
-const PROBE_ORBIT = 3652.5
-const PROBE_POW = 1.6
-/** Días que puede avanzar la fecha antes de recalcular la curva de una sonda. */
-const PROBE_STALE = 40
+/** Los objetos interestelares no cierran una órbita: ese tramo equivale a diez años. */
+const OPEN_ORBIT = 3652.5
 
 interface Frame { dt: number; show: boolean; focus: string | null; hovered: string | null; view: OrbitView; pix: number; res: THREE.Vector2 }
 
-/** Órbita de un cuerpo; se recalcula al cambiar de escala o al derivar los elementos. */
+/** Órbita de un cuerpo, salvo las sondas (Missions.tsx); se recalcula al cambiar de escala o al derivar los elementos. */
 class OrbitLine {
   readonly group = new THREE.Group()
   readonly id: string
@@ -57,22 +53,19 @@ class OrbitLine {
   private builtJd = Infinity
   private epoch = 0
   private builds = 0
-  private span = 0
-  private first = 0
-  private end = 0
   private size = 1
   private readonly n: number
-  private readonly kind: 'helio' | 'moon' | 'probe'
+  private readonly kind: 'helio' | 'moon'
 
   constructor(private readonly s: BodyState) {
     const { data } = s
     this.id = data.id
     this.color = new THREE.Color(data.color)
-    this.kind = data.kind === 'probe' ? 'probe' : data.parent === 'sun' ? 'helio' : 'moon'
+    this.kind = data.parent === 'sun' ? 'helio' : 'moon'
     this.open = this.kind === 'helio' && data.ecc !== undefined && data.ecc >= 1
     this.squeeze = this.kind === 'helio' && data.ecc !== undefined && data.ecc > 0.9 && !this.open
     this.hasIncline = this.kind === 'helio' || data.id === 'moon'
-    this.n = this.kind === 'probe' ? 700 : this.kind === 'moon' ? 256 : data.kind === 'comet' ? 900 : this.open ? 700 : 512
+    this.n = this.kind === 'moon' ? 256 : data.kind === 'comet' ? 900 : this.open ? 700 : 512
     const count = this.n + 1
     this.pts = new Float32Array(count * 3)
     // Un solo búfer sirve de punto anterior, actual y siguiente, leído con distinto desfase.
@@ -97,7 +90,7 @@ class OrbitLine {
       vertexShader: ORBIT_VERT, fragmentShader: ORBIT_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
       uniforms: {
         uColor: { value: this.color }, uHead: { value: 0 }, uOpacity: { value: 0 }, uNearFade: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uHalf: { value: 2 }, uWidth: { value: 0.6 }, uPix: { value: 1 },
-        uBase: { value: 1 }, uPast: { value: 0 }, uFuture: { value: 0 }, uArrow: { value: 0 }, uArrows: { value: 4 }, uOpen: { value: this.kind === 'probe' ? 1 : this.open ? 2 : 0 },
+        uBase: { value: 1 }, uPast: { value: 0 }, uFuture: { value: 0 }, uArrow: { value: 0 }, uArrows: { value: 4 }, uOpen: { value: this.open ? 2 : 0 },
       },
     }))
     this.line.frustumCulled = false
@@ -109,14 +102,13 @@ class OrbitLine {
   /** Fracción de la curva dibujada en la que está el cuerpo en una fecha. */
   private param(jd: number): number {
     if (this.kind === 'moon') return 0.5 + (jd - this.builtJd) / this.s.period
-    if (this.kind === 'probe') return THREE.MathUtils.clamp((jd - this.first) / (this.end - this.first), 0, 1) ** (1 / PROBE_POW)
     const E = eccentricAnomaly(helioElements(this.id, jd)!)
     if (this.open) return THREE.MathUtils.clamp(0.5 + E / this.limit / 2, 0, 1)
     const x = turn(E / TAU + 0.5) * 2 - 1
     return (this.squeeze ? Math.asinh(x * Math.sinh(SQUEEZE)) / SQUEEZE : x) / 2 + 0.5
   }
 
-  private rebuild(jd: number, span: number): void {
+  private rebuild(jd: number): void {
     const { pts, n } = this
     const { data } = this.s
     const mode = world.mode
@@ -134,7 +126,7 @@ class OrbitLine {
       this.peri = at(0)
       this.aph = this.open ? this.peri : at(Math.PI)
       this.size = Math.hypot(...heliocentricToScene([this.open ? reach : el.a, 0, 0], mode))
-    } else if (this.kind === 'moon') {
+    } else {
       const at = (t: number): Vec3 => satelliteToScene(relativePosition(data.id, t)!, data, mode)
       for (let i = 0; i <= n; i++) put(i, at(jd + (i / n - 0.5) * this.s.period))
       const a = apsides(data.id, jd)
@@ -144,11 +136,6 @@ class OrbitLine {
         this.aph = at(a.aph!.jd)
       }
       this.size = Math.hypot(pts[0]!, pts[1]!, pts[2]!)
-    } else {
-      this.first = probeSamples(data.id)[0]?.[0] ?? jd
-      this.end = Math.max(jd, this.first) + PROBE_STALE * 2 + span
-      for (let i = 0; i <= n; i++) put(i, heliocentricToScene(relativePosition(data.id, this.first + (this.end - this.first) * (i / n) ** PROBE_POW)!, mode))
-      this.size = Infinity
     }
     let k = 0
     for (let i = 1; i <= n; i++) if (pts[i * 3 + 1]! > pts[k * 3 + 1]!) k = i
@@ -165,7 +152,6 @@ class OrbitLine {
     this.builtMode = mode
     this.builtJd = jd
     this.epoch = orbitEpoch(data.id, jd)
-    this.span = span
     this.builds++
   }
 
@@ -221,7 +207,7 @@ class OrbitLine {
         const planet = data.kind === 'planet'
         if (target) want = lerp(0.55, 1, far)
         else if (focus) want = planet ? lerp(0.18, 0.32, far) : 0
-        else want = planet ? 0.6 : data.kind === 'dwarf' ? (data.distAu! > 40 ? 0.1 : 0.2) : data.kind === 'tno' ? 0.08 : data.kind === 'probe' ? 0.17 : this.open ? 0.13 : 0.09
+        else want = planet ? 0.6 : data.kind === 'dwarf' ? (data.distAu! > 40 ? 0.1 : 0.2) : data.kind === 'tno' ? 0.08 : this.open ? 0.13 : 0.09
         if (f.hovered === data.id) want = Math.max(want, 0.95)
         want *= smoothstep(px, 4, 20)
       }
@@ -231,12 +217,11 @@ class OrbitLine {
     if (!this.group.visible) return
 
     const jd = this.s.orbitJd
-    const P = this.kind === 'probe' || this.open ? PROBE_ORBIT : this.s.period
+    const P = this.open ? OPEN_ORBIT : this.s.period
     // Con pasado y futuro a la vez, cada tramo ocupa como mucho media órbita.
-    const days = Math.min(view.span || Infinity, P * (view.past && view.future && P !== PROBE_ORBIT ? 0.5 : 0.999))
-    const probeSpan = this.kind === 'probe' && view.future ? days : 0
-    const stale = this.kind === 'moon' ? P * 0.2 : this.kind === 'probe' ? PROBE_STALE : 3650
-    if (this.builtMode !== world.mode || this.span !== probeSpan || Math.abs(jd - this.builtJd) > stale || orbitEpoch(data.id, jd) !== this.epoch) this.rebuild(jd, probeSpan)
+    const days = Math.min(view.span || Infinity, P * (view.past && view.future && P !== OPEN_ORBIT ? 0.5 : 0.999))
+    const stale = this.kind === 'moon' ? P * 0.2 : 3650
+    if (this.builtMode !== world.mode || Math.abs(jd - this.builtJd) > stale || orbitEpoch(data.id, jd) !== this.epoch) this.rebuild(jd)
 
     const head = this.param(jd)
     const arc = (dir: 1 | -1): number => {
@@ -348,7 +333,7 @@ function publish(lines: readonly OrbitLine[], f: Frame): void {
 }
 
 export function Orbits() {
-  const lines = useMemo(() => BODIES.filter((b) => b.id !== 'sun').map((b) => new OrbitLine(world.get(b.id))), [])
+  const lines = useMemo(() => BODIES.filter((b) => b.id !== 'sun' && b.kind !== 'probe').map((b) => new OrbitLine(world.get(b.id))), [])
   const marks = useMemo(() => new ApsisMarks(lines), [lines])
   const plane = useMemo(makeEcliptic, [])
   const res = useMemo(() => new THREE.Vector2(), [])

@@ -29,7 +29,8 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 
 ## Qué incluye
 
-- **Cuerpos:** el Sol, los ocho planetas, Plutón, Ceres, Eris, Haumea, Makemake y Sedna, lunas principales, diez asteroides, cinco cometas, los tres objetos interestelares conocidos, los cinturones de asteroides y de Kuiper, la Estación Espacial Internacional y las Voyager.
+- **Cuerpos:** el Sol, los ocho planetas, Plutón, Ceres, Eris, Haumea, Makemake y Sedna, lunas principales, diez asteroides, cinco cometas, los tres objetos interestelares conocidos, los cinturones de asteroides y de Kuiper, la Estación Espacial Internacional y nueve sondas.
+- **Misiones:** Voyager 1 y 2, Pioneer 10 y 11, Galileo, Cassini-Huygens, New Horizons, Juno y Parker, con su trayectoria real y sus momentos históricos, que se pueden reproducir desde el menú «Misiones espaciales».
 - **Regiones:** troyanos, disco disperso, puntos de Lagrange, magnetosferas, cinturones de Van Allen, heliosfera y nube de Oort, entre otras, en el menú «Regiones». El Planeta Nueve, solo como hipótesis.
 - **Escalas:** visual (comprimida), real y comparativa.
 - **Tiempo:** pausa, retroceso, de tiempo real a 10 años por segundo, fecha a elegir y momentos destacados.
@@ -70,7 +71,8 @@ En cámara libre, `Ctrl` + `W` es el atajo del navegador para cerrar la pestaña
 | Planetas | Elementos keplerianos de Standish (JPL) | De 1800 a 2050, error de pocos minutos de arco (hasta unos 10′ en Saturno). Rango total: 3000 a. C.–3000 d. C., con menos precisión |
 | Luna | Serie abreviada de Meeus | Menos de 0,2° en las fechas de prueba |
 | Otras lunas | Elementos de JPL Horizons de 2026 | Menos de 5° en las fechas de prueba; orientativo lejos de 2026 |
-| Asteroides y sondas | Datos de JPL Horizons | Orientativo lejos de las fechas de los datos |
+| Asteroides | Datos de JPL Horizons | Orientativo lejos de las fechas de los datos |
+| Sondas | Trayectorias de JPL Horizons, resumidas en puntos | De su lanzamiento al final de los datos; fuera de esas fechas no se muestran |
 | Cometas y objetos interestelares | Datos de JPL Horizons, uno por paso | Menos de 0,02 UA en las fechas comprobadas. Halley, 1607–2209; Encke, 1951–2056; 67P, 1956–2054 |
 | Troyanos y disco disperso | Catálogo de JPL (SBDB), diciembre de 2026 | Orientativo lejos de 2026: los troyanos se mueven a la par de Júpiter, sin su vaivén |
 

@@ -7,6 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+import { paintGlb, slimGlb } from './glb.mjs'
 import { thumb } from './thumb.mjs'
 
 sharp.concurrency(4)
@@ -159,7 +160,8 @@ const photos = ['PIA21906', 'PIA21078', 'PIA11411', 'PIA10359', 'S91-50688', 'PI
   'PIA24543', 'PIA00003', 'PIA24542', 'PIA21775', 'PIA21641', 'PIA21985', 'PIA17172', 'PIA14934', 'PIA11682', 'PIA18182', 'PIA00346', 'PIA02963', 'PIA01492', 'PIA00063',
   'PIA20213', 'PIA19856', 'PIA19968', 'PIA22661', 'GSFC_20171208_Archive_e001953', '6900937', '6901250', 'PIA19048', 'PIA02308', 'PIA00716', 'PIA03456', 'PIA06230', 'PIA07232', 'PIA20016',
   'PIA17198', 'PIA02246', 'PIA10368', 'PIA11826', 's132e013215', 'iss066e080651', 'PIA21741', 'PIA14894', 'PIA20287', 'PIA20034', 'PIA20033', 'PIA03034', 'PIA05568', 'PIA24168', 'PIA25329',
-  'PIA07222', 'PIA22357', 'KSC-97pc472', 'sts083-507-023', 'iss063e040094', 'AFRC2020-0073-1', 'hubble-borisov', 'hubble-atlas']
+  'PIA07222', 'PIA22357', 'KSC-97pc472', 'sts083-507-023', 'iss063e040094', 'AFRC2020-0073-1', 'hubble-borisov', 'hubble-atlas',
+  'PIA21746', 'PIA23645', 'ARC-1972-AC72-2135', 'ARC-1972-AC72-1338', 'ARC-2000-80-HC-251', 's34-72-070', 'PIA00342', 'PIA00139', 'PIA04603', 'KSC-05pd2460', 'PIA13905', 'PIA21390', 'PIA26234', 'KSC-20180419-PH_KLS01_0054', 'KSC-20180812-PH_GEB01_0033']
 /** Imágenes del Hubble que solo están en science.nasa.gov. */
 const SCIENCE = 'https://assets.science.nasa.gov/'
 const HUBBLE = {
@@ -171,7 +173,15 @@ for (const id of photos) {
   await sharp(f).trim({ threshold: id === 'PIA07232' ? 20 : id === 'KSC-97pc472' ? 60 : 0 }).resize(1280, 1280, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(`${OUT}/photos/${id}.webp`)
 }
 
-const model = async (out, p) => fs.copyFileSync(await raw(out, encodeURI(N3D + p)), `${OUT}/models/${out}`)
+const model = async (out, p) => fs.writeFileSync(`${OUT}/models/${out}`, await slimGlb(fs.readFileSync(await raw(out, p.startsWith('http') ? p : encodeURI(N3D + p)))))
 await model('iss.glb', '3D Models/International Space Station (ISS) (B)/International Space Station (ISS) (B).glb')
 await model('voyager.glb', '3D Models/Voyager Probe (B)/Voyager Probe (B).glb')
+await model('pioneer.glb', '3D Models/Pioneer 10/Pioneer 10.glb')
+await model('galileo.glb', '3D Models/Galileo/Galileo.glb')
+// El original pinta de violeta el cuerpo que él mismo llama «black»; la nave llevaba mantas negras.
+fs.writeFileSync(`${OUT}/models/galileo.glb`, paintGlb(fs.readFileSync(`${OUT}/models/galileo.glb`), 'bus:black', [0.07, 0.07, 0.08]))
+await model('cassini.glb', '3D Models/Cassini-Huygens (B)/Cassini-Huygens (B).glb')
+await model('juno.glb', '3D Models/Juno (B)/Juno (B).glb')
+await model('parker.glb', '3D Models/Parker Solar Probe/Parker Solar Probe.glb')
+await model('newhorizons.glb', `${SCIENCE}content/dam/science/psd/solar/2023/09/n/New_Horizons.glb`)
 console.log('Listo')

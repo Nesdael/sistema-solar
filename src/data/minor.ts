@@ -170,22 +170,4 @@ export const CRAFT: readonly BodyData[] = [
     photos: [{ id: 's132e013215', caption: ['La ISS vista desde el Atlantis, 2010', 'The ISS from Atlantis, 2010'], credit: 'NASA' }, { id: 'iss066e080651', caption: ['La ISS desde una Crew Dragon, 2021', 'The ISS from a Crew Dragon, 2021'], credit: 'NASA' }],
     caveat: ['Modelo muy ampliado. La inclinación y el período son reales; la posición en la órbita es ilustrativa.', 'Greatly enlarged model. Inclination and period are real; position along the orbit is illustrative.'],
   },
-  {
-    id: 'voyager1', kind: 'probe', parent: 'sun', name: ['Voyager 1', 'Voyager 1'], subtitle: ['Sonda interestelar', 'Interstellar probe'], color: '#F5D48A',
-    radiusKm: 0.0019, massKg: 722, speedKms: 16.9,
-    desc: ['El objeto humano más lejano. Entró en el espacio interestelar el 25 de agosto de 2012 y aún envía datos.', 'The most distant human-made object. It entered interstellar space on 25 August 2012 and still sends data.'],
-    missions: [{ year: '1977', name: 'Lanzamiento / Launch', note: ['5 de septiembre', '5 September'] }, { year: '1979', name: 'Júpiter / Jupiter', note: ['Sobrevuelo en marzo', 'Flyby in March'] }, { year: '1980', name: 'Saturno / Saturn', note: ['Sobrevuelo en noviembre', 'Flyby in November'] }, { year: '1990', name: 'Pale Blue Dot', note: ['Retrato de la Tierra desde unos 6000 millones de km', 'Portrait of Earth from about 6 billion km'] }, { year: '2012', name: 'Heliopausa / Heliopause', note: ['Primera nave en el espacio interestelar', 'First craft in interstellar space'] }],
-    facts: [['Lleva un disco de oro con sonidos, música e imágenes de la Tierra.', 'It carries a golden record with sounds, music and images of Earth.'], ['Sus señales tardan alrededor de un día en llegarnos.', 'Its signals take about a day to reach us.'], ['Pasará a 1,6 años luz de la estrella Gliese 445 en unos 40 000 años.', 'It will pass 1.6 light-years from the star Gliese 445 in about 40,000 years.']],
-    photos: [{ id: 'PIA21741', caption: ['Preparación del disco de oro', 'Preparing the Golden Record'], credit: 'NASA/JPL-Caltech' }],
-    caveat: ['Posición de JPL Horizons; modelo ampliado.', 'Position from JPL Horizons; enlarged model.'],
-  },
-  {
-    id: 'voyager2', kind: 'probe', parent: 'sun', name: ['Voyager 2', 'Voyager 2'], subtitle: ['Sonda interestelar', 'Interstellar probe'], color: '#A9C6F5',
-    radiusKm: 0.0019, massKg: 722, speedKms: 15.3,
-    desc: ['La única nave que ha visitado los cuatro planetas gigantes. Cruzó al espacio interestelar en noviembre de 2018.', 'The only spacecraft to visit all four giant planets. It crossed into interstellar space in November 2018.'],
-    missions: [{ year: '1977', name: 'Lanzamiento / Launch', note: ['20 de agosto', '20 August'] }, { year: '1979', name: 'Júpiter / Jupiter', note: ['Sobrevuelo en julio', 'Flyby in July'] }, { year: '1981', name: 'Saturno / Saturn', note: ['Sobrevuelo en agosto', 'Flyby in August'] }, { year: '1986', name: 'Urano / Uranus', note: ['Primer y único sobrevuelo', 'First and only flyby'] }, { year: '1989', name: 'Neptuno / Neptune', note: ['Primer y único sobrevuelo', 'First and only flyby'] }, { year: '2018', name: 'Heliopausa / Heliopause', note: ['Entrada en el espacio interestelar', 'Entry into interstellar space'] }],
-    facts: [['Se lanzó 16 días antes que Voyager 1.', 'It launched 16 days before Voyager 1.'], ['Aprovechó una alineación planetaria que ocurre cada 175 años.', 'It used a planetary alignment that occurs every 175 years.'], ['Solo la antena de Canberra puede enviarle órdenes.', 'Only the Canberra antenna can send it commands.']],
-    photos: [{ id: 'PIA21741', caption: ['Preparación del disco de oro', 'Preparing the Golden Record'], credit: 'NASA/JPL-Caltech' }],
-    caveat: ['Posición de JPL Horizons; modelo ampliado.', 'Position from JPL Horizons; enlarged model.'],
-  },
 ]

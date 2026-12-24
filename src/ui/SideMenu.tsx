@@ -11,13 +11,14 @@ import { EarthPanel } from './EarthPanel'
 import { LabelPanel } from './LabelPanel'
 import { LabPanel } from './Lab'
 import { RegionPanel } from './RegionPanel'
+import { MissionPanel } from './MissionPanel'
 import { OrbitPanel } from './OrbitPanel'
 import { WorldPanel } from './WorldPanel'
 
 const DRAWERS: [Exclude<Drawer, null>, Key, LucideIcon][] = [['planets', 'planets', Globe], ['moons', 'moons', Moon], ['asteroids', 'asteroids', Sparkles], ['regions', 'regions', Waves], ['missions', 'missions', Rocket]]
 
 /** Cajones con texto, más anchos que las listas. */
-export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions']
+export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'missions']
 
 export function SideMenu() {
   const { t } = useT()
@@ -68,13 +69,14 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
     drawer === 'planets' ? [[null, byKind('star', 'planet', 'dwarf', 'tno').map((b) => b.id)]]
     : drawer === 'moons' ? BODIES.map((p): [string, string[]] => [l(p.name), childrenOf(p.id).filter((m) => m.kind === 'moon').map((m) => m.id)]).filter(([, ids]) => ids.length > 0)
     : drawer === 'asteroids' ? ([['cAsteroids', 'asteroid'], ['cComets', 'comet'], ['cInterstellar', 'interstellar']] as const).map(([k, kind]): [string, string[]] => [t(k), byKind(kind).map((b) => b.id)])
-    : drawer === 'missions' ? [[null, byKind('station', 'probe').map((b) => b.id)]]
+    : drawer === 'missions' ? []
     : [[null, favorites]]
   const title: Key = drawer === 'favorites' ? 'favorites' : DRAWERS.find((d) => d[0] === drawer)![1]
   return (
     <>
       <h2 className="px-4 pt-4 pb-2 font-display text-base font-medium">{t(title)}</h2>
       <div className="overflow-y-auto px-2 pb-2">
+        {drawer === 'missions' && <MissionPanel />}
         {groups.map(([g, ids]) => (
           <div key={g ?? 'all'}>
             {g && <h3 className="px-2 pt-2.5 pb-1 text-xs text-mist">{g}</h3>}
@@ -107,9 +109,9 @@ function MissionList() {
     <>
       <h3 className="px-2 pt-3 pb-1 text-xs text-mist">{t('timeline')}</h3>
       {byKind(...WORLD_KINDS).filter((b) => b.missions?.length).flatMap((b) => b.missions!.map((m) => ({ b, m }))).sort((x, y) => +x.m.year - +y.m.year).map(({ b, m }) => (
-        <button key={b.id + m.name} type="button" onClick={() => selectBody(b.id)} className="flex w-full gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-white/8">
+        <button key={b.id + String(m.name)} type="button" onClick={() => selectBody(b.id)} className="flex w-full gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-white/8">
           <span className="tnum w-9 shrink-0 pt-px text-xs text-cyan">{m.year}</span>
-          <span><span className="block">{m.name}</span><span className="block text-xs text-mist">{l(b.name)}</span></span>
+          <span><span className="block">{typeof m.name === 'string' ? m.name : l(m.name)}</span><span className="block text-xs text-mist">{l(b.name)}</span></span>
         </button>
       ))}
     </>

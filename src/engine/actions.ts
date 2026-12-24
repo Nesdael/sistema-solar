@@ -5,9 +5,11 @@ import { moonPhase } from '@/astronomy/phases'
 import { nextCrossing, subsolar } from '@/astronomy/sunlight'
 import { sfx } from '@/audio/audio'
 import { apophisFromEarth } from '@/astronomy/flyby'
+import { orbitsReady, probeEnd } from '@/astronomy/probes'
 import { DART_VELOCITY, impactSite } from '@/astronomy/dart'
 import { activity, COMET_MODELS, motion } from '@/astronomy/comets'
 import { APOPHIS_CLOSEST, ENCOUNTERS, type EncounterId } from '@/data/encounters'
+import { MISSIONS, missionOf, type MissionId } from '@/data/missions'
 import { PLUME_VIEW } from '@/data/plumes'
 import { REGIONS, type RegionId } from '@/data/regions'
 import { TOUR } from '@/data/tour'
@@ -18,13 +20,14 @@ import { CENTER, GEO_OUT, MOVE_KEYS, rig, type Face } from './camera'
 import { clock } from './clock'
 import { deferred } from './deferred'
 import { altitudeFor, loadAtlas, type Place } from './geo'
+import { readyOrbits, showMoment } from './missionPlayer'
 import { satLayer } from './satLayer'
 import { heliocentricToScene, REAL_AU, squeeze, toScene, type ScaleMode } from './scale'
 import { surfaceOf } from './surfaces'
 import { world } from './world'
 
 const S = useApp
-const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null, region: null } as const
+const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null, region: null, mission: null, missionPlay: false } as const
 const isCompact = (): boolean => innerWidth < 900
 
 function ensureExists(id: string): boolean {
@@ -34,7 +37,12 @@ function ensureExists(id: string): boolean {
 }
 
 export function selectBody(id: string, opts: { zoom?: number } = {}): void {
-  const s = S.getState()
+  const s = S.getState(), mission = missionOf(id)
+  // Una misión terminada o aún sin lanzar no está en esta fecha: se enseña su historia.
+  if (mission && !world.get(id).exists) {
+    playMission(mission.id, clock.jd > probeEnd(id) ? mission.moments.length - 1 : 0, false)
+    return
+  }
   if (!ensureExists(id)) return
   if (s.free) exitFree(false)
   if (world.mode === 'compare' && !s.compareIds.includes(id)) {
@@ -92,7 +100,7 @@ export function changeScale(mode: ScaleMode, focus?: string): void {
   if (world.mode === mode && !focus) return
   if (mode !== 'compare') returnScale = mode
   // La región que se visita se vuelve a encuadrar en la escala nueva.
-  const { region, regionStep } = S.getState()
+  const { region, regionStep, mission, missionStep, missionPlay } = S.getState()
   S.setState({ ...clearModes, veil: true, tour: null, light: null, hovered: null })
   setTimeout(() => {
     world.mode = mode
@@ -107,6 +115,10 @@ export function changeScale(mode: ScaleMode, focus?: string): void {
       rig.jumpTo(sel, Math.atan2(-d.z, d.x) + 0.7, 0.18)
     }
     if (region && !focus && mode !== 'compare') visitRegion(region, regionStep)
+    if (mission && !focus && mode !== 'compare') {
+      S.setState({ mission, missionStep, missionPlay, selected: mission, panelOpen: false })
+      showMoment(mission, missionStep, true)
+    }
     setTimeout(() => S.setState({ veil: false }), 120)
   }, 340)
 }
@@ -299,6 +311,30 @@ export function leaveRegion(): void {
   else goOverview()
 }
 
+/** Abre una misión en uno de sus momentos. Con `play` avanza sola hasta el último. */
+export function playMission(id: MissionId, step = 0, play = S.getState().missionPlay): void {
+  if (S.getState().free) exitFree(false)
+  if (!orbitsReady()) { readyOrbits().then(() => playMission(id, step, play)).catch(() => S.getState().notify(t('msError'))); return }
+  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => playMission(id, step, play), 700); return }
+  const again = S.getState().mission === id, k = Math.max(0, Math.min(MISSIONS[id].moments.length - 1, step))
+  S.setState({ ...clearModes, tour: null, light: null, mission: id, missionStep: k, missionPlay: play, selected: id, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  sfx(again ? 'select' : 'warp')
+  showMoment(id, k)
+}
+export function toggleMission(): void {
+  const { mission, missionStep, missionPlay } = S.getState()
+  if (!mission) return
+  // Desde el último momento se vuelve a empezar.
+  if (!missionPlay && missionStep === MISSIONS[mission].moments.length - 1) playMission(mission, 0, true)
+  else { S.setState({ missionPlay: !missionPlay }); sfx('click') }
+}
+export function leaveMission(): void {
+  const id = S.getState().mission
+  S.setState({ mission: null, missionPlay: false })
+  if (id && world.get(id).exists) selectBody(id)
+  else goOverview()
+}
+
 const craterDir = (): Vector3 => {
   const [x, y, z] = impactSite()
   return new Vector3(x, z, -y).applyQuaternion(world.get('dimorphos').quat)
@@ -382,6 +418,7 @@ let satRun = 0
 async function syncLayers(): Promise<void> {
   const { geoView: g, phase } = S.getState()
   if (phase !== 'explore') return
+  readyOrbits().catch(() => undefined)
   if (g.borders) loadAtlas().catch(() => S.getState().notify(t('geoError')))
   if (!g.sats) return
   const run = ++satRun

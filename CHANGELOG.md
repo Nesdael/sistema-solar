@@ -2,6 +2,15 @@
 
 ## 1.3.0: en desarrollo
 
+### Parte 5. Misiones de espacio profundo (2026-12-23)
+- Nueve misiones: Voyager 1 y 2, Pioneer 10 y 11, Galileo, Cassini-Huygens, New Horizons, Juno y Parker Solar Probe. Siete sondas son nuevas.
+- «Reproducir la misión»: recorre sus momentos históricos, adelanta el tiempo entre uno y otro y muestra en vivo la distancia, la velocidad y lo que tarda su señal. Se puede pausar, avanzar, retroceder o elegir un momento.
+- Trayectorias calculadas con los datos de JPL Horizons, con los sobrevuelos y las órbitas alrededor de Júpiter y Saturno.
+- Modelos 3D de la NASA orientados al Sol, y ficha con agencia, objetivo, estado, descubrimientos y fotografías.
+- El menú «Misiones espaciales» enseña las nueve a la vez, con su estado.
+- El modelo de las Voyager pesa ahora 0,24 MB en vez de 1,7 MB.
+- Las trayectorias de las Voyager siguen ahora con detalle sus pasos junto a los planetas.
+
 ### Parte 4. Regiones del sistema solar (2026-12-23)
 - Menú «Regiones» con doce lugares: cinturón principal, troyanos, cinturón de Kuiper, disco disperso, puntos de Lagrange, magnetosferas, cinturones de Van Allen, heliosfera, heliopausa, medio interestelar, nube de Oort y Planeta Nueve. También salen en el buscador.
 - Cada una tiene su ficha, con datos, grado de certeza, fuentes y varias vistas, y se puede dejar siempre visible.

@@ -6,6 +6,7 @@ import { rig } from '@/engine/camera'
 import { loadAtlas } from '@/engine/geo'
 import { groundBytes, groundOf } from '@/engine/ground'
 import { clock } from '@/engine/clock'
+import { tickMission } from '@/engine/missionPlayer'
 import { metrics, type SceneProbe } from '@/engine/metrics'
 import { AutoQuality, detectQuality, DynamicResolution, LEVELS, pixelRatio, type QualityConfig } from '@/engine/quality'
 import { KM_TO_REAL } from '@/engine/scale'
@@ -107,9 +108,11 @@ export function Engine({ q }: { q: QualityConfig }) {
     const s = useApp.getState()
     gl.info.reset()
     metrics.begin(raw, s.diagnostics || automatic || dyn.scale < 1)
+    tickMission(dt)
     clock.tick(dt)
     const changed = world.compareIds !== s.compareIds
     world.compareIds = s.compareIds
+    world.crafts = s.drawer === 'missions'
     world.update(dt)
     if (changed) rig.refitCompare()
     // Bajo las nubes de Venus y de Titán no se ve el suelo: solo se baja sin atmósfera.
@@ -149,7 +152,7 @@ export function Engine({ q }: { q: QualityConfig }) {
     } else if (s.geo) patch.geo = null
     // Al irse de su mundo, el lugar elegido deja de tener sentido.
     if (s.place && !rig.flying && (rig.target !== (s.place.body ?? 'earth') || rig.cur.dist > rig.targetRadius() * 6)) patch.place = null
-    if (s.selected && !world.get(s.selected).exists) { patch.selected = null; rig.flyTo('center') }
+    if (s.selected && !world.get(s.selected).exists) { patch.selected = patch.mission = null; rig.flyTo('center') }
     useApp.setState(patch)
   }, -100)
   useFrame(() => metrics.end(gl.info.render.calls, gl.info.render.triangles), 2)

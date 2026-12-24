@@ -2,6 +2,7 @@
  * De dónde sale lo que se muestra de cada cuerpo y con qué certeza (CLAUDE2.md, §36).
  * Regla general por tipo de cuerpo, con excepciones por id. Detalle en SCIENTIFIC_SOURCES.md.
  */
+import { missionOf } from './missions'
 import type { BodyData, L } from './types'
 
 export type Certainty = 'observed' | 'calculated' | 'estimated' | 'artistic' | 'procedural' | 'hypothesis' | 'fiction'
@@ -52,6 +53,13 @@ export const SOURCES = {
   gillan26: { name: 'Gillan et al. 2026', url: 'https://arxiv.org/abs/2603.01383' },
   porter23: { name: 'Porter & Canup 2023', url: 'https://arxiv.org/abs/2306.08602' },
   voyager: { name: 'NASA, Voyager', url: 'https://science.nasa.gov/mission/voyager/interstellar-mission/' },
+  nasaPioneer10: { name: 'NASA, Pioneer 10', url: 'https://science.nasa.gov/mission/pioneer-10/' },
+  nasaPioneer11: { name: 'NASA, Pioneer 11', url: 'https://science.nasa.gov/mission/pioneer-11/' },
+  nasaGalileo: { name: 'NASA, Galileo', url: 'https://science.nasa.gov/mission/galileo/' },
+  nasaCassini: { name: 'NASA, Cassini', url: 'https://science.nasa.gov/mission/cassini/' },
+  nasaNewHorizons: { name: 'NASA, New Horizons', url: 'https://science.nasa.gov/mission/new-horizons/' },
+  nasaJuno: { name: 'NASA, Juno', url: 'https://science.nasa.gov/mission/juno/' },
+  nasaParker: { name: 'NASA, Parker Solar Probe', url: 'https://science.nasa.gov/mission/parker-solar-probe/' },
   mccomas12: { name: 'McComas et al. 2012', url: 'https://doi.org/10.1126/science.1221054' },
   mccomas15: { name: 'McComas et al. 2015', url: 'https://doi.org/10.1088/0067-0049/220/2/22' },
   parker61: { name: 'Parker 1961', url: 'https://doi.org/10.1086/147153' },
@@ -74,6 +82,8 @@ const p = (certainty: Certainty, sources: readonly SourceId[], note?: L): Part =
 const FILLED: L = ['mapa real, con las zonas nunca fotografiadas rellenas', 'real map, with areas never photographed filled in']
 const INVENTED: L = ['superficie inventada sobre un tamaño y un tono medidos', 'invented surface on a measured size and tone']
 const DAYS_OFF: L = ['la fase puede tener varios días de error', 'the phase may be off by several days']
+
+const LOST: L = ['sin contacto: su posición actual es una predicción', 'out of contact: its current position is a prediction']
 
 const byMap = (source: SourceId, ids: readonly string[], note?: L): [string, Part][] => ids.map((id) => [id, p('observed', [source], note)])
 /** Aspecto de los cuerpos con mapa, según de dónde procede. */
@@ -107,6 +117,8 @@ const SPECIFIC: Record<string, Partial<Record<Aspect, Part>>> = {
   oumuamua: { look: p('hypothesis', ['mashchenko19'], ['disco: la forma más probable de las propuestas', 'disk: the likeliest of the proposed shapes']), data: p('estimated', ['sbdb', 'mashchenko19'], ['solo se midió su brillo', 'only its brightness was measured']) },
   borisov: { data: p('estimated', ['sbdb', 'jewitt20'], ['tamaño: límite máximo', 'size: upper limit']) },
   atlas: { data: p('estimated', ['sbdb', 'hui26', 'gillan26'], ['tamaño y giro aproximados', 'approximate size and spin']) },
+  pioneer10: { position: p('calculated', ['horizons'], LOST) },
+  pioneer11: { position: p('calculated', ['horizons'], LOST), look: p('observed', ['models'], ['modelo de Pioneer 10, su gemela, ampliado', 'model of Pioneer 10, its twin, enlarged']) },
   sedna: { data: p('estimated', ['pal12', 'sbdb'], ['tamaño incierto y masa desconocida', 'uncertain size and unknown mass']) },
 }
 for (const id of ['styx', 'nix', 'kerberos', 'hydra']) {
@@ -141,7 +153,7 @@ export function evidenceOf(b: BodyData): EvidenceSheet {
   const items = [item('look', look(b))]
   if (b.id !== 'sun') items.push(item('position', p('calculated', [b.kind === 'planet' ? 'standish' : 'horizons'])))
   const small = b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar' || b.kind === 'tno'
-  items.push(item('data', p('observed', small ? ['sbdb', 'nasa'] : b.kind === 'moon' ? ['sats', 'nasa'] : b.kind === 'probe' || b.kind === 'station' ? ['nasa'] : ['nssdc', 'nasa'])))
+  items.push(item('data', p('observed', small ? ['sbdb', 'nasa'] : b.kind === 'moon' ? ['sats', 'nasa'] : b.kind === 'probe' ? [missionOf(b.id)!.source] : b.kind === 'station' ? ['nasa'] : ['nssdc', 'nasa'])))
   if (b.layers) items.push(item('interior', p('estimated', ['nasa'], ['modelos indirectos: nadie ha visto el interior', 'indirect models: nobody has seen the inside'])))
-  return { reviewed: b.noMap || b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar' ? '2026-12-23' : '2026-12-22', items }
+  return { reviewed: b.noMap || b.kind === 'asteroid' || b.kind === 'comet' || b.kind === 'interstellar' || b.kind === 'probe' ? '2026-12-23' : '2026-12-22', items }
 }

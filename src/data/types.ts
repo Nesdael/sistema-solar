@@ -2,7 +2,7 @@
 export type L = readonly [string, string]
 export type BodyKind = 'star' | 'planet' | 'dwarf' | 'tno' | 'moon' | 'asteroid' | 'comet' | 'interstellar' | 'probe' | 'station'
 
-export interface Mission { year: string; name: string; note: L }
+export interface Mission { year: string; name: string | L; note: L }
 export interface Photo { /** Es un dibujo, no una foto. */ drawing?: true; id: string; caption: L; credit: string }
 export interface Component { name: L; pct: number }
 export interface Layer {

@@ -9,10 +9,11 @@ import { APOPHIS, OUMUAMUA, Tumble } from '@/astronomy/tumbling'
 import { DART_IMPACT } from '@/astronomy/dart'
 import { AU_KM, J2000, type Vec3 } from '@/astronomy/constants'
 import { orbitalPeriod, relativePosition } from '@/astronomy/ephemeris'
+import { probeState } from '@/astronomy/probes'
 import { meridianAngle, poleFrame, ROTATION } from '@/astronomy/rotation'
-import { BODIES, childrenOf, reachOf, type BodyData } from '@/data'
+import { BODIES, childrenOf, getBody, reachOf, type BodyData } from '@/data'
 import { clock } from './clock'
-import { bodyRadius, compareLayout, heliocentricToScene, nearEarthToScene, satelliteToScene, toScene, type ScaleMode } from './scale'
+import { bodyRadius, compareLayout, heliocentricToScene, nearEarthToScene, probeToScene, satelliteToScene, toScene, type ScaleMode } from './scale'
 
 export interface Occluder { center: THREE.Vector3; radius: number; penumbra: number }
 
@@ -67,6 +68,8 @@ class World {
   compareWidth = 10
   compareMaxR = 1
   origin: Vec3 = [0, 0, 0]
+  /** Se están enseñando las misiones: todas las sondas llevan nombre y se pueden pulsar. */
+  crafts = false
   /** Verdadero cuando algún giro u órbita se muestra ralentizado. */
   limited = false
   private lastJump = -1
@@ -118,9 +121,10 @@ class World {
       const sat = data.parent !== undefined && data.parent !== 'sun'
       if (sat) s.orbitJd = this.follow(s.orbitJd, s.period, MAX_ORBIT, dt, jumped)
       else s.orbitJd = jd
-      const rel = relativePosition(data.id, s.orbitJd)
+      const craft = data.kind === 'probe' ? probeState(data.id, jd) : null
+      const rel = data.kind === 'probe' ? (craft && craft.au) : relativePosition(data.id, s.orbitJd)
       s.exists = rel !== null && !(data.id === 'iss' && jd < 2451138)
-      if (!rel) continue
+      if (!rel) { s.visible = false; continue }
       s.rel = rel
       s.radius = bodyRadius(data, this.mode)
       if (sat) {
@@ -128,6 +132,10 @@ class World {
         s.au = [p.au[0] + rel[0], p.au[1] + rel[1], p.au[2] + rel[2]]
         const o = satelliteToScene(rel, data, this.mode)
         s.pos = [p.pos[0] + o[0], p.pos[1] + o[1], p.pos[2] + o[2]]
+      } else if (craft) {
+        s.au = rel
+        s.pos = probeToScene(craft, jd, this.mode)
+        if (craft.near && this.mode === 'visual') this.clearMoons(s, craft.near.planet)
       } else {
         s.au = rel
         s.pos = heliocentricToScene(rel, this.mode)
@@ -146,6 +154,16 @@ class World {
     }
     if (this.mode === 'compare') this.applyCompare()
     else for (const s of this.bodies) this.computeOccluders(s)
+  }
+
+  /** Las lunas también están ampliadas: al pasar rozando una, la sonda quedaría dentro. */
+  private clearMoons(s: BodyState, planet: string): void {
+    for (const c of childrenOf(planet)) {
+      const m = this.get(c.id), d = [s.pos[0] - m.pos[0], s.pos[1] - m.pos[1], s.pos[2] - m.pos[2]], r = Math.hypot(...d), min = m.radius * 1.5
+      if (!m.exists || c.kind !== 'moon' || r > min * 4 || r === 0) continue
+      const k = (r ** 4 + min ** 4) ** 0.25 / r
+      s.pos = [0, 1, 2].map((i) => m.pos[i]! + d[i]! * k) as unknown as Vec3
+    }
   }
 
   private orient(s: BodyState, dt: number, jumped: boolean): void {
@@ -258,6 +276,8 @@ class World {
   }
 }
 
+/** Sondas que solo se señalan al buscarlas: junto a los planetas, sus nombres estorbarían. */
+export const isMinorCraft = (id: string): boolean => getBody(id).kind === 'probe' && !id.startsWith('voyager')
 export const world = new World()
 export const yearsSinceJ2000 = (): number => (clock.jd - J2000) / 365.25
 export { Y as WORLD_UP }

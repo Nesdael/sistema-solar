@@ -284,6 +284,21 @@ Tiempo de GPU por fotograma, a 1366×768, en una sola pasada. Todas las vistas, 
 
 La cola de polvo tiene 5200 granos en alta o más, 3380 en media y 1820 en baja.
 
+## Versión 1.3, parte 5: misiones
+
+Tiempo de GPU por fotograma, a 1366×768, en una sola pasada. En baja, todas a 60 fps; en alta, entre 57 y 60:
+
+| Vista | Baja | Alta |
+|---|---|---|
+| General | 1,4 ms | 10,9–12,7 ms |
+| Voyager 1 | 0,9 ms | 10,4 ms |
+| Cassini | 3,4 ms | 15,0 ms |
+| Tierra | 2,7 ms | 15,3 ms |
+
+Las cifras de Cassini y la Tierra en alta son de una segunda tanda, en la que la vista general también costó más (12,7 ms).
+
+Calcular las trayectorias no bloquea: la tarea más larga al abrir el menú o reproducir Cassini fue de unos 50 ms. Las piezas sin textura de cada modelo se unen en una sola malla (Cassini trae 306). Los siete modelos suman 2,1 MB y se descargan al acercarse.
+
 ## Presupuestos para la versión 2
 
 Son objetivos, no resultados:

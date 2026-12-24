@@ -4,7 +4,7 @@
  */
 export const ORBIT_VERT = /* glsl */ `
 attribute vec3 aPrev;attribute vec3 aNext;attribute float aT;attribute float aSide;
-uniform vec2 uRes;uniform float uHalf;uniform float uNearFade;varying float vT;varying float vD;varying float vPx;
+uniform vec2 uRes;uniform float uHalf;varying float vT;varying vec3 vV;varying float vPx;
 void main(){
   vec4 v=modelViewMatrix*vec4(position,1.);vec4 c=projectionMatrix*v;
   vec4 d=projectionMatrix*modelViewMatrix*vec4(aNext-aPrev,0.);
@@ -12,12 +12,14 @@ void main(){
   vec2 s=(d.xy*c.w-c.xy*d.w)*uRes;float l=length(s);
   vec2 n=l>0.?vec2(-s.y,s.x)/l:vec2(0.,1.);
   c.xy+=n*aSide*uHalf*2./uRes*c.w;
-  vT=aT;vPx=aSide*uHalf;vD=uNearFade>0.?smoothstep(uNearFade*.12,uNearFade,length(v.xyz)):1.;gl_Position=c;
+  vT=aT;vPx=aSide*uHalf;vV=v.xyz;gl_Position=c;
 }`
 export const ORBIT_FRAG = /* glsl */ `
 precision highp float;uniform vec3 uColor;uniform float uHead;uniform float uOpacity;uniform float uWidth;uniform float uPix;
-uniform float uBase;uniform float uPast;uniform float uFuture;uniform float uArrow;uniform float uArrows;uniform float uOpen;varying float vT;varying float vD;varying float vPx;
+uniform float uBase;uniform float uPast;uniform float uFuture;uniform float uArrow;uniform float uArrows;uniform float uOpen;uniform float uNearFade;varying float vT;varying vec3 vV;varying float vPx;
 void main(){
+  // Por píxel: en un tramo largo, los extremos quedan lejos aunque la línea roce la cámara.
+  float vD=uNearFade>0.?smoothstep(uNearFade*.12,uNearFade,length(vV)):1.;
   float g=max(length(vec2(dFdx(vT),dFdy(vT))),1e-9);
   float ahead=vT-uHead;float back=-ahead;
   if(uOpen<.5){ahead=fract(ahead);back=fract(back);}
