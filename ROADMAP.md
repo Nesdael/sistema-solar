@@ -10,7 +10,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 |---|---|---|
 | 1.1 | Estabilización visual | ✅ |
 | 1.2 | Realismo planetario | ✅ |
-| 1.3 | Expansión del sistema solar | 🟡 Parte 6 de 7 |
+| 1.3 | Expansión del sistema solar | ✅ |
 | 1.4 | Experiencia de usuario | 🟡 Hay una base de la versión 1 |
 | 1.5 | Motor del universo | ⬜ |
 | 2.0 | Exploración interestelar | ⬜ |
@@ -153,7 +153,7 @@ El usuario quiere pensarlo antes. Lo recomendado, si se hace:
 4. ✅ **Regiones.** Troyanos, disco disperso, nube de Oort, heliosfera y heliopausa, medio interestelar, puntos de Lagrange, magnetosferas y Van Allen. Planeta Nueve, apagado y como hipótesis.
 5. ✅ **Misiones, espacio profundo (9).** Sección de misiones, trayectoria, cronología y reproducción: Voyager 1 y 2, Pioneer 10 y 11, Galileo, Cassini-Huygens, New Horizons, Juno y Parker.
 6. ✅ **Misiones, Tierra, Luna y Marte (12).** Sputnik 1, Vostok 1, Apolo 11 y 13, Hubble, ISS, Webb, Curiosity, Perseverance, Ingenuity y Artemis I y II.
-7. **Cierre.** Rendimiento, calidades, pantallas y documentos.
+7. ✅ **Cierre.** Rendimiento, calidades, pantallas y documentos.
 
 Comprobado en JPL Horizons el 2026-12-23:
 - Hay datos de todos los cuerpos nuevos salvo Hiʻiaka, Namaka y la luna de Makemake: sus órbitas saldrán de artículos científicos.

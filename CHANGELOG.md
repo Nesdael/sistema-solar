@@ -1,6 +1,11 @@
 # Registro de cambios
 
-## 1.3.0: en desarrollo
+## 1.3.0: 2026-12-24
+
+### Parte 7. Cierre (2026-12-24)
+- Marte cuesta un tercio menos en calidad alta: un cristal del modelo de Perseverance obligaba a dibujar la escena dos veces.
+- En la vista del suelo, las naves ampliadas ya no tapan el terreno.
+- Rendimiento medido de nuevo en cuatro calidades y memoria estable (`PERFORMANCE.md`).
 
 ### Parte 6. Misiones a la Tierra, la Luna y Marte (2026-12-23)
 - Doce misiones más: Sputnik 1, Vostok 1, Hubble, ISS, James Webb, Apolo 11, Apolo 13, Artemis I, Artemis II, Curiosity, Perseverance e Ingenuity. Con las nueve anteriores son 21, agrupadas en el menú por el lugar en el que trabajan.

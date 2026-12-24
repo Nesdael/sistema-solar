@@ -311,9 +311,30 @@ Tiempo de GPU por fotograma, a 1366×768, en una sola pasada. **No es comparable
 | Curiosity | 1,7 ms | 9,8 ms |
 | ISS | 11,1 ms | 16,6 ms |
 
-Al principio, los tres exploradores de Marte se dibujaban siempre y Marte costaba 8,6 y 17 ms. Ahora solo se dibujan de cerca y por encima del horizonte. Queda para la parte 7 repetir la medida sin ese límite y revisar la ISS.
+Al principio, los tres exploradores de Marte se dibujaban siempre y Marte costaba 8,6 y 17 ms. Ahora solo se dibujan de cerca y por encima del horizonte. La medida se repitió sin ese límite en la parte 7.
 
 Los modelos nuevos suman 2,5 MB y se descargan al acercarse.
+
+## Versión 1.3, parte 7: cierre
+
+Tiempo de GPU por fotograma, a 1366×768, con el navegador a 60 fps y la resolución al 100 %. Sustituye a la tabla de la parte 6.
+
+| Vista | Baja | Media | Alta | Ultra |
+|---|---|---|---|---|
+| General | 1,3 ms | 5,3 ms | 11,1 ms | 11,3 ms |
+| Marte | 2,5 ms | 6,3 ms | 12,4 ms | 15 ms |
+| Perseverance | 5,2 ms | 7,8 ms | 14 ms | 19,2 ms (47 fps) |
+| Curiosity | 4,2 ms | 7,1 ms | 11,9 ms | 18,6 ms (43 fps) |
+| Apolo 11 | 4,7 ms | 6,6 ms | 14,7 ms | 16,2 ms (55 fps) |
+| Hubble | 4,7 ms | 6,6 ms | 13 ms | 16,9 ms (53 fps) |
+| James Webb | 2,6 ms | 6,9 ms | 11,3 ms | 13 ms |
+| Heliosfera | 2,1 ms | 5,8 ms | 9,8 ms | 12,8 ms |
+
+Hasta «Alta», todas a 60 fps. En «Ultra», las vistas con una nave de cerca bajan a 43–55 fps en este equipo.
+
+- **Corregido:** Marte costaba 18–21 ms en alta. El modelo de Perseverance trae un cristal con transmisión y Three dibujaba la escena dos veces por él.
+- **La ISS no necesita recortes:** 2,3 ms en baja y 9,9 ms en alta. Los 11,1 ms de la parte 6 se debían al límite de 30 fps.
+- **Memoria:** tras dos vueltas por los mismos mundos y misiones, 283 MB de GPU y 102 MB de JavaScript en las dos. No crece.
 
 ## Presupuestos para la versión 2
 

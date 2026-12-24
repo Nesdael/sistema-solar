@@ -12,11 +12,13 @@ const BASE = import.meta.env.BASE_URL
 useGLTF.setDecoderPath(`${BASE}draco/`)
 
 /** Las posadas no se dibujan al mirar su mundo entero: allí basta su rótulo. */
-const ON_GROUND = 24
+const ON_GROUND = 60
 const at = new THREE.Vector3(), eye = new THREE.Vector3()
 /** Si se dibuja: con tamaño suficiente y, si está en el suelo, por encima del horizonte. */
 function shown(s: BodyState, minPx: number): boolean {
   if (!s.visible || !s.host || rig.target === s.data.id) return s.visible && s.px > minPx
+  // Desde la vista del suelo, una nave tan ampliada taparía el terreno.
+  if (rig.mode === 'geo') return false
   const b = world.get(s.host)
   world.relative(b.pos, eye).negate().add(rig.camera.position)
   return s.px > ON_GROUND && eye.dot(at.set(s.pos[0] - b.pos[0], s.pos[1] - b.pos[1], s.pos[2] - b.pos[2]).normalize()) > b.radius * 0.98
@@ -103,7 +105,11 @@ function Model(p: One & { scene?: THREE.Object3D }) {
       if (!(o instanceof THREE.Mesh)) return
       o.frustumCulled = false
       const mats = (Array.isArray(o.material) ? o.material : [o.material]) as THREE.MeshStandardMaterial[]
-      for (const x of mats) { x.metalness = Math.min(x.metalness ?? 0, 0.35); x.roughness = Math.max(x.roughness ?? 0.6, 0.45) }
+      for (const x of mats) {
+        // La transmisión haría dibujar la escena entera dos veces por el cristal de una cámara.
+        if (x instanceof THREE.MeshPhysicalMaterial) { x.transmission = 0; x.clearcoat = 0; x.sheen = 0 }
+        x.metalness = Math.min(x.metalness ?? 0, 0.35); x.roughness = Math.max(x.roughness ?? 0.6, 0.45)
+      }
     })
     const s = new THREE.Box3().setFromObject(m).getBoundingSphere(new THREE.Sphere())
     m.position.copy(s.center).multiplyScalar(-1)

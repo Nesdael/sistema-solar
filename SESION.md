@@ -1,6 +1,6 @@
 # SESION.md: estado de ORBITA
 
-Última actualización: 2026-12-23
+Última actualización: 2026-12-24
 
 ## Objetivo
 
@@ -102,9 +102,11 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Con una nave posada, la cámara mide sus ángulos desde el suelo (`frameOf`), no desde la eclíptica.
   - Estados consultados el 23-12-2026: el Hubble cae y la NASA busca cómo subirlo; Artemis III, en 2027. Conviene revisarlos.
   - 341/341 pruebas. Revisado en 1366×768 (alta, español e inglés) y 390×844, en escala visual y real; no todos los momentos en la real. Rendimiento medido con el navegador limitado a 30 fps: repetir en la parte 7. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 1.3, parte 7 de 7 (cierre): terminada.** Rendimiento y memoria repetidos en `PERFORMANCE.md`; corregidos el cristal de Perseverance y las naves que tapaban el suelo (`SmallBodies.tsx`). El solape del menú con la barra de tiempo a 1280×720 lo resuelve el menú nuevo de la 1.4.
+- **Orden del usuario (2026-12-24):** seguir de una parte a la siguiente sin esperar visto bueno, publicando cada una. Lo que necesite pagos, claves o servidores se deja para el final y se consulta.
 - **Starlink:** el usuario quiere pensarlo. Opciones anotadas en `ROADMAP.md`.
 - **Decidido por el usuario (2026-12-23):** orden de las seis partes de la 1.2 (`ROADMAP.md`) y zoom urbano con imágenes abiertas de Sentinel-2, sin servicios de pago.
-- Plan aprobado por el usuario: orden de `ROADMAP.md`, parando al final de cada parte.
+- Plan aprobado por el usuario: orden de `ROADMAP.md`.
 - **Vercel publica `main`** (confirmado por el usuario): cada `push` llega a la web pública.
 - Revisado en 7 resoluciones: 10 problemas (A1–A10) en `ROADMAP.md`. Sin errores de consola.
 - Mediciones de partida en `PERFORMANCE.md`.
@@ -217,4 +219,4 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 1.3, parte 6: misiones de la Tierra, la Luna y Marte** (Sputnik 1, Vostok 1, Apolo 11 y 13, Hubble, ISS, Webb, Curiosity, Perseverance, Ingenuity y Artemis), cuando el usuario lo apruebe. El reparto completo está en `ROADMAP.md`. Cada cuerpo nuevo necesita su entrada en `data/evidence.ts` si no le vale la regla de su tipo.
+**Versión 1.4: experiencia de usuario** (buscador, enlaces, menú, modo foto y cinematográfico). Cada cuerpo nuevo necesita su entrada en `data/evidence.ts` si no le vale la regla de su tipo.
