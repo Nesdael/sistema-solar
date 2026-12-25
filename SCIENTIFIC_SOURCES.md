@@ -40,6 +40,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Radio de un planeta según su masa | Chen y Kipping 2017 | Solo si falta el dato; muy aproximado |
 | Temperatura según el tipo espectral | Pecaut y Mamajek 2013; Cox 2000 | Solo si falta el dato |
 | Medidas de estrellas destacadas | Estudios de cada una, resumidos en `data/stars.ts` (entre otros: Akeson et al. 2021, Alfa Centauri; Joyce et al. 2020, Betelgeuse; Kalari et al. 2022, R136a1) | Con su intervalo |
+| Nebulosas: posición, distancia, tamaño y edad | Fichas de NASA/Hubble, ESA/Hubble y ESO, y catálogos Messier y NGC | Distancias con un margen del 5 al 30 %. Trífida, Burbuja y Ojo de Gato, las menos seguras |
 | Cuásares | Milliquas 8 (Flesch 2023), VizieR VII/294 | 32 792. Solo hay donde se ha rastreado el cielo |
 | Fondo cósmico de microondas | Mapa ILC de nueve años de [WMAP](https://lambda.gsfc.nasa.gov/) | Colores artificiales |
 | Distancias cosmológicas | Universo plano, Planck 2018 (H0 = 67,4) | Comóviles: las de hoy |
@@ -109,6 +110,9 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 
 ## Aproximaciones que deben seguir avisándose
 
+- **La forma de las nebulosas es una recreación** que imita las fotos, orientada como en ellas y no con el norte arriba. La profundidad es una interpretación. Posición, distancia y tamaño son reales, redondeados.
+- Las nebulosas se ven muchísimo más brillantes de lo que serían a simple vista. En el modo cinematográfico los colores son asignados.
+- Las estrellas jóvenes repartidas dentro de las nebulosas son representativas; solo las principales están en su sitio aproximado.
 - **La superficie de las estrellas y el aspecto de los exoplanetas son recreaciones.** De los planetas solo se conocen, y no siempre, el tamaño, la masa, la órbita y la luz que reciben.
 - La orientación de las órbitas en el cielo y la posición de cada exoplaneta en la suya son inventadas (con semilla fija): casi nunca se han medido. El periodo y la excentricidad, si constan, son reales.
 - «Zona habitable» solo indica que podría haber agua líquida con una atmósfera adecuada.
@@ -171,7 +175,7 @@ Pendientes de comprobar: licencia, formato y tamaño, antes de usar cada una.
 | Planetas enanos, asteroides, objetos interestelares y sondas | JPL Horizons, Minor Planet Center | 1.3 |
 | Estrellas con distancias | Hipparcos, Gaia | 1.5 |
 | Datos de estrellas y galaxias | SIMBAD | 2.0 |
-| Imágenes de nebulosas y galaxias | ESA/Hubble, James Webb | 2.0 |
+| Imágenes de galaxias | ESA/Hubble, James Webb | 2.0 |
 
 ## Reglas
 

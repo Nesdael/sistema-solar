@@ -162,7 +162,7 @@ export function Engine({ q }: { q: QualityConfig }) {
     patch.camPc = rig.mode === 'geo' ? (rig.geo.alt * surfaceOf(rig.geoBody).km) / PC_KM : rig.mode === 'deep' ? deep.pc : ((patch.camDistKm ?? 0) + (rig.target === 'center' ? 0 : at.data.radiusKm)) / PC_KM
     patch.level = currentLevel(patch.camPc)
     // Lejos de lo que se visitaba, su ficha ya no viene a cuento.
-    if (s.deep && !rig.flying && (rig.mode !== 'deep' || deep.pc > Math.max(40, (deep.target?.radius ?? 0) * 60))) patch.deep = null
+    if (s.deep && !rig.flying && (rig.mode !== 'deep' || deep.pc > Math.max(40, deep.target?.fit ? deep.target.fit * 8 : (deep.target?.radius ?? 0) * 60))) patch.deep = null
     if (rig.mode === 'geo') {
       const body = rig.geoBody, g = groundOf(body)
       patch.geo = { body, lon: rig.geo.lon, lat: rig.geo.lat, km: rig.geo.alt * surfaceOf(body).km, imagery: g.imagery, failed: g.failed }

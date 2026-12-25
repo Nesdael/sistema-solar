@@ -1,5 +1,5 @@
 /** Menú lateral: categorías y lo que contiene cada una. */
-import { Expand, Aperture, CalendarDays, Camera, CircleDot, Clapperboard, Compass, Earth, FlaskConical, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Orbit, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, User, Waves, type LucideIcon } from 'lucide-react'
+import { Expand, Aperture, CalendarDays, Camera, CircleDot, Clapperboard, Cloud, Compass, Earth, FlaskConical, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Orbit, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, User, Waves, type LucideIcon } from 'lucide-react'
 import type { L } from '@/data/types'
 import { changeScale, crossRings, enterFree, enterSky, leaveCompare, playEncounter, selectBody, startTour } from '@/engine/actions'
 import { useApp, type Drawer, type MenuCategory } from '@/store/useApp'
@@ -18,6 +18,7 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
     { name: ['Escalas del universo', 'Scales of the universe'], note: ['Del suelo al universo observable', 'From the ground to the observable universe'], icon: Expand, open: 'scales' },
     { name: ['Estrellas', 'Stars'], note: ['De enanas rojas a púlsares', 'From red dwarfs to pulsars'], icon: Sparkle, open: 'stars' },
     { name: ['Exoplanetas', 'Exoplanets'], note: ['Miles de mundos de otras estrellas', 'Thousands of worlds around other stars'], icon: Earth, open: 'exo' },
+    { name: ['Nebulosas', 'Nebulae'], note: ['Quince nubes para atravesar', 'Fifteen clouds to fly through'], icon: Cloud, open: 'nebulae' },
     { name: ['Planetas', 'Planets'], note: ['Con el Sol y los planetas enanos', 'With the Sun and dwarf planets'], icon: Globe, open: 'planets' },
     { name: ['Satélites naturales', 'Natural satellites'], icon: Moon, open: 'moons' },
     { name: ['Asteroides y cometas', 'Asteroids and comets'], note: ['Y los visitantes interestelares', 'And interstellar visitors'], icon: Sparkles, open: 'asteroids' },

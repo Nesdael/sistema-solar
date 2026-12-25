@@ -176,7 +176,7 @@ Comprobado en JPL Horizons el 2026-12-23:
 
 ## 2.0 Exploración interestelar (§7, §9–11, §14, §21)
 - ✅ **Parte 1. Estrellas y exoplanetas** (§7 y §9): acercarse a una estrella hasta ver su disco, sistemas planetarios a escala real, clases de estrellas, estrellas destacadas con sus márgenes de error y buscador con el catálogo de NASA Exoplanet Archive.
-- ⬜ **Parte 2. Nebulosas** (§10): quince, en volumen, con modo cinematográfico y modo científico.
+- ✅ **Parte 2. Nebulosas** (§10): quince, en volumen, con modo cinematográfico y modo científico.
 - ⬜ **Parte 3. Galaxias** (§11): doce, con sus tipos, y entrada en la Vía Láctea hasta las estrellas.
 - ⬜ **Parte 4. Gran escala** (§14): cúmulos, vacíos y láminas sobre expansión, corrimiento al rojo y materia oscura.
 - ⬜ **Parte 5. Viajes** (§21): cualquier origen y destino, doce velocidades, y los recorridos guiados que faltaban.

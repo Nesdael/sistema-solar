@@ -21,7 +21,9 @@ void main(){
   float n=float(STEPS),L=b-a,j=hash(gl_FragCoord.xy);
   vec3 sum=vec3(0.),T=vec3(1.);
   // Los pasos se juntan cerca del plano, donde está casi todo.
-  float mid=clamp(-o.z/dz,a,b),k=L*.5;
+  float mid=clamp(-o.z/dz,a,b);
+  // Casi en el mismo plano, el cruce salta de un extremo al otro: se reparte desde el principio para que no se vea una raya.
+  mid=mix(mid,a,smoothstep(3.,8.,mid-a));
   float prev=a;
   for(int i=0;i<STEPS;i++){
     float x=(float(i)+j)/n,s=x*2.-1.;

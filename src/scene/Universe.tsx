@@ -31,6 +31,7 @@ import { Regions } from './Regions'
 import { Sky } from './Sky'
 import { SmallBodies } from './SmallBodies'
 import { Sun } from './Sun'
+import { Nebulae } from './Nebulae'
 import { Systems } from './Systems'
 import { Warmup } from './Warmup'
 import { WorldLayers } from './WorldLayers'
@@ -65,6 +66,7 @@ export default function Universe() {
       <Pointer />
       <Sky q={q} />
       <Cosmos q={q} />
+      <Nebulae q={q} />
       <Solar>
       <Sun q={q} />
       <Bodies q={q} />

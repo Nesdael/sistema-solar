@@ -15,7 +15,7 @@ import type { ScaleMode } from '@/engine/scale'
 
 export type Lang = 'es' | 'en'
 export type MenuCategory = 'explore' | 'experiences' | 'science' | 'learning' | 'personal' | 'view'
-export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | 'scales' | 'stars' | 'exo' | null
+export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | 'scales' | 'stars' | 'exo' | 'nebulae' | null
 export type Modal = 'settings' | 'help' | 'date' | 'credits' | 'share' | null
 export type Lab = 'weight' | 'light' | 'align'
 
@@ -43,11 +43,11 @@ export interface Visit { id: string; at: number }
 
 interface Persisted {
   recent: Recent[]; visited: Visit[]; views: SavedView[]; tours: MyTour[]; textSize: number; /** Ya se ha visto la guía inicial. */ guided: boolean
-  lang: Lang; quality: QualitySetting; favorites: string[]; showOrbits: boolean; orbitView: OrbitView; showLabels: boolean; labelView: LabelView; geoView: GeoView; worldView: WorldView; regionView: RegionId[]; reducedMotion: boolean; audioLevels: Omit<AudioPrefs, 'enabled'>; weight: number
+  lang: Lang; quality: QualitySetting; favorites: string[]; showOrbits: boolean; orbitView: OrbitView; showLabels: boolean; labelView: LabelView; geoView: GeoView; worldView: WorldView; regionView: RegionId[]; reducedMotion: boolean; audioLevels: Omit<AudioPrefs, 'enabled'>; weight: number; /** Nebulosas con colores parecidos a los naturales. */ nebulaScience: boolean
 }
 const KEY = 'orbita:v1'
 const defaults: Persisted = {
-  recent: [], visited: [], views: [], tours: [], textSize: 1, guided: false, lang: 'es', quality: 'auto', favorites: [], showOrbits: true, orbitView: { direction: true, incline: false, apsides: false, past: false, future: false, span: 365.25 }, showLabels: true, labelView: { size: 1, backdrop: true, off: [], hidden: [] }, geoView: { borders: false, cities: true, grid: false, sats: false, groups: ['visual', 'gnss', 'weather', 'geo'] }, worldView: { sites: true, names: true, grid: false }, regionView: ['mainbelt', 'trojans', 'kuiper'], audioLevels: { music: 0.6, fx: 0.5, voice: 1 }, weight: 70,
+  recent: [], visited: [], views: [], tours: [], textSize: 1, guided: false, lang: 'es', quality: 'auto', favorites: [], showOrbits: true, orbitView: { direction: true, incline: false, apsides: false, past: false, future: false, span: 365.25 }, showLabels: true, labelView: { size: 1, backdrop: true, off: [], hidden: [] }, geoView: { borders: false, cities: true, grid: false, sats: false, groups: ['visual', 'gnss', 'weather', 'geo'] }, worldView: { sites: true, names: true, grid: false }, regionView: ['mainbelt', 'trojans', 'kuiper'], audioLevels: { music: 0.6, fx: 0.5, voice: 1 }, weight: 70, nebulaScience: false,
   reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
 }
 function readPersisted(): Persisted {
@@ -107,6 +107,8 @@ export interface AppState extends Persisted {
   /** Región que se está visitando y vista elegida. */
   region: RegionId | null
   regionStep: number
+  /** Se está atravesando una nebulosa. */
+  crossing: boolean
   /** Lugar visitado fuera del sistema solar, nivel de escala actual y distancia de la cámara a lo que mira, en pársecs. */
   deep: string | null
   /** Ficha del lugar o del nivel a la vista. */
@@ -157,7 +159,7 @@ export const useApp = create<AppState>()((set, get) => ({
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   compareData: false,
   selected: null, hovered: null, trail: [], tutorial: null, clean: false, photo: false, cine: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
-  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, region: null, regionStep: 0, deep: null, deepCard: true, level: 'outer', camPc: 1e-3, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
+  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, crossing: false, region: null, regionStep: 0, deep: null, deepCard: true, level: 'outer', camPc: 1e-3, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
   rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, geo: null, place: null, sat: null, satHover: null, satStatus: 'idle', audio: false, toast: null,
   alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
 

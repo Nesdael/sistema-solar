@@ -1,11 +1,12 @@
 /** Lugares más allá del sistema solar y textos de los dieciséis niveles de escala. Posiciones en pársecs desde el Sol, ejes galácticos. */
 import type { Vec3 } from '@/astronomy/constants'
 import { equatorialDir, galacticDir, LY_PC, SUN_GC, type Level } from '@/astronomy/cosmos'
+import { NEBULAE } from './nebulae'
 import { EXTRA_STARS } from './stars'
 import type { L } from './types'
 import raw from './deepsky.json'
 
-export type DeepKind = 'star' | 'planet' | 'arm' | 'centre' | 'galaxy' | 'cluster'
+export type DeepKind = 'star' | 'planet' | 'arm' | 'centre' | 'galaxy' | 'cluster' | 'nebula'
 export interface DeepPlace {
   id: string
   kind: DeepKind
@@ -80,7 +81,8 @@ const clusters: DeepPlace[] = [
   { id: 'cl-m81', kind: 'cluster', name: ['Grupo de M81', 'M81 Group'], also: ['M81', 'M82', 'Bode'], pos: at(142.1, 40.9, 3.6e6), radius: 0.5e6, text: ['Grupo vecino del nuestro, con la galaxia de Bode y la del Cigarro.', 'A neighbour of our group, with Bode’s Galaxy and the Cigar Galaxy.'] },
   { id: 'cl-cena', kind: 'cluster', name: ['Grupo de Centaurus A', 'Centaurus A Group'], also: ['Centaurus A', 'M83', 'NGC 5128'], pos: at(309.5, 19.4, 3.7e6), radius: 0.6e6, text: ['Contiene la radiogalaxia más cercana.', 'Home to the nearest radio galaxy.'] },
 ]
-export const DEEP_PLACES: readonly DeepPlace[] = [...regions, ...stars, ...extra, ...galaxies, ...clusters]
+const nebulae: DeepPlace[] = NEBULAE.map((n) => { const d = equatorialDir(n.ra, n.dec); return { id: `neb-${n.id}`, kind: 'nebula', name: n.name, also: n.also, pos: [d[0] * n.pc, d[1] * n.pc, d[2] * n.pc], radius: n.radius, text: n.text, loose: n.loose } })
+export const DEEP_PLACES: readonly DeepPlace[] = [...regions, ...nebulae, ...stars, ...extra, ...galaxies, ...clusters]
 const BY_ID = new Map(DEEP_PLACES.map((p) => [p.id, p]))
 export const deepPlace = (id: string): DeepPlace | undefined => BY_ID.get(id)
 /** Añade los lugares de un catálogo que se descarga aparte. */
@@ -91,6 +93,8 @@ export const DEEP_LABELS: readonly { id: string; name: L; pos: Vec3; from: numbe
   { id: 'sun', name: ['Sol', 'Sun'], pos: [0, 0, 0], from: 9, to: 9000 },
   { id: 'us', name: ['Estás aquí · Vía Láctea', 'You are here · Milky Way'], pos: [-SUN_GC[0], 0, 0], from: 26e4, to: 1.2e9 },
   ...regions.map((p) => ({ id: p.id, name: p.id === 'centre' ? (['Centro galáctico', 'Galactic centre'] as L) : p.name, pos: p.pos, from: 1500, to: 9e4 })),
+  // Los Pilares están dentro del Águila: su nombre solo sale desde ella.
+  ...nebulae.map((p) => (p.id === 'neb-pillars' ? { id: p.id, name: p.name, pos: p.pos, from: 4, to: 60 } : { id: p.id, name: p.name, pos: p.pos, from: 120, to: p.id === 'neb-tarantula' ? 2e5 : 9000 })),
   // Las estrellas más brillantes y las más cercanas; el catálogo ya viene ordenado por brillo.
   ...stars.filter((p) => !p.loose && (p.mag! < 1.6 || Math.hypot(...p.pos) < 6)).map((p) => ({ id: p.id, name: p.name, pos: p.pos, from: 0.5, to: Math.max(30, Math.hypot(...p.pos) * 7) })),
   ...galaxies.filter((p) => p.abs !== undefined && p.abs < -13.2).map((p) => ({ id: p.id, name: p.name, pos: p.pos, from: Math.hypot(...p.pos) * 0.3, to: p.abs! < -18 ? 6e6 : 2.6e6 })),

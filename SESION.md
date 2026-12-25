@@ -123,6 +123,10 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Al visitar un lugar lejano, el panel de escalas se reduce a la distancia y dos botones, para dejar sitio a la ficha.
   - Los púlsares, magnetares y agujeros negros, con su aspecto propio, van en la 2.1.
   - 60 FPS en baja, media y alta. Revisado a 1366×768, 1024×768, 390×844, 360×800 y 844×390, y en inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 2.0, parte 2 de 5 (nebulosas): terminada.** Archivos nuevos: `data/nebulae.ts`, `engine/nebulaGen.ts` y `nebula.ts`, `scene/Nebulae.tsx`, `scene/shaders/nebula.ts`, `ui/Nebulae.tsx` y `engine/__tests__/nebula.test.ts`.
+  - Las formas se cambian en `SHAPES` (`nebulaGen.ts`); la exposición se ajusta sola.
+  - `deep.veil` atenúa el fondo cuando una nebulosa llena la vista. `fit` en `DeepTarget` es la distancia de encuadre.
+  - 60 FPS en baja, media y alta. 407/407 pruebas. Revisado en 5 tamaños de pantalla y en inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
 
 ## Estado de la versión 1
 
@@ -232,6 +236,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.0, parte 2: nebulosas** (§10 de `CLAUDE2.md`): quince, en volumen, con modo cinematográfico y científico. Después, galaxias, gran escala y viajes (`ROADMAP.md`). Se apoya en el modo `deep` de la 1.5.
+**Versión 2.0, parte 3: galaxias** (§11 de `CLAUDE2.md`): doce, con sus tipos, y entrada en la Vía Láctea hasta las estrellas. Después, gran escala y viajes (`ROADMAP.md`). Se apoya en el modo `deep` de la 1.5.
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

@@ -631,7 +631,7 @@ class CameraRig {
     }
     if (this.mode === 'deep') {
       this.goal.pitch = 0.45
-      if (deep.target) this.pcGoal = deep.target.radius * 5
+      if (deep.target) this.pcGoal = deep.target.fit ? deep.target.fit * this.aspectFit : deep.target.radius * 5
       return
     }
     this.drift = 0

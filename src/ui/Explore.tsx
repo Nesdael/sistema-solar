@@ -47,6 +47,8 @@ export function Explore() {
   const event = useApp((s) => s.event)
   const region = useApp((s) => s.region)
   const mission = useApp((s) => s.mission)
+  // En pantallas pequeñas el menú abierto va encima: la ficha se aparta para que no se transparente.
+  const browsing = useApp((s) => s.menuOpen && (s.drawer !== null || innerWidth < 900))
   const beyond = useApp((s) => isBeyond(s.level) && s.scale !== 'compare'), far = useApp((s) => isBeyond(s.level) && s.scale !== 'compare' && s.deepCard && !s.region)
   const placed = far || place !== null || event !== null || region !== null || mission !== null
   const geo = useApp((s) => s.geo !== null)
@@ -98,7 +100,7 @@ export function Explore() {
         {base && !comparing && (compact ? (
           <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2">
             {map && (beyond ? <ScaleSteps /> : <Minimap />)}
-            {!panel && !(map && beyond) && (far ? <DeepCard /> : mission ? <MissionCard /> : region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />)}
+            {!panel && !browsing && !(map && beyond) && (far ? <DeepCard /> : mission ? <MissionCard /> : region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />)}
             <GeoHud />
             <div className="flex items-center gap-2"><TimeBar /><div className="glass pointer-events-auto rounded-xl p-0.5"><IconButton side="top" icon={MapIcon} label={t('showMap')} on={map} onClick={() => setMap(!map)} /></div></div>
             <div className={geo ? 'contents short:hidden' : 'contents'}><Dock /></div>

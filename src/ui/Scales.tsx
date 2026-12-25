@@ -11,6 +11,7 @@ import { useT } from '@/i18n'
 import { useApp, type Lang } from '@/store/useApp'
 import { IconButton } from './common'
 import { num } from './format'
+import { NebulaCard } from './Nebulae'
 import { PlanetCard, StarCard } from './Stars'
 
 /** Fuera del sistema solar: del vecindario estelar en adelante. */
@@ -23,7 +24,7 @@ const T = {
   loose: ['Distancia poco segura: la medida tiene mucho margen de error.', 'Uncertain distance: the measurement has a large margin of error.'],
   comoving: ['Es la distancia actual: el espacio se ha estirado mientras la luz viajaba.', 'This is the distance today: space has stretched while the light was travelling.'],
 } as const satisfies Record<string, L>
-export const KIND: Record<DeepKind, L> = { star: ['Estrella', 'Star'], planet: ['Exoplaneta', 'Exoplanet'], arm: ['Brazo de la Vía Láctea', 'Arm of the Milky Way'], centre: ['Centro de la Vía Láctea', 'Centre of the Milky Way'], galaxy: ['Galaxia del Grupo Local', 'Local Group galaxy'], cluster: ['Grupo o cúmulo de galaxias', 'Galaxy group or cluster'] }
+export const KIND: Record<DeepKind, L> = { star: ['Estrella', 'Star'], planet: ['Exoplaneta', 'Exoplanet'], arm: ['Brazo de la Vía Láctea', 'Arm of the Milky Way'], centre: ['Centro de la Vía Láctea', 'Centre of the Milky Way'], galaxy: ['Galaxia del Grupo Local', 'Local Group galaxy'], nebula: ['Nebulosa', 'Nebula'], cluster: ['Grupo o cúmulo de galaxias', 'Galaxy group or cluster'] }
 const MADE: Record<Provenance, readonly [L, string]> = { observed: [['A partir de observaciones', 'From observations'], '#22d3ee'], mixed: [['Datos reales y recreación', 'Real data and recreation'], '#fbbf24'], artistic: [['Recreación', 'Recreation'], '#a78bfa'] }
 const UNITS: Record<Unit, L> = { m: ['m', 'm'], km: ['km', 'km'], AU: ['UA', 'AU'], ly: ['años luz', 'light-years'], pc: ['pc', 'pc'], kpc: ['kpc', 'kpc'], Mpc: ['Mpc', 'Mpc'], Gpc: ['Gpc', 'Gpc'] }
 /** Cantidades muy grandes, con palabras. */
@@ -105,7 +106,7 @@ export function DeepCard() {
   const { t, l, lang } = useT()
   const id = useApp((s) => s.deep), level = useApp((s) => s.level)
   const p = id ? deepPlace(id) : undefined, info = LEVEL_INFO[level]
-  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' || p.kind === 'star' || p.kind === 'planet' ? 'mixed' : 'observed') : info.made]
+  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' || p.kind === 'star' || p.kind === 'planet' || p.kind === 'nebula' ? 'mixed' : 'observed') : info.made]
   const rows = p ? rowsOf(p, lang) : ([[T.size, l(info.size)]] as [L, string][]), text = p ? p.text : info.text
   const close = (): void => { if (p) leaveDeep(); else sfx('back'); useApp.setState({ deepCard: false }) }
   return (
@@ -114,7 +115,7 @@ export function DeepCard() {
         <h2 className="min-w-0 flex-1 font-display text-xl leading-tight font-medium max-[899px]:text-base">{l(p?.name ?? info.name)}</h2>
         <button type="button" className="icon-btn -mt-1 -mr-1.5" aria-label={t('close')} onClick={close}><X size={16} /></button>
       </div>
-      {p?.kind === 'star' ? <StarCard place={p} /> : p?.kind === 'planet' ? <PlanetCard place={p} /> : <>
+      {p?.kind === 'star' ? <StarCard place={p} /> : p?.kind === 'planet' ? <PlanetCard place={p} /> : p?.kind === 'nebula' ? <NebulaCard place={p} /> : <>
       {p && <p className="mt-0.5 text-xs text-mist">{l(KIND[p.kind])}</p>}
       {text && <p className="mt-2 text-[0.8438rem] leading-relaxed text-snow/85 max-[899px]:text-xs">{l(text)}</p>}
       <dl className="mt-2 text-[0.8125rem]">

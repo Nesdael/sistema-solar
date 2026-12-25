@@ -130,7 +130,7 @@ export function Sky({ q }: { q: QualityConfig }) {
     v.sun.value = step(far, 0.02, 0.2)
     v.hide.value = deep.near ? 1 : 0
     v.stars.visible = v.fade.value > 0
-    v.pano.value = v.dim.value * (1 - (deep.ready ? 1 : 0) * step(Math.log10(Math.max(far, 1e-9)), 2.5, 3.3))
+    v.pano.value = v.dim.value * (1 - 0.6 * deep.veil) * (1 - (deep.ready ? 1 : 0) * step(Math.log10(Math.max(far, 1e-9)), 2.5, 3.3))
     v.sky.visible = v.pano.value > 0
   })
   return <primitive object={v.root} />

@@ -138,7 +138,7 @@ export function Cosmos({ q }: { q: QualityConfig }) {
     v.invProj.value.copy(rig.camera.projectionMatrixInverse)
     const x = Math.log10(far), show = (m: { visible: boolean; material: THREE.ShaderMaterial }, k: number): void => { m.visible = k > 0.002; m.material.uniforms.uFade!.value = k }
     const gone = 1 - smooth(6.3, 6.9, x)
-    show(v.galaxy, deep.ready ? smooth(2.5, 3.3, x) * gone * (0.3 + 0.25 * smooth(3.8, 4.4, x) + 0.5 * smooth(5.4, 6.2, x)) : 0)
+    show(v.galaxy, deep.ready ? (1 - 0.72 * deep.veil) * smooth(2.5, 3.3, x) * gone * (0.3 + 0.25 * smooth(3.8, 4.4, x) + 0.5 * smooth(5.4, 6.2, x)) : 0)
     show(v.disc, deep.ready ? smooth(3, 3.8, x) * (1 - smooth(5.4, 6.1, x)) * 0.7 : 0)
     show(v.dwarfs, 4 * smooth(4.6, 5.5, x) * (1 - smooth(7.4, 8, x)))
     show(v.majors, smooth(6.3, 6.9, x) * (1 - smooth(8, 8.6, x)))

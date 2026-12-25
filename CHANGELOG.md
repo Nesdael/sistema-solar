@@ -2,6 +2,13 @@
 
 ## 2.0.0 (en desarrollo)
 
+### Parte 2. Nebulosas (2026-12-24)
+- **Quince nebulosas en volumen**, de Orión al Ojo de Gato, con gas, polvo que da sombra y estrellas dentro. No son imágenes planas: se rodean y se entra en ellas.
+- **«Atravesarla»:** un vuelo que entra por un lado y sale por el otro.
+- **Dos modos de color:** cinematográfico, como en muchas fotos del Hubble, y científico, parecido al de la luz que emite cada elemento. La ficha dice qué es cada color y por qué a simple vista no se verían así.
+- Desaparece una raya fina que cruzaba la Vía Láctea vista desde dentro.
+- En el móvil, la ficha ya no se transparenta detrás del menú.
+
 ### Parte 1. Estrellas y exoplanetas (2026-12-24)
 - **Las estrellas se ven de cerca:** al acercarse, el punto se convierte en un disco con su color, su tamaño y su superficie. Hay dieciocho destacadas, de Próxima Centauri a R136a1, con sus medidas y sus márgenes de error.
 - **6460 planetas de otras estrellas**, del catálogo de la NASA, cada uno en su órbita. Buscador con filtros por tipo, tamaño, temperatura, estrella, distancia y año.

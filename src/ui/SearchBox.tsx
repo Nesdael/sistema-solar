@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Building2, Flag, History, MapPin, Mountain, Orbit, Rocket, Scale, Search, Sparkle, Star, Waves, X } from 'lucide-react'
+import { Building2, Cloud, Flag, History, MapPin, Mountain, Orbit, Rocket, Scale, Search, Sparkle, Star, Waves, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BODIES, findBody, getBody, type BodyKind } from '@/data'
 import { REGIONS, REGION_IDS, type Region } from '@/data/regions'
@@ -189,6 +189,6 @@ const Quick = ({ label, onClick, children }: { label: string; onClick: () => voi
 
 function HitIcon({ hit }: { hit: Hit }) {
   if ('body' in hit) return <BodyIcon id={hit.body.id} size={28} />
-  const I = 'region' in hit ? Waves : 'deep' in hit ? (hit.deep.kind === 'star' ? Sparkle : Orbit) : 'cmd' in hit ? hit.cmd.icon : PLACE_ICON[hit.place.site?.kind === 'region' ? 'feature' : hit.place.kind]
+  const I = 'region' in hit ? Waves : 'deep' in hit ? (hit.deep.kind === 'star' ? Sparkle : hit.deep.kind === 'nebula' ? Cloud : Orbit) : 'cmd' in hit ? hit.cmd.icon : PLACE_ICON[hit.place.site?.kind === 'region' ? 'feature' : hit.place.kind]
   return <span className="grid h-7 w-7 shrink-0 place-items-center text-cyan" style={'region' in hit ? { color: hit.region.color } : undefined}><I size={17} strokeWidth={1.6} /></span>
 }

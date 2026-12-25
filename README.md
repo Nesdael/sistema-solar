@@ -32,6 +32,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Cuerpos:** el Sol, los ocho planetas, Plutón, Ceres, Eris, Haumea, Makemake y Sedna, lunas principales, diez asteroides, cinco cometas, los tres objetos interestelares conocidos, los cinturones de asteroides y de Kuiper, la Estación Espacial Internacional y nueve sondas.
 - **Misiones:** 21, de Sputnik 1 a Artemis II, con sus momentos históricos, que se pueden reproducir desde el menú «Misiones espaciales». Cerca de casa: Vostok 1, Hubble, la ISS, James Webb, Apolo 11 y 13, Artemis I y los exploradores de Marte. En el espacio profundo: Voyager 1 y 2, Pioneer 10 y 11, Galileo, Cassini-Huygens, New Horizons, Juno y Parker.
 - **Estrellas y exoplanetas:** estrellas vistas de cerca, sus clases y 6460 planetas de otras estrellas en su sistema, con buscador y filtros, en el menú «Exploración».
+- **Nebulosas:** quince, en volumen, que se pueden atravesar, con colores de foto o parecidos a los naturales.
 - **Regiones:** troyanos, disco disperso, puntos de Lagrange, magnetosferas, cinturones de Van Allen, heliosfera y nube de Oort, entre otras, en el menú «Regiones». El Planeta Nueve, solo como hipótesis.
 - **Escalas:** visual (comprimida), real y comparativa.
 - **Tiempo:** pausa, retroceso, de tiempo real a 10 años por segundo, fecha a elegir y momentos destacados.

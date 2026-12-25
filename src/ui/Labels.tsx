@@ -217,7 +217,7 @@ export function Labels() {
       // Estrellas, galaxias y cúmulos: la dirección se calcula desde la cámara, en pársecs.
       for (const el of far) {
         const p = DEEP_LABELS[Number(el.dataset.i)]!, mine = s.deep === p.id
-        let show = on && rig.mode === 'deep' && ((deep.pc > p.from && deep.pc < p.to) || mine) && !deep.near
+        let show = on && rig.mode === 'deep' && ((deep.pc > p.from && deep.pc < p.to) || mine) && !(mine && deep.target?.fit && deep.pc < deep.target.fit * 3) && !deep.near
         if (show) {
           const c = deep.cam
           spot.set(p.pos[0] - c[0], p.pos[1] - c[1], p.pos[2] - c[2]).applyMatrix3(GAL_TO_SCENE).normalize().multiplyScalar(rig.cur.dist).add(rig.camera.position)

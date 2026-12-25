@@ -1,4 +1,5 @@
 /** Acciones de alto nivel: coordinan estado, cámara y sonido. */
+import gsap from 'gsap'
 import { Vector3 } from 'three'
 import { AU_KM, LIGHT_KM_S } from '@/astronomy/constants'
 import { moonPhase } from '@/astronomy/phases'
@@ -21,11 +22,13 @@ import { LEVEL_PC, type Level } from '@/astronomy/cosmos'
 import { PC_AU } from '@/astronomy/cosmos'
 import { RSUN_PC } from '@/astronomy/starPhysics'
 import { deepPlace } from '@/data/cosmos'
+import { nebulaOf } from '@/data/nebulae'
 import { clock } from './clock'
 import { deep, LEAVE_PC, type DeepTarget } from './deep'
 import { deferred } from './deferred'
 import { loadExo, planetAt, starBody, systemOf } from './exo'
 import { altitudeFor, loadAtlas, type Place } from './geo'
+import { crossingPoint, NEBULA_FIT, nebulaView } from './nebula'
 import { readyOrbits, showMoment } from './missionPlayer'
 import { satLayer } from './satLayer'
 import { heliocentricToScene, REAL_AU, squeeze, toScene, type ScaleMode } from './scale'
@@ -317,7 +320,11 @@ export function visitRegion(id: RegionId, step = 0): void {
 /* ---------- Más allá del sistema solar ---------- */
 // Al alejarse con la rueda, la cámara suelta el cuerpo que seguía: su ficha se cierra.
 rig.onLeave = () => { const s = S.getState(); if (s.selected || s.place || s.sat || s.mission || s.event) S.setState({ ...clearModes, region: s.region, deep: s.deep, selected: null, hovered: null }) }
+/** Vuelo en marcha a través de una nebulosa. */
+let crossing: gsap.core.Tween | null = null
+export function stopCrossing(): void { crossing?.kill(); crossing = null; if (S.getState().crossing) S.setState({ crossing: false }) }
 function goDeep(target: DeepTarget | null, pc: number, id: string | null, pitch?: number, yaw?: number): void {
+  stopCrossing()
   if (S.getState().free) exitFree(false)
   if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => goDeep(target, pc, id, pitch, yaw), 700); return }
   S.setState({ ...clearModes, tour: null, light: null, deep: id, deepCard: true, selected: null, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
@@ -328,6 +335,9 @@ function goDeep(target: DeepTarget | null, pc: number, id: string | null, pitch?
 export function visitDeep(id: string): void {
   const p = deepPlace(id)
   if (p?.kind === 'star') { const r = starBody(p).radius * RSUN_PC; goDeep({ id, pos: p.pos, radius: r }, r * 6.5, id, 0.16); return }
+  const n = nebulaOf(id)
+  // Se llega por el lado de la Tierra, como en las fotos, y se puede entrar hasta el centro.
+  if (p && n) { const { yaw, pitch } = nebulaView(n), fit = n.radius * NEBULA_FIT; goDeep({ id, pos: p.pos, radius: n.radius * 0.03, fit }, fit, id, pitch, yaw); return }
   if (p?.kind === 'planet') {
     // Se llega por el lado iluminado, con la estrella a un costado.
     const s = systemOf(id)!, x = new Vector3(...planetAt(s, s.planets.find((q) => q.id === id)!))
@@ -335,6 +345,15 @@ export function visitDeep(id: string): void {
     return
   }
   if (p) goDeep({ id, pos: p.pos, radius: p.kind === 'arm' ? 400 : p.radius * 0.4 }, p.radius * 2.9, id)
+}
+/** Entra en una nebulosa por un lado y sale por el otro. Mientras tanto se puede mirar alrededor. */
+export function crossNebula(id: string): void {
+  const n = nebulaOf(id)
+  if (!n) return
+  const path = { s: 0 }, { yaw, pitch } = nebulaView(n), target: DeepTarget = { id, get pos() { return crossingPoint(id, path.s) }, radius: n.radius * 0.03, fit: n.radius * NEBULA_FIT }
+  goDeep(target, n.radius * 0.06, id, pitch, yaw)
+  S.setState({ crossing: true, ...(isCompact() ? { deepCard: false } : {}) })
+  crossing = gsap.to(path, { s: 1, delay: 3.5, duration: 40, ease: 'sine.inOut', onUpdate: () => { if (rig.mode !== 'deep') stopCrossing() }, onComplete: () => { stopCrossing(); if (deep.target === target) visitDeep(id) } })
 }
 /** Se aleja hasta que cabe todo el sistema de una estrella. */
 export function visitSystem(id: string): void {
