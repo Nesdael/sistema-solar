@@ -77,6 +77,17 @@ export function selectBody(id: string, opts: { zoom?: number } = {}): void {
   rig.flyTo(id, { zoom: opts.zoom })
 }
 
+/** Suelta lo elegido y cierra su ficha. La cámara se queda donde está, sin seguir al cuerpo. */
+export function release(): void {
+  const id = S.getState().selected
+  if (!id) return
+  // En la fila del comparador no hay órbita que dejar de seguir.
+  if (world.mode === 'compare') { goOverview(); return }
+  S.setState({ ...clearModes, tour: null, selected: null, hovered: null })
+  sfx('back')
+  rig.release()
+  S.getState().notify(S.getState().lang === 'es' ? `${findBody(id)?.name[0] ?? ''}: cámara suelta` : `${findBody(id)?.name[1] ?? ''}: camera released`)
+}
 export function goOverview(): void {
   if (S.getState().free) exitFree(false)
   S.setState({ ...clearModes, tour: null, selected: null, hovered: null })

@@ -12,7 +12,7 @@ import { dateFromJd } from '@/astronomy/time'
 import { sfx } from '@/audio/audio'
 import { missionOf } from '@/data/missions'
 import { childrenOf, getBody, isWorld, meanSpeed, physical, type BodyData } from '@/data'
-import { changeScale, enterSky, goOverview, selectBody, toggleXray, travelTo } from '@/engine/actions'
+import { changeScale, enterSky, goOverview, release, selectBody, toggleXray, travelTo } from '@/engine/actions'
 import { RELIEF } from '@/engine/relief'
 import { canVisit, landable, WALK_GAS } from '@/engine/surfaces'
 import { world } from '@/engine/world'
@@ -75,9 +75,11 @@ export function InfoPanel() {
       </AnimatePresence>
       {/* En móvil, la ficha del lugar ocupa ese hueco. */}
       {selected && !open && !mission && !(narrow && (placed || drawer)) && (
-        <motion.button type="button" className="glass pointer-events-auto fixed top-20 right-4 z-20 flex items-center gap-2.5 rounded-xl px-3 py-2 max-[899px]:top-auto max-[899px]:right-3 max-[899px]:bottom-42" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => { sfx('open'); set({ panelOpen: true }) }} aria-label={t('showPanel')}>
-          <ChevronLeft size={16} className="text-mist" /><BodyIcon id={selected} size={24} /><PanelName id={selected} />
-        </motion.button>
+        <motion.div className="glass pointer-events-auto fixed top-20 right-4 z-20 flex items-center rounded-xl pr-1 max-[899px]:top-auto max-[899px]:right-3 max-[899px]:bottom-42" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <button type="button" className="flex items-center gap-2.5 rounded-xl py-2 pr-1.5 pl-3" onClick={() => { sfx('open'); set({ panelOpen: true }) }} aria-label={t('showPanel')}>
+          <ChevronLeft size={16} className="text-mist" /><BodyIcon id={selected} size={24} /><PanelName id={selected} /></button>
+          <button type="button" className="icon-btn" title={l(['Soltar (Esc)', 'Let go (Esc)'])} aria-label={l(['Soltar', 'Let go'])} onClick={release}><X size={16} /></button>
+        </motion.div>
       )}
     </>
   )
@@ -95,15 +97,15 @@ function Content({ b }: { b: BodyData }) {
   const comparable = isWorld(b)
   return (
     <>
-      <header className="flex items-start gap-3 px-5 pt-5 pb-3 max-[899px]:pt-0">
-        <div className="min-w-0 flex-1">
-          <Crumbs b={b} />
-          <h2 className="font-display text-[1.75rem] leading-tight font-medium break-words">{l(b.name)}</h2>
-          <p className="mt-0.5 text-mist">{l(b.subtitle)}</p>
-        </div>
+      <header className="px-5 pt-3 pb-3 max-[899px]:pt-0">
+        <div className="flex items-center">
+        <div className="min-w-0 flex-1"><Crumbs b={b} /></div>
         <button type="button" className="icon-btn" aria-pressed={fav} aria-label={t('favorite')} onClick={() => { sfx('click'); toggleFavorite(b.id) }}><Star size={18} fill={fav ? 'currentColor' : 'none'} /></button>
         <button type="button" className="icon-btn max-[899px]:hidden" aria-label={t('hidePanel')} onClick={() => set({ panelOpen: false })}><ChevronRight size={18} /></button>
-        <button type="button" className="icon-btn -mr-1.5 min-[900px]:hidden" aria-label={t('close')} onClick={goOverview}><X size={18} /></button>
+        <button type="button" className="icon-btn -mr-1.5" title={l(['Soltar y cerrar (Esc)', 'Let go and close (Esc)'])} aria-label={l(['Soltar y cerrar', 'Let go and close'])} onClick={release}><X size={18} /></button>
+        </div>
+        <h2 className="font-display text-[1.75rem] leading-tight font-medium break-words">{l(b.name)}</h2>
+        <p className="mt-0.5 text-mist">{l(b.subtitle)}</p>
       </header>
       {scale !== 'compare' && (
         <div className="flex flex-wrap gap-1.5 px-5 pb-3">

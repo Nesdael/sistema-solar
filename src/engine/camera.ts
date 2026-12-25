@@ -67,7 +67,13 @@ const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, tno: 3.7, moon: 3.9, aster
 class CameraRig {
   camera = new THREE.PerspectiveCamera(45, 1, 0.05, 6000)
   mode: RigMode = 'intro'
-  target = 'earth'
+  private aim = 'earth'
+  /** Cuerpo de referencia de la cámara. Al cambiarlo, vuelve a seguirse. */
+  get target(): string { return this.aim }
+  set target(id: string) { this.aim = id; this.loose = null }
+  /** Punto en el que la cámara se quedó al soltar el cuerpo: gira en torno a él, pero ya no acompaña al cuerpo. */
+  loose: Vec3 | null = null
+  private looseSoon = false
   cur: Spherical = { yaw: 0, pitch: 0.4, dist: 300 }
   goal: Spherical = { yaw: 0, pitch: 0.4, dist: 300 }
   pan = V()
@@ -194,10 +200,21 @@ class CameraRig {
     return s.radius * k * this.aspectFit
   }
 
+  /** Suelta el cuerpo sin mover la cámara. En pleno vuelo o a ras de suelo, al llegar o al despegar. */
+  release(): void {
+    if (this.mode === 'geo') { this.flyTo(this.geoBody, { duration: 1.6, done: () => this.release() }); return }
+    if (this.mode === 'flight') { this.looseSoon = true; return }
+    if (this.mode !== 'orbit' || this.target === CENTER || this.loose) return
+    this.loose = [...this.targetPos()]
+    this.framed = this.hold = false
+    this.face = this.sweep = null
+    this.drift = 0
+    this.glide = null
+  }
   /** Suelta el cuerpo que se sigue y pasa a girar en torno al Sol, sin que la imagen salte. */
   private rebase(): void {
     if (this.target === CENTER) return
-    const p = this.targetPos()
+    const p = this.loose ?? this.targetPos()
     this.pan.add(this.a.set(...p))
     this.target = CENTER
     this.panGoal.set(0, 0, 0)
@@ -410,6 +427,7 @@ class CameraRig {
   }
 
   private stopFlights(): void {
+    this.looseSoon = false
     this.glide = null
     this.flight?.tween?.kill()
     this.geoFlight?.tween?.kill()
@@ -639,7 +657,7 @@ class CameraRig {
     this.a.set(1, 0, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(-dx * k)
     this.b.set(0, 1, 0).applyQuaternion(this.camera.quaternion).multiplyScalar(dy * k)
     this.panGoal.add(this.a).add(this.b)
-    const lim = this.target === CENTER ? Math.max(world.mode === 'real' ? 2.4e6 : 1600, this.cur.dist) : this.targetRadius() * 12
+    const lim = this.target === CENTER || this.loose ? Math.max(world.mode === 'real' ? 2.4e6 : 1600, this.cur.dist) : this.targetRadius() * 12
     if (this.panGoal.length() > lim) this.panGoal.setLength(lim)
   }
   resetView(): void {
@@ -652,6 +670,7 @@ class CameraRig {
       if (deep.target) this.pcGoal = deep.target.fit ? deep.target.fit * this.aspectFit : deep.target.radius * 5
       return
     }
+    if (this.loose) { this.flyTo(CENTER); return }
     this.drift = 0
     this.panGoal.set(0, 0, 0)
     this.goal.dist = this.focusDist(this.target)
@@ -755,6 +774,7 @@ class CameraRig {
   }
 
   private updateOrbit(dt: number): void {
+    if (this.looseSoon) { this.looseSoon = false; this.release() }
     if (this.drift) this.goal.yaw += this.drift * dt
     if (this.glide) {
       this.goal.yaw += this.glide.yaw * dt
@@ -787,13 +807,13 @@ class CameraRig {
     this.cur.pitch += (this.goal.pitch - this.cur.pitch) * k
     this.cur.dist *= Math.pow(this.goal.dist / this.cur.dist, k)
     this.pan.lerp(this.panGoal, k)
-    world.origin = [...this.targetPos()]
+    world.origin = [...(this.loose ?? this.targetPos())]
     const frame = this.frameOf(this.target, this.qf)
     dirOf(this.cur.yaw, this.cur.pitch, this.a).applyQuaternion(frame).multiplyScalar(this.cur.dist).add(this.pan)
     this.camera.position.copy(this.a)
     this.avoid(this.camera.position, this.target)
     this.look(this.pan, this.camera.quaternion, this.b.set(0, 1, 0).applyQuaternion(frame))
-    if (this.canLand && !this.face && autoLand(this.target) && this.goal.dist < (1 + GEO_IN) * this.targetRadius() && this.cur.dist < (1.1 + GEO_IN) * this.targetRadius()) this.enterGeo(this.target)
+    if (this.canLand && !this.loose && !this.face && autoLand(this.target) && this.goal.dist < (1 + GEO_IN) * this.targetRadius() && this.cur.dist < (1.1 + GEO_IN) * this.targetRadius()) this.enterGeo(this.target)
   }
 
   private updateGeo(dt: number): void {

@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 3.0.1 (2026-12-25)
+
+- **Soltar lo elegido:** con la ✕ de la ficha, con Esc o tocando el vacío. La cámara se queda donde está y deja de seguir al cuerpo. Otro Esc vuelve a la vista general.
+- Con un lugar lejano, Esc cierra primero su ficha en vez de volver de golpe al sistema solar.
+- El buscador encuentra «cinturón de asteroides», «fotografía», «capas de la Tierra» y «pisar Marte», y acepta palabras repartidas.
+- Fuera los siete discos sueltos que traía el modelo de la Estación Espacial, y su nombre ya no se parte en la ficha.
+
 ## 3.0.0 (2026-12-25)
 
 ### Parte 1. Aplicación instalable y mandos

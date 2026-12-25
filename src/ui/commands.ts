@@ -4,6 +4,8 @@ import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
 import type { L } from '@/data/types'
+import { getBody } from '@/data'
+import { WALK_GAS, WALK_SOLID } from '@/engine/surfaces'
 import { TOPICS } from '@/data/beyond'
 import { SCENARIOS } from '@/data/whatIf'
 import { changeScale, crossRings, enterFree, enterPilot, goOverview, selectBody, startTour, toggleXray, visitLevel } from '@/engine/actions'
@@ -43,6 +45,8 @@ export const COMMANDS: readonly Command[] = [
   { id: 'universe', group: 'tools', name: ['Historia del universo', 'History of the universe'], also: ['Big Bang', 'inflación', 'inflation', 'edades oscuras', 'dark ages', 'primeras estrellas', 'first stars', 'dinosaurios', 'dinosaurs', 'origen del universo', 'origin of the universe', 'fin del universo', 'end of the universe'], icon: History, run: () => S.setState({ history: true }) },
   { id: 'life', group: 'tools', name: ['Vida de una estrella', 'Life of a star'], also: ['evolución estelar', 'stellar evolution', 'futuro del Sol', 'future of the Sun', 'gigante roja', 'red giant', 'enana blanca', 'white dwarf', 'protoestrella', 'protostar', 'nebulosa planetaria', 'planetary nebula'], icon: Sparkle, run: () => S.setState({ life: true }) },
   { id: 'walk', group: 'tools', name: ['Pisar otros mundos', 'Walk on other worlds'], also: ['superficie', 'surface', 'caminar', 'aterrizar', 'land', 'primera persona', 'first person', 'terreno', 'terrain', 'saltar', 'jump', 'atmósfera de Júpiter'], icon: Footprints, run: () => S.setState({ walk: 'moon' }) },
+  ...[...WALK_SOLID, ...WALK_GAS].map((id): Command => { const n = getBody(id).name, gas = WALK_GAS.includes(id); return { id: `walk-${id}`, group: 'tools', name: gas ? [`Entrar en las nubes de ${n[0]}`, `Dive into the clouds of ${n[1]}`] : [`Pisar ${id === 'moon' || id === 'earth' ? 'la ' : ''}${n[0]}`, `Walk on ${id === 'moon' ? 'the ' : ''}${n[1]}`], also: ['caminar', 'aterrizar', 'superficie', 'land', 'surface'], icon: Footprints, run: () => S.setState({ walk: id }) } }),
+  { id: 'earth-layers', group: 'tools', name: ['La Tierra de cerca', 'Earth up close'], also: ['capas', 'layers', 'ciudades', 'cities', 'fronteras', 'borders', 'satélites artificiales', 'satellites', 'mapa', 'map'], icon: Earth, run: () => { selectBody('earth'); S.setState({ drawer: 'earth', menuOpen: true }) } },
   { id: 'almanac', group: 'tools', name: ['Calendario del cielo', 'Sky calendar'], also: ['eclipse', 'eclipses', 'lluvia de meteoros', 'meteor shower', 'perseidas', 'conjunción', 'oposición', 'opposition', 'equinoccio', 'solsticio', 'tránsito'], icon: CalendarDays, run: drawer('almanac') },
   { id: 'cosmology', group: 'tools', name: ['Cosmología', 'Cosmology'], also: ['expansión', 'expansion', 'corrimiento al rojo', 'redshift', 'materia oscura', 'dark matter', 'energía oscura', 'dark energy', 'horizonte', 'horizon', 'comóvil', 'comoving'], icon: Radar, run: drawer('cosmology') },
   { id: 'exo', group: 'tools', name: ['Exoplanetas', 'Exoplanets'], also: ['otros mundos', 'zona habitable', 'habitable zone', 'NASA'], icon: Earth, run: drawer('exo') },
@@ -60,7 +64,7 @@ export const COMMANDS: readonly Command[] = [
   { id: 'rings', group: 'tools', name: ['Cruzar los anillos de Saturno', "Cross Saturn's rings"], also: ['hielo', 'ice'], icon: Orbit, run: crossRings },
   { id: 'date', group: 'tools', name: ['Ir a una fecha', 'Go to a date'], also: ['calendario', 'eclipse', 'tiempo', 'calendar', 'time'], icon: CalendarDays, run: () => S.setState({ modal: 'date' }) },
   { id: 'cine', group: 'tools', name: ['Modo cinematográfico', 'Cinematic mode'], also: ['protector de pantalla', 'screensaver'], icon: Clapperboard, run: drawer('cine') },
-  { id: 'photo', group: 'tools', name: ['Modo foto', 'Photo mode'], also: ['captura', 'imagen', 'vídeo', 'grabar', 'screenshot', 'picture', 'video', 'record'], icon: Camera, run: () => S.setState({ photo: true, drawer: null }) },
+  { id: 'photo', group: 'tools', name: ['Modo foto', 'Photo mode'], also: ['fotografía', 'photography', 'captura', 'imagen', 'vídeo', 'grabar', 'screenshot', 'picture', 'video', 'record'], icon: Camera, run: () => S.setState({ photo: true, drawer: null }) },
   { id: 'hide', group: 'tools', name: ['Ocultar la interfaz', 'Hide the interface'], icon: Eye, run: () => S.setState({ clean: true }) },
   { id: 'history', group: 'tools', name: ['Historial', 'History'], also: ['visitados', 'visited'], icon: History, run: drawer('history') },
   { id: 'guide', group: 'settings', name: ['Guía inicial', 'Quick guide'], also: ['tutorial', 'cómo se usa', 'how to'], icon: Compass, run: () => S.setState({ tutorial: 0 }) },

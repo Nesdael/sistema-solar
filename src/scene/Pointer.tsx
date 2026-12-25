@@ -1,6 +1,6 @@
 import { useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
-import { exitFree, selectBody } from '@/engine/actions'
+import { exitFree, release, selectBody } from '@/engine/actions'
 import { pick, rig } from '@/engine/camera'
 import { satLayer } from '@/engine/satLayer'
 import { useApp } from '@/store/useApp'
@@ -88,7 +88,10 @@ export function Pointer() {
       }
       const id = double && lastTap.id ? lastTap.id : pick(p.x, p.y, e.pointerType === 'mouse' ? 16 : 28)
       lastTap = { t: now, id }
-      if (!id || useApp.getState().xray) return
+      const s = useApp.getState()
+      if (s.xray) return
+      // Tocar el vacío suelta lo elegido, salvo en pleno vuelo o con un recorrido o una misión en marcha.
+      if (!id) { if (s.selected && !double && !rig.flying && !s.tour && !s.mission && !s.event && !s.region && !s.light && s.scale !== 'compare') release(); return }
       selectBody(id, double ? { zoom: 0.62 } : {})
     }
     const wheel = (e: WheelEvent): void => {

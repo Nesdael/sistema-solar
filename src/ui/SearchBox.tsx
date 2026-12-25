@@ -35,7 +35,8 @@ const T = {
 } as const satisfies Record<string, L>
 
 const BODY_ENTRIES = BODIES.map((b) => ({ item: b, names: b.name, also: [...(SYNONYMS[b.id] ?? []), ...b.subtitle] }))
-const REGION_ENTRIES = REGION_IDS.map((id) => ({ item: REGIONS[id], names: REGIONS[id].name }))
+const REGION_WORDS: Record<string, readonly string[]> = { mainbelt: ['cinturón de asteroides', 'asteroid belt', 'entre Marte y Júpiter', 'between Mars and Jupiter'] }
+const REGION_ENTRIES = REGION_IDS.map((id) => ({ item: REGIONS[id], names: REGIONS[id].name, also: REGION_WORDS[id] ?? [] }))
 const DEEP_ENTRIES = DEEP_PLACES.map((p) => ({ item: p, names: p.name, also: p.also }))
 const COMMAND_ENTRIES = COMMANDS.map((c) => ({ item: c, names: c.name, also: c.also }))
 const SUGGESTED = ['earth', 'moon', 'mars', 'jupiter', 'saturn', 'titan', 'iss', 'apollo11']

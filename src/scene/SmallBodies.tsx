@@ -99,7 +99,10 @@ const inDate = ({ from = -Infinity, to = Infinity }: Craft): boolean => clock.jd
 function Model(p: One & { scene?: THREE.Object3D }) {
   const { id, make, boost, turn, scene } = p
   const model = useMemo(() => {
-    const base = scene?.clone(true), m = make ? make(base) : base!
+    const base = scene?.clone(true)
+    // El archivo de la NASA trae siete discos sueltos lejos de la estación.
+    if (id === 'iss') { const loose: THREE.Object3D[] = []; base?.traverse((o) => { if (/^(bendedtru|pCylinder)/.test(o.name)) loose.push(o) }); for (const o of loose) o.removeFromParent() }
+    const m = make ? make(base) : base!
     fuse(m)
     m.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return

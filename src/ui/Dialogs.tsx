@@ -94,7 +94,7 @@ function Settings() {
   )
 }
 
-const MOUSE: [Key, Key][] = [['hDrag', 'hDragT'], ['hWheel', 'hWheelT'], ['hPan', 'hPanT'], ['hClick', 'hClickT'], ['hDbl', 'hDblT']]
+const MOUSE: [Key, Key][] = [['hDrag', 'hDragT'], ['hWheel', 'hWheelT'], ['hPan', 'hPanT'], ['hClick', 'hClickT'], ['hDbl', 'hDblT'], ['mVoid', 'mVoidDo']]
 const KEYS: [string, Key][] = [['Ctrl K', 'kSearch'], ['space', 'kSpace'], ['1 – 8', 'kNums'], ['0', 'kOver'], ['← ↑ ↓ →', 'kArrows'], ['+ −', 'kZoom'], ['R', 'kReset'], [', .', 'kTime'], ['O', 'orbits'], ['N', 'labels'], ['F', 'free'], ['H', 'kHide'], ['P', 'kPhoto'], ['F3', 'diagnostics'], ['?', 'kHelp'], ['Esc', 'kEsc']]
 
 function Help() {

@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { MAJOR_IDS } from '@/data'
-import { beyond, cancelTravel, enterFree, leaveGround, exitFree, goOverview, leaveSky, lookAtSun, selectBody, toggleXray } from '@/engine/actions'
+import { beyond, cancelTravel, enterFree, leaveGround, exitFree, goOverview, leaveSky, lookAtSun, release, selectBody, toggleXray } from '@/engine/actions'
 import { leaveCine } from '@/engine/cine'
-import { MOVE_KEYS, rig } from '@/engine/camera'
+import { CENTER, MOVE_KEYS, rig } from '@/engine/camera'
 import { useApp } from '@/store/useApp'
 
 const MOVES: Record<string, keyof typeof MOVE_KEYS> = {
@@ -26,8 +26,11 @@ function escape(): void {
   else if (s.drawer) s.set({ drawer: null })
   else if (s.sat) s.set({ sat: null })
   else if (rig.mode === 'geo') leaveGround()
-  else if (s.region || s.mission || beyond()) goOverview()
-  else if (s.tour || s.selected) goOverview()
+  else if (s.tour || s.region || s.mission) goOverview()
+  else if (s.deep) s.set({ deep: null, deepCard: false })
+  else if (s.selected) release()
+  // Sin nada elegido, el siguiente paso atrás es la vista general.
+  else if (beyond() || rig.target !== CENTER) goOverview()
 }
 
 export function useKeys(): void {

@@ -21,6 +21,11 @@ describe('búsqueda aproximada', () => {
     expect(rank('', ['Titán'])).toBe(NO_MATCH)
   })
   it.each([['satruno', 'saturn'], ['jupitre', 'jupiter'], ['mercuri', 'mercury'], ['enselado', 'enceladus'], ['ganimides', 'ganymede'], ['pluton', 'pluto'], ['neptno', 'neptune'], ['curiosty', 'curiosity'], ['Mars', 'mars'], ['planeta rojo', 'mars'], ['red planet', 'mars'], ['estacion espacial', 'iss'], ['luna', 'moon'], ['oumuamua', 'oumuamua']])('«%s» lleva a %s', (q, id) => expect(first(q)).toBe(id))
+  it('junta palabras repartidas entre el nombre y sus sinónimos', () => {
+    const list = [{ item: 'belt', names: ['Cinturón principal'], also: ['asteroides'] }, { item: 'kuiper', names: ['Cinturón de Kuiper'] }]
+    expect(find('cinturón de asteroides', list).map((r) => r.item)).toEqual(['belt'])
+    expect(find('cinturon de los', list)).toHaveLength(0)
+  })
   it('no propone nada para textos sin sentido', () => expect(find('qwrtzxc', entries)).toHaveLength(0))
   it('no perdona errores en palabras de tres letras', () => expect(find('sml', entries)).toHaveLength(0))
   it('los sinónimos son de cuerpos que existen', () => {

@@ -225,7 +225,7 @@ const D = {
   tourProgress: ['Parada', 'Stop'],
   playTour: ['Reanudar recorrido', 'Resume tour'],
   pauseTour: ['Pausar recorrido', 'Pause tour'],
-  kSearch: ['Buscar', 'Search'], kHelp: ['Esta ayuda', 'This help'], kEsc: ['Cerrar o salir del modo', 'Close or leave mode'],
+  kSearch: ['Buscar', 'Search'], kHelp: ['Esta ayuda', 'This help'], kEsc: ['Soltar, cerrar o salir del modo', 'Let go, close or leave mode'], mVoid: ['Clic en el vacío', 'Click on empty space'], mVoidDo: ['Soltar lo elegido', 'Let go of the selection'],
   crash: ['Algo interrumpió la vista 3D', 'Something interrupted the 3D view'],
   reload: ['Volver a cargar', 'Reload'],
   autoLower: ['Calidad gráfica reducida para que la imagen vaya fluida.', 'Graphics quality lowered to keep motion smooth.'],

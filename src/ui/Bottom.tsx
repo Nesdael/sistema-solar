@@ -7,7 +7,7 @@ import { planetPosition, PLANET_IDS } from '@/astronomy/planets'
 import { dateFromJd } from '@/astronomy/time'
 import { DOCK_IDS, getBody } from '@/data'
 import { goOverview, selectBody } from '@/engine/actions'
-import { rig } from '@/engine/camera'
+import { CENTER, rig } from '@/engine/camera'
 import { clock, RATES } from '@/engine/clock'
 import { world } from '@/engine/world'
 import { useT } from '@/i18n'
@@ -100,6 +100,8 @@ export function Minimap() {
   const camKm = useApp((s) => s.camDistKm)
   const selected = useApp((s) => s.selected)
   const scale = useApp((s) => s.scale)
+  // Tras soltar un cuerpo, la distancia sigue midiéndose hasta él.
+  const near = selected ?? (rig.target === CENTER ? null : rig.target)
   useEffect(() => {
     let raf = 0
     let last = 0
@@ -168,7 +170,7 @@ export function Minimap() {
       <canvas ref={ref} style={{ width: S, height: S }} className="cursor-pointer" onClick={click} role="img" aria-label={t('minimap')} />
       <div className="flex w-31 flex-col self-stretch py-1">
         <Compass />
-        {scale !== 'compare' && camKm !== null && <div className="mt-2 leading-tight"><span className="text-xs text-mist">{t('camDist')} {selected ? '' : t('camSun')}</span><span className="tnum block text-[0.8125rem]">{scale === 'visual' && '≈ '}{camKm > 0.1 * AU_KM ? au(camKm / AU_KM, lang) : km(camKm, lang)}</span>{selected && <span className="block truncate text-xs text-mist">{l(getBody(selected).name)}</span>}</div>}
+        {scale !== 'compare' && camKm !== null && <div className="mt-2 leading-tight"><span className="text-xs text-mist">{t('camDist')} {near ? '' : t('camSun')}</span><span className="tnum block text-[0.8125rem]">{scale === 'visual' && '≈ '}{camKm > 0.1 * AU_KM ? au(camKm / AU_KM, lang) : km(camKm, lang)}</span>{near && <span className="block truncate text-xs text-mist">{l(getBody(near).name)}</span>}</div>}
         <div className="mt-auto flex"><IconButton side="top" icon={Home} label={t('overview')} onClick={goOverview} /><IconButton side="top" icon={RotateCcw} label={t('resetCam')} onClick={() => rig.resetView()} /></div>
       </div>
     </section>

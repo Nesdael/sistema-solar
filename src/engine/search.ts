@@ -24,6 +24,8 @@ export function typos(a: string, b: string, max: number): number {
 
 /** Errores que se perdonan: ninguno en palabras muy cortas, que se parecen todas. */
 const allowed = (n: number): number => (n < 4 ? 0 : n < 8 ? 1 : 2)
+/** Palabras que no distinguen nada: «cinturón de asteroides» busca «cinturón» y «asteroides». */
+const EMPTY = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'a', 'en', 'y', 'of', 'the', 'in', 'on', 'to', 'and'])
 const words = (s: string): string[] => s.split(/[\s/·()«»'’.,:-]+/).filter(Boolean)
 
 export const NO_MATCH = 99
@@ -62,9 +64,14 @@ export function rank(query: string, names: readonly string[]): number {
 }
 
 export interface Entry<T> { item: T; names: readonly string[]; /** Palabras con el mismo sentido: valen algo menos que el nombre. */ also?: readonly string[] }
+/** Cada palabra con peso empieza alguna de las del nombre o de sus sinónimos, aunque estén repartidas. */
+function spread(query: string, e: Entry<unknown>): boolean {
+  const parts = words(norm(query)).filter((w) => !EMPTY.has(w)), ws = [...e.names, ...(e.also ?? [])].flatMap((n) => words(norm(n)))
+  return parts.length > 1 && parts.every((p) => ws.some((w) => w.startsWith(p)))
+}
 /** Mejores coincidencias, de más a menos parecida. Con errores solo se ofrece algo si no hay nada escrito igual. */
 export function find<T>(query: string, entries: readonly Entry<T>[], limit = 12): { item: T; rank: number }[] {
-  const all = entries.map((e) => ({ item: e.item, rank: Math.min(rank(query, e.names), e.also ? rank(query, e.also) + 0.5 : NO_MATCH) })).filter((r) => r.rank < NO_MATCH)
+  const all = entries.map((e) => ({ item: e.item, rank: Math.min(rank(query, e.names), e.also ? rank(query, e.also) + 0.5 : NO_MATCH, spread(query, e) ? 4.8 : NO_MATCH) })).filter((r) => r.rank < NO_MATCH)
   all.sort((a, b) => a.rank - b.rank)
   const exact = all.filter((r) => r.rank < 5)
   return (exact.length ? exact : all).slice(0, limit)
