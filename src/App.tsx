@@ -4,13 +4,16 @@ import { rig } from '@/engine/camera'
 import { detectQuality, hasWebGL, isLite } from '@/engine/quality'
 import { watchAcademy } from '@/engine/academyWatch'
 import { initialView, openView, syncLinks } from '@/engine/link'
+import { watchPads } from '@/engine/gamepad'
 import { onTextureError, preload } from '@/engine/textures'
 import { t } from '@/i18n'
+import { startWorker } from '@/pwa/install'
 import { useApp } from '@/store/useApp'
 import { AcademyHud } from '@/ui/AcademyHud'
 import { Explore } from '@/ui/Explore'
 import { Loading, Welcome } from '@/ui/Intro'
 import { Toast } from '@/ui/Modes'
+import { UpdateNote } from '@/ui/PwaNotes'
 
 const loadUniverse = () => import('@/scene/Universe')
 const Universe = lazy(loadUniverse)
@@ -83,6 +86,10 @@ export function App() {
   useEffect(() => (use3d && phase === 'explore' ? syncLinks() : undefined), [use3d, phase])
 
   useEffect(() => (use3d ? watchAcademy() : undefined), [use3d])
+  useEffect(() => (use3d ? watchPads((n) => useApp.getState().notify(`${useApp.getState().lang === 'es' ? 'Mando conectado' : 'Gamepad connected'}: ${n}`), () => useApp.getState().notify(useApp.getState().lang === 'es' ? 'Mando desconectado' : 'Gamepad disconnected')) : undefined), [use3d])
+  // Con todo cargado ya no compite por la red.
+  const loaded = !use3d || phase !== 'loading'
+  useEffect(() => { if (loaded) void startWorker() }, [loaded])
 
   if (!use3d) return <Suspense fallback={null}><InfoView webgl={webgl} /></Suspense>
   return (
@@ -91,6 +98,7 @@ export function App() {
       {phase === 'explore' && !inLab && <Explore />}
       {phase === 'explore' && inLab && <Suspense fallback={<div className="fixed inset-0 z-30 bg-void" />}>{academy ? <Academy /> : versus ? <Versus /> : beyond ? <Beyond /> : telling ? <UniverseHistory /> : living ? <StarLife /> : walking ? <Walk /> : inSky ? <Observatory /> : <LabView />}</Suspense>}
       <Toast />
+      {phase !== 'loading' && <UpdateNote />}
       {phase === 'explore' && <AcademyHud />}
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-40 bg-void transition-opacity duration-300 ${veil ? 'opacity-100' : 'opacity-0'}`} />
       <AnimatePresence>

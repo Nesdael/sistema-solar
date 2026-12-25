@@ -14,6 +14,8 @@ import { BodyIcon, Dialog, Toggle } from './common'
 import { simDate } from './format'
 
 const Credits = lazy(() => import('./Credits'))
+const AppSettings = lazy(() => import('./DeviceSettings').then((m) => ({ default: m.AppSettings }))), PadSettings = lazy(() => import('./DeviceSettings').then((m) => ({ default: m.PadSettings })))
+const APP: L = ['Aplicación y sin conexión', 'App and offline use'], PADS: L = ['Mando', 'Gamepad']
 const close = (): void => { sfx('back'); useApp.setState({ modal: null }) }
 const Section = ({ title, children }: { title: string; children: ReactNode }) => <section className="mt-6 first:mt-0"><h3 className="mb-2 font-display font-medium">{title}</h3>{children}</section>
 
@@ -26,6 +28,8 @@ export function Dialogs() {
       <Dialog open={modal === 'help'} title={t('help')} onClose={close} wide><Help /></Dialog>
       <Dialog open={modal === 'date'} title={t('dateTitle')} onClose={close}><DateForm /></Dialog>
       <Dialog open={modal === 'share'} title={l(SHARE.title)} onClose={close}><Share /></Dialog>
+      <Dialog open={modal === 'app'} title={l(APP)} onClose={close}><Suspense fallback={null}><AppSettings /></Suspense></Dialog>
+      <Dialog open={modal === 'pad'} title={l(PADS)} onClose={close} wide><Suspense fallback={null}><PadSettings /></Suspense></Dialog>
       <Dialog open={modal === 'credits'} title={t('credits')} onClose={close} wide><Suspense fallback={null}><Credits /></Suspense></Dialog>
     </>
   )
@@ -72,6 +76,9 @@ function Settings() {
           </label>
         ))}
         <p className="mt-2 text-xs leading-relaxed text-mist">{t('soundNote')}</p>
+      </Section>
+      <Section title={l(['Dispositivo', 'Device'])}>
+        <div className="flex flex-wrap gap-1.5">{([['app', APP], ['pad', PADS]] as const).map(([m, n]) => <button key={m} type="button" className="chip" onClick={() => { sfx('open'); set({ modal: m }) }}>{l(n)}</button>)}</div>
       </Section>
       <Section title={t('credits')}>
         <p className="text-xs leading-relaxed text-mist">{t('creditsText')}</p>

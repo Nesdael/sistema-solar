@@ -206,9 +206,13 @@ export function enterPilot(craft: Craft): void {
   S.setState({ ...clearModes, free: true, pilot: true, selected: null, tour: null, hovered: null, drawer: null, searchOpen: false, modal: null, menuOpen: false, arrival: null })
   rig.enterFree()
   boardShip(craft, pos, view)
-  rig.pilot = { step: stepPilot, turn, pos: () => pilot.pos, put: (p) => { pilot.pos = p }, hit: () => { if (!usePilot.getState().auto) pilot.vel.multiplyScalar(0.2) }, eye: pilot.eye, frame: () => pilot.frame }
+  rig.pilot = { step: stepPilot, turn, pos: () => pilot.pos, put: (p) => { pilot.pos = p }, hit: () => { if (!usePilot.getState().auto) { if (pilot.vel.lengthSq() > 0) bump(); pilot.vel.multiplyScalar(0.2) } }, eye: pilot.eye, frame: () => pilot.frame }
   sfx('open')
 }
+/** Aviso de choque, para que vibre el mando. */
+export const onBump = { fire: (): void => undefined }
+let bumped = 0
+function bump(): void { const t = performance.now(); if (t - bumped > 700) onBump.fire(); bumped = t }
 export function exitFree(fly = true): void {
   if (!S.getState().free) return
   rig.pilot = null

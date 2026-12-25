@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { create } from 'zustand'
 import { AU_KM, type Vec3 } from '@/astronomy/constants'
 import { brakeSpeed, heading, type Ball } from '@/astronomy/flight'
-import { MOVE_KEYS } from './camera'
+import { MOVE_KEYS, PAD } from './camera'
 import { KM_TO_REAL, visualDistance } from './scale'
 import { world, type BodyState } from './world'
 
@@ -163,7 +163,7 @@ export function stepPilot(dt: number, clearance: number): void {
   if (s.auto !== 'orbit') pilot.frame = n.s.data.id
   pilot.framePos = [...world.get(pilot.frame).pos]
   pilot.kmPerUnit = unitKm(pilot.pos, n.s, n.ratio)
-  const want = c.set(+K.right - +K.left + st.x, +K.up - +K.down + st.y, +K.back - +K.forward + st.z).clampLength(0, 1), moving = want.lengthSq() > 0.01
+  const want = c.set(+K.right - +K.left + st.x + PAD.x, +K.up - +K.down + st.y + PAD.y, +K.back - +K.forward + st.z + PAD.z).clampLength(0, 1), moving = want.lengthSq() > 0.01
   const go = want.clone()
   let level = 0
   if (s.craft === 'suit') { stepSuit(dt, go, moving); level = pilot.push.length() } else {
@@ -173,9 +173,9 @@ export function stepPilot(dt: number, clearance: number): void {
     if (auto === 'go') level = stepGo(dt, s.dest, top, cap)
     else if (auto === 'orbit') { stepOrbit(dt); level = 0.25 }
     else {
-      pilot.want.multiply(q.setFromAxisAngle(a.set(0, 0, 1), -pilot.roll * dt * 1.3)).normalize()
+      pilot.want.multiply(q.setFromAxisAngle(a.set(0, 0, 1), -(pilot.roll + PAD.roll) * dt * 1.3)).normalize()
       pilot.q.slerp(pilot.want, 1 - Math.exp(-dt * 5))
-      const max = top * (K.fast ? 4 : 1)
+      const max = top * (K.fast ? 4 : 1 + PAD.fast * 3)
       a.copy(go).applyQuaternion(pilot.q).multiplyScalar(max)
       if (s.assist) pilot.vel.lerp(a, 1 - Math.exp(-dt * (K.slow ? 4 : 1.7)))
       else {
@@ -183,9 +183,9 @@ export function stepPilot(dt: number, clearance: number): void {
         // Cerca de algo se limita lo que se conserva, para no cruzarlo en un solo fotograma.
         pilot.vel.clampLength(0, Math.max(clearance, floor) * 6)
       }
-      if (K.slow) pilot.vel.multiplyScalar(Math.exp(-dt * 2.6))
+      if (K.slow || PAD.slow > 0.04) pilot.vel.multiplyScalar(Math.exp(-dt * 2.6 * (K.slow ? 1 : PAD.slow)))
       if (pilot.vel.length() < floor * 1e-3) pilot.vel.set(0, 0, 0)
-      level = moving ? (K.fast ? 1 : 0.55) : 0
+      level = moving ? (K.fast ? 1 : 0.55 + PAD.fast * 0.45) : 0
       pilot.pos = [pilot.pos[0] + pilot.vel.x * dt, pilot.pos[1] + pilot.vel.y * dt, pilot.pos[2] + pilot.vel.z * dt]
     }
     pilot.push.lerp(moving ? go.multiplyScalar(level) : a.set(0, 0, -level), 1 - Math.exp(-dt * 5))
@@ -252,7 +252,7 @@ function stepSuit(dt: number, want: THREE.Vector3, moving: boolean): void {
     u.w.set(0, 0, 0)
     pilot.push.lerp(a.set(0, 0, -0.5), 1 - Math.exp(-dt * 5))
   } else {
-    u.w.z -= pilot.roll * dt * 2.2
+    u.w.z -= (pilot.roll + PAD.roll) * dt * 2.2
     u.w.clampLength(0, 2.4)
     // Con ayuda, los propulsores frenan solos el giro y el avance; sin ella, todo se conserva.
     if (s.assist) u.w.multiplyScalar(Math.exp(-dt * 5.5)); else if (K.slow) u.w.multiplyScalar(Math.exp(-dt * 3))

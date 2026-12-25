@@ -50,6 +50,8 @@ export const gr = {
   h: 0,
   keys: { forward: 0, right: 0, up: 0, fast: false, slow: false } as Mover,
   stick: { forward: 0, right: 0, up: 0 },
+  /** Gatillos de un mando, de 0 a 1. */
+  pad: { fast: 0, slow: 0 },
   version: 0,
 }
 
@@ -153,17 +155,17 @@ export function tickGround(dt: number, reduced: boolean): void {
   const k = reduced ? 1 : 1 - Math.exp(-dt * 11)
   gr.yaw += (gr.goalYaw - gr.yaw) * k; gr.pitch += (gr.goalPitch - gr.pitch) * k
   const m = gr.keys, f = Math.max(-1, Math.min(1, m.forward + gr.stick.forward)), r = Math.max(-1, Math.min(1, m.right + gr.stick.right)), up = Math.max(-1, Math.min(1, m.up + gr.stick.up))
-  const pace = (m.fast ? 4 : 1) * (m.slow ? 0.35 : 1), n = Math.max(1, Math.hypot(f, r)), sin = Math.sin(gr.yaw), cos = Math.cos(gr.yaw)
+  const pace = (m.fast ? 4 : 1 + gr.pad.fast * 3) * (m.slow ? 0.35 : 1 - gr.pad.slow * 0.65), n = Math.max(1, Math.hypot(f, r)), sin = Math.sin(gr.yaw), cos = Math.cos(gr.yaw)
   const giant = GIANTS[gr.body], world = GROUNDS[gr.body], t = gr.terrain
   if (giant) {
     // En metros por segundo sería imposible notar el avance: se cruza la nube a unos 300 m/s.
-    const v = 0.3 * pace * (m.fast ? 2.5 : 1), ease = 1 - Math.exp(-dt * 2)
+    const v = 0.3 * pace * (m.fast ? 2.5 : 1 + gr.pad.fast * 1.5), ease = 1 - Math.exp(-dt * 2)
     gr.vx += (((sin * f + cos * r) / n) * v - gr.vx) * ease; gr.vz += (((-cos * f + sin * r) / n) * v - gr.vz) * ease
     gr.vy += ((up + (f * Math.sin(gr.pitch)) * 0.8) * v * 1.4 - gr.vy) * ease
     gr.x += gr.vx * dt; gr.z += gr.vz * dt
     gr.h = Math.max(heightAt(giant, giant.limit.p), Math.min(heightAt(giant, 0.09), gr.h + gr.vy * dt))
   } else if (world && t) {
-    const h0 = t.height(gr.x, gr.z), over = gr.y - EYES - h0, v = st.fly ? Math.min(160, 9 + over * 0.35) * (m.fast ? 3 : 1) * (m.slow ? 0.35 : 1) : 2.4 * pace
+    const h0 = t.height(gr.x, gr.z), over = gr.y - EYES - h0, v = st.fly ? Math.min(160, 9 + over * 0.35) * (m.fast ? 3 : 1 + gr.pad.fast * 2) * (m.slow ? 0.35 : 1 - gr.pad.slow * 0.65) : 2.4 * pace
     const ease = 1 - Math.exp(-dt * (st.fly ? 3 : gr.grounded ? 10 : 0.9))
     gr.vx += (((sin * f + cos * r) / n) * v - gr.vx) * ease; gr.vz += (((-cos * f + sin * r) / n) * v - gr.vz) * ease
     let nx = gr.x + gr.vx * dt, nz = gr.z + gr.vz * dt

@@ -200,6 +200,10 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Algo cuenta como visto tras 0,9 s; los recorridos automáticos no cuentan.
   - 604/604 pruebas, 61 FPS. Revisado en móvil, tableta, apaisado e inglés con letra grande. Sin probar en móvil real, Firefox ni Safari.
 
+- **Versión 3.0, parte 1 (PWA y mandos): terminada.** Carpeta `src/pwa`, `engine/padMap.ts` (con pruebas), `engine/gamepad.ts`, `ui/DeviceSettings.tsx`, `ui/PwaNotes.tsx`. Iconos con `scripts/build-icons.mjs`.
+  - Comprobado con el servidor apagado: recarga, Marte y Saturno. También la descarga completa y el paso a una versión nueva.
+  - Los mandos se han probado con uno simulado. Falta uno real, y la instalación en un móvil real y en iPhone.
+  - En Observatorio, ¿Qué pasaría si…?, Vida de una estrella y otras pantallas propias, el mando mueve los menús pero no gira la vista.
 - **Versión 2.5, asistente ORION: terminada, sin IA.** Archivos nuevos: `data/orion.ts`, `engine/orion.ts` (con pruebas) y `ui/Orion.tsx`. Cajón `orion` del menú. `span()` en `ui/format.ts` escribe cualquier distancia.
   - La prueba comprueba que cada pregunta propuesta lleva a su propio texto: al añadir una, revisar que no choque con otra.
   - Adaptador para una IA con `VITE_ORION_URL`, apagado y probado solo con un servidor simulado. Falta preguntar al usuario si quiere clave y servidor.
@@ -313,6 +317,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 3.0, experiencias avanzadas** (§38 de `CLAUDE2.md`): mandos y PWA, que no necesitan nada de fuera. Quedan por consultar la IA de ORION, el multijugador y la realidad virtual. El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
+Lo que queda necesita una decisión del usuario: la IA de ORION (clave y servidor), el multijugador (servidor con WebSockets) y la realidad virtual y aumentada (equipos para probarlas). El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

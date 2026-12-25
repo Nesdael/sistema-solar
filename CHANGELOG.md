@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 3.0.0 (2026-12-25)
+
+### Parte 1. Aplicación instalable y mandos
+- **ORBITA se instala** como una aplicación, en el ordenador o en el móvil, con icono propio y accesos a la Academia, el Observatorio y el Laboratorio.
+- **Funciona sin conexión** con lo que ya se ha visto. En «Aplicación y sin conexión» se puede descargar todo (87 MB) o borrar lo guardado. Las imágenes de satélite de cerca siguen necesitando conexión.
+- **Las versiones nuevas avisan** y no se aplican hasta que se acepta.
+- **Mandos** de Xbox, PlayStation, Switch y compatibles: mirar mundos, volar la nave, caminar y moverse por los menús. Botones, sensibilidad, zona muerta y palancas configurables, con vibración.
+
 ## 2.5.0 (2026-12-25)
 
 - **ORION, el asistente** (menú, botón «Preguntar» de cada ficha o buscador): responde sobre lo que se tiene delante, con explicaciones sencillas o avanzadas, enlaces a los lugares que nombra y lectura en voz alta.

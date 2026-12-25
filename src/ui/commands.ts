@@ -1,5 +1,5 @@
 /** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
-import { Bot, GraduationCap, Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, HelpCircle, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { Bot, Download, Gamepad2, GraduationCap, Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, HelpCircle, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
 import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
@@ -76,6 +76,8 @@ export const COMMANDS: readonly Command[] = [
   { id: 'real', group: 'settings', name: ['Escala real', 'Real scale'], also: ['tamaños reales', 'distancias reales', 'realista', 'realistic'], icon: Compass, run: () => changeScale('real'), on: () => S.getState().scale === 'real' },
   ...LEVELS.map((q): Command => ({ id: `q-${q}`, group: 'settings', name: [`Calidad ${QUALITY[q][0]}`, `${QUALITY[q][1][0]!.toUpperCase()}${QUALITY[q][1].slice(1)} quality`], also: ['gráficos', 'graphics'], icon: Settings, run: () => S.setState({ quality: q }), on: () => S.getState().quality === q })),
   { id: 'settings', group: 'settings', name: ['Configuración', 'Settings'], also: ['ajustes', 'opciones', 'options', 'preferences'], icon: Settings, run: () => S.setState({ modal: 'settings' }) },
+  { id: 'app', group: 'settings', name: ['Instalar y usar sin conexión', 'Install and use offline'], also: ['aplicación', 'app', 'PWA', 'offline', 'descargar', 'download', 'caché', 'cache'], icon: Download, run: () => S.setState({ modal: 'app' }) },
+  { id: 'pad', group: 'settings', name: ['Configurar el mando', 'Set up the gamepad'], also: ['joystick', 'gamepad', 'controller', 'palanca', 'Xbox', 'PlayStation', 'vibración', 'vibration'], icon: Gamepad2, run: () => S.setState({ modal: 'pad' }) },
   { id: 'help', group: 'settings', name: ['Ayuda y atajos de teclado', 'Help and keyboard shortcuts'], also: ['controles', 'controls'], icon: Compass, run: () => S.setState({ modal: 'help' }) },
   { id: 'credits', group: 'settings', name: ['Créditos y fuentes', 'Credits and sources'], also: ['licencias', 'licenses', 'NASA', 'ESA'], icon: Star, run: () => S.setState({ modal: 'credits' }) },
 ]

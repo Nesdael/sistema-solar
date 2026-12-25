@@ -19,7 +19,7 @@ import type { ScaleMode } from '@/engine/scale'
 export type Lang = 'es' | 'en'
 export type MenuCategory = 'explore' | 'experiences' | 'science' | 'learning' | 'personal' | 'view'
 export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | 'scales' | 'stars' | 'exo' | 'nebulae' | 'galaxies' | 'structures' | 'cosmology' | 'trips' | 'holes' | 'events' | 'almanac' | 'orion' | null
-export type Modal = 'settings' | 'help' | 'date' | 'credits' | 'share' | null
+export type Modal = 'settings' | 'app' | 'pad' | 'help' | 'date' | 'credits' | 'share' | null
 export type Lab = 'weight' | 'age' | 'birth' | 'jump' | 'light' | 'align'
 
 /** Qué se dibuja sobre las órbitas. `span`: días de los tramos anterior y futuro; 0 es una órbita completa. */

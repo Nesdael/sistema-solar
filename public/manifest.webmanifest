@@ -1,0 +1,27 @@
+{
+  "name": "ORBITA · Explora nuestro universo",
+  "short_name": "ORBITA",
+  "description": "Explora el sistema solar y el universo en 3D, con posiciones astronómicas reales.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#030712",
+  "theme_color": "#030712",
+  "categories": ["education", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Academia", "url": "./academia" },
+    { "name": "Observatorio", "url": "./observatorio" },
+    { "name": "Laboratorio", "url": "./laboratorio" }
+  ],
+  "screenshots": [
+    { "src": "install/wide.webp", "sizes": "1280x720", "type": "image/webp", "form_factor": "wide", "label": "Saturno" },
+    { "src": "install/narrow.webp", "sizes": "540x960", "type": "image/webp", "form_factor": "narrow", "label": "Marte" }
+  ]
+}

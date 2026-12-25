@@ -48,6 +48,8 @@ const dirOf = (yaw: number, pitch: number, out: THREE.Vector3): THREE.Vector3 =>
 export const anglesOf = (d: THREE.Vector3): { yaw: number; pitch: number } => ({ yaw: Math.atan2(-d.z, d.x), pitch: Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) })
 
 export const MOVE_KEYS = { forward: false, back: false, left: false, right: false, up: false, down: false, fast: false, slow: false }
+/** Lo mismo desde un mando, con recorrido: ejes de −1 a 1 y gatillos de 0 a 1. */
+export const PAD = { x: 0, y: 0, z: 0, roll: 0, fast: 0, slow: 0 }
 export const CENTER = 'center'
 const WHOLE = [0, 1] as const
 /** Afelio de Neptuno, en UA: la vista general abarca hasta aquí. */
@@ -897,11 +899,11 @@ class CameraRig {
     const K = MOVE_KEYS
     this.e.set(this.freePitch, this.freeYaw, 0)
     const q = this.camera.quaternion.setFromEuler(this.e)
-    this.a.set(+K.right - +K.left, 0, +K.back - +K.forward).applyQuaternion(q)
-    this.a.y += +K.up - +K.down
+    this.a.set(+K.right - +K.left + PAD.x, 0, +K.back - +K.forward + PAD.z).applyQuaternion(q)
+    this.a.y += +K.up - +K.down + PAD.y
     const max = world.mode === 'real' ? 60_000 : 90
-    const speed = Math.min(max, Math.max(this.clearance * 0.7, world.get('phobos').radius * 0.5)) * (K.fast ? 4 : 1) * (K.slow ? 0.2 : 1)
-    if (this.a.lengthSq() > 0) this.a.normalize().multiplyScalar(speed)
+    const speed = Math.min(max, Math.max(this.clearance * 0.7, world.get('phobos').radius * 0.5)) * (K.fast ? 4 : 1 + PAD.fast * 3) * (K.slow ? 0.2 : 1 - PAD.slow * 0.8)
+    this.a.clampLength(0, 1).multiplyScalar(speed)
     this.freeVel.lerp(this.a, 1 - Math.exp(-dt * 3.5))
     const rel = this.b.copy(this.freeVel).multiplyScalar(dt)
     world.origin = [...this.freePos]

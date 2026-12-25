@@ -19,7 +19,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | 2.3 | Exploración inmersiva | ✅ |
 | 2.4 | Educación | ✅ |
 | 2.5 | Asistente ORION | ✅ Sin IA |
-| 3.0 | Multijugador, VR, AR, mandos y PWA | ⬜ |
+| 3.0 | Multijugador, VR, AR, mandos y PWA | 🟡 Parte 1 hecha |
 
 ## 1.1 Estabilización
 
@@ -212,11 +212,11 @@ Comprobado en JPL Horizons el 2026-12-23:
 - ⬜ La IA en sí: necesita clave y servidor. **Consultar al usuario.**
 
 ## 3.0 Experiencias avanzadas (§38)
-- ⬜ Mandos y PWA.
+- ✅ Parte 1. Mandos y PWA.
 - ⬜ VR y AR: hacen falta equipos para probarlas.
 - ⬜ Multijugador: necesita un servidor. **Consultar al usuario.**
 
 ## Transversal
-- 🟡 Pruebas (§39): 282 unitarias. Faltan interfaz, integración y extremo a extremo.
+- 🟡 Pruebas (§39): 624 unitarias. Faltan interfaz, integración y extremo a extremo.
 - ✅ Etiquetas de certeza (§36): «Fuentes y certeza» en cada ficha. Los lugares y efectos nuevos deben seguirlas.
 - 🟡 Sonido (§30): existe; faltan ambientes por categoría nueva y sonificación de datos.
