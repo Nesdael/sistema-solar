@@ -185,6 +185,11 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - El límite para que el Sol se trague un planeta es 1,15 UA de hoy (`TIDE`).
   - 571/571 pruebas. Revisado en 6 tamaños y en inglés. Sin probar en móvil real, Firefox ni Safari.
 
+- **Versión 2.4, parte 2 de 5 (historia del universo): terminada.** Archivos nuevos: `astronomy/expansion.ts` (con pruebas), `data/history.ts`, `engine/history.ts`, `scene/history.ts`, `scene/shaders/history.ts` y `ui/UniverseHistory.tsx`. Ruta `/historia-del-universo`, estado `history`.
+  - Una escena por etapa; solo se guardan en la GPU las vecinas. `years` y `anyTime` están en `ui/format.ts`.
+  - Revisado en 6 tamaños y en inglés. Narración sin escuchar. Sin probar en móvil real, Firefox ni Safari.
+  - **El usuario pidió parar al terminar esta parte (2026-12-25).** Esperar a que diga que se siga.
+
 ## Estado de la versión 1
 
 Completa. Solo quedaron sin probar el sonido al oído, un móvil real y horas seguidas de uso.
@@ -293,6 +298,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.4, parte 2** (historia del universo, §15). El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
+**Versión 2.4, parte 3** («Más allá de lo conocido», §16). El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

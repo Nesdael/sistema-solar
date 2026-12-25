@@ -2,6 +2,12 @@
 
 ## 2.4.0 (en curso)
 
+### Parte 2. Historia del universo (2026-12-25)
+- **«Desde el Big Bang hasta la actualidad»** (menú Aprendizaje o `/historia-del-universo`): 21 etapas animadas, del primer instante al futuro del universo, con fundidos entre ellas.
+- **Línea temporal** con dos escalas logarítmicas y otra real, sin deformar.
+- **Datos de cada momento:** tiempo desde el Big Bang, cuánto hace, temperatura del espacio y tamaño respecto a hoy.
+- **Narración opcional y subtítulos.** Cada etapa indica si tiene pruebas directas, es un modelo respaldado o un modelo teórico.
+
 ### Parte 1. Vida de una estrella (2026-12-25)
 - **«Vida de una estrella»** (menú Aprendizaje o `/vida-de-una-estrella`): elige una masa entre 0,05 y 60 soles y mira cómo nace, crece y acaba.
 - **Finales distintos según la masa:** enana marrón, enana blanca, estrella de neutrones o agujero negro, con nube, disco, gigante, nebulosa planetaria y supernova en 3D.

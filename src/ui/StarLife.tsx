@@ -11,22 +11,12 @@ import { useT } from '@/i18n'
 import { LifeView } from '@/scene/life'
 import { useApp } from '@/store/useApp'
 import { IconButton, useMedia } from './common'
-import { km, num } from './format'
+import { km, num, years } from './format'
 import { Part, Row } from './labParts'
 
 type Lang = 'es' | 'en'
 const leave = (): void => useApp.setState({ life: false })
 const SPEEDS = [0.5, 1, 2, 4]
-
-/** Años en palabras, sin exceso de cifras. */
-export function years(v: number, lang: Lang): string {
-  const n = Math.abs(v), es = lang === 'es', t = (x: number): string => num(x, lang)
-  if (n >= 1e12) return `${t(n / 1e12)} ${es ? 'billones de años' : 'trillion years'}`
-  if (n >= 1e9) return es ? `${t(n / 1e6)} millones de años` : `${t(n / 1e9)} billion years`
-  if (n >= 1e6) return `${t(n / 1e6)} ${es ? (t(n / 1e6) === '1' ? 'millón de años' : 'millones de años') : 'million years'}`
-  if (n >= 1) return `${t(Math.round(n))} ${es ? 'años' : 'years'}`
-  return `${t(n * 365.25)} ${es ? 'días' : 'days'}`
-}
 
 /** «1 Sol», «2,5 soles». */
 const suns = (v: number, lang: Lang, digits = 3): string => { const n = num(v, lang, digits); return `${n} ${n === '1' ? (lang === 'es' ? 'Sol' : 'Sun') : lang === 'es' ? 'soles' : 'Suns'}` }

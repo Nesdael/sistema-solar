@@ -55,3 +55,22 @@ export function coords(lat: number, lon: number, l: Lang, digits = 2): string {
   const f = (v: number): string => new Intl.NumberFormat(loc(l), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Math.abs(v))
   return `${f(lat)}° ${lat < 0 ? 'S' : 'N'}, ${f(lon)}° ${lon < 0 ? (l === 'es' ? 'O' : 'W') : 'E'}`
 }
+/** Años en palabras, sin exceso de cifras. */
+export function years(v: number, lang: Lang): string {
+  const n = Math.abs(v), es = lang === 'es', t = (x: number): string => num(x, lang)
+  if (n >= 1e12) return `${t(n / 1e12)} ${es ? 'billones de años' : 'trillion years'}`
+  if (n >= 1e9) return es ? `${t(n / 1e6)} millones de años` : `${t(n / 1e9)} billion years`
+  if (n >= 1e6) return `${t(n / 1e6)} ${es ? (t(n / 1e6) === '1' ? 'millón de años' : 'millones de años') : 'million years'}`
+  if (n >= 1) return `${t(Math.round(n))} ${es ? 'años' : 'years'}`
+  return `${t(n * 365.25)} ${es ? 'días' : 'days'}`
+}
+const power = (v: number): string => `10${String(Math.round(Math.log10(v))).replace(/-/, '⁻').replace(/\d/g, (c) => SUP[+c]!)}`
+/** Cualquier duración, de una fracción de segundo a mucho más que la edad del universo. */
+export function anyTime(y: number, l: Lang): string {
+  const es = l === 'es', s = Math.abs(y) * 31557600
+  if (s < 1e-3) return `${power(s)} s`
+  if (s < 60) return `${num(s, l)} s`
+  if (s < 86400) return duration(s / 86400, l)
+  if (y >= 1e15) return `${power(y)} ${es ? 'años' : 'years'}`
+  return years(y, l)
+}
