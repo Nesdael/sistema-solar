@@ -8,14 +8,13 @@ import { holeOf, type BlackHole } from '@/data/blackHoles'
 import { deepPlace } from '@/data/cosmos'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
-import { deep, GAL_TO_SCENE, SCENE_TO_GAL } from '@/engine/deep'
+import { deep } from '@/engine/deep'
 import { fallRadius, hole, probeRadius, readMerge, secondAt, stepShow, stopShow } from '@/engine/hole'
 import type { QualityConfig } from '@/engine/quality'
 import { useApp } from '@/store/useApp'
-import { HOLE_COPY_FRAG, HOLE_FRAG } from './shaders/blackHole'
-import { NEB_COPY_VERT, NEB_VERT } from './shaders/nebula'
-import { SKY_FRAG, SKY_VERT, STAR_FRAG, STAR_VERT } from './shaders/space'
-import { skyParts } from './Sky'
+import { backdrop, cameraFrom, lienzo, paintSky, skyCube } from './backdrop'
+import { HOLE_FRAG } from './shaders/blackHole'
+import { NEB_VERT } from './shaders/nebula'
 import { defer } from './Warmup'
 
 /** Entre estas distancias, en rs, la imagen trazada releva al cielo normal. */
@@ -26,66 +25,39 @@ const TURN = 1 / 36
 /** El agujero negro que se visita, trazado rayo a rayo en un lienzo aparte. */
 export function BlackHoles({ q }: { q: QualityConfig }) {
   const v = useMemo(() => {
-    const o = q.noiseOctaves, root = new THREE.Group(), sky = new THREE.WebGLCubeRenderTarget([512, 512, 512, 768, 1024, 1536, 2048][o] ?? 1024, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false })
+    const o = q.noiseOctaves, root = new THREE.Group(), sky = skyCube(o), back = backdrop(lienzo(o))
     const f = (value = 0): { value: number } => ({ value }), v4 = (): { value: THREE.Vector4 } => ({ value: new THREE.Vector4() })
     const u = {
       uSky: { value: sky.texture }, uCam: { value: new THREE.Vector3(0, 0, 30) }, uTime: f(), uFall: f(), uDark: f(), uLens: f(1), uDisc: f(1), uDopp: f(1), uShift: f(1), uJets: f(), uGrid: f(), uTemp: f(6000), uSpin: f(1),
       uStar: { value: new THREE.Vector4(0, 1, 0, 2) }, uStarCol: { value: new THREE.Color() }, uDot: v4(), uDotCol: { value: new THREE.Color() }, uA: v4(), uB: v4(), uTwo: f(), uToLocal: { value: new THREE.Matrix3() }, uInvProj: { value: new THREE.Matrix4() },
     }
-    const plane = new THREE.PlaneGeometry(2, 2), target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false })
     const want = (): boolean => rig.mode === 'deep' && holeOf(rig.deepHeading?.id) !== undefined
     const march = new THREE.ShaderMaterial({ vertexShader: NEB_VERT, fragmentShader: HOLE_FRAG, uniforms: u, defines: { STEPS: [90, 90, 90, 120, 160, 220, 300][o] ?? 160, STRIDE: ['.17', '.17', '.17', '.14', '.115', '.09', '.07'][o] ?? '.115' }, depthWrite: false, depthTest: false, blending: THREE.NoBlending })
     // Se dibuja aparte; en la escena solo está para que su programa se compile.
-    const sample = new THREE.Mesh(plane, march)
+    const sample = new THREE.Mesh(back.plane, march)
     sample.frustumCulled = sample.visible = false
     root.add(defer(sample, want))
-    const inner = new THREE.Scene(), quad = new THREE.Mesh(plane, march)
-    quad.frustumCulled = false
-    inner.add(quad)
-    const copy = new THREE.Mesh(plane, new THREE.ShaderMaterial({ vertexShader: NEB_COPY_VERT, fragmentShader: HOLE_COPY_FRAG, uniforms: { uMap: { value: target.texture }, uFade: f() }, transparent: true, depthWrite: false, depthTest: false }))
-    copy.frustumCulled = copy.visible = false
-    copy.renderOrder = 15
-    root.add(defer(copy, want))
-    return { root, sky, u, target, march, inner, copy, scale: [0.4, 0.4, 0.45, 0.5, 0.62, 0.8, 1][o] ?? 0.6, shown: null as BlackHole | null, painted: false, turns: 0 }
+    root.add(defer(back.copy, want))
+    return { root, sky, back, u, march, shown: null as BlackHole | null, painted: false, turns: 0 }
   }, [q])
   useEffect(() => () => {
     deep.hole = 0
-    v.sky.dispose(); v.target.dispose(); v.march.dispose(); v.copy.material.dispose(); v.copy.geometry.dispose()
+    v.sky.dispose(); v.back.dispose(); v.march.dispose()
   }, [v])
-
-  /** Cielo de fondo: la Vía Láctea y las estrellas vistas desde la Tierra, que es el único que se conoce. */
-  const paint = (gl: THREE.WebGLRenderer): void => {
-    const from = skyParts.current
-    if (!from) return
-    v.painted = true
-    const scene = new THREE.Scene(), flags = { depthWrite: false, depthTest: false }, n = (value: number): { value: number } => ({ value })
-    const pano = new THREE.Mesh(from.sky.geometry, new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: { uMap: from.sky.material.uniforms.uMap!, uGal: { value: SCENE_TO_GAL }, uDim: n(1.5) }, side: THREE.BackSide, ...flags }))
-    const dots = new THREE.Points(from.stars.geometry, new THREE.ShaderMaterial({ vertexShader: STAR_VERT, fragmentShader: STAR_FRAG, uniforms: { ...from.stars.material.uniforms, uPx: n(v.sky.width / 900), uDim: n(1.4), uCam: { value: new THREE.Vector3() }, uOut: n(0), uFade: n(1), uSun: n(0), uHide: n(0), uToScene: { value: GAL_TO_SCENE } }, transparent: true, blending: THREE.AdditiveBlending, ...flags }))
-    pano.renderOrder = -1
-    pano.frustumCulled = dots.frustumCulled = false
-    scene.add(pano, dots)
-    new THREE.CubeCamera(0.01, 10, v.sky).update(gl, scene)
-    pano.material.dispose()
-    dots.material.dispose()
-  }
 
   useFrame((st, dt) => {
     const t = rig.mode === 'deep' ? rig.deepTarget : null, h = holeOf(t?.id)
-    if (!h || !t) { v.copy.visible = false; deep.hole = 0; if (v.shown && (rig.mode !== 'deep' || rig.deepHeading?.id !== `bh-${v.shown.id}`)) { v.shown = null; stopShow(); useApp.setState({ holeShow: null }) } return }
+    if (!h || !t) { v.back.copy.visible = false; deep.hole = 0; if (v.shown && (rig.mode !== 'deep' || rig.deepHeading?.id !== `bh-${v.shown.id}`)) { v.shown = null; stopShow(); useApp.setState({ holeShow: null }) } return }
     if (v.shown !== h) { v.shown = h; v.painted = false }
-    // Junto al agujero, restar posiciones enormes perdería toda la precisión: basta con la distancia.
-    const rs = rsPc(h.mass), p = deepPlace(t.id)!.pos, c = deep.cam, f = deep.focus, u = v.u, dx = f[0] - p[0], dy = f[1] - p[1], dz = f[2] - p[2], cam = u.uCam.value
-    const off = Math.hypot(dx, dy, dz)
-    if (off < 1e-9 * Math.max(1, deep.off)) cam.copy(rig.camera.position).sub(rig.pan).normalize().multiplyScalar(deep.pc / rs)
-    else cam.set(c[0] - p[0], c[1] - p[1], c[2] - p[2]).applyMatrix3(GAL_TO_SCENE).divideScalar(rs)
+    const rs = rsPc(h.mass), u = v.u, cam = cameraFrom(deepPlace(t.id)!.pos, rs, u.uCam.value)
     let D = cam.length()
     // En el centro de la galaxia releva mucho antes: desde dentro del bulbo, su resplandor lo taparía todo.
     const [near, far] = h.id === 'sgr-a' ? [30 / rs, 300 / rs] : [NEAR, FAR], fade = 1 - THREE.MathUtils.smoothstep(Math.log(D), Math.log(near), Math.log(far))
     deep.hole = v.march.visible ? fade : 0
-    v.copy.visible = deep.hole > 0.002
-    if (!v.copy.visible) return
+    v.back.copy.visible = deep.hole > 0.002
+    if (!v.back.copy.visible) return
     deep.near = true
-    if (!v.painted) paint(st.gl)
+    if (!v.painted) v.painted = paintSky(st.gl, v.sky)
 
     stepShow(Math.min(dt, 0.1))
     const o = useApp.getState(), on = o.holeView, show = hole.show
@@ -141,14 +113,7 @@ export function BlackHoles({ q }: { q: QualityConfig }) {
     }
 
     u.uInvProj.value.copy(rig.camera.projectionMatrixInverse)
-    u.uToLocal.value.identity()
-    const k = v.scale * st.viewport.dpr, w = Math.max(2, Math.round(rig.width * k)), hh = Math.max(2, Math.round(rig.height * k))
-    if (v.target.width !== w || v.target.height !== hh) v.target.setSize(w, hh)
-    const back = st.gl.getRenderTarget()
-    st.gl.setRenderTarget(v.target)
-    st.gl.render(v.inner, rig.camera)
-    st.gl.setRenderTarget(back)
-    v.copy.material.uniforms.uFade!.value = deep.hole
+    v.back.draw(st.gl, st.viewport.dpr, v.march, deep.hole)
   })
   return <primitive object={v.root} />
 }

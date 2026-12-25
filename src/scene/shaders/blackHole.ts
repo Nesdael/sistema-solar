@@ -77,10 +77,10 @@ void main(){
       if(uDisc>.5&&p.y*q.y<0.){vec4 c=discAt(mix(p,q,p.y/(p.y-q.y)),lam);col+=tr*c.rgb;tr*=1.-c.a;}
       if(uJets>.5){
         vec3 m=(p+q)*.5;float y=abs(m.y),l=length(q-p);
-        if(y>1.1){float wd=.28+.085*y,rr=length(m.xz)/wd,f=n3(vec3(m.xz*1.6/wd,y*.55-uTime*2.4))*.7+.45;
+        if(y>1.1){float wd=.28+.085*y,rr=length(m.xz)/wd;if(rr<2.2){float f=n3(vec3(m.xz*1.6/wd,y*.55-uTime*2.4))*.7+.45;
           // El chorro que viene hacia la cámara se ve más brillante.
           float beam=pow(1./(1.-.72*dot(normalize(v),vec3(0.,-sign(m.y),0.))),2.2);
-          col+=tr*vec3(.34,.5,1.)*exp(-rr*rr*1.6)*f*l*.075*beam*smoothstep(1.1,2.2,y)*smoothstep(31.,12.,y);}
+          col+=tr*vec3(.34,.5,1.)*exp(-rr*rr*1.6)*f*l*.075*beam*smoothstep(1.1,2.2,y)*smoothstep(31.,12.,y);}}
       }
       if(uDot.w>0.&&!afar)col+=tr*dotGlow(p,q)*min(1.,length(q-p)/uDot.w);
       p=q;v=w;

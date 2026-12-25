@@ -25,6 +25,7 @@ import { PC_AU } from '@/astronomy/cosmos'
 import { RSUN_PC } from '@/astronomy/starPhysics'
 import { deepPlace } from '@/data/cosmos'
 import { holeOf } from '@/data/blackHoles'
+import { eventOf } from '@/data/events'
 import { galaxyOf } from '@/data/galaxies'
 import { clusterReach, starClusterOf } from '@/data/starClusters'
 import { nebulaOf } from '@/data/nebulae'
@@ -384,6 +385,8 @@ export function visitDeep(id: string): void {
   if (p && c) { const fit = clusterReach(c) * CLUSTER_FIT; goDeep({ id, pos: p.pos, radius: c.half * 0.05, fit }, fit, id, 0.12); return }
   if (p?.kind === 'void') { goDeep({ id, pos: p.pos, radius: p.radius * 0.1 }, p.radius * 3.6, id); return }
   if (p?.kind === 'blackhole') { goDeep({ id, pos: p.pos, radius: p.radius, fit: p.radius * HOLE_FIT, close: 1.6 }, p.radius * (holeOf(id)?.merger ? 13 : HOLE_FIT), id, 0.14); return }
+  const e = eventOf(id)
+  if (p && e) { const x = e.views[0]!; goDeep({ id, pos: p.pos, radius: p.radius, fit: p.radius * x.dist, close: 0.3 }, p.radius * x.dist, id, x.pitch, x.yaw); return }
   const g = galaxyOf(id)
   if (p && g?.id === 'milkyway') { goDeep({ id, pos: p.pos, radius: 800 }, 42e3, id, 0.62); return }
   if (p && g) { const { yaw, pitch } = galaxyView(g), fit = g.radius * GALAXY_FIT; goDeep({ id, pos: p.pos, radius: g.radius * 0.02, fit }, fit, id, pitch, yaw); return }
@@ -416,6 +419,13 @@ export function playHole(show: HoleShow): void {
   if (show !== 'fall') rig.flyDeep({ id: p.id, pos: p.pos, radius: p.radius, fit: p.radius * HOLE_FIT, close: 1.6 }, p.radius * (show === 'merge' ? 11 : 24) * rig.aspectFit, { duration: 1.6, pitch: show === 'merge' ? 0.5 : 0.2 })
   startShow(show)
   S.setState({ holeShow: show })
+}
+/** Mira el evento que se visita desde otra de sus perspectivas. */
+export function eventView(i: number): void {
+  const p = deepPlace(S.getState().deep ?? ''), e = eventOf(p?.id), x = e?.views[i]
+  if (!p || !e || !x) return
+  sfx('select')
+  rig.flyDeep({ id: p.id, pos: p.pos, radius: p.radius, fit: p.radius * e.views[0]!.dist, close: 0.3 }, p.radius * x.dist * (x.dist > 2 ? rig.aspectFit : 1), { duration: 2.4, pitch: x.pitch, yaw: x.yaw })
 }
 /** Entra en una nebulosa por un lado y sale por el otro. Mientras tanto se puede mirar alrededor. */
 export function crossNebula(id: string): void {

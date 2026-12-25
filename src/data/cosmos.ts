@@ -5,12 +5,13 @@ import { GALAXIES, galaxyOf } from './galaxies'
 import { clusterReach, STAR_CLUSTERS } from './starClusters'
 import { rsPc } from '@/astronomy/blackHole'
 import { BLACK_HOLES } from './blackHoles'
+import { EVENTS, STAGE_PC } from './events'
 import { NEBULAE } from './nebulae'
 import { EXTRA_STARS } from './stars'
 import type { L } from './types'
 import raw from './deepsky.json'
 
-export type DeepKind = 'star' | 'planet' | 'arm' | 'centre' | 'galaxy' | 'cluster' | 'nebula' | 'starcluster' | 'void' | 'blackhole'
+export type DeepKind = 'star' | 'planet' | 'arm' | 'centre' | 'galaxy' | 'cluster' | 'nebula' | 'starcluster' | 'void' | 'blackhole' | 'event'
 export interface DeepPlace {
   id: string
   kind: DeepKind
@@ -86,13 +87,14 @@ const clusters: DeepPlace[] = [
 const nebulae: DeepPlace[] = NEBULAE.map((n) => { const d = equatorialDir(n.ra, n.dec); return { id: `neb-${n.id}`, kind: 'nebula', name: n.name, also: n.also, pos: [d[0] * n.pc, d[1] * n.pc, d[2] * n.pc], radius: n.radius, text: n.text, loose: n.loose } })
 const starClusters: DeepPlace[] = STAR_CLUSTERS.map((c) => { const d = equatorialDir(c.ra, c.dec); return { id: `sc-${c.id}`, kind: 'starcluster', name: c.name, also: c.also, pos: [d[0] * c.pc, d[1] * c.pc, d[2] * c.pc], radius: clusterReach(c), text: c.text, loose: c.loose } })
 const holes: DeepPlace[] = BLACK_HOLES.map((h) => { const d = equatorialDir(h.ra, h.dec); return { id: `bh-${h.id}`, kind: 'blackhole', name: h.name, also: h.also, pos: h.id === 'sgr-a' ? [-SUN_GC[0], 0, -SUN_GC[2]] : [d[0] * h.pc, d[1] * h.pc, d[2] * h.pc], radius: rsPc(h.mass), text: h.text, loose: h.loose } })
+const events: DeepPlace[] = EVENTS.map((e) => { const d = equatorialDir(e.ra, e.dec); return { id: `ev-${e.id}`, kind: 'event', name: e.name, also: e.also, pos: [d[0] * e.pc, d[1] * e.pc, d[2] * e.pc], radius: STAGE_PC, text: e.text, loose: e.loose } })
 /** Centro y radio del vacío de Boötes, en megapársecs. */
 export const BOOTES: { at: Vec3; radius: number } = { at: equatorialDir(222.5, 46).map((x) => x * 215) as unknown as Vec3, radius: 50 }
 const vast: DeepPlace[] = [
   { id: 'void-bootes', kind: 'void', name: ['Vacío de Boötes', 'Boötes Void'], also: ['Gran Vacío', 'Great Nothing', 'Boyero', 'vacío cósmico', 'cosmic void'], pos: [BOOTES.at[0] * 1e6, BOOTES.at[1] * 1e6, BOOTES.at[2] * 1e6], radius: BOOTES.radius * 1e6, loose: true, text: ['Una burbuja casi sin galaxias, de unos 330 millones de años luz. Se conocen unas 60 donde cabría esperar unas 2000. Se descubrió en 1981 al medir distancias, y la esfera dibujada solo marca su tamaño aproximado; lo que queda delante y detrás se ve atenuado.', 'A bubble with almost no galaxies, some 330 million light-years across. About 60 are known where some 2,000 would be expected. It was discovered in 1981 by measuring distances, and the sphere drawn only marks its approximate size; what lies in front and behind is dimmed.'] },
   { id: 'great-attractor', kind: 'cluster', name: ['Gran Atractor', 'Great Attractor'], also: ['Laniakea', 'atractor'], pos: at(307, 9, 65e6), radius: 26e6, loose: true, text: ['La zona hacia la que se mueven las galaxias de Laniakea, también la nuestra. No es un objeto, sino una concentración de galaxias y materia oscura difícil de ver: queda detrás del polvo de la Vía Láctea.', 'The region towards which the galaxies of Laniakea move, ours included. It is not an object but a concentration of galaxies and dark matter that is hard to see: it lies behind the dust of the Milky Way.'] },
 ]
-export const DEEP_PLACES: readonly DeepPlace[] = [...regions, ...nebulae, ...stars, ...extra, ...starClusters, ...visits, ...galaxies, ...clusters, ...vast, ...holes]
+export const DEEP_PLACES: readonly DeepPlace[] = [...regions, ...nebulae, ...stars, ...extra, ...starClusters, ...visits, ...galaxies, ...clusters, ...vast, ...holes, ...events]
 const BY_ID = new Map(DEEP_PLACES.map((p) => [p.id, p]))
 export const deepPlace = (id: string): DeepPlace | undefined => BY_ID.get(id)
 /** Añade los lugares de un catálogo que se descarga aparte. */

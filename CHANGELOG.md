@@ -2,6 +2,11 @@
 
 ## 2.1.0 (en curso)
 
+### Parte 2. Eventos cósmicos: estrellas (2026-12-24)
+- **Cajón «Eventos cósmicos»** con siete simulaciones: supernova, hipernova, estallido de rayos gamma, choque de estrellas de neutrones y kilonova, ondas gravitacionales, púlsar y llamarada de un magnetar.
+- Cada una tiene línea temporal con fases, pausa, repetir, cámara lenta, tres perspectivas, duración real, datos y el caso observado.
+- Cada evento se sitúa donde se observó, y la ficha dice qué parte del dibujo es una simplificación.
+
 ### Parte 1. Agujeros negros (2026-12-24)
 - **Ocho agujeros negros:** Gaia BH1, Cygnus X-1, HLX-1, Sagitario A*, M87*, TON 618, OJ 287 y GW150914.
 - **Luz calculada rayo a rayo:** lente gravitacional, anillo de fotones, disco con efecto Doppler y corrimiento al rojo, chorros y cielo deformado. Cada efecto se puede quitar y poner, con su explicación.

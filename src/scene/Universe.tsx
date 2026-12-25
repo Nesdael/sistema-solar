@@ -18,6 +18,7 @@ import { EarthLayers } from './EarthLayers'
 import { Effects } from './Effects'
 import { Capture } from './Capture'
 import { Comets } from './Comets'
+import { CosmicEvents } from './CosmicEvents'
 import { Cosmos } from './Cosmos'
 import { Encounters } from './Encounters'
 import { Engine } from './Engine'
@@ -94,6 +95,7 @@ export default function Universe() {
       </Solar>
       <Systems q={q} />
       <BlackHoles q={q} />
+      <CosmicEvents q={q} />
       <Effects q={q} composer={composer} />
       <Capture q={q} />
       <Warmup q={q} composer={composer} />

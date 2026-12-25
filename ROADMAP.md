@@ -183,8 +183,8 @@ Comprobado en JPL Horizons el 2026-12-23:
 
 ## 2.1 Fenómenos extremos (§12, §13)
 - ✅ **Parte 1. Agujeros negros** (§12): ocho, trazados rayo a rayo, con caída, sonda, fusión y explicación de cada fenómeno.
-- ⬜ **Parte 2. Eventos cósmicos I** (§13): muerte de estrellas y remanentes (supernovas, hipernovas, kilonovas, estallidos de rayos gamma, púlsares, magnetares).
-- ⬜ **Parte 3. Eventos cósmicos II** (§13): cuásares, blázares, disrupciones de marea, colisiones de galaxias, nacimiento de estrellas y sistemas, tormentas solares.
+- ✅ **Parte 2. Eventos cósmicos I** (§13): supernova, hipernova, estallido de rayos gamma, choque de estrellas de neutrones y kilonova, ondas gravitacionales, púlsar y magnetar.
+- ⬜ **Parte 3. Eventos cósmicos II** (§13): cuásares, blázares, chorros relativistas, disrupciones de marea, colisiones de galaxias, nacimiento de estrellas y sistemas, tormentas solares.
 
 ## 2.2 Laboratorio (§17, §18)
 - ⬜ Motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON.
