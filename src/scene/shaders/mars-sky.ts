@@ -5,7 +5,8 @@
 export const MARS_SKY_VERT = /* glsl */ `
 uniform mat4 uInvProj;uniform mat3 uToLocal;varying vec3 vRay;
 void main(){
-  vec4 p=uInvProj*vec4(position.xy,1.,1.);
+  // Con el plano próximo: el lejano está a distancias de galaxia y en 32 bits su división da infinito.
+  vec4 p=uInvProj*vec4(position.xy,-1.,1.);
   vRay=uToLocal*(p.xyz/p.w);
   // En el plano más próximo: tapa lo demás, salvo las estrellas, que ya están dibujadas.
   gl_Position=vec4(position.xy,-1.,1.);
@@ -100,6 +101,8 @@ void main(){
   vec2 az=normalize(v.xz+1e-6);
   vec3 haze=skyLight(normalize(vec3(v.x,.03,v.z)));
   vec3 amb=skyLight(vec3(0.,1.,0.))*1.5+skyLight(normalize(vec3(-uSunL.x,.4,-uSunL.z)))*.6;
+  // De noche, la luz justa de las estrellas para distinguir el suelo.
+  amb+=vec3(.034,.033,.04)*smoothstep(.0,-.16,uSunL.y);
   vec3 beam=exp(-uTau*vec3(.2,.27,.36)*air(uSunL.y))*vec3(1.5,1.42,1.3)*smoothstep(-.012,.03,uSunL.y);
   // A mediodía la cámara cierra el diafragma.
   beam*=mix(1.,.62,smoothstep(.1,.7,uSunL.y));

@@ -1,14 +1,15 @@
 /** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
-import { Bot, Download, Gamepad2, GraduationCap, Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, HelpCircle, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { Bot, Sunrise, Download, Gamepad2, GraduationCap, Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, HelpCircle, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
 import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
 import type { L } from '@/data/types'
 import { getBody } from '@/data'
 import { WALK_GAS, WALK_SOLID } from '@/engine/surfaces'
+import { SKY_PLACE } from './WorldPanel'
 import { TOPICS } from '@/data/beyond'
 import { SCENARIOS } from '@/data/whatIf'
-import { changeScale, crossRings, enterFree, enterPilot, goOverview, selectBody, startTour, toggleXray, visitLevel } from '@/engine/actions'
+import { changeScale, crossRings, enterFree, enterPilot, enterSky, goOverview, selectBody, startTour, toggleXray, visitLevel } from '@/engine/actions'
 import { LEVELS } from '@/engine/quality'
 import { useApp, type Drawer, type Lab } from '@/store/useApp'
 
@@ -46,6 +47,7 @@ export const COMMANDS: readonly Command[] = [
   { id: 'life', group: 'tools', name: ['Vida de una estrella', 'Life of a star'], also: ['evolución estelar', 'stellar evolution', 'futuro del Sol', 'future of the Sun', 'gigante roja', 'red giant', 'enana blanca', 'white dwarf', 'protoestrella', 'protostar', 'nebulosa planetaria', 'planetary nebula'], icon: Sparkle, run: () => S.setState({ life: true }) },
   { id: 'walk', group: 'tools', name: ['Pisar otros mundos', 'Walk on other worlds'], also: ['superficie', 'surface', 'caminar', 'aterrizar', 'land', 'primera persona', 'first person', 'terreno', 'terrain', 'saltar', 'jump', 'atmósfera de Júpiter'], icon: Footprints, run: () => S.setState({ walk: 'moon' }) },
   ...[...WALK_SOLID, ...WALK_GAS].map((id): Command => { const n = getBody(id).name, gas = WALK_GAS.includes(id); return { id: `walk-${id}`, group: 'tools', name: gas ? [`Entrar en las nubes de ${n[0]}`, `Dive into the clouds of ${n[1]}`] : [`Pisar ${id === 'moon' || id === 'earth' ? 'la ' : ''}${n[0]}`, `Walk on ${id === 'moon' ? 'the ' : ''}${n[1]}`], also: ['caminar', 'aterrizar', 'superficie', 'land', 'surface'], icon: Footprints, run: () => S.setState({ walk: id }) } }),
+  { id: 'mars-sky', group: 'tools', name: ['Un atardecer en Marte', 'A sunset on Mars'], also: ['ocaso', 'amanecer', 'cielo de Marte', 'sunrise', 'Martian sky'], icon: Sunrise, run: () => enterSky(SKY_PLACE) },
   { id: 'earth-layers', group: 'tools', name: ['La Tierra de cerca', 'Earth up close'], also: ['capas', 'layers', 'ciudades', 'cities', 'fronteras', 'borders', 'satélites artificiales', 'satellites', 'mapa', 'map'], icon: Earth, run: () => { selectBody('earth'); S.setState({ drawer: 'earth', menuOpen: true }) } },
   { id: 'almanac', group: 'tools', name: ['Calendario del cielo', 'Sky calendar'], also: ['eclipse', 'eclipses', 'lluvia de meteoros', 'meteor shower', 'perseidas', 'conjunción', 'oposición', 'opposition', 'equinoccio', 'solsticio', 'tránsito'], icon: CalendarDays, run: drawer('almanac') },
   { id: 'cosmology', group: 'tools', name: ['Cosmología', 'Cosmology'], also: ['expansión', 'expansion', 'corrimiento al rojo', 'redshift', 'materia oscura', 'dark matter', 'energía oscura', 'dark energy', 'horizonte', 'horizon', 'comóvil', 'comoving'], icon: Radar, run: drawer('cosmology') },

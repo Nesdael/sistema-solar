@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 3.0.2 (2026-12-25)
+
+- **El cielo de Marte se veía negro a cualquier hora.** La dirección de cada píxel se calculaba con el plano lejano de la cámara, demasiado distante desde que existen las galaxias. Ahora usa el próximo.
+- Al entrar en ese cielo ya no hay hasta 12 segundos en negro: se espera solo a su sombreador, con la escena a la vista y un aviso.
+- De pie en un mundo: la noche de la Tierra, Marte, Venus y Titán ya es oscura, y los atardeceres de la Tierra y Marte conservan su color.
+- El buscador encuentra «atardecer en Marte».
+
 ## 3.0.1 (2026-12-25)
 
 - **Soltar lo elegido:** con la ✕ de la ficha, con Esc o tocando el vacío. La cámara se queda donde está y deja de seguir al cuerpo. Otro Esc vuelve a la vista general.

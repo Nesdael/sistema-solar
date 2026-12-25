@@ -30,6 +30,7 @@ export function MarsSky() {
     q.frustumCulled = false
     q.renderOrder = -90
     q.visible = false
+    q.name = 'mars-sky'
     // Es el sombreador más lento de compilar y solo se usa de pie en Marte.
     return defer(q)
   }, [])

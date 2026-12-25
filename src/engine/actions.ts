@@ -621,10 +621,15 @@ export function enterSky(place: Place): void {
     rig.enterSky('mars', place.lon, place.lat, 270)
     skyMoment('sunset')
   }
-  sfx('warp')
-  S.setState({ veil: true })
-  // Recién abierta la página, el cielo puede estar aún preparándose.
-  setTimeout(() => void deferred.wait().then(() => { go(); setTimeout(() => S.setState({ veil: false }), 220) }), 340)
+  // Recién abierta la página, el cielo puede estar aún preparándose: mientras, se sigue viendo la escena.
+  const s0 = S.getState(), left = (): boolean => { const s = S.getState(); return s.selected !== s0.selected || s.deep !== s0.deep || s.walk !== s0.walk || s.mission !== s0.mission || s.tour !== s0.tour || s.whatIf !== s0.whatIf || s.region !== s0.region }
+  if (!deferred.done.has('mars-sky')) s0.notify(t('skyWait'))
+  void deferred.wait('mars-sky', left).then((ok) => {
+    if (!ok) { if (!left()) S.getState().notify(t('skyFail')); return }
+    sfx('warp')
+    S.setState({ veil: true })
+    setTimeout(() => { go(); setTimeout(() => S.setState({ veil: false }), 220) }, 340)
+  })
 }
 export function leaveSky(): void {
   const place = S.getState().sky
@@ -641,7 +646,7 @@ export function leaveSky(): void {
 /** Adelanta el reloj hasta la próxima vez que el Sol esté así y mira hacia él. */
 export function skyMoment(m: SkyMoment): void {
   const { lon, lat } = rig.sky, now = clock.jd
-  const goal = { dawn: [-4, true], noon: [0, true], sunset: [5, false], night: [-14, false] } as const
+  const goal = { dawn: [2.5, true], noon: [0, true], sunset: [5, false], night: [-14, false] } as const
   const [elevation, rising] = goal[m]
   let at = nextCrossing('mars', lon, lat, now, elevation, rising)
   if (at !== null && m === 'noon') {

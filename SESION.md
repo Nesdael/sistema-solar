@@ -200,6 +200,7 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Algo cuenta como visto tras 0,9 s; los recorridos automáticos no cuentan.
   - 604/604 pruebas, 61 FPS. Revisado en móvil, tableta, apaisado e inglés con letra grande. Sin probar en móvil real, Firefox ni Safari.
 
+- **Retoques 3.0.2:** cielo de Marte en negro, noches y atardeceres del paseo. Los sombreadores a pantalla completa deben sacar la dirección del plano próximo (`z = -1`), nunca del lejano. En curso: revisión visual de todos los destinos y animaciones.
 - **Retoques 3.0.1:** soltar lo elegido (`release` en `actions.ts`, `rig.loose` en `camera.ts`), buscador y modelo de la estación. Revisadas unas 45 pantallas en escritorio, 25 en móvil. El usuario ha dejado para otro momento la IA, el multijugador y la realidad virtual.
 - **Versión 3.0, parte 1 (PWA y mandos): terminada.** Carpeta `src/pwa`, `engine/padMap.ts` (con pruebas), `engine/gamepad.ts`, `ui/DeviceSettings.tsx`, `ui/PwaNotes.tsx`. Iconos con `scripts/build-icons.mjs`.
   - Comprobado con el servidor apagado: recarga, Marte y Saturno. También la descarga completa y el paso a una versión nueva.

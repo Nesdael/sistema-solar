@@ -345,8 +345,8 @@ export class WalkView {
     let day = open * smooth(alt, -8, 8)
     beam.set(3, 2.94, 2.85).multiplyScalar(up * open)
     amb.setScalar(0.028 * up * open)
-    if (air === 'earth') { beam.set(3 * Math.exp(-0.06 * mass), 2.94 * Math.exp(-0.12 * mass), 2.85 * Math.exp(-0.26 * mass)).multiplyScalar(up * open); amb.set(0.22, 0.32, 0.5).multiplyScalar(day * (0.25 + 0.75 * Math.max(0, sin)) + 0.1 * smooth(alt, -14, -2) * (1 - day)); amb.addScalar(0.0006) }
-    else if (air === 'mars') { beam.set(1.7 * Math.exp(-0.12 * mass), 1.55 * Math.exp(-0.165 * mass), 1.4 * Math.exp(-0.22 * mass)).multiplyScalar(up * open); amb.set(0.5, 0.34, 0.215).multiplyScalar(smooth(alt, -12, 22) * open + 0.0008) }
+    if (air === 'earth') { beam.set(3 * Math.exp(-0.06 * mass), 2.94 * Math.exp(-0.12 * mass), 2.85 * Math.exp(-0.26 * mass)).multiplyScalar(up * open); amb.set(0.22, 0.32, 0.5).multiplyScalar(day * (0.25 + 0.75 * Math.max(0, sin)) + 0.1 * smooth(alt, -14, -2) * (1 - day)); amb.addScalar(0.004) }
+    else if (air === 'mars') { beam.set(1.7 * Math.exp(-0.12 * mass), 1.55 * Math.exp(-0.165 * mass), 1.4 * Math.exp(-0.22 * mass)).multiplyScalar(up * open); amb.set(0.5, 0.34, 0.215).multiplyScalar(smooth(alt, -12, 22) * open + 0.006) }
     else if (air === 'venus') { day = smooth(alt, -9, 30); beam.setScalar(0); amb.set(1.05, 0.6, 0.23).multiplyScalar(0.012 + day) }
     else if (air === 'titan') { day = smooth(alt, -16, 26); beam.setScalar(0); amb.set(0.9, 0.5, 0.17).multiplyScalar(0.008 + day) }
     else if (air === 'pluto') amb.set(0.02, 0.03, 0.05).multiplyScalar(day + 0.05)
@@ -358,7 +358,9 @@ export class WalkView {
     const m = gr.spot!.matter, base = (m.low[1] + m.high[1]) / 2, lux = base * (beam.y * Math.max(sin, 0.2) * 0.95 + amb.y + u.uShine.value.y * 0.5) + (useGround.getState().lamp ? 0.01 : 0) + (air === 'earth' ? 0.05 * day : air === 'mars' ? 0.05 * day : air === 'venus' || air === 'titan' ? 0.07 * day : 0)
     // Los ojos se adaptan, pero no del todo: la noche sigue siendo noche.
     if (this.tick % 24 === 1) this.shaded = beam.y > 0.01 && this.blocked(s.sun)
-    const want = (this.shaded ? (air === 'none' || air === 'pluto' ? 3 : 1.5) : 1) * Math.min(420, 0.2 / Math.max(lux, 1e-6) ** 0.86 * 0.2 ** -0.14 * 0.95)
+    // Con aire, abrir tanto el diafragma volvería gris el cielo nocturno; y en el ocaso marciano, blanco el azul que rodea al Sol.
+    const dim = air === 'venus' || air === 'titan' ? 0.3 + 0.7 * smooth(day, 0, 0.12) : air === 'mars' ? 1 - 0.55 * smooth(alt, -9, -1) * (1 - smooth(alt, 4, 16)) : air === 'earth' ? 1 - 0.72 * smooth(alt, -16, -4) * (1 - smooth(alt, 3, 14)) : 1
+    const want = dim * (this.shaded ? (air === 'none' || air === 'pluto' ? 3 : 1.5) : 1) * Math.min(air === 'mars' ? 34 : air === 'earth' ? 26 : 420, 0.2 / Math.max(lux, 1e-6) ** 0.86 * 0.2 ** -0.14 * 0.95)
     this.exposure = this.exposure === 0 ? want : this.exposure * (want / this.exposure) ** 0.05
     u.uExp.value = this.exposure
     u.uLamp.value = useGround.getState().lamp ? 1 : 0

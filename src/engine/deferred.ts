@@ -1,9 +1,15 @@
 /** Sombreadores que no hacen falta al arrancar: `Warmup` los compila después, en segundo plano. */
 export const deferred = {
   ready: false,
-  /** Espera a que estén todos, con un tope por si el equipo no puede con ellos. */
-  async wait(limit = 12000): Promise<void> {
+  /** Los que ya están, por nombre, y los que alguien espera: esos pasan delante. */
+  done: new Set<string>(),
+  wanted: new Set<string>(),
+  /** Espera a uno solo. Falso si se agota el tiempo o `stop` dice que ya no hace falta. */
+  async wait(name: string, stop: () => boolean = () => false, limit = 40000): Promise<boolean> {
     const t0 = performance.now()
-    while (!this.ready && performance.now() - t0 < limit) await new Promise((r) => setTimeout(r, 50))
+    this.wanted.add(name)
+    while (!this.done.has(name) && !stop() && performance.now() - t0 < limit) await new Promise((r) => setTimeout(r, 50))
+    this.wanted.delete(name)
+    return this.done.has(name) && !stop()
   },
 }

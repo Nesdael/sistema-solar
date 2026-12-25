@@ -293,6 +293,7 @@ const D = {
   exo: ['Exosfera de sodio', 'Sodium exosphere'],
   exoNote: ['Existe, pero el ojo no la vería. El brillo está muy aumentado y la cola, acortada: la real supera el millón de km.', 'It is real, but the eye would not see it. Its glow is greatly enhanced and its tail shortened: the real one exceeds a million km.'],
   marsSky: ['Cielo de Marte', 'Mars sky'], leaveSky: ['Salir', 'Leave'], skyHere: ['Ver el cielo desde aquí', 'See the sky from here'],
+  skyWait: ['Preparando el cielo de Marte…', 'Preparing the Martian sky…'], skyFail: ['No se pudo preparar el cielo de Marte', 'Could not prepare the Martian sky'],
   mDawn: ['Amanecer', 'Sunrise'], mNoon: ['Mediodía', 'Noon'], mSunset: ['Atardecer', 'Sunset'], mNight: ['Noche', 'Night'],
   lookSun: ['Mirar al Sol', 'Face the Sun'], sunUp: ['Sol a {n}° de altura', 'Sun {n}° up'], sunDown: ['Sol {n}° bajo el horizonte', 'Sun {n}° below the horizon'],
   skyNote: ['El Sol, la Tierra y las lunas están donde les toca. Los colores son una aproximación y el terreno, inventado.', 'The Sun, Earth and moons are in their true places. Colors are an approximation and the terrain is invented.'],

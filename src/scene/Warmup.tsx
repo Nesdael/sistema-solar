@@ -100,26 +100,36 @@ export function Warmup({ q, composer }: { q: QualityConfig; composer: RefObject<
     }
 
     const compileLate = async (): Promise<void> => {
-      // De uno en uno, para no quitarle fluidez a lo que ya se ve.
-      for (;;) {
-        const queue = pending(scene), m = queue.find((x) => (x.userData.want as (() => boolean) | undefined)?.()) ?? queue[0]
-        if (!live) return
-        if (!m) break
+      const busy = new Set<Late>()
+      const run = async (m: Late): Promise<void> => {
+        busy.add(m)
         const known = new Set(gl.info.programs), before = gl.getRenderTarget()
         gl.setRenderTarget(composer.current?.inputBuffer ?? null)
         gl.compile(m, camera, scene)
         gl.setRenderTarget(before)
         const added = (gl.info.programs ?? []).filter((p) => !known.has(p)) as unknown as { isReady(): boolean }[]
         const t0 = performance.now()
-        while (live && added.some((p) => !p.isReady()) && performance.now() - t0 < LIMIT) await wait(60)
-        if (live) m.material.visible = true
-        // Si el siguiente no puede esperar, que no lo tape uno lento: se vuelve a mirar la cola.
-        await wait()
+        while (live && added.some((p) => !p.isReady()) && performance.now() - t0 < LIMIT) await wait(40)
+        busy.delete(m)
+        if (!live) return
+        m.material.visible = true
+        if (m.name) deferred.done.add(m.name)
       }
-      if (live) deferred.ready = true
+      // De uno en uno, para no quitarle fluidez a lo que ya se ve. Lo que hace falta ya no espera a que acabe otro.
+      for (;;) {
+        if (!live) return
+        const queue = pending(scene).filter((m) => !busy.has(m))
+        if (!queue.length && !busy.size) break
+        const urgent = queue.filter((m) => deferred.wanted.has(m.name) || (m.userData.want as (() => boolean) | undefined)?.())
+        for (const m of urgent) void run(m)
+        if (!busy.size) void run(queue[0]!)
+        await wait(40)
+      }
+      deferred.ready = true
     }
 
     deferred.ready = false
+    deferred.done.clear()
     loop()
     compile().catch(() => undefined).then(() => {
       if (!live) return
