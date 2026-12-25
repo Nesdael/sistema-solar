@@ -1,6 +1,6 @@
 /** Acciones de alto nivel: coordinan estado, cámara y sonido. */
 import gsap from 'gsap'
-import { Vector3 } from 'three'
+import { Quaternion, Vector3 } from 'three'
 import { AU_KM, LIGHT_KM_S } from '@/astronomy/constants'
 import { moonPhase } from '@/astronomy/phases'
 import { nextCrossing, subsolar } from '@/astronomy/sunlight'
@@ -23,9 +23,10 @@ import { PC_AU } from '@/astronomy/cosmos'
 import { RSUN_PC } from '@/astronomy/starPhysics'
 import { deepPlace } from '@/data/cosmos'
 import { galaxyOf } from '@/data/galaxies'
+import { clusterReach, starClusterOf } from '@/data/starClusters'
 import { nebulaOf } from '@/data/nebulae'
 import { clock } from './clock'
-import { deep, LEAVE_PC, type DeepTarget } from './deep'
+import { deep, deepFrame, GAL_TO_SCENE, LEAVE_PC, type DeepTarget } from './deep'
 import { deferred } from './deferred'
 import { loadExo, planetAt, starBody, systemOf } from './exo'
 import { altitudeFor, loadAtlas, type Place } from './geo'
@@ -320,6 +321,8 @@ export function visitRegion(id: RegionId, step = 0): void {
   rig.flyToView(to, dir, reach * (v.from === 'above' ? 3.25 : 3))
 }
 /* ---------- Más allá del sistema solar ---------- */
+/** Distancia desde la que se ve entero un cúmulo, en veces su tamaño. */
+const CLUSTER_FIT = 1.9
 // Al alejarse con la rueda, la cámara suelta el cuerpo que seguía: su ficha se cierra.
 rig.onLeave = () => { const s = S.getState(); if (s.selected || s.place || s.sat || s.mission || s.event) S.setState({ ...clearModes, region: s.region, deep: s.deep, selected: null, hovered: null }) }
 /** Vuelo en marcha a través de una nebulosa o una galaxia. */
@@ -340,6 +343,9 @@ export function visitDeep(id: string): void {
   const n = nebulaOf(id)
   // Se llega por el lado de la Tierra, como en las fotos, y se puede entrar hasta el centro.
   if (p && n) { const { yaw, pitch } = nebulaView(n), fit = n.radius * NEBULA_FIT; goDeep({ id, pos: p.pos, radius: n.radius * 0.03, fit }, fit, id, pitch, yaw); return }
+  const c = starClusterOf(id)
+  if (p && c) { const fit = clusterReach(c) * CLUSTER_FIT; goDeep({ id, pos: p.pos, radius: c.half * 0.05, fit }, fit, id, 0.12); return }
+  if (p?.kind === 'void') { goDeep({ id, pos: p.pos, radius: p.radius * 0.1 }, p.radius * 3.6, id); return }
   const g = galaxyOf(id)
   if (p && g?.id === 'milkyway') { goDeep({ id, pos: p.pos, radius: 800 }, 42e3, id, 0.62); return }
   if (p && g) { const { yaw, pitch } = galaxyView(g), fit = g.radius * GALAXY_FIT; goDeep({ id, pos: p.pos, radius: g.radius * 0.02, fit }, fit, id, pitch, yaw); return }
@@ -359,6 +365,17 @@ export function crossNebula(id: string): void {
   goDeep(target, n.radius * 0.06, id, pitch, yaw)
   S.setState({ crossing: true, ...(isCompact() ? { deepCard: false } : {}) })
   crossing = gsap.to(path, { s: 1, delay: 3.5, duration: 40, ease: 'sine.inOut', onUpdate: () => { if (rig.mode !== 'deep') stopCrossing() }, onComplete: () => { stopCrossing(); if (deep.target === target) visitDeep(id) } })
+}
+/** Atraviesa un cúmulo de estrellas de lado a lado, cerca del centro. */
+export function crossCluster(id: string): void {
+  const c = starClusterOf(id), p = deepPlace(id)
+  if (!c || !p) return
+  const path = { s: 0 }, reach = clusterReach(c), dir = new Vector3(...p.pos).normalize(), side = new Vector3(0, 0, 1).cross(dir).normalize()
+  const target: DeepTarget = { id, get pos(): [number, number, number] { const x = (path.s * 2 - 1) * reach, y = c.half * 0.35; return [p.pos[0] + dir.x * x + side.x * y, p.pos[1] + dir.y * x + side.y * y, p.pos[2] + dir.z * x + side.z * y] }, radius: c.half * 0.02, fit: reach * CLUSTER_FIT }
+  const back = anglesOf(dir.clone().negate().applyMatrix3(GAL_TO_SCENE).applyQuaternion(deepFrame(c.half * 0.1, new Quaternion()).invert()).normalize())
+  goDeep(target, c.half * 0.1, id, back.pitch, back.yaw)
+  S.setState({ crossing: true, ...(isCompact() ? { deepCard: false } : {}) })
+  crossing = gsap.to(path, { s: 1, delay: 3.5, duration: 36, ease: 'sine.inOut', onUpdate: () => { if (rig.mode !== 'deep') stopCrossing() }, onComplete: () => { stopCrossing(); if (deep.target === target) visitDeep(id) } })
 }
 /** Baja hasta el disco de una galaxia y pasa junto a su centro. En la nuestra, sigue hasta el Sol. */
 export function enterGalaxy(id: string): void {

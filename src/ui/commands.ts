@@ -1,5 +1,5 @@
 /** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
-import { Cloud, Earth, Expand, Sparkle, CalendarDays, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { Cloud, Earth, Expand, Sparkle, CalendarDays, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
 import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
@@ -26,6 +26,8 @@ export const COMMANDS: readonly Command[] = [
   { id: 'stars', group: 'tools', name: ['Estrellas', 'Stars'], also: ['clases', 'enana', 'gigante', 'supergigante', 'dwarf', 'giant', 'classes'], icon: Sparkle, run: drawer('stars') },
   { id: 'nebulae', group: 'tools', name: ['Nebulosas', 'Nebulae'], also: ['nube', 'gas', 'polvo', 'cloud', 'dust', 'nebula', 'nebulosa'], icon: Cloud, run: drawer('nebulae') },
   { id: 'galaxies', group: 'tools', name: ['Galaxias', 'Galaxies'], also: ['espiral', 'spiral', 'elíptica', 'elliptical', 'galaxia', 'galaxy'], icon: Tornado, run: drawer('galaxies') },
+  { id: 'structures', group: 'tools', name: ['Grandes estructuras', 'Large structures'], also: ['cúmulo', 'cluster', 'globular', 'vacío', 'void', 'filamento', 'filament', 'supercúmulo', 'supercluster'], icon: Network, run: drawer('structures') },
+  { id: 'cosmology', group: 'tools', name: ['Cosmología', 'Cosmology'], also: ['expansión', 'expansion', 'corrimiento al rojo', 'redshift', 'materia oscura', 'dark matter', 'energía oscura', 'dark energy', 'horizonte', 'horizon', 'comóvil', 'comoving'], icon: Radar, run: drawer('cosmology') },
   { id: 'exo', group: 'tools', name: ['Exoplanetas', 'Exoplanets'], also: ['otros mundos', 'zona habitable', 'habitable zone', 'NASA'], icon: Earth, run: drawer('exo') },
   // Los niveles 6 a 8 ya salen entre las regiones.
   ...SCALES.filter((id) => !['kuiper', 'heliosphere', 'oort'].includes(id)).map((id): Command => ({ id: `level-${id}`, group: 'tools', name: LEVEL_INFO[id].name, icon: Expand, run: () => visitLevel(id) })),

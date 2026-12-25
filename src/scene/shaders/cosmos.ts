@@ -74,7 +74,7 @@ void main(){
 
 /** Galaxias reales: un punto a lo lejos y una mancha con su forma al acercarse. */
 export const GALAXIES_VERT = /* glsl */ `
-attribute vec2 aKind;uniform vec3 uCam;uniform mat3 uToScene;uniform float uPx;uniform float uFade;uniform float uDist;uniform float uFocal;uniform vec4 uHide;
+attribute vec2 aKind;uniform vec3 uCam;uniform mat3 uToScene;uniform float uPx;uniform float uFade;uniform float uDist;uniform float uFocal;uniform vec4 uHide;uniform vec4 uVoid;uniform float uClear;
 varying vec3 vC;varying float vS;varying vec3 vE;
 void main(){
   vec3 r=position*SCALE-uCam;float d=max(length(r),1e-3);
@@ -91,6 +91,10 @@ void main(){
   // La que se dibuja en volumen no se repite: está en la misma dirección desde aquí, aunque el catálogo le dé otra distancia.
   float far=length(position)*SCALE,own=length(uHide.xyz);
   if(uHide.w>0.&&dot(position*SCALE,uHide.xyz)>.99997*far*own&&far>own*.5&&far<own*1.9)vC*=1.-uHide.w;
+  // Al visitar el vacío se atenúa lo que queda delante y detrás: si no, parecería lleno.
+  vec3 toVoid=uVoid.xyz-uCam,ax=normalize(toVoid);float off=length(r-ax*dot(r,ax)),wide=uVoid.w*max(dot(r,ax),0.)/length(toVoid);
+  float clear=1.-.9*uClear*smoothstep(wide*1.02,wide*.9,off)*smoothstep(uVoid.w*.98,uVoid.w*1.02,length(r-toVoid));
+  vC*=clear;
 }`
 export const GALAXIES_FRAG = /* glsl */ `
 precision highp float;varying vec3 vC;varying float vS;varying vec3 vE;
@@ -102,13 +106,19 @@ void main(){
 
 /** Red cósmica: el mismo cubo repetido alrededor, sin la parte que ya cubre el catálogo real. */
 export const WEB_VERT = /* glsl */ `
-attribute vec3 aCell;attribute vec4 aPt;uniform vec3 uCam;uniform mat3 uToScene;uniform float uPx;uniform float uFade;uniform float uDist;uniform float uInner;varying vec3 vC;
+attribute vec3 aCell;attribute vec4 aPt;uniform vec3 uCam;uniform mat3 uToScene;uniform float uPx;uniform float uFade;uniform float uDist;uniform float uInner;uniform vec4 uVoid;uniform float uClear;varying vec3 vC;
 void main(){
   vec3 q=(aPt.xyz+aCell)*SIDE;float o=length(q);
   vec3 r=q-uCam;float d=max(length(r),1.);
   vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*(uToScene*(r/d)),1.);gl_Position=p.xyww;
   float a=smoothstep(SIDE,SIDE*.72,o)*smoothstep(uInner*.75,uInner*1.25,o);
   a*=smoothstep(.12,.75,aPt.w)+.03;
+  // El vacío de Boötes es real: la red generada le deja su hueco.
+  a*=smoothstep(uVoid.w*.8,uVoid.w*1.05,length(q-uVoid.xyz));
+  // Al visitar el vacío se atenúa lo que queda delante y detrás: si no, parecería lleno.
+  vec3 toVoid=uVoid.xyz-uCam,ax=normalize(toVoid);float off=length(r-ax*dot(r,ax)),wide=uVoid.w*max(dot(r,ax),0.)/length(toVoid);
+  float clear=1.-.9*uClear*smoothstep(wide*1.02,wide*.9,off)*smoothstep(uVoid.w*.98,uVoid.w*1.02,length(r-toVoid));
+  a*=clear;
   if(a<.01)gl_Position=vec4(2.,2.,2.,1.);
   gl_PointSize=uPx*clamp(1.5*uDist/d,1.,2.4);
   vC=mix(vec3(.42,.5,1.),vec3(1.,.8,.7),smoothstep(.45,1.,aPt.w))*a*clamp(pow(uDist/d,1.6),.04,1.4)*.2*uFade;

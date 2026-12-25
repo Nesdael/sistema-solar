@@ -15,7 +15,7 @@ import type { ScaleMode } from '@/engine/scale'
 
 export type Lang = 'es' | 'en'
 export type MenuCategory = 'explore' | 'experiences' | 'science' | 'learning' | 'personal' | 'view'
-export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | 'scales' | 'stars' | 'exo' | 'nebulae' | 'galaxies' | null
+export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | 'scales' | 'stars' | 'exo' | 'nebulae' | 'galaxies' | 'structures' | 'cosmology' | null
 export type Modal = 'settings' | 'help' | 'date' | 'credits' | 'share' | null
 export type Lab = 'weight' | 'light' | 'align'
 

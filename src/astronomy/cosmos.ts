@@ -105,6 +105,41 @@ export function redshiftAt(mpc: number): number {
   for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (comoving(Math.expm1(m)) < mpc) a = m; else b = m }
   return Math.expm1((a + b) / 2)
 }
+/** Edad del universo cuando se emitió la luz que hoy llega con un corrimiento al rojo, en miles de millones de años. */
+export function ageAt(z: number): number {
+  // Con u = ln a, hasta un factor de escala de una milmillonésima.
+  const n = 3000, top = -Math.log1p(z), low = -20.7, h = (top - low) / n
+  let s = 0
+  for (let i = 0; i < n; i++) s += 1 / E(Math.exp(-(low + (i + 0.5) * h)) - 1)
+  return (977.792 / H0) * s * h
+}
+/** Edad actual. */
+export const AGE = ageAt(0)
+/** Tamaño del universo respecto al actual a una edad dada; vale también para el futuro. */
+export function scaleAt(gyr: number): number {
+  let a = -9, b = 5
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (ageAt(Math.expm1(-m)) < gyr) a = m; else b = m }
+  return Math.exp((a + b) / 2)
+}
+/** Ritmo de expansión, en km/s por megapársec. */
+export const hubble = (z: number): number => H0 * E(z)
+/** Horizonte de sucesos: lo que emita hoy una galaxia más lejana nunca nos llegará. En Mpc. */
+export function eventHorizon(): number {
+  const n = 4000, h = 12 / n
+  let s = 0
+  for (let i = 0; i < n; i++) { const x = Math.exp((i + 0.5) * h); s += 1 / (x * E(1 / x - 1)) }
+  return (C / H0) * s * h
+}
+/** Cuánto han crecido los grumos de materia respecto a hoy (crecimiento lineal), para un corrimiento al rojo. */
+export function growth(z: number): number {
+  const f = (z: number): number => {
+    const n = 800, top = 1 / (1 + z), h = top / n
+    let s = 0
+    for (let i = 0; i < n; i++) { const a = (i + 0.5) * h; s += 1 / (a * E(1 / a - 1)) ** 3 }
+    return E(z) * s * h
+  }
+  return f(z) / f(0)
+}
 /** Radio del universo observable, en Mpc comóviles, y el del fondo cósmico de microondas. */
 export const HORIZON_MPC = 14250
 export const CMB_MPC = 13870

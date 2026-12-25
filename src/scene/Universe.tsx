@@ -32,6 +32,7 @@ import { Sky } from './Sky'
 import { SmallBodies } from './SmallBodies'
 import { Sun } from './Sun'
 import { Galaxies } from './Galaxies'
+import { StarClusters } from './StarClusters'
 import { Nebulae } from './Nebulae'
 import { Systems } from './Systems'
 import { Warmup } from './Warmup'
@@ -68,6 +69,7 @@ export default function Universe() {
       <Sky q={q} />
       <Cosmos q={q} />
       <Galaxies q={q} />
+      <StarClusters q={q} />
       <Nebulae q={q} />
       <Solar>
       <Sun q={q} />

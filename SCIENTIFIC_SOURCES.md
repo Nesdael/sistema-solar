@@ -42,6 +42,9 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 | Medidas de estrellas destacadas | Estudios de cada una, resumidos en `data/stars.ts` (entre otros: Akeson et al. 2021, Alfa Centauri; Joyce et al. 2020, Betelgeuse; Kalari et al. 2022, R136a1) | Con su intervalo |
 | Nebulosas: distancia, tamaño y edad | Páginas de NASA/Hubble y ESA; Fesen et al. (2018 y 2021) para el Velo; Gaia para la Hélice y el Anillo | Valores redondeados. Trífida, Burbuja y Ojo de Gato, distancias poco seguras: la de la Trífida va de 5000 a 9000 años luz según la fuente. **Sin contrastar:** tamaño de Orión, distancia del Ojo de Gato, expansión del Cangrejo y edades del Águila, Carina, Laguna, Trífida y Roseta |
 | Galaxias: distancia, tamaño y agujero negro | McQuinn et al. (2016) para el Sombrero y el Remolino, Schweizer et al. (2008) para las Antenas, Jardel et al. (2011) y Bender et al. (2005) para los agujeros negros del Sombrero y Andrómeda, Event Horizon Telescope para M87, y NASA/Hubble y Wikipedia para el resto | Hay medidas discrepantes: Antenas, 13 o 22 Mpc; Remolino, de 7 a 8,6; Rueda de Carro, 124 o 150. **Sin contrastar:** ángulo en el cielo e inclinación de casi todas (sí la de Andrómeda), velocidad de giro del Triángulo, del Sombrero y del Remolino, y número de estrellas de la Gran Nube, el Cigarro, el Remolino y las elípticas |
+| Cúmulos de estrellas: distancia y edad | Gaia para las Pléyades y las Híades (Perryman et al., 1998, la edad), NASA/Hubble para Omega Centauri, 47 Tucanae y M4, y Wikipedia para el resto | M13, de 6,8 a 7,7 kpc según la fuente; M4, de 1,7 a 1,85 |
+| Vacío de Boötes y Gran Atractor | Kirshner et al. (1981 y 1987); revisiones de la zona de Norma | Boötes: de 60 a 100 Mpc de diámetro según el estudio. Gran Atractor: de 46 a 77 Mpc |
+| Edades, distancias y horizontes | Planck 2018 (H0 67,4; Ωm 0,315) | Calculados aquí: 13,79 mil millones de años; horizonte de partículas, 46,5; de sucesos, 16,7 |
 | Cuásares | Milliquas 8 (Flesch 2023), VizieR VII/294 | 32 792. Solo hay donde se ha rastreado el cielo |
 | Fondo cósmico de microondas | Mapa ILC de nueve años de [WMAP](https://lambda.gsfc.nasa.gov/) | Colores artificiales |
 | Distancias cosmológicas | Universo plano, Planck 2018 (H0 = 67,4) | Comóviles: las de hoy |
@@ -117,6 +120,9 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - **Las galaxias son recreaciones** que imitan las fotos. La posición, la distancia, el tamaño y el tipo son reales; la inclinación y el ángulo en el cielo, aproximados. **Las estrellas, nebulosas y cúmulos globulares de dentro están generados** y no corresponden a objetos descubiertos; los globulares se dibujan en menor número.
 - Al girar, se usa una velocidad igual a todas las distancias salvo cerca del centro, y los brazos giran como una onda rígida. Es un modelo simplificado.
 - Los chorros de Centaurus A brillan en radio y rayos X; se dibujan en violeta para que se vean.
+- **Las estrellas de los cúmulos están generadas** con un perfil típico (Plummer) y colores acordes con su edad. El tamaño de cada cúmulo es aproximado y no se ha contrastado.
+- El vacío de Boötes se dibuja como una esfera; al visitarlo se atenúa lo que queda delante y detrás. La red generada le deja su hueco.
+- Las láminas de expansión y evolución son esquemas; la curva de rotación es la de una galaxia tipo, no una medida.
 - **La superficie de las estrellas y el aspecto de los exoplanetas son recreaciones.** De los planetas solo se conocen, y no siempre, el tamaño, la masa, la órbita y la luz que reciben.
 - La orientación de las órbitas en el cielo y la posición de cada exoplaneta en la suya son inventadas (con semilla fija): casi nunca se han medido. El periodo y la excentricidad, si constan, son reales.
 - «Zona habitable» solo indica que podría haber agua líquida con una atmósfera adecuada.

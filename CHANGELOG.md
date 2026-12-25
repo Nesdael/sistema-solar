@@ -2,6 +2,12 @@
 
 ## 2.0.0 (en desarrollo)
 
+### Parte 4. Gran escala (2026-12-24)
+- **Ocho cúmulos de estrellas** que se pueden atravesar: Pléyades, Híades, Pesebre, Cúmulo Doble, Omega Centauri, 47 Tucanae, Hércules y M4.
+- **Gran Atractor y vacío de Boötes**, con su hueco en la red cósmica.
+- **Cajón «Grandes estructuras»**, de los cúmulos abiertos al universo observable.
+- **Láminas de cosmología:** expansión, corrimiento al rojo y tres distancias, horizontes, materia oscura y evolución de la red. Cada una separa lo observado de lo que es un modelo.
+
 ### Parte 3. Galaxias (2026-12-24)
 - **Doce galaxias:** la Vía Láctea y once en volumen, de Andrómeda a la Rueda de Carro: espirales, elíptica, lenticular, irregulares, activas, en interacción y de anillo.
 - **«Entrar en ella»:** un vuelo que baja hasta el disco y pasa junto al centro, con miles de estrellas alrededor. En la Vía Láctea sigue hasta el Sol.
