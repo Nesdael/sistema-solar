@@ -16,6 +16,7 @@ const Universe = lazy(loadUniverse)
 const LabView = lazy(() => import('@/ui/LabView'))
 const Walk = lazy(() => import('@/ui/Walk'))
 const UniverseHistory = lazy(() => import('@/ui/UniverseHistory'))
+const Beyond = lazy(() => import('@/ui/Beyond'))
 const StarLife = lazy(() => import('@/ui/StarLife'))
 const Observatory = lazy(() => import('@/ui/Observatory'))
 const InfoView = lazy(() => import('@/ui/InfoView'))
@@ -51,8 +52,8 @@ export function App() {
   const lang = useApp((s) => s.lang)
   const veil = useApp((s) => s.veil)
   const stage = useApp((s) => s.stage)
-  const inSky = useApp((s) => s.observatory), walking = useApp((s) => s.walk !== null), living = useApp((s) => s.life), telling = useApp((s) => s.history)
-  const inLab = useApp((s) => s.whatIf !== null) || inSky || walking || living || telling
+  const inSky = useApp((s) => s.observatory), walking = useApp((s) => s.walk !== null), living = useApp((s) => s.life), telling = useApp((s) => s.history), beyond = useApp((s) => s.beyond !== null)
+  const inLab = useApp((s) => s.whatIf !== null) || inSky || walking || living || telling || beyond
   const [webgl] = useState(hasWebGL)
   const use3d = webgl && !wantsInfo
 
@@ -82,7 +83,7 @@ export function App() {
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       {stage && <div role={phase === 'explore' && !inLab ? 'main' : 'region'} inert={inLab} aria-label="ORBITA 3D" className="fixed inset-0"><Suspense fallback={null}><Universe /></Suspense></div>}
       {phase === 'explore' && !inLab && <Explore />}
-      {phase === 'explore' && inLab && <Suspense fallback={<div className="fixed inset-0 z-30 bg-void" />}>{telling ? <UniverseHistory /> : living ? <StarLife /> : walking ? <Walk /> : inSky ? <Observatory /> : <LabView />}</Suspense>}
+      {phase === 'explore' && inLab && <Suspense fallback={<div className="fixed inset-0 z-30 bg-void" />}>{beyond ? <Beyond /> : telling ? <UniverseHistory /> : living ? <StarLife /> : walking ? <Walk /> : inSky ? <Observatory /> : <LabView />}</Suspense>}
       <Toast />
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-40 bg-void transition-opacity duration-300 ${veil ? 'opacity-100' : 'opacity-0'}`} />
       <AnimatePresence>

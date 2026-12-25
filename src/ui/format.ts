@@ -61,7 +61,7 @@ export function years(v: number, lang: Lang): string {
   if (n >= 1e12) return `${t(n / 1e12)} ${es ? 'billones de años' : 'trillion years'}`
   if (n >= 1e9) return es ? `${t(n / 1e6)} millones de años` : `${t(n / 1e9)} billion years`
   if (n >= 1e6) return `${t(n / 1e6)} ${es ? (t(n / 1e6) === '1' ? 'millón de años' : 'millones de años') : 'million years'}`
-  if (n >= 1) return `${t(Math.round(n))} ${es ? 'años' : 'years'}`
+  if (n >= 1) return `${t(n < 100 ? +n.toPrecision(2) : Math.round(n))} ${es ? 'años' : 'years'}`
   return `${t(n * 365.25)} ${es ? 'días' : 'days'}`
 }
 const power = (v: number): string => `10${String(Math.round(Math.log10(v))).replace(/-/, '⁻').replace(/\d/g, (c) => SUP[+c]!)}`

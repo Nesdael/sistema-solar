@@ -1,9 +1,10 @@
 /** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
-import { Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, HelpCircle, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
 import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
 import type { L } from '@/data/types'
+import { TOPICS } from '@/data/beyond'
 import { SCENARIOS } from '@/data/whatIf'
 import { changeScale, crossRings, enterFree, enterPilot, goOverview, selectBody, startTour, toggleXray, visitLevel } from '@/engine/actions'
 import { LEVELS } from '@/engine/quality'
@@ -34,7 +35,9 @@ export const COMMANDS: readonly Command[] = [
   { id: 'holes', group: 'tools', name: ['Agujeros negros', 'Black holes'], also: ['horizonte de sucesos', 'event horizon', 'disco de acreción', 'accretion disc', 'lente gravitacional', 'gravitational lens', 'relatividad', 'relativity'], icon: CircleDashed, run: drawer('holes') },
   { id: 'events', group: 'tools', name: ['Eventos cósmicos', 'Cosmic events'], also: ['fenómenos extremos', 'extreme phenomena', 'explosiones', 'explosions', 'simulaciones', 'simulations'], icon: Zap, run: drawer('events') },
   { id: 'observatory', group: 'tools', name: ['Observatorio', 'Observatory'], also: ['telescopio', 'telescope', 'constelaciones', 'constellations', 'cielo', 'sky', 'estrellas esta noche', 'binoculares', 'planetario', 'planetarium', 'infrarrojo', 'rayos X', 'radio'], icon: Telescope, run: () => S.setState({ observatory: true }) },
-  { id: 'history', group: 'tools', name: ['Historia del universo', 'History of the universe'], also: ['Big Bang', 'inflación', 'inflation', 'edades oscuras', 'dark ages', 'primeras estrellas', 'first stars', 'dinosaurios', 'dinosaurs', 'origen del universo', 'origin of the universe', 'fin del universo', 'end of the universe'], icon: History, run: () => S.setState({ history: true }) },
+  { id: 'beyond', group: 'tools', name: ['Más allá de lo conocido', 'Beyond the known'], also: ['misterios', 'mysteries', 'enigmas'], icon: HelpCircle, run: () => S.setState({ beyond: 'dark-matter' }) },
+  ...TOPICS.map((x): Command => ({ id: `beyond-${x.id}`, group: 'tools', name: x.name, also: ['más allá de lo conocido', 'misterio', 'mystery'], icon: HelpCircle, run: () => S.setState({ beyond: x.id }) })),
+  { id: 'universe', group: 'tools', name: ['Historia del universo', 'History of the universe'], also: ['Big Bang', 'inflación', 'inflation', 'edades oscuras', 'dark ages', 'primeras estrellas', 'first stars', 'dinosaurios', 'dinosaurs', 'origen del universo', 'origin of the universe', 'fin del universo', 'end of the universe'], icon: History, run: () => S.setState({ history: true }) },
   { id: 'life', group: 'tools', name: ['Vida de una estrella', 'Life of a star'], also: ['evolución estelar', 'stellar evolution', 'futuro del Sol', 'future of the Sun', 'gigante roja', 'red giant', 'enana blanca', 'white dwarf', 'protoestrella', 'protostar', 'nebulosa planetaria', 'planetary nebula'], icon: Sparkle, run: () => S.setState({ life: true }) },
   { id: 'walk', group: 'tools', name: ['Pisar otros mundos', 'Walk on other worlds'], also: ['superficie', 'surface', 'caminar', 'aterrizar', 'land', 'primera persona', 'first person', 'terreno', 'terrain', 'saltar', 'jump', 'atmósfera de Júpiter'], icon: Footprints, run: () => S.setState({ walk: 'moon' }) },
   { id: 'almanac', group: 'tools', name: ['Calendario del cielo', 'Sky calendar'], also: ['eclipse', 'eclipses', 'lluvia de meteoros', 'meteor shower', 'perseidas', 'conjunción', 'oposición', 'opposition', 'equinoccio', 'solsticio', 'tránsito'], icon: CalendarDays, run: drawer('almanac') },

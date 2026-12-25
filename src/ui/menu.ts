@@ -58,6 +58,7 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
   ] },
   { id: 'learning', name: ['Aprendizaje', 'Learning'], icon: GraduationCap, items: [
     { name: ['Historia del universo', 'History of the universe'], note: ['Desde el Big Bang hasta la actualidad, y más allá', 'From the Big Bang to today, and beyond'], icon: History, run: () => S.setState({ history: true }) },
+    { name: ['Más allá de lo conocido', 'Beyond the known'], note: ['Materia oscura, agujeros de gusano, vida inteligente y el final de todo', 'Dark matter, wormholes, intelligent life and the end of everything'], icon: HelpCircle, run: () => S.setState({ beyond: 'dark-matter' }) },
     { name: ['Vida de una estrella', 'Life of a star'], note: ['Del polvo a un agujero negro, y el futuro del Sol', 'From dust to a black hole, and the Sun’s future'], icon: Sparkle, run: () => S.setState({ life: true }) },
     { name: ['¿Cuánto pesarías?', 'How much would you weigh?'], icon: Gauge, run: () => S.setState({ drawer: 'lab', lab: 'weight' }) },
     { name: ['Velocidad de la luz', 'Speed of light'], icon: Lightbulb, run: () => S.setState({ drawer: 'lab', lab: 'light' }) },

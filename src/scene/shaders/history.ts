@@ -78,7 +78,7 @@ vec3 scene(vec2 uv,float f){vec3 d=ray(uv,1.7),o=eye(5.2)+vec3(uTime*.02,0.,0.);
  if(uMode>.5)for(int j=0;j<9;j++){float on=smoothstep(float(j)*.085,float(j)*.085+.05,f);if(on<=0.)continue;vec3 q=star(j)-o;float a=dot(q,d);if(a<0.)continue;float r=length(q-d*a)/a;vec2 s=uv;
   c+=vec3(.62,.78,1.)*on*(exp(-r*r*26000.)*6.+.000055/(r*r+.00003)*(.85+.15*sin(uTime*3.+float(j)*2.)))*(1.+3.*exp(-pow((f-float(j)*.085-.05)*22.,2.)));}
  return c;}`
-const GAL = `
+export const GAL = `
 vec4 gal(vec2 p,float tilt,float pa,float seed,float arms,float clump,vec3 young){p=rot(pa)*p;p.y/=tilt;float r=length(p);if(r>1.5)return vec4(0.);float a=atan(p.y,p.x);
  float sp=.5+.5*cos(a*2.-log(r+.06)*6.*arms-uTime*.03+seed+1.6*(noise(vec3(p*3.,seed+2.))-.5)),n=fbm(vec3(p*5.,seed)),n2=fbm(vec3(p*13.,seed+4.));
  float disc=exp(-r*3.6)*smoothstep(1.5,.7,r),arm=mix(1.,pow(sp,3.)*2.6+.07,arms*smoothstep(.06,.25,r));float kn=pow(n2*1.55,5.);
@@ -182,7 +182,7 @@ const END = GAL + `vec3 scene(vec2 uv,float f){float go=smoothstep(0.,.42,f),die
  float R=.2*(1.-smoothstep(.72,.97,f)),b=length(uv-o);if(h>0.&&R>.001){c*=smoothstep(R*.96,R*1.03,b);c+=vec3(1.,.72,.45)*(exp(-pow((b-R*1.07)/(.012+R*.05),2.))*.6+exp(-max(b-R,0.)*9.)*.05*smoothstep(R*.97,R*1.03,b))*h;}
  c+=vec3(.75,.85,1.)*exp(-b*b*30.)*exp(-pow((f-.965)*70.,2.))*3.;return c;}`
 
-const wrap = (body: string): string => HEAD + body + TAIL
+export const wrap = (body: string): string => HEAD + body + TAIL
 /** Programa y variante de cada escena. */
 export const SCENES: Record<SceneId, { frag: string; mode: number; /** Mirada inicial. */ look?: [number, number] }> = {
   bang: { frag: wrap(BANG), mode: 0 }, inflation: { frag: wrap(INFLATION), mode: 0 }, particles: { frag: wrap(PARTICLES), mode: 0 }, nuclei: { frag: wrap(PARTICLES), mode: 1 }, atoms: { frag: wrap(ATOMS), mode: 0 }, cmb: { frag: wrap(CMB), mode: 0 },

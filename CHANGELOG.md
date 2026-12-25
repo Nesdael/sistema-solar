@@ -2,6 +2,12 @@
 
 ## 2.4.0 (en curso)
 
+### Parte 3. Más allá de lo conocido (2026-12-25)
+- **«Más allá de lo conocido»** (menú Aprendizaje o `/mas-alla/agujeros-de-gusano`): 18 temas, de la materia oscura al rebote cosmológico.
+- **Cada tema lleva su clasificación visible:** observación confirmada, modelo respaldado, hipótesis, concepto especulativo o ciencia ficción, y separa lo que sabemos de lo que no.
+- **Un dibujo que se maneja en cada tema:** cruzar un agujero de gusano, quitar la materia oscura a una galaxia, viajar casi a la velocidad de la luz, rellenar la ecuación de Drake o cubrir una estrella con una esfera de Dyson.
+- Corregido: las duraciones de menos de 100 años se muestran con más detalle.
+
 ### Parte 2. Historia del universo (2026-12-25)
 - **«Desde el Big Bang hasta la actualidad»** (menú Aprendizaje o `/historia-del-universo`): 21 etapas animadas, del primer instante al futuro del universo, con fundidos entre ellas.
 - **Línea temporal** con dos escalas logarítmicas y otra real, sin deformar.

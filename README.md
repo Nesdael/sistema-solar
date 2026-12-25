@@ -50,6 +50,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Sucesos:** el paso de Apofis junto a la Tierra en 2029, el impacto de DART contra Dimorphos en 2022 y los pasos de los cometas y objetos interestelares, con su brillo.
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Calendario del cielo:** eclipses, lluvias de meteoros, conjunciones y más, de 1600 a 2400, y si se ven desde tu ciudad.
+- **Más allá de lo conocido:** 18 misterios, con lo que se sabe, lo que no y un dibujo que se maneja.
 - **Historia del universo:** 21 etapas animadas, del Big Bang al futuro, con narración y línea temporal.
 - **Vida de una estrella:** elige su masa y sigue su vida, de la nube al resto final, o mira el futuro del Sol.
 - **Nave y paseo espacial:** pilota desde la cabina, deja el viaje al piloto automático o sal a flotar.

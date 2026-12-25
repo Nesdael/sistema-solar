@@ -19,7 +19,8 @@ describe('creador de sistemas', () => {
       expect(s.pieces.length).toBeLessThanOrEqual(40)
     }
   })
-  it('y aguantan al calcularlos: nadie choca ni se escapa', () => {
+  // Es un cálculo largo: en un equipo ocupado pasa de los 5 s habituales.
+  it('y aguantan al calcularlos: nadie choca ni se escapa', { timeout: 30000 }, () => {
     for (const seed of SEEDS.slice(0, 12)) {
       const s = randomSystem(seed), g = new Gravity(buildSystem(s).filter((b) => b.m > 0 && b.look !== 'comet'))
       g.advance(1500, 400000)

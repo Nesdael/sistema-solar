@@ -126,6 +126,8 @@ export interface AppState extends Persisted {
   life: boolean
   /** Abierta la historia del universo. */
   history: boolean
+  /** Tema abierto de «Más allá de lo conocido». */
+  beyond: string | null
   /** Región que se está visitando y vista elegida. */
   region: RegionId | null
   regionStep: number
@@ -183,7 +185,7 @@ export const useApp = create<AppState>()((set, get) => ({
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   compareData: false,
   selected: null, hovered: null, trail: [], tutorial: null, clean: false, photo: false, cine: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
-  free: false, pilot: false, whatIf: null, observatory: false, walk: null, life: false, history: false, veil: false, travel: null, arrival: null, tripPlan: { from: 'earth', to: 'mars' }, tripSpeed: 'light', holeView: { lens: true, disc: true, doppler: true, shift: true, jets: true, grid: false }, holeShow: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, crossing: false, galaxySpin: false, region: null, regionStep: 0, deep: null, deepCard: true, level: 'outer', camPc: 1e-3, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
+  free: false, pilot: false, whatIf: null, observatory: false, walk: null, life: false, history: false, beyond: null, veil: false, travel: null, arrival: null, tripPlan: { from: 'earth', to: 'mars' }, tripSpeed: 'light', holeView: { lens: true, disc: true, doppler: true, shift: true, jets: true, grid: false }, holeShow: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, crossing: false, galaxySpin: false, region: null, regionStep: 0, deep: null, deepCard: true, level: 'outer', camPc: 1e-3, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
   rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, geo: null, place: null, sat: null, satHover: null, satStatus: 'idle', audio: false, toast: null,
   alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
 
