@@ -12,7 +12,9 @@ import { bodies, drawRadius, focusAt, lab, tickLab, useLab } from '@/engine/lab'
 import { rng } from '@/engine/cosmosGen'
 import { loadTexture, TIERS } from '@/engine/textures'
 import { useApp } from '@/store/useApp'
+import RELIEF from '@/data/relief.json'
 import { NOISE } from './shaders/common'
+import { AIR_FRAG, GLOBE_FRAG, RING_FRAG, RING_VERT } from './shaders/lab'
 
 const VERT = /* glsl */ `varying vec3 vN;varying vec3 vL;varying vec3 vW;varying vec2 vUv;void main(){vUv=uv;vL=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
 /** Planetas y estrellas. `uLight`: dirección hacia cada estrella e intensidad. */
@@ -85,7 +87,7 @@ export function heatColor(k: number, out = new THREE.Color()): THREE.Color {
   return out.setRGB(c(r), c(g), c(b), THREE.SRGBColorSpace)
 }
 
-interface View { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; glow: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null; look: string; map: string | undefined }
+interface View { /** Giro acumulado, en vueltas. */ turn: number; ring: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; glow: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null; look: string; map: string | undefined }
 /** Etiquetas en HTML: la interfaz las crea y la escena las coloca. */
 export const labTags = new Map<string, HTMLElement>()
 /** Dónde está cada cuerpo en la pantalla, para elegirlo con un toque. */
@@ -93,6 +95,7 @@ export const labScreen = new Map<string, { x: number; y: number; r: number }>()
 
 const CYAN = new THREE.Color('#22d3ee'), AMBER = new THREE.Color('#ffb84d'), WHITE = new THREE.Color('#ffffff')
 
+const flag = (b: LabBody): string => (b.world ? `mundo${b.world.ring ? '-anillo' : ''}` : b.look)
 function Stage() {
   const lite = useApp((s) => s.resolved === 'minimal' || s.resolved === 'low')
   const scene = useThree((s) => s.scene)
@@ -120,7 +123,7 @@ function Stage() {
       v.dead = true
       scene.remove(v.root)
       for (const l of [v.trails, v.future, v.arrows]) l.dispose()
-      for (const x of v.views.values()) { x.mesh.material.dispose(); x.glow?.material.dispose() }
+      for (const x of v.views.values()) { x.mesh.material.dispose(); x.glow?.material.dispose(); x.ring?.geometry.dispose(); x.ring?.material.dispose() }
       for (const t of v.maps.values()) t?.dispose()
       v.views.clear(); v.maps.clear(); v.sphere.dispose(); v.plane.dispose(); v.sky.geometry.dispose(); v.sky.material.map?.dispose(); v.sky.material.dispose(); v.zone.material.dispose(); v.dots.geometry.dispose(); v.dots.material.dispose()
     }
@@ -130,24 +133,65 @@ function Stage() {
     const t = v.maps.get(name)
     if (t !== undefined) return t
     v.maps.set(name, null)
-    void loadTexture(`${import.meta.env.BASE_URL}textures/${name}_${(TIERS[name]?.[lite ? 0 : 1] ?? 1024) / 1024}k.webp`).then((x) => { if (v.dead) x.dispose(); else v.maps.set(name, x) }).catch(() => undefined)
+    void loadTexture(`${import.meta.env.BASE_URL}textures/${name}_${(TIERS[name]?.[lite ? 0 : 1] ?? 1024) / 1024}k.webp`, name.endsWith('_height') || name.endsWith('_specular'), undefined, name.endsWith('_height') ? THREE.RedFormat : THREE.RGBAFormat).then((x) => { if (v.dead) x.dispose(); else v.maps.set(name, x) }).catch(() => undefined)
     return null
   }
   const viewOf = (b: LabBody): View => {
     const old = v.views.get(b.id)
-    if (old && old.look === b.look && old.map === b.map) return old
-    if (old) { v.root.remove(old.mesh); old.mesh.material.dispose(); if (old.glow) { v.root.remove(old.glow); old.glow.material.dispose() } }
+    if (old && old.look === flag(b) && old.map === b.map) return old
+    if (old) { v.root.remove(old.mesh); old.mesh.material.dispose(); if (old.glow) { v.root.remove(old.glow); old.glow.material.dispose() } if (old.ring) { v.root.remove(old.ring); old.ring.geometry.dispose(); old.ring.material.dispose() } }
     let seed = 0
     for (const c of b.id) seed = (seed * 31 + c.charCodeAt(0)) % 997
+    const w = b.world, V3 = (): { value: THREE.Vector3 } => ({ value: new THREE.Vector3() })
+    if (w) {
+      const mars = b.id === 'mars', km = mars ? 3389.5 : 6371, rel = RELIEF[mars ? 'mars' : 'earth']
+      const uniforms = { uMap: { value: null }, uMask: { value: null }, uHeight: { value: null }, uHas: { value: 0 }, uMars: { value: mars ? 1 : 0 }, uSpan: { value: new THREE.Vector2(rel.low * km, rel.high * km) }, uRing: { value: new THREE.Vector2() }, uSea: { value: 0 }, uStill: { value: new THREE.Vector2() }, uDry: { value: 0 }, uHeat: { value: 0 }, uAir: { value: 1 }, uSun: V3(), uTone: { value: new THREE.Color(1, 1, 1) }, uAxis: V3(), uCamW: V3(), uCamD: V3(), uUnit: { value: 1 }, uSunV: V3(), uColor: { value: new THREE.Color(mars ? '#c98d63' : '#4f8dff') } }
+      const mesh = new THREE.Mesh(v.sphere, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GLOBE_FRAG, uniforms })), glow = new THREE.Mesh(v.plane, new THREE.ShaderMaterial({ vertexShader: FLAT, fragmentShader: AIR_FRAG, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
+      const ring = w.ring ? new THREE.Mesh(new THREE.RingGeometry(1, 3, 128, 1), new THREE.ShaderMaterial({ vertexShader: RING_VERT, fragmentShader: RING_FRAG, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide })) : null
+      mesh.frustumCulled = glow.frustumCulled = false
+      v.root.add(mesh, glow)
+      if (ring) { ring.frustumCulled = false; ring.renderOrder = 1; v.root.add(ring) }
+      const x: View = { mesh, glow, ring, look: flag(b), map: b.map, turn: 0 }
+      v.views.set(b.id, x)
+      return x
+    }
     const mesh = new THREE.Mesh(v.sphere, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uMap: { value: null }, uHas: { value: 0 }, uStar: { value: b.look === 'star' ? 1 : 0 }, uGas: { value: b.look === 'gas' ? 1 : 0 }, uColor: { value: new THREE.Color(b.color) }, uLight: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uTint: { value: [0, 1, 2, 3].map(() => new THREE.Color(0, 0, 0)) }, uCamW: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSeed: { value: seed } } }))
     mesh.frustumCulled = false
     const bright = b.look === 'star' || b.look === 'hole'
     const glow = bright ? new THREE.Mesh(v.plane, new THREE.ShaderMaterial({ vertexShader: FLAT, fragmentShader: GLOW, uniforms: { uColor: { value: new THREE.Color() }, uHole: { value: b.look === 'hole' ? 1 : 0 }, uSize: { value: 6 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })) : null
     v.root.add(mesh)
     if (glow) { glow.frustumCulled = false; v.root.add(glow) }
-    const x = { mesh, glow, look: b.look, map: b.map }
+    const x: View = { mesh, glow, ring: null, look: flag(b), map: b.map, turn: 0 }
     v.views.set(b.id, x)
     return x
+  }
+
+  /** Apunta dónde cae un cuerpo en la pantalla. */
+  const place = (b: LabBody, x: View, r: number, cam: THREE.PerspectiveCamera, size: { width: number; height: number }): void => {
+    v.p.copy(x.mesh.position).project(cam)
+    const px = ((r / Math.max(0.05, cam.position.distanceTo(x.mesh.position))) * size.height) / (2 * Math.tan((cam.fov * Math.PI) / 360))
+    if (v.p.z < 1) labScreen.set(b.id, { x: (v.p.x * 0.5 + 0.5) * size.width, y: (0.5 - v.p.y * 0.5) * size.height, r: px }); else labScreen.delete(b.id)
+  }
+  /** Un mundo visto de cerca: mar, anillo, luz y aire. */
+  const world = (b: LabBody, x: View, r: number, sun: LabBody | undefined, cam: THREE.PerspectiveCamera): void => {
+    const u = x.mesh.material.uniforms, w = b.world!, at = <T,>(k: string): T => u[k]!.value as T
+    u.uMask!.value = b.id === 'mars' ? null : texture('earth_specular')
+    u.uHeight!.value = texture(`${b.map}_height`)
+    at<THREE.Vector2>('uRing').set(w.ring?.[0] ?? 0, w.ring?.[1] ?? 0)
+    u.uSea!.value = w.sea ?? -99
+    u.uDry!.value = w.still ? 1 : 0
+    if (w.still) at<THREE.Vector2>('uStill').set(w.still[0], w.still[1])
+    u.uHeat!.value = w.heat ? 1 : 0
+    u.uAir!.value = w.air ?? 1
+    u.uUnit!.value = r
+    const q = at<THREE.Vector3>('uSun')
+    if (sun) { q.set(sun.p[0] - b.p[0], sun.p[2] - b.p[2], -(sun.p[1] - b.p[1])).normalize(); heatColor(sun.temp, at<THREE.Color>('uTone')) } else at<THREE.Color>('uTone').set(0, 0, 0)
+    at<THREE.Vector3>('uAxis').set(0, 1, 0).applyQuaternion(v.tilt)
+    at<THREE.Vector3>('uCamW').copy(cam.position)
+    at<THREE.Vector3>('uCamD').copy(cam.position).sub(x.mesh.position)
+    at<THREE.Vector3>('uSunV').copy(q).transformDirection(cam.matrixWorldInverse)
+    x.glow!.position.copy(x.mesh.position); x.glow!.quaternion.copy(cam.quaternion); x.glow!.scale.setScalar(r * 1.6)
+    if (x.ring) { x.ring.position.copy(x.mesh.position); x.ring.quaternion.copy(v.tilt).multiply(v.q.setFromAxisAngle(v.p.set(1, 0, 0), -Math.PI / 2)); x.ring.scale.setScalar(r) }
   }
 
   useFrame((st, raw) => {
@@ -165,11 +209,14 @@ function Stage() {
       const x = viewOf(b), u = x.mesh.material.uniforms, r = drawRadius(b, c.dist * top) * inv
       x.mesh.position.set((b.p[0] - f[0]) * inv, (b.p[2] - f[2]) * inv, -(b.p[1] - f[1]) * inv)
       x.mesh.scale.setScalar(r)
-      v.tilt.setFromAxisAngle(v.p.set(1, 0, 0), (b.tilt * Math.PI) / 180)
-      x.mesh.quaternion.copy(v.tilt).multiply(v.q.setFromAxisAngle(v.p.set(0, 1, 0), ((lab.g.t * 24) / (b.spin || 24)) * 2 * Math.PI % (2 * Math.PI)))
+      v.tilt.setFromAxisAngle(v.p.set(1, 0, 0), (-b.tilt * Math.PI) / 180)
+      // A velocidades altas el giro se limita: si no, parecería que parpadea.
+      if (s.playing) x.turn += Math.max(-0.22 * dt, Math.min(0.22 * dt, (s.rate * dt * (s.back ? -1 : 1) * 24) / (b.spin || 24)))
+      x.mesh.quaternion.copy(v.tilt).multiply(v.q.setFromAxisAngle(v.p.set(0, 1, 0), (x.turn % 1) * 2 * Math.PI))
       const map = b.map ? texture(b.map) : null
       u.uMap!.value = map
       u.uHas!.value = map ? 1 : 0
+      if (b.world) { world(b, x, r, suns[0], cam); place(b, x, r, cam, st.size); continue }
       u.uTime!.value = now
       ;(u.uCamW!.value as THREE.Vector3).copy(cam.position)
       if (b.look === 'star') heatColor(b.temp, u.uColor!.value as THREE.Color)
@@ -189,11 +236,9 @@ function Stage() {
         x.glow.scale.setScalar(r * 6)
         heatColor(b.temp, x.glow.material.uniforms.uColor!.value as THREE.Color)
       }
-      v.p.copy(x.mesh.position).project(cam)
-      const front = v.p.z < 1, px = ((r / Math.max(0.05, cam.position.distanceTo(x.mesh.position))) * st.size.height) / (2 * Math.tan((cam.fov * Math.PI) / 360))
-      if (front) labScreen.set(b.id, { x: (v.p.x * 0.5 + 0.5) * st.size.width, y: (0.5 - v.p.y * 0.5) * st.size.height, r: px }); else labScreen.delete(b.id)
+      place(b, x, r, cam, st.size)
     }
-    for (const [id, x] of v.views) if (!seen.has(id)) { v.root.remove(x.mesh); x.mesh.material.dispose(); if (x.glow) { v.root.remove(x.glow); x.glow.material.dispose() } v.views.delete(id); labScreen.delete(id) }
+    for (const [id, x] of v.views) if (!seen.has(id)) { v.root.remove(x.mesh); x.mesh.material.dispose(); if (x.glow) { v.root.remove(x.glow); x.glow.material.dispose() } if (x.ring) { v.root.remove(x.ring); x.ring.geometry.dispose(); x.ring.material.dispose() } v.views.delete(id); labScreen.delete(id) }
 
     // Estelas, respecto a lo que se mira.
     const color = new THREE.Color(), rel = s.focus !== 'center'

@@ -151,6 +151,10 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - El laboratorio tiene su `Canvas` y su estado (`useLab`; lo que cambia en cada fotograma, en `lab`). La cámara está siempre a una unidad de lo que mira: cambia la escala.
   - Un escenario nuevo es una entrada en `SCENARIOS`. `event` aplica el cambio a los tantos días.
   - 470/470 pruebas. 60 FPS. Revisado en seis tamaños e inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 2.2, parte 2 de 3 (mundos cambiados): terminada.** Archivos nuevos: `data/whatIfWorlds.ts`, `data/labBodies.ts` (piezas comunes, antes en `whatIf.ts`), `data/marsSea.json` (lo escribe `scripts/build-mars-sea.mjs`), `scene/shaders/lab.ts` y una prueba.
+  - Un cuerpo con `world` se dibuja con `GLOBE_FRAG` y puede llevar anillo, mar, mapa de luz o más aire.
+  - El fondo oceánico seco de la Tierra es generado: no hay batimetría en el proyecto. El giro se dibuja como mucho a 0,22 vueltas por segundo.
+  - 60 FPS en calidad por defecto.
 
 ## Estado de la versión 1
 
@@ -260,6 +264,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.2, parte 2** (escenarios sobre mundos) y después la parte 3 (creador). Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
+**Versión 2.2, parte 3** (creador de sistemas, §18). Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

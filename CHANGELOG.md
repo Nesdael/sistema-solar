@@ -2,6 +2,12 @@
 
 ## 2.2.0 (en curso)
 
+### Parte 2. Mundos cambiados (2026-12-24)
+- **Cinco escenarios que se ven en el propio mundo:** la Tierra con anillos, sin rotación, con más gravedad y con otra inclinación, y Marte con océanos.
+- Los anillos dan sombra al planeta y la reciben. El mar de Marte sigue el relieve medido, con la superficie y el agua de cada nivel.
+- Sin rotación, el mar se retira hacia los polos. Con otra inclinación, el color muestra la luz diaria de cada latitud.
+- Corregido el sentido del eje de los planetas en el laboratorio: las estaciones salían invertidas.
+
 ### Parte 1. «¿Qué pasaría si…?» (2026-12-24)
 - **Laboratorio a pantalla completa**, separado de la simulación principal, con ocho escenarios: sin Sol, sin Luna, dos soles, sin Júpiter, el Sol convertido en agujero negro, una estrella que pasa cerca, la Luna más cerca y el Sol con otra masa.
 - **Motor de gravedad propio** para varios cuerpos, con choques, trayectoria prevista, marcha atrás, velocidades, fuerzas, energía y momento.

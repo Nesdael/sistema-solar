@@ -188,7 +188,7 @@ Comprobado en JPL Horizons el 2026-12-23:
 
 ## 2.2 Laboratorio (§17, §18)
 - ✅ **Parte 1. Motor de gravedad y escenarios con órbitas** (§17): pantalla propia, sin Sol, sin Luna, dos soles, sin Júpiter, Sol agujero negro, estrella que pasa, Luna más cerca y Sol con otra masa. Vectores, fuerzas, predicción, energía, edición de cuerpos y guardado.
-- ⬜ **Parte 2. Escenarios sobre mundos** (§17): anillos, Tierra sin rotación, más gravedad, otra inclinación y océanos en Marte.
+- ✅ **Parte 2. Escenarios sobre mundos** (§17): anillos, Tierra sin rotación, más gravedad, otra inclinación y océanos en Marte.
 - ⬜ **Parte 3. Creador de sistemas** (§18): estrellas, planetas, lunas, cometas, zona habitable, estabilidad, semillas, JSON y enlaces.
 
 ## 2.3 Exploración inmersiva (§19, §20, §23, §24)
