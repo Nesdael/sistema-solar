@@ -231,6 +231,9 @@ Los prepara `scripts/build-cosmos.mjs`, que selecciona, combina y redondea los d
 
 - **Estrellas brillantes:** XHIP, Anderson y Francis 2012 (V/137D), a partir de Hipparcos (ESA).
 - **Estrellas cercanas:** Gaia Catalogue of Nearby Stars, Gaia Collaboration, Smart et al. 2021 (J/A+A/649/A6). Datos de la misión [Gaia](https://www.cosmos.esa.int/gaia) de la ESA, procesados por el consorcio [DPAC](https://www.cosmos.esa.int/web/gaia/dpac/consortium).
+- **Constelaciones, nombres y objetos de Messier del observatorio:** [d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, licencia BSD de tres cláusulas (`licenses/d3-celestial.txt`). Se redujeron y se tradujeron nombres.
+- **Cielo en otros espectros y fotos del telescopio:** servicio [hips2fits](https://alasky.cds.unistra.fr/hips-image-services/hips2fits) del CDS, Estrasburgo. Infrarrojo: IRAS/IRIS y AllWISE (IPAC/NASA). Ultravioleta: GALEX (STScI/NASA). Rayos X: ROSAT (MPE). Radio: Haslam 408 MHz (LAMBDA/NASA) y NVSS (NRAO/AUI/NSF). Visible: Digitized Sky Survey (STScI/NASA), coloreado por el CDS. Colores asignados.
+- **Lluvias de meteoros:** [Organización Internacional de Meteoros](https://www.imo.net/). **Acercamientos de asteroides:** NASA/JPL CNEOS.
 - **Nombres de estrellas:** Grupo de Trabajo sobre Nombres de Estrellas de la [Unión Astronómica Internacional](https://www.iau.org/), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Algunos se han traducido.
 - **Grupo Local:** McConnachie 2012 (J/AJ/144/4).
 - **Galaxias:** Kourkchi y Tully 2017 (J/ApJ/843/16) y Tully 2015 (J/AJ/149/171).

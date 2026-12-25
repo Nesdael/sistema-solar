@@ -231,6 +231,9 @@ Prepared by `scripts/build-cosmos.mjs`, which selects, combines and rounds the d
 
 - **Bright stars:** XHIP, Anderson & Francis 2012 (V/137D), based on Hipparcos (ESA).
 - **Nearby stars:** Gaia Catalogue of Nearby Stars, Gaia Collaboration, Smart et al. 2021 (J/A+A/649/A6). Data from the ESA mission [Gaia](https://www.cosmos.esa.int/gaia), processed by the [DPAC](https://www.cosmos.esa.int/web/gaia/dpac/consortium) consortium.
+- **Observatory constellations, names and Messier objects:** [d3-celestial](https://github.com/ofrohn/d3-celestial), © 2015 Olaf Frohn, three-clause BSD licence (`licenses/d3-celestial.txt`). Reduced, with translated names.
+- **Sky in other wavelengths and telescope photos:** [hips2fits](https://alasky.cds.unistra.fr/hips-image-services/hips2fits) service of CDS, Strasbourg. Infrared: IRAS/IRIS and AllWISE (IPAC/NASA). Ultraviolet: GALEX (STScI/NASA). X-rays: ROSAT (MPE). Radio: Haslam 408 MHz (LAMBDA/NASA) and NVSS (NRAO/AUI/NSF). Visible: Digitized Sky Survey (STScI/NASA), coloured by CDS. Assigned colours.
+- **Meteor showers:** [International Meteor Organization](https://www.imo.net/). **Asteroid approaches:** NASA/JPL CNEOS.
 - **Star names:** Working Group on Star Names of the [International Astronomical Union](https://www.iau.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence. Some have been translated.
 - **Local Group:** McConnachie 2012 (J/AJ/144/4).
 - **Galaxies:** Kourkchi & Tully 2017 (J/ApJ/843/16) and Tully 2015 (J/AJ/149/171).

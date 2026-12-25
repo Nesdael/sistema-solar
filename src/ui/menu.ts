@@ -45,6 +45,7 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
   { id: 'science', name: ['Ciencia', 'Science'], icon: FlaskConical, items: [
     { name: ['Misiones espaciales', 'Space missions'], note: ['Revive sus viajes', 'Relive their journeys'], icon: Rocket, open: 'missions' },
     { name: ['Comparador', 'Compare'], note: ['Los tamaños, uno al lado de otro', 'Sizes, side by side'], icon: Scale, run: () => (S.getState().scale === 'compare' ? leaveCompare() : changeScale('compare')), on: (s) => s.scale === 'compare' },
+    { name: ['Observatorio', 'Observatory'], note: ['El cielo de tu ciudad, con telescopio', 'The sky from your city, with a telescope'], icon: Telescope, run: () => useApp.setState({ observatory: true }) },
     { name: ['Calendario del cielo', 'Sky calendar'], note: ['Eclipses, lluvias de meteoros y planetas', 'Eclipses, meteor showers and planets'], icon: CalendarDays, open: 'almanac' },
     { name: ['Fechas y sucesos', 'Dates and events'], icon: CalendarDays, run: modal('date') },
     { name: ['¿Qué pasaría si…?', 'What if…?'], note: ['Quita el Sol, acerca la Luna y mira qué ocurre', 'Remove the Sun, bring the Moon closer and see what happens'], icon: FlaskConical, run: () => S.setState({ whatIf: 'no-sun' }) },

@@ -194,7 +194,7 @@ Comprobado en JPL Horizons el 2026-12-23:
 ## 2.3 Exploración inmersiva (§19, §20, §23, §24)
 - 🟡 Cámara libre: existe.
 - ✅ **Parte 1. Calendario astronómico** (§23): eclipses, tránsitos, conjunciones, oposiciones, fases, estaciones, lluvias de meteoros, cometas y asteroides, para ver desde el espacio o desde un lugar.
-- ⬜ **Parte 2. Observatorio virtual** (§24): cielo de un lugar con las 88 constelaciones, salidas y puestas, contaminación lumínica, telescopio y otros espectros.
+- ✅ **Parte 2. Observatorio virtual** (§24): cielo de un lugar con las 88 constelaciones, salidas y puestas, contaminación lumínica, telescopio y otros espectros.
 - ⬜ **Parte 3. Superficies** (§19): caminar por diez mundos, con su cielo, y bajar a las atmósferas de los gigantes.
 - ⬜ **Parte 4. Astronauta y nave** (§20).
 

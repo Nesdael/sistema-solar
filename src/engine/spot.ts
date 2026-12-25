@@ -2,7 +2,7 @@
 import { create } from 'zustand'
 import type { L } from '@/data/types'
 
-export interface SkySpot { name: L; lat: number; lon: number }
+export interface SkySpot { name: L; lat: number; lon: number; /** Habitantes, para estimar la contaminación lumínica. */ pop?: number; /** Deducido de la zona horaria. */ guess?: boolean }
 const KEY = 'orbita:lugar'
 function read(): SkySpot | null {
   try {

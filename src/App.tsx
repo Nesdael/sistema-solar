@@ -14,6 +14,7 @@ const loadUniverse = () => import('@/scene/Universe')
 const Universe = lazy(loadUniverse)
 /** El laboratorio tiene su propia escena: se descarga al abrirlo. */
 const LabView = lazy(() => import('@/ui/LabView'))
+const Observatory = lazy(() => import('@/ui/Observatory'))
 const InfoView = lazy(() => import('@/ui/InfoView'))
 /** `?info` abre la versión en texto aunque haya WebGL. */
 const wantsInfo = new URLSearchParams(location.search).has('info')
@@ -47,7 +48,8 @@ export function App() {
   const lang = useApp((s) => s.lang)
   const veil = useApp((s) => s.veil)
   const stage = useApp((s) => s.stage)
-  const inLab = useApp((s) => s.whatIf !== null)
+  const inSky = useApp((s) => s.observatory)
+  const inLab = useApp((s) => s.whatIf !== null) || inSky
   const [webgl] = useState(hasWebGL)
   const use3d = webgl && !wantsInfo
 
@@ -77,7 +79,7 @@ export function App() {
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       {stage && <div role={phase === 'explore' && !inLab ? 'main' : 'region'} inert={inLab} aria-label="ORBITA 3D" className="fixed inset-0"><Suspense fallback={null}><Universe /></Suspense></div>}
       {phase === 'explore' && !inLab && <Explore />}
-      {phase === 'explore' && inLab && <Suspense fallback={<div className="fixed inset-0 z-30 bg-void" />}><LabView /></Suspense>}
+      {phase === 'explore' && inLab && <Suspense fallback={<div className="fixed inset-0 z-30 bg-void" />}>{inSky ? <Observatory /> : <LabView />}</Suspense>}
       <Toast />
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-40 bg-void transition-opacity duration-300 ${veil ? 'opacity-100' : 'opacity-0'}`} />
       <AnimatePresence>

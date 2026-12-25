@@ -165,7 +165,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Usa la biblioteca `astronomy-engine` (MIT), que se descarga solo al abrir el panel. La simulación sigue con sus propias posiciones: su Luna se desvía 0,015° de media y 0,056° como mucho.
   - `useSpot` guarda el lugar elegido en `orbita:lugar`; la ubicación del dispositivo se redondea a 0,1° y no sale de él. `SpotPicker` es reutilizable.
   - `watchSky` coloca reloj y cámara. Los asteroides sin modelo no tienen botón: solo Apofis.
-  - Los sucesos aún no se ven «de pie» desde la Tierra: lo hará el observatorio (parte 2).
+- **Versión 2.3, parte 2 de 4 (observatorio): terminada.** Archivos nuevos: `astronomy/skyview.ts`, `engine/observatory.ts`, `scene/observatory.ts`, `scene/shaders/observatory.ts`, `ui/Observatory.tsx`, `ui/SpotPicker.tsx`, `scripts/build-observatory.mjs`, `public/data/sky.json`, cuatro mapas `sky_*.webp` y dos pruebas.
+  - Tiene su propio lienzo WebGL y detiene la escena principal (`observatory` en el estado). Las texturas de `shared` ya no conservan sus píxeles: hay que cargarlas otra vez.
+  - Proyección estereográfica compartida entre sombreadores y `project`. Las líneas y los nombres van en un lienzo 2D.
+  - Las fotos del telescopio se piden a hips2fits (CDS). Solo se envía la dirección del cielo, nunca el lugar. Si falla, queda el mapa general.
+  - Sin lugar elegido se usa la ciudad de la zona horaria, y se dice.
+  - 509/509 pruebas y 60 FPS. Sin probar en un móvil real, Firefox ni Safari.
 
 ## Estado de la versión 1
 
@@ -275,6 +280,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.3, parte 1 de 4** (calendario astronómico, §23). El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
+**Versión 2.3, parte 3 de 4** (superficies, §19). El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

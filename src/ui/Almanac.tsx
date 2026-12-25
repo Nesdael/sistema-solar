@@ -1,8 +1,9 @@
 /** Calendario de sucesos del cielo: qué ocurre cada año, cómo se ve desde un lugar y cómo verlo en la simulación. */
-import { ChevronLeft, ChevronRight, LocateFixed, MapPin, Rocket, Search, SlidersHorizontal } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Rocket, Search, SlidersHorizontal, Telescope } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { fromHere, KINDS, skyNear, skyYear, type Local, type SkyEvent, type SkyKind } from '@/astronomy/almanac'
+import { fromHere, KINDS, skyNear, skyYear, type Local, type PlanetName, type SkyEvent, type SkyKind } from '@/astronomy/almanac'
 import { magnitude, perihelionJd } from '@/astronomy/comets'
+import { radec } from '@/astronomy/skyview'
 import { dateFromJd, jdFromMs, nowJd } from '@/astronomy/time'
 import APPROACHES from '@/data/approaches.json'
 import { COMETS } from '@/data/comets'
@@ -10,10 +11,12 @@ import { HISTORIC, SHOWERS } from '@/data/showers'
 import { KIND_LABEL, skyName, skyText } from '@/data/skyText'
 import type { L } from '@/data/types'
 import { watchSky } from '@/engine/actions'
-import { loadAtlas, norm, parseCoords, searchPlaces, type Atlas } from '@/engine/geo'
-import { locate, setSpot, useSpot } from '@/engine/spot'
+import { norm } from '@/engine/geo'
+import { useSpot } from '@/engine/spot'
 import { useT } from '@/i18n'
+import { useApp } from '@/store/useApp'
 import { IconButton } from './common'
+import { SpotPicker } from './SpotPicker'
 
 const MIN = 1600, MAX = 2400
 const DOT: Record<SkyKind, string> = { solar: '#ffb84d', lunar: '#e07a5f', transit: '#f8d57e', conjunction: '#8b5cf6', opposition: '#3b82f6', elongation: '#f0abfc', meteors: '#22d3ee', comet: '#a5f3fc', asteroid: '#a8a29e', season: '#6ee7a0', phase: '#e2e8f0', gathering: '#818cf8' }
@@ -79,6 +82,19 @@ export default function AlmanacPanel() {
 }
 const until = (d: number, l: (x: L) => string): string => (d < 1 ? l(['En menos de un día', 'In less than a day']) : d < 2 ? l(['Mañana', 'Tomorrow']) : l([`Dentro de ${Math.floor(d)} días`, `In ${Math.floor(d)} days`]))
 
+/** Abre el observatorio en el mejor momento, mirando hacia el suceso. */
+function fromGround(e: SkyEvent, local: Local): void {
+  const t = local.times.find((x) => (x.name === 'peak' || x.name === 'best') && x.alt > 0) ?? local.times.find((x) => x.alt > 0) ?? local.times[0], s = SHOWERS.find((x) => x.id === e.who[0])
+  if (!t) return
+  const lead = e.kind === 'solar' && local.type === 'total' ? 2 / 1440 : 0
+  void import('@/engine/observatory').then(({ obs, useObs }) => {
+    obs.jd = t.jd - lead
+    obs.asked = { what: s ? radec(s.ra, s.dec) : e.kind === 'lunar' ? 'moon' : e.kind === 'solar' || e.kind === 'transit' ? 'sun' : (e.who[0] as PlanetName), fov: e.kind === 'solar' || e.kind === 'lunar' ? 2.2 : e.kind === 'transit' ? 0.8 : e.kind === 'conjunction' ? Math.max(0.6, (e.angle ?? 1) * 3) : e.kind === 'meteors' ? 100 : 60 }
+    useObs.setState({ rate: lead ? 1 : 60, playing: true, band: 'visible' })
+    useApp.setState({ observatory: true })
+  })
+}
+
 function Detail({ x, locale }: { x: Item; locale: string }) {
   const { l, lang } = useT(), spot = useSpot((s) => s.spot), { e } = x
   const local = useMemo(() => (spot ? fromHere(e, spot, SHOWERS) : null), [e, spot])
@@ -98,23 +114,7 @@ function Detail({ x, locale }: { x: Item; locale: string }) {
         </div>
       ) : <p className="mt-2 text-xs text-mist">{l(['Elige un lugar arriba para saber si se ve desde allí.', 'Choose a place above to know if it is visible from there.'])}</p>)}
       {sun && <p className="mt-2 text-xs text-[#ffd79a]">{l(['No mires nunca al Sol sin un filtro homologado.', 'Never look at the Sun without a certified filter.'])}</p>}
-      {(e.kind !== 'asteroid' || e.who[0]) && <button type="button" className="chip mt-2.5" onClick={() => watchSky(e.kind, e.jd, e.who[0] ?? '', e.spot)}><Rocket size={14} />{lang === 'es' ? 'Ver desde el espacio' : 'Watch from space'}</button>}
-    </div>
-  )
-}
-
-/** Elige el lugar desde el que se mira: por nombre, por coordenadas o con la ubicación del dispositivo. */
-export function SpotPicker() {
-  const { l } = useT(), spot = useSpot((s) => s.spot), [text, setText] = useState<string | null>(null), [atlas, setAtlas] = useState<Atlas | null>(null), [bad, setBad] = useState(false)
-  useEffect(() => { if (text !== null && !atlas) void loadAtlas().then(setAtlas).catch(() => setBad(true)) }, [text, atlas])
-  const at = text ? parseCoords(text) : null, found = text && atlas && !at ? searchPlaces(atlas, text, 5).filter((p) => p.kind === 'city' || p.kind === 'country') : []
-  const pick = (name: L, lat: number, lon: number): void => { setSpot({ name, lat, lon }); setText(null) }
-  if (text === null) return <div className="flex items-center gap-2"><MapPin size={14} className="shrink-0 text-cyan" /><span className="min-w-0 flex-1 truncate">{spot ? l(spot.name) : l(['Sin lugar elegido', 'No place chosen'])}</span><button type="button" className="chip h-8" onClick={() => setText('')}>{l(spot ? ['Cambiar', 'Change'] : ['Elegir lugar', 'Choose place'])}</button></div>
-  return (
-    <div>
-      <div className="flex gap-1.5"><input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setText(null) } else if (e.key === 'Enter') { const p = found[0]; if (at) pick([text, text], at.lat, at.lon); else if (p) pick(p.name, p.lat, p.lon) } }} placeholder={l(['Ciudad o coordenadas', 'City or coordinates'])} aria-label={l(['Lugar', 'Place'])} className="h-9 min-w-0 flex-1 rounded-lg border border-white/15 bg-black/25 px-2.5" /><IconButton icon={LocateFixed} label={l(['Usar mi ubicación', 'Use my location'])} onClick={() => void locate().then(() => setText(null)).catch(() => setBad(true))} /></div>
-      {bad && <p role="alert" className="mt-1 text-xs text-[#fca5a5]">{l(['No se ha podido obtener. Escribe una ciudad.', 'Could not get it. Type a city.'])}</p>}
-      <ul className="mt-1">{at && <li><button type="button" className="w-full rounded-lg px-2 py-1.5 text-left hover:bg-white/8" onClick={() => pick([text, text], at.lat, at.lon)}>{text}</button></li>}{found.map((p) => <li key={p.id}><button type="button" className="w-full truncate rounded-lg px-2 py-1.5 text-left hover:bg-white/8" onClick={() => pick(p.name, p.lat, p.lon)}>{l(p.name)}{p.country && <span className="text-mist"> · {l(p.country)}</span>}</button></li>)}</ul>
+      <div className="mt-2.5 flex flex-wrap gap-1.5">{local?.visible && <button type="button" className="chip" onClick={() => fromGround(e, local)}><Telescope size={14} />{l(['Ver desde aquí', 'Watch from here'])}</button>}{(e.kind !== 'asteroid' || e.who[0]) && <button type="button" className="chip" onClick={() => watchSky(e.kind, e.jd, e.who[0] ?? '', e.spot)}><Rocket size={14} />{lang === 'es' ? 'Ver desde el espacio' : 'Watch from space'}</button>}</div>
     </div>
   )
 }

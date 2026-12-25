@@ -2,6 +2,13 @@
 
 ## 2.3.0 (en curso)
 
+### Parte 2. Observatorio virtual (2026-12-25)
+- **«Observatorio»** (menú Ciencia, `/observatorio`): el cielo real de cualquier lugar y hora entre 1600 y 2400, con 50 000 estrellas, las 88 constelaciones, planetas, Vía Láctea y los 110 objetos de Messier.
+- **A simple vista, binoculares y telescopio.** Al acercarse se ven los cráteres de la Luna, los anillos de Saturno, las lunas de Júpiter y fotos reales del cielo.
+- **Eclipses desde el suelo**, con la corona en la totalidad y la sombra de la Tierra sobre la Luna. El calendario los abre en el momento justo con «Ver desde aquí».
+- **Infrarrojo, ultravioleta, rayos X y radio** con mapas reales de IRAS, GALEX, ROSAT y Haslam.
+- **Contaminación lumínica**, crepúsculo, claro de luna y refracción. Retículas, salidas y puestas, magnitud y coordenadas.
+
 ### Parte 1. Calendario del cielo (2026-12-25)
 - **«Calendario del cielo»** (menú Ciencia): eclipses de Sol y de Luna, tránsitos, conjunciones, oposiciones, lluvias de meteoros, cometas, asteroides, estaciones, fases y planetas reunidos, de 1600 a 2400.
 - **Buscador, filtros y diez hechos históricos**, del eclipse de Colón a la gran conjunción de 2020.

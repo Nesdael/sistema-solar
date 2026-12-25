@@ -17,6 +17,7 @@ export type Route =
   | { kind: 'compare'; ids: string[] }
   | { kind: 'lab' }
   | { kind: 'whatif'; id: string }
+  | { kind: 'observatory' }
   /** Un nivel de escala o un lugar más allá del sistema solar. */
   | { kind: 'level'; id: Level }
   | { kind: 'deep'; id: string }
@@ -37,7 +38,7 @@ export interface View {
 type Lang = 'es' | 'en'
 
 export const slug = (s: string): string => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-const PATHS = { body: ['explorar', 'explore'], region: ['regiones', 'regions'], mission: ['misiones', 'missions'], compare: ['comparar', 'compare'], lab: ['laboratorio', 'laboratory'], whatif: ['que-pasaria-si', 'what-if'], level: ['escalas', 'scales'], deep: ['cosmos', 'cosmos'], exo: ['exoplanetas', 'exoplanets'] } as const satisfies Record<Exclude<Route['kind'], 'home'>, L>
+const PATHS = { body: ['explorar', 'explore'], region: ['regiones', 'regions'], mission: ['misiones', 'missions'], compare: ['comparar', 'compare'], lab: ['laboratorio', 'laboratory'], observatory: ['observatorio', 'observatory'], whatif: ['que-pasaria-si', 'what-if'], level: ['escalas', 'scales'], deep: ['cosmos', 'cosmos'], exo: ['exoplanetas', 'exoplanets'] } as const satisfies Record<Exclude<Route['kind'], 'home'>, L>
 
 /** Todos los nombres con los que se llega a cada cuerpo: su id y su nombre en los dos idiomas. */
 function indexOf<T extends string>(list: readonly { id: T; name: L }[]): Map<string, T> {
@@ -53,7 +54,7 @@ const ix = (l: Lang): 0 | 1 => (l === 'es' ? 0 : 1)
 export function pathOf(r: Route, l: Lang = 'es'): string {
   const i = ix(l)
   if (r.kind === 'home') return ''
-  if (r.kind === 'lab') return PATHS.lab[i]
+  if (r.kind === 'lab' || r.kind === 'observatory') return PATHS[r.kind][i]
   if (r.kind === 'compare') return `${PATHS.compare[i]}/${r.ids.map((id) => slug(getBody(id).name[i])).join('+')}`
   if (r.kind === 'level') return `${PATHS.level[i]}/${slug(LEVEL_INFO[r.id].name[i])}`
   // M87 es una galaxia y también su agujero negro: el segundo usa su identificador.
@@ -73,7 +74,7 @@ export function routeOf(path: string): Route | null {
   if (!head) return { kind: 'home' }
   const kind = (Object.keys(PATHS) as (keyof typeof PATHS)[]).find((k) => (PATHS[k] as readonly string[]).includes(head))
   const step = Math.max(0, Math.min(40, Math.trunc(Number(extra) || 1) - 1))
-  if (kind === 'lab') return { kind: 'lab' }
+  if (kind === 'lab' || kind === 'observatory') return { kind }
   if (kind === 'whatif') { const id = name ? WHATIF_SLUGS.get(slug(name)) : SCENARIOS[0]!.id; return id ? { kind, id } : null }
   if (!kind || !name) return null
   if (kind === 'compare') {
@@ -135,4 +136,4 @@ export function viewOf(path: string, search: string): View | null {
   return v
 }
 
-export const routeName = (r: Route): L | null => (r.kind === 'whatif' ? (scenarioOf(r.id)?.name ?? null) : r.kind === 'body' || r.kind === 'mission' ? (findBody(r.id)?.name ?? null) : r.kind === 'region' ? REGIONS[r.id].name : r.kind === 'level' ? LEVEL_INFO[r.id].name : r.kind === 'deep' || r.kind === 'exo' ? (deepPlace(r.kind === 'exo' ? `exo-${r.id}` : r.id)?.name ?? null) : r.kind === 'compare' ? ['Comparador', 'Compare'] : r.kind === 'lab' ? ['Laboratorio', 'Laboratory'] : null)
+export const routeName = (r: Route): L | null => (r.kind === 'whatif' ? (scenarioOf(r.id)?.name ?? null) : r.kind === 'body' || r.kind === 'mission' ? (findBody(r.id)?.name ?? null) : r.kind === 'region' ? REGIONS[r.id].name : r.kind === 'level' ? LEVEL_INFO[r.id].name : r.kind === 'deep' || r.kind === 'exo' ? (deepPlace(r.kind === 'exo' ? `exo-${r.id}` : r.id)?.name ?? null) : r.kind === 'compare' ? ['Comparador', 'Compare'] : r.kind === 'observatory' ? ['Observatorio', 'Observatory'] : r.kind === 'lab' ? ['Laboratorio', 'Laboratory'] : null)
