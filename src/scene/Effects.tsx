@@ -70,6 +70,7 @@ export function Effects({ q, composer }: { q: QualityConfig; composer: Ref<Compo
     u.get('uRad')!.value = d2 > 0 ? (0.5 * s.radius) / Math.sqrt(d2) / Math.tan((rig.camera.fov * Math.PI) / 360) : 1
     u.get('uHeat')!.value = rig.reduced ? 0 : open * THREE.MathUtils.smoothstep(px, 0.2, 0.5)
     u.get('uClock')!.value = clock.elapsed % 1000
+    u.get('uWarp')!.value = rig.reduced ? 0 : rig.warp
     ;(u.get('uSun')!.value as THREE.Vector2).set(x, y)
     u.get('uVis')!.value += (vis - (u.get('uVis')!.value as number)) * k
     u.get('uFar')!.value = 1 - THREE.MathUtils.smoothstep(px, 0.004, 0.035)

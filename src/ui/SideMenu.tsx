@@ -13,6 +13,7 @@ import { LabPanel } from './Lab'
 import { RegionPanel } from './RegionPanel'
 import { ScalePanel } from './Scales'
 import { CosmologyPanel } from './Cosmology'
+import { TripPanel } from './Trips'
 import { StructurePanel } from './StarClusters'
 import { GalaxyPanel } from './Galaxies'
 import { NebulaPanel } from './Nebulae'
@@ -24,7 +25,7 @@ import { OrbitPanel } from './OrbitPanel'
 import { WorldPanel } from './WorldPanel'
 
 /** Cajones con texto, más anchos que las listas. */
-export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'scales', 'stars', 'exo', 'nebulae', 'galaxies', 'structures', 'cosmology', 'missions', 'cine', 'cameras', 'photos']
+export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'scales', 'stars', 'exo', 'nebulae', 'galaxies', 'structures', 'cosmology', 'trips', 'missions', 'cine', 'cameras', 'photos']
 /** Títulos de los cajones que son una lista. */
 const TITLES: Partial<Record<Exclude<Drawer, null>, Key>> = { planets: 'planets', moons: 'moons', asteroids: 'asteroids', missions: 'missions', favorites: 'favorites' }
 
@@ -123,6 +124,7 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   if (drawer === 'stars') return <StarPanel />
   if (drawer === 'exo') return <ExoPanel />
   if (drawer === 'structures') return <StructurePanel />
+  if (drawer === 'trips') return <TripPanel />
   if (drawer === 'cosmology') return <CosmologyPanel />
   if (drawer === 'galaxies') return <GalaxyPanel />
   if (drawer === 'nebulae') return <NebulaPanel />

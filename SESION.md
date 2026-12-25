@@ -133,6 +133,8 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - 60 FPS en baja, media y alta, también dentro. 415/415 pruebas. Cinco tamaños de pantalla e inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
 - **Versión 2.0, parte 4 de 5 (gran escala): terminada.** Archivos nuevos: `data/starClusters.ts`, `engine/starClusterGen.ts` y `webSlice.ts`, `scene/StarClusters.tsx`, `scene/shaders/starCluster.ts`, `ui/StarClusters.tsx` y `Cosmology.tsx`, y `engine/__tests__/largeScale.test.ts`.
   - 60 FPS en baja, media y alta. 424/424 pruebas. Cinco tamaños de pantalla e inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 2.0, parte 5 de 5 (viajes): terminada. Con ella se cierra la versión 2.0.** Archivos nuevos: `data/speeds.ts`, `engine/trips.ts` (con pruebas) y `ui/Trips.tsx`. El viaje antiguo de `Modes.tsx` se ha sustituido.
+  - 60 FPS en alta en reposo. 433/433 pruebas. Cinco tamaños de pantalla e inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
 
 ## Estado de la versión 1
 
@@ -242,6 +244,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.0, parte 5: viajes** (§21 de `CLAUDE2.md`): origen, destino y doce velocidades, y los recorridos guiados que faltaban. Con ella se cierra la 2.0. Se apoya en el modo `deep` de la 1.5.
+**Versión 2.1: fenómenos extremos** (§12 y §13 de `CLAUDE2.md`): agujeros negros con lente gravitacional y «Eventos cósmicos». Se apoya en el modo `deep` de la 1.5.
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

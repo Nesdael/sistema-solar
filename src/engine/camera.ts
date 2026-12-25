@@ -25,15 +25,17 @@ interface Flight {
   fromQuat: THREE.Quaternion
   to: Spherical
   travel: boolean
+  /** Tramo del viaje que cubre este vuelo, de 0 a 1. */
+  part: readonly [number, number]
   tween: gsap.core.Tween | null
   done?: () => void
 }
 /** Punto sobre un mundo en grados y altura en radios de ese mundo. */
 export interface GeoSpot { lon: number; lat: number; alt: number }
 interface GeoFlight { s: number; from: GeoSpot; to: GeoSpot; peak: number; tween: gsap.core.Tween | null; done?: () => void }
-interface DeepFlight { s: number; pc: [from: number, to: number]; peak: number; from: DeepTarget | null; to: DeepTarget | null; yaw: [number, number]; pitch: [number, number]; tween: gsap.core.Tween | null; done?: () => void }
+interface DeepFlight { s: number; pc: [from: number, to: number]; peak: number; from: DeepTarget | null; to: DeepTarget | null; yaw: [number, number]; pitch: [number, number]; travel: boolean; part: readonly [number, number]; tween: gsap.core.Tween | null; done?: () => void }
 export type Face = 'near' | 'far'
-interface FlyOptions { travel?: boolean; duration?: number; zoom?: number; phase?: number; /** Desde la Tierra o desde el lado contrario, siguiendo su movimiento. */ face?: Face; /** Dirección de llegada en la escena y distancia en radios. */ from?: { dir: THREE.Vector3; dist: number }; done?: () => void }
+interface FlyOptions { travel?: boolean; part?: readonly [number, number]; duration?: number; zoom?: number; phase?: number; /** Desde la Tierra o desde el lado contrario, siguiendo su movimiento. */ face?: Face; /** Dirección de llegada en la escena y distancia en radios. */ from?: { dir: THREE.Vector3; dist: number }; done?: () => void }
 
 const V = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z)
 const Y = V(0, 1, 0)
@@ -47,6 +49,7 @@ export const anglesOf = (d: THREE.Vector3): { yaw: number; pitch: number } => ({
 
 export const MOVE_KEYS = { forward: false, back: false, left: false, right: false, up: false, down: false, fast: false, slow: false }
 export const CENTER = 'center'
+const WHOLE = [0, 1] as const
 /** Afelio de Neptuno, en UA: la vista general abarca hasta aquí. */
 const EDGE_AU = 30.4
 /** Alturas a las que la cámara se une al suelo al acercarse y se separa al alejarse. */
@@ -199,7 +202,7 @@ class CameraRig {
     this.onLeave?.()
   }
   /** Vuela fuera del sistema solar: a un lugar o, con `null`, a mirar desde lejos el nuestro. */
-  flyDeep(to: DeepTarget | null, pc: number, opts: { yaw?: number; pitch?: number; duration?: number; done?: () => void } = {}): void {
+  flyDeep(to: DeepTarget | null, pc: number, opts: { yaw?: number; pitch?: number; duration?: number; travel?: boolean; part?: readonly [number, number]; done?: () => void } = {}): void {
     if (world.mode === 'compare') return
     if (this.mode === 'geo') { this.flyTo(this.geoBody, { duration: 1.4, done: () => this.flyDeep(to, pc, opts) }); return }
     this.stopFlights()
@@ -220,7 +223,7 @@ class CameraRig {
     this.panGoal.set(0, 0, 0)
     const from = deep.target, a = focusAt(from, deep.pc), b = focusAt(to, pc), gap = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
     const peak = Math.max(deep.pc, pc, gap * 0.9), span = Math.log10(peak / deep.pc) + Math.log10(peak / pc)
-    const f: DeepFlight = { s: 0, pc: [deep.pc, pc], peak, from, to, yaw: [this.cur.yaw, opts.yaw ?? this.cur.yaw + 0.35 * Math.min(2, span)], pitch: [this.cur.pitch, opts.pitch ?? THREE.MathUtils.clamp(this.cur.pitch, 0.18, 0.62)], tween: null, done: opts.done }
+    const f: DeepFlight = { s: 0, pc: [deep.pc, pc], peak, from, to, yaw: [this.cur.yaw, opts.yaw ?? this.cur.yaw + 0.35 * Math.min(2, span)], pitch: [this.cur.pitch, opts.pitch ?? THREE.MathUtils.clamp(this.cur.pitch, 0.18, 0.62)], travel: !!opts.travel && !this.reduced, part: opts.part ?? WHOLE, tween: null, done: opts.done }
     this.deepFlight = f
     f.tween = gsap.to(f, { s: 1, duration: this.reduced ? 0.01 : (opts.duration ?? THREE.MathUtils.clamp(2.2 + Math.min(span, 9) * 0.75 + Math.max(0, span - 9) * 0.15, 2.4, 11)), ease: 'sine.inOut', onComplete: () => {
       if (this.deepFlight !== f) return
@@ -274,7 +277,7 @@ class CameraRig {
     if (this.mode === 'deep') {
       // Primero se vuelve junto al Sol; desde ahí el vuelo es el de siempre.
       const near = pcOf(Math.max(this.overviewDist() * 1.5, this.targetRadius(CENTER) * 6), world.mode)
-      this.flyDeep(null, near, { duration: this.reduced ? 0.01 : THREE.MathUtils.clamp(1.2 + Math.log10(deep.pc / near) * 0.5, 1.2, 6.5), done: () => { this.mode = 'orbit'; this.goal.dist = this.cur.dist; const { hold } = this; this.flyTo(id, opts); this.hold = hold } })
+      this.flyDeep(null, near, { travel: opts.travel, part: [0, 0.6], duration: this.reduced ? 0.01 : opts.travel ? 7 : THREE.MathUtils.clamp(1.2 + Math.log10(deep.pc / near) * 0.5, 1.2, 6.5), done: () => { this.mode = 'orbit'; this.goal.dist = this.cur.dist; const { hold } = this; this.flyTo(id, opts.travel ? { ...opts, part: [0.6, 1], duration: 5 } : opts); this.hold = hold } })
       return
     }
     this.hold = false
@@ -339,7 +342,7 @@ class CameraRig {
     this.drift = 0
     const span = Math.abs(Math.log(fromDist / to.dist))
     const duration = this.reduced ? 0.01 : (opts.duration ?? (opts.travel ? 8.5 : THREE.MathUtils.clamp(1.8 + span * 0.35, 2, 4.2)))
-    const f: Flight = { s: 0, fromDir, fromDist, fromQuat: this.camera.quaternion.clone(), to, travel: !!opts.travel && !this.reduced, done: opts.done, tween: null }
+    const f: Flight = { s: 0, fromDir, fromDist, fromQuat: this.camera.quaternion.clone(), to, travel: !!opts.travel && !this.reduced, part: opts.part ?? WHOLE, done: opts.done, tween: null }
     this.flight = f
     f.tween = gsap.to(f, { s: 1, duration, ease: opts.travel ? 'power2.inOut' : 'power3.inOut', onComplete: () => this.land(f) })
   }
@@ -492,7 +495,8 @@ class CameraRig {
     f.done?.()
   }
   get travelProgress(): number {
-    return this.flight?.travel ? this.flight.s : 0
+    const f = this.flight ?? this.deepFlight
+    return f?.travel ? f.part[0] + (f.part[1] - f.part[0]) * f.s : 0
   }
   get flying(): boolean {
     return this.flight !== null || this.geoFlight !== null || this.deepFlight !== null
@@ -678,7 +682,7 @@ class CameraRig {
       else setDeep([0, 0, 0], pcOf(r, world.mode), p.divideScalar(r))
     }
 
-    const bell = this.flight?.travel ? Math.sin(Math.PI * smooth(0.04, 0.96, this.flight.s)) ** 1.6 : 0
+    const trip = this.travelProgress, bell = Math.max(0, Math.sin(Math.PI * smooth(0.04, 0.96, trip))) ** 1.6
     this.warp += (bell - this.warp) * Math.min(1, dt * 6)
     cam.fov = this.mode === 'sky' ? this.sky.fov : optics.fov + this.warp * 26
 

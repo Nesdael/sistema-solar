@@ -170,6 +170,7 @@ function TravelMenu({ id }: { id: string }) {
       {open && (
           <div className="absolute top-10 left-0 z-20 grid max-h-64 w-60 grid-cols-2 gap-0.5 overflow-y-auto rounded-xl border border-white/15 bg-deep p-1.5 shadow-2xl">
             {dest.map((d) => <button key={d} type="button" className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-white/10" onClick={() => travelTo(d)}><BodyIcon id={d} size={22} /><span className="truncate">{l(getBody(d).name)}</span></button>)}
+            <button type="button" className="col-span-2 flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-cyan hover:bg-white/10" onClick={() => { setOpen(false); useApp.setState({ tripPlan: { from: id, to: id === 'mars' ? 'earth' : 'mars' }, drawer: 'trips', menuOpen: true, ...(innerWidth < 900 ? { panelOpen: false } : {}) }) }}><Rocket size={16} />{l(['Otro lugar y velocidad', 'Another place and speed'])}</button>
           </div>
       )}
     </div>

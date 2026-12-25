@@ -30,6 +30,7 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
     { name: ['Lugares de Marte', 'Places on Mars'], icon: Mountain, run: layers('mars', 'world') },
   ] },
   { id: 'experiences', name: ['Experiencias', 'Experiences'], icon: Telescope, items: [
+    { name: ['Viajes espaciales', 'Space travel'], note: ['De cualquier lugar a otro, a la velocidad que elijas', 'From anywhere to anywhere, at the speed you choose'], icon: Rocket, open: 'trips' },
     { name: ['Recorrido guiado', 'Guided tour'], note: ['Del Sol a los límites del sistema solar', 'From the Sun to the edge of the solar system'], icon: Route, run: startTour },
     { name: ['Modo cinematográfico', 'Cinematic mode'], note: ['Recorridos propios y protector de pantalla', 'Your own tours and a screensaver'], icon: Clapperboard, open: 'cine' },
     { name: ['Modo foto', 'Photo mode'], note: ['Fotos en 4K y vídeo', '4K photos and video'], icon: Camera, run: () => S.setState({ photo: true, drawer: null }) },

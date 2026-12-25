@@ -16,8 +16,10 @@ import { REGIONS, type RegionId } from '@/data/regions'
 import { TOUR } from '@/data/tour'
 import { NOSE } from '@/astronomy/regions'
 import { t } from '@/i18n'
-import { useApp } from '@/store/useApp'
+import { useApp, type Travel } from '@/store/useApp'
 import { anglesOf, CENTER, GEO_OUT, MOVE_KEYS, rig, type Face } from './camera'
+import { findBody } from '@/data'
+import type { SpeedId } from '@/data/speeds'
 import { LEVEL_PC, type Level } from '@/astronomy/cosmos'
 import { PC_AU } from '@/astronomy/cosmos'
 import { RSUN_PC } from '@/astronomy/starPhysics'
@@ -36,6 +38,7 @@ import { readyOrbits, showMoment } from './missionPlayer'
 import { satLayer } from './satLayer'
 import { heliocentricToScene, REAL_AU, squeeze, toScene, type ScaleMode } from './scale'
 import { surfaceOf } from './surfaces'
+import { planTrip, spotExists } from './trips'
 import { world } from './world'
 
 const S = useApp
@@ -73,37 +76,67 @@ export function goOverview(): void {
   rig.flyTo(CENTER)
 }
 
-/** Modo viaje espacial. */
-export function travelTo(id: string): void {
-  const s = S.getState()
-  if (!ensureExists(id)) return
-  if (s.free) exitFree(false)
-  if (world.mode === 'compare') {
-    changeScale(returnScale, id)
-    return
-  }
-  const from = s.selected && s.selected !== id ? s.selected : rig.target !== CENTER && rig.target !== id ? rig.target : id === 'sun' ? 'earth' : 'sun'
-  if (rig.reduced) {
-    selectBody(id)
-    return
-  }
-  S.setState({ ...clearModes, tour: null, selected: null, hovered: null, drawer: null, travel: { from, to: id, km: world.distanceKm(from, id), progress: 0 } })
-  sfx('warp')
-  rig.flyTo(id, {
-    travel: true,
-    done: () => {
-      S.setState({ travel: null, selected: id, panelOpen: true })
-      sfx('arrive')
-    },
-  })
+/* ---------- Viajes ---------- */
+/** Vuelo especial a un lugar lejano: un viaje o la parada de un recorrido, en lugar de una visita normal. */
+interface Ride { travel?: boolean; duration?: number; done?: () => void }
+let ride: Ride | null = null
+function riding(r: Ride, go: () => void): void { ride = r; try { go() } finally { ride = null } }
+/** Visita un lugar o un nivel como parte de un recorrido. */
+export const rideTo = (to: { deep?: string; level?: Level }, duration: number, done: () => void): void => riding({ duration, done }, () => { if (to.deep) visitDeep(to.deep); else if (to.level) visitLevel(to.level) })
+
+const isAt = (id: string): boolean => (findBody(id) ? (rig.mode === 'orbit' && rig.target === id) || (rig.mode === 'geo' && rig.geoBody === id) : rig.mode === 'deep' && !rig.flying && deep.target?.id === id)
+/** Coloca la cámara en un lugar sin recorrer el camino. */
+function appear(id: string): void {
+  if (!findBody(id)) { riding({ duration: 0.01 }, () => visitDeep(id)); return }
+  const d = world.get(id).sunDir
+  S.setState({ ...clearModes, tour: null, selected: id, panelOpen: false, hovered: null })
+  rig.jumpTo(id, Math.atan2(-d.z, d.x) + 0.7, 0.18)
 }
+function arrive(p: Omit<Travel, 'progress'>): void {
+  const body = findBody(p.to) !== undefined
+  S.setState({ travel: null, arrival: p, light: null, ...(body ? { selected: p.to, panelOpen: !isCompact() } : { deep: p.to, deepCard: !isCompact() }) })
+  sfx('arrive')
+  // Un giro lento al llegar, hasta que se toca la cámara o pasan unos segundos.
+  if (rig.reduced) return
+  const slow = rig.glide = { yaw: 0.05, pitch: 0, zoom: 0.006 }
+  setTimeout(() => { if (rig.glide === slow) rig.glide = null }, 9000)
+}
+/** Viaja entre dos lugares cualesquiera. Con `jump` se llega al instante. */
+export function startTrip(from: string, to: string, speed: SpeedId, jump = false): void {
+  if (from === to) return
+  if (!spotExists(from) || !spotExists(to)) { S.getState().notify(t('notYetLaunched')); return }
+  if (S.getState().free) exitFree(false)
+  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => startTrip(from, to, speed, jump), 700); return }
+  const { km, seconds } = planTrip(from, to, speed), p = { from, to, km, speed, seconds }
+  S.setState({ tripPlan: { from, to }, tripSpeed: speed, arrival: null, drawer: null, searchOpen: false, ...(isCompact() ? { menuOpen: false } : {}) })
+  const veiled = (go: () => void, then?: () => void): void => {
+    S.setState({ veil: true })
+    setTimeout(() => { go(); setTimeout(() => { S.setState({ veil: false }); then?.() }, 260) }, 340)
+  }
+  if (jump || rig.reduced) { veiled(() => appear(to), () => arrive(p)); return }
+  const depart = (): void => {
+    const started = { ...p, progress: 0 }, done = (): void => arrive(p)
+    S.setState({ ...clearModes, tour: null, light: null, selected: null, hovered: null, travel: started })
+    sfx('warp')
+    if (findBody(to)) rig.flyTo(to, { travel: true, done })
+    else riding({ travel: true, duration: 11, done }, () => visitDeep(to))
+  }
+  if (isAt(from)) depart()
+  else veiled(() => appear(from), depart)
+}
+/** Lugar del que se parte: lo que se está visitando o, si no hay nada, la Tierra. */
+const origin = (to: string): string => { const { selected, deep: far } = S.getState(), at = [far, selected, rig.target].find((x) => x && x !== CENTER && x !== to && spotExists(x)); return at ?? (to === 'earth' ? 'sun' : 'earth') }
+export const travelTo = (id: string): void => startTrip(origin(id), id, S.getState().tripSpeed)
 export function cancelTravel(): void {
   const tr = S.getState().travel
   if (!tr) return
-  S.setState({ travel: null, selected: tr.from })
   sfx('back')
+  if (!findBody(tr.from)) { S.setState({ travel: null }); visitDeep(tr.from); return }
+  S.setState({ travel: null, selected: tr.from })
   rig.flyTo(tr.from, { duration: 2.4 })
 }
+/** Se salta lo que queda del vuelo. */
+export function finishTrip(): void { const tr = S.getState().travel; if (tr) startTrip(tr.from, tr.to, tr.speed, true) }
 
 let returnScale: 'visual' | 'real' = 'visual'
 /** Cambia de escala bajo un velo breve para evitar saltos visuales. */
@@ -329,12 +362,13 @@ rig.onLeave = () => { const s = S.getState(); if (s.selected || s.place || s.sat
 let crossing: gsap.core.Tween | null = null
 export function stopCrossing(): void { crossing?.kill(); crossing = null; if (S.getState().crossing) S.setState({ crossing: false }) }
 function goDeep(target: DeepTarget | null, pc: number, id: string | null, pitch?: number, yaw?: number): void {
+  const r = ride
   stopCrossing()
   if (S.getState().free) exitFree(false)
   if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => goDeep(target, pc, id, pitch, yaw), 700); return }
-  S.setState({ ...clearModes, tour: null, light: null, deep: id, deepCard: true, selected: null, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
-  sfx('warp')
-  rig.flyDeep(target, pc * rig.aspectFit, { pitch, yaw })
+  S.setState({ ...clearModes, ...(r?.travel ? { travel: S.getState().travel } : {}), tour: null, light: null, deep: id, deepCard: true, selected: null, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
+  if (!r) sfx('warp')
+  rig.flyDeep(target, pc * rig.aspectFit, { pitch, yaw, ...r })
 }
 /** Viaja a una estrella, una galaxia o un cúmulo. */
 export function visitDeep(id: string): void {

@@ -1,3 +1,4 @@
+import type { SpeedId } from '@/data/speeds'
 import type { Level } from '@/astronomy/cosmos'
 import { create } from 'zustand'
 import type { PlanetId } from '@/astronomy/planets'
@@ -15,7 +16,7 @@ import type { ScaleMode } from '@/engine/scale'
 
 export type Lang = 'es' | 'en'
 export type MenuCategory = 'explore' | 'experiences' | 'science' | 'learning' | 'personal' | 'view'
-export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | 'scales' | 'stars' | 'exo' | 'nebulae' | 'galaxies' | 'structures' | 'cosmology' | null
+export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | 'scales' | 'stars' | 'exo' | 'nebulae' | 'galaxies' | 'structures' | 'cosmology' | 'trips' | null
 export type Modal = 'settings' | 'help' | 'date' | 'credits' | 'share' | null
 export type Lab = 'weight' | 'light' | 'align'
 
@@ -27,7 +28,7 @@ export interface LabelView { size: number; backdrop: boolean; off: LabelGroup[];
 export interface GeoView { borders: boolean; cities: boolean; grid: boolean; sats: boolean; groups: SatGroup[] }
 /** Rótulos de los demás mundos: aterrizajes y nombres del terreno. */
 export interface WorldView { sites: boolean; names: boolean; grid: boolean }
-export interface Travel { from: string; to: string; km: number; progress: number }
+export interface Travel { from: string; to: string; km: number; progress: number; speed: SpeedId; /** Lo que duraría a esa velocidad; nulo si no se llegaría. */ seconds: number | null }
 export interface LightRun { target: string; speed: number; startedAt: number; seconds: number; total: number }
 export interface AudioPrefs { enabled: boolean; music: number; fx: number; voice: number }
 
@@ -90,6 +91,10 @@ export interface AppState extends Persisted {
   free: boolean
   veil: boolean
   travel: Travel | null
+  /** Recién llegado de un viaje. */
+  arrival: Omit<Travel, 'progress'> | null
+  tripPlan: { from: string; to: string }
+  tripSpeed: SpeedId
   tour: { step: number; playing: boolean } | null
   narration: boolean
   xray: { body: string; layer: number | null; angle: number } | null
@@ -161,7 +166,7 @@ export const useApp = create<AppState>()((set, get) => ({
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   compareData: false,
   selected: null, hovered: null, trail: [], tutorial: null, clean: false, photo: false, cine: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
-  free: false, veil: false, travel: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, crossing: false, galaxySpin: false, region: null, regionStep: 0, deep: null, deepCard: true, level: 'outer', camPc: 1e-3, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
+  free: false, veil: false, travel: null, arrival: null, tripPlan: { from: 'earth', to: 'mars' }, tripSpeed: 'light', tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, crossing: false, galaxySpin: false, region: null, regionStep: 0, deep: null, deepCard: true, level: 'outer', camPc: 1e-3, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
   rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, geo: null, place: null, sat: null, satHover: null, satStatus: 'idle', audio: false, toast: null,
   alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
 

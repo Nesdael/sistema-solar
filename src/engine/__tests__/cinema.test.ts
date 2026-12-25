@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findBody } from '@/data'
+import { deepPlace, LEVEL_INFO } from '@/data/cosmos'
 import { CINE_TOURS, SAVER } from '@/data/cine'
 import { fileName, shotWidth } from '../capture'
 
@@ -22,7 +23,7 @@ describe('modo foto y cinematográfico', () => {
   })
   it('los recorridos solo visitan cuerpos que existen', () => {
     for (const s of [...SAVER, ...CINE_TOURS.flatMap((t) => t.stops)]) {
-      expect(findBody(s.body)).toBeDefined()
+      expect(s.deep ? deepPlace(s.deep) : s.level ? LEVEL_INFO[s.level] : findBody(s.body)).toBeDefined()
       expect(s.seconds).toBeGreaterThan(4)
     }
   })

@@ -3,12 +3,17 @@ import { BlendFunction, Effect, EffectAttribute } from 'postprocessing'
 import * as THREE from 'three'
 
 const FRAG = /* glsl */ `
-uniform vec2 uSun;uniform float uVis;uniform float uFar;uniform float uTight;uniform float uShafts;uniform float uRad;uniform float uHeat;uniform float uClock;
+uniform vec2 uSun;uniform float uVis;uniform float uFar;uniform float uTight;uniform float uShafts;uniform float uRad;uniform float uHeat;uniform float uClock;uniform float uWarp;
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float ghost(vec2 uv,vec2 c,float r,float soft){return smoothstep(r,r*soft,length(uv-c));}
 float vnoise(vec2 p){vec2 i=floor(p),f=p-i;f*=f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y)-.5;}
 void mainImage(const in vec4 inputColor,const in vec2 uv,out vec4 outputColor){
   vec3 col=inputColor.rgb;
+  if(uWarp>.004){
+    // En pleno viaje la imagen se curva hacia fuera y los bordes separan los colores.
+    vec2 c=uv-.5;vec2 o=c*dot(c,c)*uWarp*.34;
+    col=vec3(texture2D(inputBuffer,uv-o*1.12).r,texture2D(inputBuffer,uv-o).g,texture2D(inputBuffer,uv-o*.88).b);
+  }
   if(uHeat>.001){
     // Aire no hay: imita la convección del plasma, más intensa justo sobre el limbo.
     vec2 k=(uv-uSun)*vec2(aspect,1.)/uRad;float r=length(k);
@@ -51,7 +56,7 @@ export class SunFlareEffect extends Effect {
       blendFunction: BlendFunction.NORMAL,
       attributes: EffectAttribute.CONVOLUTION,
       defines: new Map([['SAMPLES', String(samples)]]),
-      uniforms: new Map<string, THREE.Uniform>([['uSun', new THREE.Uniform(new THREE.Vector2(0.5, 0.5))], ['uVis', new THREE.Uniform(0)], ['uFar', new THREE.Uniform(0)], ['uTight', new THREE.Uniform(0)], ['uShafts', new THREE.Uniform(0)], ['uRad', new THREE.Uniform(0.05)], ['uHeat', new THREE.Uniform(0)], ['uClock', new THREE.Uniform(0)]]),
+      uniforms: new Map<string, THREE.Uniform>([['uSun', new THREE.Uniform(new THREE.Vector2(0.5, 0.5))], ['uVis', new THREE.Uniform(0)], ['uWarp', new THREE.Uniform(0)], ['uFar', new THREE.Uniform(0)], ['uTight', new THREE.Uniform(0)], ['uShafts', new THREE.Uniform(0)], ['uRad', new THREE.Uniform(0.05)], ['uHeat', new THREE.Uniform(0)], ['uClock', new THREE.Uniform(0)]]),
     })
   }
 }

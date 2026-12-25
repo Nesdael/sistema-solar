@@ -4,36 +4,12 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { speak } from '@/audio/audio'
 import { getBody, MAJOR_IDS, meanSpeed, physical, type BodyData } from '@/data'
 import { TOUR } from '@/data/tour'
-import { cancelTravel, exitFree, goOverview, goTourStep, leaveCompare } from '@/engine/actions'
+import { exitFree, goOverview, goTourStep, leaveCompare } from '@/engine/actions'
 import { MOVE_KEYS } from '@/engine/camera'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { BodyIcon, IconButton, useMedia } from './common'
 import { duration, km, num, sci } from './format'
-
-/* ---------- Viaje ---------- */
-export function TravelHud() {
-  const { t, l, lang } = useT()
-  const tr = useApp((s) => s.travel)
-  if (!tr) return null
-  const pct = Math.round(tr.progress * 100)
-  return (
-    <motion.section aria-label={t('travelFrom')} className="pointer-events-auto absolute inset-x-0 bottom-[5dvh] mx-auto w-[min(520px,calc(100vw-24px))] bg-[radial-gradient(closest-side,rgb(3_7_18/.82),rgb(3_7_18/.6)_60%,transparent)] px-8 py-6 text-center" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-      <p className="text-mist">{t('destination')}</p>
-      <h2 className="font-display text-4xl font-medium">{l(getBody(tr.to).name)}</h2>
-      <div className="mt-5 flex items-center gap-3">
-        <BodyIcon id={tr.from} size={26} />
-        <div className="relative h-0.5 flex-1 rounded bg-white/20" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t('travelled')}>
-          <div className="h-full rounded bg-cyan" style={{ width: `${tr.progress * 100}%` }} />
-          <span className="absolute top-1/2 h-2.5 w-2.5 -translate-1/2 rounded-full bg-snow shadow-[0_0_14px_3px_#22d3ee]" style={{ left: `${tr.progress * 100}%` }} />
-        </div>
-        <BodyIcon id={tr.to} size={26} />
-      </div>
-      <p className="tnum mt-3"><span className="text-mist">{t('travelled')}: </span>{km(tr.km * tr.progress, lang)}<span className="text-mist"> / {km(tr.km, lang)}</span></p>
-      <button type="button" className="chip glass mt-4" onClick={cancelTravel}><X size={15} />{t('cancel')}</button>
-    </motion.section>
-  )
-}
 
 /* ---------- Recorrido guiado ---------- */
 export function TourHud() {

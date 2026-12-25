@@ -27,6 +27,7 @@ export const COMMANDS: readonly Command[] = [
   { id: 'nebulae', group: 'tools', name: ['Nebulosas', 'Nebulae'], also: ['nube', 'gas', 'polvo', 'cloud', 'dust', 'nebula', 'nebulosa'], icon: Cloud, run: drawer('nebulae') },
   { id: 'galaxies', group: 'tools', name: ['Galaxias', 'Galaxies'], also: ['espiral', 'spiral', 'elíptica', 'elliptical', 'galaxia', 'galaxy'], icon: Tornado, run: drawer('galaxies') },
   { id: 'structures', group: 'tools', name: ['Grandes estructuras', 'Large structures'], also: ['cúmulo', 'cluster', 'globular', 'vacío', 'void', 'filamento', 'filament', 'supercúmulo', 'supercluster'], icon: Network, run: drawer('structures') },
+  { id: 'trips', group: 'tools', name: ['Viajes espaciales', 'Space travel'], also: ['viajar', 'travel', 'velocidad', 'speed', 'warp', 'cuánto se tarda', 'how long'], icon: Rocket, run: drawer('trips') },
   { id: 'cosmology', group: 'tools', name: ['Cosmología', 'Cosmology'], also: ['expansión', 'expansion', 'corrimiento al rojo', 'redshift', 'materia oscura', 'dark matter', 'energía oscura', 'dark energy', 'horizonte', 'horizon', 'comóvil', 'comoving'], icon: Radar, run: drawer('cosmology') },
   { id: 'exo', group: 'tools', name: ['Exoplanetas', 'Exoplanets'], also: ['otros mundos', 'zona habitable', 'habitable zone', 'NASA'], icon: Earth, run: drawer('exo') },
   // Los niveles 6 a 8 ya salen entre las regiones.

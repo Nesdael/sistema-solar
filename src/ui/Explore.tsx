@@ -14,7 +14,7 @@ import { EncounterCard } from './EncounterCard'
 import { GeoHud, PlaceCard, SatCard } from './Ground'
 import { InfoPanel } from './InfoPanel'
 import { Labels } from './Labels'
-import { CompareBar, FreeHud, TourHud, TravelHud } from './Modes'
+import { CompareBar, FreeHud, TourHud } from './Modes'
 import { MissionCard } from './MissionCard'
 import { RegionCard } from './RegionCard'
 import { DeepCard, isBeyond, ScaleSteps } from './Scales'
@@ -23,6 +23,7 @@ import { SideMenu, WIDE } from './SideMenu'
 import { SkyHud } from './SkyHud'
 import { Brand, ScaleNote, ScaleSwitch, TopActions } from './TopBar'
 import { Tutorial } from './Tutorial'
+import { ArrivalCard, TravelHud } from './Trips'
 import { useKeys } from './useKeys'
 
 const Diagnostics = lazy(() => import('./Diagnostics'))
@@ -126,6 +127,7 @@ export function Explore() {
         {base && comparing && <footer className="absolute inset-x-3 min-[900px]:inset-x-20 bottom-[max(12px,env(safe-area-inset-bottom))]"><CompareBar /></footer>}
         {free && !clean && <FreeHud />}
         {travelling && <TravelHud />}
+        {base && <ArrivalCard />}
         {touring && !clean && <TourHud />}
         {clean ? <CleanHud /> : cine ? <CineHud /> : photo && <PhotoHud />}
         {sky && !clean && <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 min-[900px]:inset-x-4 min-[900px]:bottom-4 min-[1300px]:grid min-[1300px]:grid-cols-[1fr_minmax(0,576px)_1fr] min-[1300px]:items-end"><div className="max-[1299px]:order-1 min-[1300px]:justify-self-start"><TimeBar /></div><SkyHud /></footer>}

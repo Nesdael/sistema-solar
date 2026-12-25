@@ -14,6 +14,7 @@ import { num } from './format'
 import { galaxyOf } from '@/data/galaxies'
 import { GalaxyCard } from './Galaxies'
 import { ClusterCard } from './StarClusters'
+import { PlanButton } from './Trips'
 import { NebulaCard } from './Nebulae'
 import { PlanetCard, StarCard } from './Stars'
 
@@ -31,7 +32,7 @@ export const KIND: Record<DeepKind, L> = { star: ['Estrella', 'Star'], planet: [
 const MADE: Record<Provenance, readonly [L, string]> = { observed: [['A partir de observaciones', 'From observations'], '#22d3ee'], mixed: [['Datos reales y recreación', 'Real data and recreation'], '#fbbf24'], artistic: [['Recreación', 'Recreation'], '#a78bfa'] }
 const UNITS: Record<Unit, L> = { m: ['m', 'm'], km: ['km', 'km'], AU: ['UA', 'AU'], ly: ['años luz', 'light-years'], pc: ['pc', 'pc'], kpc: ['kpc', 'kpc'], Mpc: ['Mpc', 'Mpc'], Gpc: ['Gpc', 'Gpc'] }
 /** Cantidades muy grandes, con palabras. */
-function big(v: number, lang: Lang): string {
+export function big(v: number, lang: Lang): string {
   if (v < 1e6) return num(v < 1000 ? v : +v.toPrecision(3), lang)
   const es = lang === 'es', x = v / 1e6
   if (es) return x >= 1000 ? `${num(+(x / 1000).toPrecision(3), lang)} mil millones` : `${num(+x.toPrecision(3), lang)} ${x < 1.0005 ? 'millón' : 'millones'}`
@@ -50,11 +51,14 @@ export function farDistance(pc: number, lang: Lang): string {
 export function ScaleRuler() {
   const { l, lang } = useT()
   const level = useApp((s) => s.level), pc = useApp((s) => s.camPc), open = useApp((s) => s.drawer === 'scales')
+  // En pantallas estrechas, un cajón abierto llega hasta aquí.
+  const covered = useApp((s) => s.drawer !== null && s.drawer !== 'scales' && innerWidth < 1100 * s.textSize)
   // En la vista general de la escala visual las distancias están comprimidas: una regla engañaría.
   const honest = useApp((s) => s.scale === 'real' || s.geo !== null || s.selected !== null || isBeyond(s.level))
   const focal = rig.height / 2 / Math.tan((rig.camera.fov * Math.PI) / 360), r = pc > 0 && focal > 0 ? roundLength((pc / focal) * 96) : null
   // En las escalas mayores la unidad astronómica es el pársec: se añade la equivalencia.
   const light = r && r.pc >= 1000 ? ` (${big(ly(r.pc) < 1e4 ? Math.round(ly(r.pc) / 100) * 100 : +ly(r.pc).toPrecision(2), lang)}${lang === 'es' && ly(r.pc) >= 1e6 ? ' de' : ''} ${l(UNITS.ly)})` : ''
+  if (covered) return null
   return (
     <button type="button" data-cover title={l(T.open)} aria-expanded={open} onClick={() => { sfx('open'); useApp.setState((s) => ({ drawer: open ? null : 'scales', menuOpen: true, panelOpen: innerWidth < 900 ? false : s.panelOpen })) }} className="pointer-events-auto mx-auto mt-1.5 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-lg px-2 py-0.5 text-xs text-snow/90 transition-colors [text-shadow:0_0_6px_#000,0_1px_3px_#000] hover:bg-white/8">
       <span className="font-medium">{l(LEVEL_INFO[level].name)}</span>
@@ -127,6 +131,7 @@ export function DeepCard() {
       {p?.loose && <p className="mt-1 text-xs leading-relaxed text-[#fcd9a0] short:hidden">{l(T.loose)}</p>}
       {p && Math.hypot(...p.pos) > 3e7 && !galaxyOf(p.id) && <p className="mt-1 text-xs leading-relaxed text-mist max-[899px]:hidden">{l(T.comoving)}</p>}
       </>}
+      {p && <div className="mt-2.5 short:hidden"><PlanButton to={p.id} /></div>}
       <p className="mt-2 flex items-center gap-2 border-t border-white/10 pt-2 text-xs text-mist short:hidden"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />{l(made)}</p>
     </motion.aside>
   )

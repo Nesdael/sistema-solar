@@ -79,6 +79,10 @@ export function SearchBox() {
       const of = bodies.filter((r) => kinds.includes(r.item.kind))
       return of.length ? [{ title, best: of[0]!.rank, hits: of.map((r): Hit => ({ id: `body:${r.item.id}`, body: r.item })) }] : []
     })
+    if (verb === 'travel') {
+      const far = find(rest, DEEP_ENTRIES, 6)
+      if (far.length) out.push({ title: T.deep, best: far[0]!.rank + 0.15, hits: far.map((r) => ({ id: `deep:${r.item.id}`, deep: r.item })) })
+    }
     if (!verb) {
       const regions = find(q, REGION_ENTRIES, 5), cmds = find(q, COMMAND_ENTRIES, 8), at = parseCoords(q), worlds = searchWorlds(q, features, 10)
       if (regions.length) out.push({ title: T.regions, best: regions[0]!.rank + 0.1, hits: regions.map((r) => ({ id: `region:${r.item.id}`, region: r.item })) })
@@ -115,7 +119,7 @@ export function SearchBox() {
     set({ searchOpen: false, recent: [keep, ...recent.filter((r) => r.id !== h.id)].slice(0, 6) })
     if ('body' in h) { if (how === 'travel') travelTo(h.body.id); else if (how === 'compare' && comparable(h.body)) compareWith(h.body.id); else selectBody(h.body.id) }
     else if ('region' in h) visitRegion(h.region.id)
-    else if ('deep' in h) visitDeep(h.deep.id)
+    else if ('deep' in h) { if (how === 'travel') travelTo(h.deep.id); else visitDeep(h.deep.id) }
     else if ('place' in h) goToPlace(h.place)
     else h.cmd.run()
   }
@@ -159,7 +163,7 @@ export function SearchBox() {
                       <div key={h.id} id={`r-${h.id}`} role="option" aria-selected={on} onPointerMove={() => setI(at)} onClick={() => go(h)} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1 ${on ? 'bg-white/9' : ''}`}>
                         <HitIcon hit={h} />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate">{verb === 'travel' && 'body' in h ? `${l(T.travel)}: ` : ''}{l('body' in h ? h.body.name : 'region' in h ? h.region.name : 'deep' in h ? h.deep.name : 'place' in h ? h.place.name : h.cmd.name)}</span>
+                          <span className="block truncate">{verb === 'travel' && ('body' in h || 'deep' in h) ? `${l(T.travel)}: ` : ''}{l('body' in h ? h.body.name : 'region' in h ? h.region.name : 'deep' in h ? h.deep.name : 'place' in h ? h.place.name : h.cmd.name)}</span>
                           <span className="block truncate text-xs text-mist">{'body' in h ? l(h.body.subtitle) : 'region' in h ? t('rgKind') : 'deep' in h ? `${l(KIND[h.deep.kind])} · ${farDistance(Math.hypot(...h.deep.pos), lang)}` : 'place' in h ? about(h.place) : h.cmd.on ? l(h.cmd.on() ? T.on : T.off) : null}</span>
                         </span>
                         {'body' in h && on && !compact ? (

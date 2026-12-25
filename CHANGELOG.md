@@ -1,6 +1,14 @@
 # Registro de cambios
 
-## 2.0.0 (en desarrollo)
+## 2.0.0 (2026-12-24)
+
+### Parte 5. Viajes (2026-12-24)
+- **Viajes espaciales** entre dos lugares cualesquiera, de la Luna a otra galaxia, con trece velocidades: de caminar a mil millones de veces la luz.
+- Antes de salir se ven la distancia, el tiempo, lo que tardaría la luz, el tiempo a bordo y si la expansión del universo dejaría llegar.
+- **Ruta real de una nave** entre planetas, con su duración y la próxima ocasión de salir.
+- Durante el vuelo: distancia que falta, tiempo de viaje, distorsión de la imagen, cancelar y llegar ya. Al llegar, rótulo y giro lento.
+- **Cuatro recorridos cinematográficos:** centro de la galaxia, nacimiento de las estrellas, Andrómeda y de la Tierra al universo observable.
+- La regla de escala se oculta si un cajón abierto la taparía.
 
 ### Parte 4. Gran escala (2026-12-24)
 - **Ocho cúmulos de estrellas** que se pueden atravesar: Pléyades, Híades, Pesebre, Cúmulo Doble, Omega Centauri, 47 Tucanae, Hércules y M4.

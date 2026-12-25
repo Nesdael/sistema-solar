@@ -7,7 +7,7 @@ import { CINE_TOURS } from '@/data/cine'
 import { REGIONS, REGION_IDS } from '@/data/regions'
 import type { L } from '@/data/types'
 import { capture, download, fileName, record, videoType } from '@/engine/capture'
-import { FLIGHT, goStop, goView, leaveCine, saveView, startCine, startSaver, stopName, stopsOf } from '@/engine/cine'
+import { flightOf, goStop, goView, leaveCine, saveView, startCine, startSaver, stopName, stopsOf } from '@/engine/cine'
 import { currentRoute } from '@/engine/link'
 import { optics, OPTICS, RANGES, resetOptics, type Optics } from '@/engine/optics'
 import { routeName, slug } from '@/engine/routes'
@@ -120,7 +120,7 @@ export function CineHud() {
   const born = useRef(performance.now())
   useEffect(() => {
     if (!c.playing) return
-    const id = setTimeout(() => goStop(c.step + 1), (stop.seconds + FLIGHT) * 1000)
+    const id = setTimeout(() => goStop(c.step + 1), (stop.seconds + flightOf(stop)) * 1000)
     return () => clearTimeout(id)
   }, [c.step, c.playing, stop])
   // La pantalla no debe apagarse mientras se mira.

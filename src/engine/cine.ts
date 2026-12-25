@@ -1,11 +1,12 @@
 /** Recorridos cinematográficos, propios o predefinidos, y protector de pantalla. */
 import { findBody, getBody } from '@/data'
 import { SAVER, type Glide, type Stop } from '@/data/cine'
+import { deepPlace, LEVEL_INFO } from '@/data/cosmos'
 import { REGIONS, type RegionId } from '@/data/regions'
 import type { L } from '@/data/types'
 import { t } from '@/i18n'
 import { useApp, type MyTour, type SavedView } from '@/store/useApp'
-import { changeScale, goOverview, visitRegion } from './actions'
+import { changeScale, goOverview, rideTo, visitRegion } from './actions'
 import { rig } from './camera'
 import { openView, shareLink } from './link'
 import { routeName, viewOf } from './routes'
@@ -15,10 +16,11 @@ const S = useApp
 const GLIDES: Record<Glide, { yaw: number; pitch: number; zoom: number }> = { orbit: { yaw: 0.045, pitch: 0, zoom: 0 }, rise: { yaw: 0.02, pitch: 0.02, zoom: 0 }, push: { yaw: 0.014, pitch: 0, zoom: 0.028 }, pull: { yaw: 0.014, pitch: 0.004, zoom: -0.03 } }
 /** Segundos del vuelo entre dos paradas. */
 export const FLIGHT = 5
+export const flightOf = (s: Stop): number => (s.deep || s.level ? 8 : FLIGHT)
 const settle = (g: Glide = 'orbit') => (): void => { if (S.getState().cine) rig.glide = rig.reduced ? null : GLIDES[g] }
 
 const split = (link: string): ReturnType<typeof viewOf> => { const i = link.indexOf('?'); return viewOf(i < 0 ? link : link.slice(0, i), i < 0 ? '' : link.slice(i)) }
-export const stopName = (s: Stop): L | null => (s.body ? getBody(s.body).name : s.region ? REGIONS[s.region].name : s.link ? (routeName(split(s.link)?.route ?? { kind: 'home' }) ?? ['Sistema solar', 'Solar system']) : null)
+export const stopName = (s: Stop): L | null => (s.body ? getBody(s.body).name : s.region ? REGIONS[s.region].name : s.deep ? (deepPlace(s.deep)?.name ?? null) : s.level ? LEVEL_INFO[s.level].name : s.link ? (routeName(split(s.link)?.route ?? { kind: 'home' }) ?? ['Sistema solar', 'Solar system']) : null)
 
 export function goStop(step: number, tries = 0): void {
   const c = S.getState().cine
@@ -29,6 +31,7 @@ export function goStop(step: number, tries = 0): void {
   // Las acciones que cambian de vista cierran el recorrido: se repone después de cada una.
   const keep = (): void => S.setState({ cine: { ...c, step: n }, selected: null, panelOpen: false, hovered: null })
   if (stop.region) { visitRegion(stop.region); keep(); return }
+  if (stop.deep || stop.level) { rideTo(stop, flightOf(stop), settle(stop.glide)); keep(); return }
   if (stop.link) {
     const v = split(stop.link)
     if (v?.cam && v.route.kind === 'body' && world.get(v.route.id).exists && v.jd === undefined && (v.scale ?? 'visual') === world.mode) { keep(); rig.flyToAngles(v.route.id, v.cam.yaw, v.cam.pitch, v.cam.dist, FLIGHT, settle(stop.glide)) }

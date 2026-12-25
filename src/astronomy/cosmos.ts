@@ -130,6 +130,21 @@ export function eventHorizon(): number {
   for (let i = 0; i < n; i++) { const x = Math.exp((i + 0.5) * h); s += 1 / (x * E(1 / x - 1)) }
   return (C / H0) * s * h
 }
+/**
+ * Años (en miles de millones) que se tarda en llegar a algo que hoy está a `mpc`, saliendo ahora a `beta` veces la luz.
+ * Nulo si la expansión se lo lleva antes: es el horizonte de sucesos visto desde una nave.
+ */
+export function arrival(mpc: number, beta: number): number | null {
+  const n = 4000, h = 12 / n
+  let done = 0, t = 0
+  for (let i = 0; i < n; i++) {
+    const a = Math.exp((i + 0.5) * h), e = E(1 / a - 1), step = ((C * beta) / H0) * (h / (a * e)), dt = (977.792 / H0) * (h / e)
+    if (done + step >= mpc) return t + dt * ((mpc - done) / step)
+    done += step
+    t += dt
+  }
+  return null
+}
 /** Cuánto han crecido los grumos de materia respecto a hoy (crecimiento lineal), para un corrimiento al rojo. */
 export function growth(z: number): number {
   const f = (z: number): number => {
