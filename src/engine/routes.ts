@@ -31,6 +31,8 @@ export interface View {
   scale?: Exclude<ScaleMode, 'compare'>
   orbits?: boolean
   labels?: boolean
+  /** Un sistema del creador, empaquetado. */
+  system?: string
 }
 type Lang = 'es' | 'en'
 
@@ -106,6 +108,7 @@ export function queryOf(v: View): string {
   if (v.jd !== undefined) q.set('fecha', isoOf(v.jd))
   if (v.ground) q.set('suelo', [r3(v.ground.lat, 4), r3(v.ground.lon, 4), v.ground.km.toPrecision(4).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m))].join(','))
   else if (v.cam) q.set('camara', [r3(Math.atan2(Math.sin(v.cam.yaw), Math.cos(v.cam.yaw))), r3(v.cam.pitch), String(+v.cam.dist.toPrecision(5))].join(','))
+  if (v.system) q.set('sistema', v.system)
   if (v.scale === 'real') q.set('escala', 'real')
   if (v.orbits !== undefined) q.set('orbitas', v.orbits ? '1' : '0')
   if (v.labels !== undefined) q.set('nombres', v.labels ? '1' : '0')
@@ -124,6 +127,8 @@ export function viewOf(path: string, search: string): View | null {
   if (c && c[2]! > 0 && Math.abs(c[1]!) <= 1.55 && Math.abs(c[0]!) <= TAU) v.cam = { yaw: c[0]!, pitch: c[1]!, dist: c[2]! }
   const g = numbers(q.get('suelo'), 3)
   if (g && Math.abs(g[0]!) <= 90 && Math.abs(g[1]!) <= 180 && g[2]! > 0) v.ground = { lat: g[0]!, lon: g[1]!, km: g[2]! }
+  const made = q.get('sistema')
+  if (made && made.length < 20000 && route.kind === 'whatif' && route.id === 'creator') v.system = made
   if (q.get('escala') === 'real') v.scale = 'real'
   else if (q.get('escala') === 'visual') v.scale = 'visual'
   for (const [k, p] of [['orbits', 'orbitas'], ['labels', 'nombres']] as const) if (q.has(p)) v[k] = q.get(p) !== '0'

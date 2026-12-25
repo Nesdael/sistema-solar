@@ -6,7 +6,8 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 import type { Vec3 } from '@/astronomy/constants'
-import { accelerations, G, habitable, hostOf } from '@/astronomy/gravity'
+import { accelerations, G, hostOf } from '@/astronomy/gravity'
+import { zoneOf } from '@/data/maker'
 import type { LabBody } from '@/data/whatIf'
 import { bodies, drawRadius, focusAt, lab, tickLab, useLab } from '@/engine/lab'
 import { rng } from '@/engine/cosmosGen'
@@ -14,7 +15,7 @@ import { loadTexture, TIERS } from '@/engine/textures'
 import { useApp } from '@/store/useApp'
 import RELIEF from '@/data/relief.json'
 import { NOISE } from './shaders/common'
-import { AIR_FRAG, GLOBE_FRAG, RING_FRAG, RING_VERT } from './shaders/lab'
+import { AIR_FRAG, GLOBE_FRAG, MADE_FRAG, RING_FRAG, RING_VERT } from './shaders/lab'
 
 const VERT = /* glsl */ `varying vec3 vN;varying vec3 vL;varying vec3 vW;varying vec2 vUv;void main(){vUv=uv;vL=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
 /** Planetas y estrellas. `uLight`: dirección hacia cada estrella e intensidad. */
@@ -95,7 +96,7 @@ export const labScreen = new Map<string, { x: number; y: number; r: number }>()
 
 const CYAN = new THREE.Color('#22d3ee'), AMBER = new THREE.Color('#ffb84d'), WHITE = new THREE.Color('#ffffff')
 
-const flag = (b: LabBody): string => (b.world ? `mundo${b.world.ring ? '-anillo' : ''}` : b.look)
+const flag = (b: LabBody): string => (b.world ? `mundo${b.world.made ? '-hecho' : ''}${b.world.ring ? '-anillo' : ''}` : b.look)
 function Stage() {
   const lite = useApp((s) => s.resolved === 'minimal' || s.resolved === 'low')
   const scene = useThree((s) => s.scene)
@@ -145,8 +146,8 @@ function Stage() {
     const w = b.world, V3 = (): { value: THREE.Vector3 } => ({ value: new THREE.Vector3() })
     if (w) {
       const mars = b.id === 'mars', km = mars ? 3389.5 : 6371, rel = RELIEF[mars ? 'mars' : 'earth']
-      const uniforms = { uMap: { value: null }, uMask: { value: null }, uHeight: { value: null }, uHas: { value: 0 }, uMars: { value: mars ? 1 : 0 }, uSpan: { value: new THREE.Vector2(rel.low * km, rel.high * km) }, uRing: { value: new THREE.Vector2() }, uSea: { value: 0 }, uStill: { value: new THREE.Vector2() }, uDry: { value: 0 }, uHeat: { value: 0 }, uAir: { value: 1 }, uSun: V3(), uTone: { value: new THREE.Color(1, 1, 1) }, uAxis: V3(), uCamW: V3(), uCamD: V3(), uUnit: { value: 1 }, uSunV: V3(), uColor: { value: new THREE.Color(mars ? '#c98d63' : '#4f8dff') } }
-      const mesh = new THREE.Mesh(v.sphere, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GLOBE_FRAG, uniforms })), glow = new THREE.Mesh(v.plane, new THREE.ShaderMaterial({ vertexShader: FLAT, fragmentShader: AIR_FRAG, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
+      const uniforms = { uMap: { value: null }, uMask: { value: null }, uHeight: { value: null }, uHas: { value: 0 }, uMars: { value: mars ? 1 : 0 }, uSpan: { value: new THREE.Vector2(rel.low * km, rel.high * km) }, uRing: { value: new THREE.Vector2() }, uSea: { value: 0 }, uStill: { value: new THREE.Vector2() }, uDry: { value: 0 }, uHeat: { value: 0 }, uAir: { value: 1 }, uSun: V3(), uTone: { value: new THREE.Color(1, 1, 1) }, uAxis: V3(), uCamW: V3(), uCamD: V3(), uUnit: { value: 1 }, uSunV: V3(), uColor: { value: new THREE.Color(mars ? '#c98d63' : '#4f8dff') }, uBody: { value: new THREE.Color() }, uWater: { value: new THREE.Color() }, uGas: { value: 0 }, uIce: { value: 0 }, uSeed: { value: 0 }, uLevel: { value: 0 }, uTime: { value: 0 }, uLight: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uTint: { value: [0, 1, 2, 3].map(() => new THREE.Color(0, 0, 0)) } }
+      const mesh = new THREE.Mesh(v.sphere, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: w.made ? MADE_FRAG : GLOBE_FRAG, uniforms })), glow = new THREE.Mesh(v.plane, new THREE.ShaderMaterial({ vertexShader: FLAT, fragmentShader: AIR_FRAG, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
       const ring = w.ring ? new THREE.Mesh(new THREE.RingGeometry(1, 3, 128, 1), new THREE.ShaderMaterial({ vertexShader: RING_VERT, fragmentShader: RING_FRAG, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide })) : null
       mesh.frustumCulled = glow.frustumCulled = false
       v.root.add(mesh, glow)
@@ -172,11 +173,31 @@ function Stage() {
     const px = ((r / Math.max(0.05, cam.position.distanceTo(x.mesh.position))) * size.height) / (2 * Math.tan((cam.fov * Math.PI) / 360))
     if (v.p.z < 1) labScreen.set(b.id, { x: (v.p.x * 0.5 + 0.5) * size.width, y: (0.5 - v.p.y * 0.5) * size.height, r: px }); else labScreen.delete(b.id)
   }
+  /** Luz que le llega a un cuerpo de cada estrella. */
+  const shine = (b: LabBody, u: Record<string, THREE.IUniform>, suns: readonly LabBody[]): void => {
+    suns.forEach((q, i) => {
+      const dx = q.p[0] - b.p[0], dy = q.p[1] - b.p[1], dz = q.p[2] - b.p[2], d = Math.hypot(dx, dy, dz) || 1
+      // Se suaviza la caída con la distancia: si no, los planetas lejanos no se verían.
+      ;(u.uLight!.value as THREE.Vector4[])[i]!.set(dx / d, dz / d, -dy / d, Math.min(1.5, (q.lum / (d * d)) ** 0.12))
+      heatColor(q.temp, (u.uTint!.value as THREE.Color[])[i])
+    })
+    for (let i = suns.length; i < 4; i++) (u.uLight!.value as THREE.Vector4[])[i]!.set(0, 1, 0, 0)
+  }
   /** Un mundo visto de cerca: mar, anillo, luz y aire. */
   const world = (b: LabBody, x: View, r: number, sun: LabBody | undefined, cam: THREE.PerspectiveCamera): void => {
     const u = x.mesh.material.uniforms, w = b.world!, at = <T,>(k: string): T => u[k]!.value as T
-    u.uMask!.value = b.id === 'mars' ? null : texture('earth_specular')
-    u.uHeight!.value = texture(`${b.map}_height`)
+    if (w.made) {
+      const k = w.made, q = Math.min(0.999, Math.max(0.001, k.sea)), g = Math.sqrt(-2 * Math.log(q < 0.5 ? q : 1 - q))
+      at<THREE.Color>('uBody').set(b.color); at<THREE.Color>('uWater').set(k.seaColor)
+      // El aire azulea sobre el agua; sin ella, toma el color del suelo.
+      at<THREE.Color>('uColor').set(k.sea > 0 ? '#5f9bff' : b.color).lerp(WHITE, 0.25)
+      u.uGas!.value = k.gas ? 1 : 0; u.uIce!.value = k.ice; u.uSeed!.value = (k.seed % 997) * 0.37
+      // Altura del agua para cubrir esa parte: el relieve generado sigue más o menos una campana.
+      u.uLevel!.value = k.sea <= 0 ? -9 : k.sea >= 1 ? 9 : 0.215 * (q < 0.5 ? -1 : 1) * (g - (2.30753 + 0.27061 * g) / (1 + 0.99229 * g + 0.04481 * g * g))
+    } else {
+      u.uMask!.value = b.id === 'mars' ? null : texture('earth_specular')
+      u.uHeight!.value = texture(`${b.map}_height`)
+    }
     at<THREE.Vector2>('uRing').set(w.ring?.[0] ?? 0, w.ring?.[1] ?? 0)
     u.uSea!.value = w.sea ?? -99
     u.uDry!.value = w.still ? 1 : 0
@@ -216,20 +237,14 @@ function Stage() {
       const map = b.map ? texture(b.map) : null
       u.uMap!.value = map
       u.uHas!.value = map ? 1 : 0
-      if (b.world) { world(b, x, r, suns[0], cam); place(b, x, r, cam, st.size); continue }
+      if (b.world) { world(b, x, r, suns[0], cam); if (b.world.made) { u.uTime!.value = now; shine(b, u, suns) } place(b, x, r, cam, st.size); continue }
       u.uTime!.value = now
       ;(u.uCamW!.value as THREE.Vector3).copy(cam.position)
       if (b.look === 'star') heatColor(b.temp, u.uColor!.value as THREE.Color)
       else if (b.look === 'hole') (u.uColor!.value as THREE.Color).set('#000000')
       else (u.uColor!.value as THREE.Color).set(b.color)
       if (b.look === 'hole') u.uStar!.value = 1
-      suns.forEach((q, i) => {
-        const dx = q.p[0] - b.p[0], dy = q.p[1] - b.p[1], dz = q.p[2] - b.p[2], d = Math.hypot(dx, dy, dz) || 1
-        // Se suaviza la caída con la distancia: si no, los planetas lejanos no se verían.
-        ;(u.uLight!.value as THREE.Vector4[])[i]!.set(dx / d, dz / d, -dy / d, Math.min(1.5, (q.lum / (d * d)) ** 0.12))
-        heatColor(q.temp, (u.uTint!.value as THREE.Color[])[i])
-      })
-      for (let i = suns.length; i < 4; i++) (u.uLight!.value as THREE.Vector4[])[i]!.set(0, 1, 0, 0)
+      shine(b, u, suns)
       if (x.glow) {
         x.glow.position.copy(x.mesh.position)
         x.glow.quaternion.copy(cam.quaternion)
@@ -255,6 +270,15 @@ function Stage() {
         if (open) v.trails.seg(px, py, pz, x, y, z, color, 0.75 * ((i - 1) / n) ** 1.5, 0.75 * (i / n) ** 1.5)
         px = x; py = y; pz = z; open = true
       }
+    }
+    // Colas de los cometas: apuntan al lado contrario de su estrella y crecen al acercarse.
+    if (suns[0]) for (const b of list) {
+      if (b.look !== 'comet') continue
+      const q = suns[0], d = [b.p[0] - q.p[0], b.p[1] - q.p[1], b.p[2] - q.p[2]] as const, r = Math.hypot(...d) || 1, near = r / Math.sqrt(q.lum), k = Math.max(0, 1 - near / 5) ** 1.5
+      if (k < 0.01) continue
+      const len = (0.1 + 0.55 * k) * r * 0.6 * inv, x = (b.p[0] - f[0]) * inv, y = (b.p[1] - f[1]) * inv, z = (b.p[2] - f[2]) * inv, ux = d[0] / r, uy = d[1] / r, uz = d[2] / r
+      color.set('#bfe6ff')
+      for (let j = -3; j <= 3; j++) { const s = j * 0.045, X = ux - uy * s, Y = uy + ux * s, c1 = 0.75 * k * (1 - Math.abs(j) * 0.2); v.trails.seg(x, y, z, x + X * len * 0.4, y + Y * len * 0.4, z + uz * len * 0.4, color, c1, c1 * 0.45); v.trails.seg(x + X * len * 0.4, y + Y * len * 0.4, z + uz * len * 0.4, x + X * len, y + Y * len, z + uz * len, color, c1 * 0.45, 0) }
     }
     v.trails.end()
     // Predicción, a trazos.
@@ -305,9 +329,10 @@ function Stage() {
     v.arrows.end()
 
     // Zona habitable, si hay una estrella y se ve desde lejos.
-    const one = suns.length === 1 && lab.scenario.id === 'sun-mass' ? suns[0]! : null
-    v.zone.visible = one !== null
-    if (one) { const [a, z] = habitable(one.lum); v.zone.position.set((one.p[0] - f[0]) * inv, (one.p[2] - f[2]) * inv, -(one.p[1] - f[1]) * inv); v.zone.scale.setScalar(z * inv); v.zone.material.uniforms.uIn!.value = a / z }
+    const one = ['sun-mass', 'creator'].includes(lab.scenario.id) ? zoneOf(suns) : null
+    // De cerca solo estorba.
+    v.zone.visible = one !== null && c.dist > one.near * 0.25
+    if (one && v.zone.visible) { const { near: a, far: z } = one; v.zone.position.set((one.p[0] - f[0]) * inv, (one.p[2] - f[2]) * inv, -(one.p[1] - f[1]) * inv); v.zone.scale.setScalar(z * inv); v.zone.material.uniforms.uIn!.value = a / z }
 
     // Nombres: primero los de más masa; los que chocarían con otro se esconden.
     const taken: { x: number; y: number; w: number }[] = [], order = [...list].sort((a, b) => (b.id === s.selected ? 1e9 : b.m) - (a.id === s.selected ? 1e9 : a.m))

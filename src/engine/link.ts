@@ -49,7 +49,7 @@ const frame = (): Promise<void> => new Promise((r) => { requestAnimationFrame(()
 /** Muestra lo que dice una dirección. Desde la bienvenida, entra directamente. */
 export async function openView(v: View): Promise<void> {
   const r = v.route, s = S.getState()
-  if (r.kind === 'whatif') { s.set({ phase: 'explore', whatIf: r.id }); return }
+  if (r.kind === 'whatif') { s.set({ phase: 'explore', whatIf: r.id }); if (v.system) { const { openPacked } = await import('./maker'); openPacked(v.system) } return }
   if (s.whatIf) s.set({ whatIf: null })
   if (v.orbits !== undefined) s.set({ showOrbits: v.orbits })
   if (v.labels !== undefined) s.set({ showLabels: v.labels })

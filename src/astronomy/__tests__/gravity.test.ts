@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AU_KM } from '../constants'
-import { binaryLimit, density, EARTH_SUN, energy, equilibrium, escapeKms, G, Gravity, hill, horizonKm, hostOf, KMS, momentum, orbitOf, recenter, roche, surfaceG, type Mass } from '../gravity'
+import { binaryLimit, density, EARTH_SUN, energy, equilibrium, escapeKms, G, Gravity, hill, horizonKm, hostOf, KMS, momentum, orbitOf, recenter, roche, stateOf, surfaceG, type Mass } from '../gravity'
 
 const sun = (): Mass => ({ id: 'sun', m: 1, r: 695700, p: [0, 0, 0], v: [0, 0, 0] })
 const planet = (id: string, a: number, m = EARTH_SUN, r = 6371, e = 0): Mass => ({ id, m, r, p: [a * (1 - e), 0, 0], v: [0, Math.sqrt((G * (1 + m) * (1 + e)) / (a * (1 - e))), 0] })
@@ -84,5 +84,20 @@ describe('motor de gravedad', () => {
     expect(roche(e, m)).toBeLessThan(18800)
     expect(equilibrium([{ lum: 1, d: 1 }])).toBeCloseTo(255, 0)
     expect(binaryLimit(0, 0.5)).toBeCloseTo(2.39, 2)
+  })
+  it('los cuerpos sin masa siguen la misma órbita que uno diminuto, adelante y atrás', () => {
+    const make = (m: number): Gravity => new Gravity([{ id: 's', m: 1, r: 7e5, p: [0, 0, 0], v: [0, 0, 0] }, { id: 'j', m: 1e-3, r: 7e4, ...stateOf({ q: 5.2, e: 0 }, G) }, { id: 'a', m, r: 1, ...stateOf({ q: 2.5, e: 0.1, i: 5, nu: 90 }, G) }])
+    const a = make(1e-20), b = make(0), at = (g: Gravity): number[] => g.bodies[2]!.p
+    for (let k = 0; k < 300; k++) { a.advance(10); b.advance(10) }
+    expect(a.t).toBeCloseTo(b.t, 9)
+    expect(Math.hypot(...at(a).map((x, i) => x - at(b)[i]!))).toBeLessThan(0.02)
+    for (let k = 0; k < 300; k++) b.advance(-10)
+    expect(Math.hypot(...at(b).map((x, i) => x - make(0).bodies[2]!.p[i]!))).toBeLessThan(0.02)
+  })
+  it('un cuerpo sin masa también choca', () => {
+    const g = new Gravity([{ id: 's', m: 1, r: 7e5, p: [0, 0, 0], v: [0, 0, 0] }, { id: 'a', m: 0, r: 1, p: [1, 0, 0], v: [0, 0, 0] }])
+    g.advance(80)
+    expect(g.impacts.map((i) => i.gone)).toEqual(['a'])
+    expect(g.bodies).toHaveLength(1)
   })
 })

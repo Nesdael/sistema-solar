@@ -36,6 +36,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Galaxias:** doce, once de ellas en volumen, en las que se puede entrar y a las que se puede ver girar.
 - **Eventos cósmicos:** supernovas, choques de estrellas de neutrones, ondas gravitacionales, púlsares y más, fase a fase.
 - **Agujeros negros:** ocho, con la luz trazada rayo a rayo. Puedes orbitarlos, caer en ellos o ver una fusión.
+- **Laboratorio:** trece «¿qué pasaría si…?» con gravedad calculada entre todos los cuerpos, y un creador de sistemas solares con semillas, archivos y enlaces.
 - **Viajes espaciales:** de cualquier lugar a otro, con trece velocidades, tiempos relativistas y la ruta real entre planetas.
 - **Gran escala:** cúmulos de estrellas, Gran Atractor, vacío de Boötes y láminas de cosmología (expansión, corrimiento al rojo, horizontes y materia oscura).
 - **Regiones:** troyanos, disco disperso, puntos de Lagrange, magnetosferas, cinturones de Van Allen, heliosfera y nube de Oort, entre otras, en el menú «Regiones». El Planeta Nueve, solo como hipótesis.

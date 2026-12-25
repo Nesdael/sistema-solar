@@ -49,23 +49,26 @@ export class Gravity {
   private acc = new Float64Array(0)
   constructor(public bodies: Mass[]) {}
 
-  /** Paso adecuado, en días: una parte de la vuelta más corta. En potencias de dos, para que cambie pocas veces. */
-  step(): number {
+  /** Cuadrado de la vuelta más corta entre los cuerpos de `a` y los de `b`, en días². */
+  private fastest(a: readonly Mass[], b: readonly Mass[]): number {
     let best = Infinity
-    const b = this.bodies
-    for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) {
-      const A = b[i]!, B = b[j]!, m = A.m + B.m
+    for (let i = 0; i < a.length; i++) for (let j = a === b ? i + 1 : 0; j < b.length; j++) {
+      const A = a[i]!, B = b[j]!, m = A.m + B.m
       if (m === 0) continue
       const x = B.p[0] - A.p[0], y = B.p[1] - A.p[1], z = B.p[2] - A.p[2], d2 = x * x + y * y + z * z, u = B.v[0] - A.v[0], v = B.v[1] - A.v[1], w = B.v[2] - A.v[2]
       // La vuelta a esa distancia, o el tiempo en cruzarla si se pasa deprisa.
       best = Math.min(best, (39.478 * d2 * Math.sqrt(d2)) / (G * m), (39.478 * d2) / (u * u + v * v + w * w || 1e-30))
     }
-    if (!Number.isFinite(best)) return 32
-    return 2 ** Math.max(-22, Math.min(5, Math.floor(Math.log2(Math.sqrt(best) / PER_TURN))))
+    return best
+  }
+  /** Paso adecuado, en días: una parte de la vuelta más corta. En potencias de dos, para que cambie pocas veces. */
+  step(b: readonly Mass[] = this.bodies): number {
+    const best = this.fastest(b, b)
+    return Number.isFinite(best) ? 2 ** Math.max(-22, Math.min(5, Math.floor(Math.log2(Math.sqrt(best) / PER_TURN)))) : 32
   }
 
-  private leap(h: number): void {
-    const b = this.bodies, n = b.length
+  private leap(b: readonly Mass[], h: number): void {
+    const n = b.length
     if (this.acc.length < n * 3) this.acc = new Float64Array(n * 3)
     const a = this.acc
     for (let s = 0; s < 4; s++) {
@@ -78,37 +81,64 @@ export class Gravity {
     }
     this.t += h
   }
+  /** Empuja los cuerpos sin masa durante `h` días con la gravedad de los demás en este instante. */
+  private push(light: readonly Mass[], heavy: readonly Mass[], h: number): void {
+    for (const o of light) for (const b of heavy) {
+      const x = b.p[0] - o.p[0], y = b.p[1] - o.p[1], z = b.p[2] - o.p[2], d2 = x * x + y * y + z * z, k = (G * b.m * h) / (d2 * Math.sqrt(d2) || 1e-30)
+      o.v[0] += k * x; o.v[1] += k * y; o.v[2] += k * z
+    }
+  }
 
-  /** Avanza (o retrocede) `days`. Devuelve los días avanzados: menos si harían falta más de `max` pasos. */
+  /**
+   * Avanza (o retrocede) `days`. Devuelve los días avanzados: menos si harían falta más de `max` pasos.
+   * Los cuerpos sin masa no tiran de nadie: van aparte, con pasos más largos y un método más sencillo (salto de rana).
+   */
   advance(days: number, max = 4000): number {
     const dir = Math.sign(days)
-    let left = Math.abs(days)
+    let left = Math.abs(days), heavy = this.bodies.filter((b) => b.m > 0), light = this.bodies.filter((b) => b.m === 0), due = 0, wait = 0, count = this.bodies.length
+    const begin = (): void => { if (!light.length) return; due = 0; wait = Math.sqrt(this.fastest(light, heavy)) / 60; this.push(light, heavy, (dir * Math.min(wait, left)) / 2) }
+    // El primer medio empujón ya cuenta con lo que durará el tramo.
+    let span = Math.min((begin(), wait), left)
     for (let k = 0; k < max && left > 1e-12; k++) {
-      const h = Math.min(left, this.step())
-      this.leap(h * dir)
+      const h = Math.min(left, this.step(heavy), light.length ? span - due : Infinity)
+      this.leap(heavy, h * dir)
       left -= h
-      this.collide(h)
+      due += h
+      this.collide(heavy, null, h)
+      if (light.length && (span - due < 1e-12 || left <= 1e-12 || k === max - 1 || this.bodies.length !== count)) {
+        for (const o of light) { o.p[0] += o.v[0] * due * dir; o.p[1] += o.v[1] * due * dir; o.p[2] += o.v[2] * due * dir }
+        // Si el tramo se ha cortado antes de tiempo, se devuelve lo que sobró del primer medio empujón.
+        this.push(light, heavy, dir * (due / 2 - (span - due) / 2))
+        this.collide(light, heavy, due)
+      } else if (this.bodies.length === count) continue
+      if (this.bodies.length !== count) { heavy = this.bodies.filter((b) => b.m > 0); light = this.bodies.filter((b) => b.m === 0); count = this.bodies.length }
+      if (left > 1e-12 && k < max - 1) { begin(); span = Math.min(wait, left) }
     }
     return days - left * dir
   }
 
-  /** Junta los cuerpos que se han tocado durante el último paso de `h` días, sin perder masa ni momento. */
-  private collide(h: number): void {
-    for (let i = 0; i < this.bodies.length; i++) for (let j = i + 1; j < this.bodies.length; j++) {
-      const A = this.bodies[i]!, B = this.bodies[j]!, touch = (A.r + B.r) / AU_KM, d = sub(B.p, A.p), w = sub(B.v, A.v), v2 = dot(w, w)
+  /** Junta los cuerpos que se han tocado durante el último paso de `h` días, sin perder masa ni momento. Sin `others`, compara la lista consigo misma. */
+  private collide(list: readonly Mass[], others: readonly Mass[] | null, h: number): void {
+    for (let i = 0; i < list.length; i++) for (let j = others ? 0 : i + 1; j < (others ?? list).length; j++) {
+      const A = list[i]!, B = (others ?? list)[j]!, touch = (A.r + B.r) / AU_KM, x = B.p[0] - A.p[0], y = B.p[1] - A.p[1], z = B.p[2] - A.p[2], u = B.v[0] - A.v[0], v = B.v[1] - A.v[1], w = B.v[2] - A.v[2], v2 = u * u + v * v + w * w
       // Menor distancia en línea recta durante el paso.
-      const back = v2 ? Math.max(-h, Math.min(0, -dot(d, w) / v2)) : 0
-      if (len([d[0] + w[0] * back, d[1] + w[1] * back, d[2] + w[2] * back]) > touch) continue
-      const [big, small] = A.m > B.m || (A.m === B.m && A.r >= B.r) ? [A, B] : [B, A], before = energy(this.bodies).total, m = big.m + small.m
-      if (m > 0) for (let a = 0; a < 3; a++) { big.p[a] = (big.p[a]! * big.m + small.p[a]! * small.m) / m; big.v[a] = (big.v[a]! * big.m + small.v[a]! * small.m) / m }
-      big.m = m
-      big.r = Math.cbrt(big.r ** 3 + small.r ** 3)
-      this.bodies = this.bodies.filter((b) => b !== small)
-      this.heat += before - energy(this.bodies).total
-      this.impacts.push({ t: this.t, into: big.id, gone: small.id, speed: Math.sqrt(v2) * KMS })
-      i = -1
-      break
+      const back = v2 ? Math.max(-h, Math.min(0, -(x * u + y * v + z * w) / v2)) : 0
+      if ((x + u * back) ** 2 + (y + v * back) ** 2 + (z + w * back) ** 2 > touch * touch) continue
+      this.join(A, B, Math.sqrt(v2) * KMS)
+      // Puede haber más: se repasa con los que quedan.
+      const here = (q: readonly Mass[]): Mass[] => q.filter((b) => this.bodies.includes(b))
+      this.collide(here(list), others && here(others), h)
+      return
     }
+  }
+  private join(A: Mass, B: Mass, speed: number): void {
+    const [big, small] = A.m > B.m || (A.m === B.m && A.r >= B.r) ? [A, B] : [B, A], before = energy(this.bodies).total, m = big.m + small.m
+    if (m > 0) for (let a = 0; a < 3; a++) { big.p[a] = (big.p[a]! * big.m + small.p[a]! * small.m) / m; big.v[a] = (big.v[a]! * big.m + small.v[a]! * small.m) / m }
+    big.m = m
+    big.r = Math.cbrt(big.r ** 3 + small.r ** 3)
+    this.bodies = this.bodies.filter((b) => b !== small)
+    this.heat += before - energy(this.bodies).total
+    this.impacts.push({ t: this.t, into: big.id, gone: small.id, speed })
   }
 
   clone(): Gravity {

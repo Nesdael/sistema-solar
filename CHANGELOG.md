@@ -1,6 +1,14 @@
 # Registro de cambios
 
-## 2.2.0 (en curso)
+## 2.2.0 (2026-12-25)
+
+### Parte 3. Creador de sistemas
+- **«Crea tu sistema solar»:** estrellas (una o varias), planetas rocosos, gigantes, lunas, asteroides, cinturones y cometas, con su masa, órbita, giro, colores y nombre.
+- **Mundos generados** con continentes, océanos, hielo, nubes, atmósfera y anillos.
+- **Sistemas al azar con semilla:** la misma palabra da siempre el mismo sistema.
+- **Datos:** año, día, temperatura, zona habitable, avisos de cruces y órbitas inestables, y un cálculo de su futuro.
+- **Guardar, exportar e importar** en JSON, copiar un enlace y deshacer.
+- El motor de gravedad es mucho más rápido cuando hay asteroides de relleno.
 
 ### Parte 2. Mundos cambiados (2026-12-24)
 - **Cinco escenarios que se ven en el propio mundo:** la Tierra con anillos, sin rotación, con más gravedad y con otra inclinación, y Marte con océanos.

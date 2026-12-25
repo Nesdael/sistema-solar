@@ -2,6 +2,7 @@
 import { AU_KM, type Vec3 } from '@/astronomy/constants'
 import { binaryLimit, equilibrium, G, habitable, horizonKm, KMS, orbitOf, recenter, roche, stateOf } from '@/astronomy/gravity'
 import { AU, gap, get, INNER, n2, real, same, solar, speed, star, sum, SUNS, tide, time, unit, type Fact, type LabBody, type Scenario } from './labBodies'
+import { buildSystem, design, framing, review, zoneOf } from './maker'
 import { WORLD_SCENARIOS } from './whatIfWorlds'
 import type { L } from './types'
 
@@ -18,6 +19,14 @@ const NONE = same('—')
 const COLD: L = ['Temperatura en la Tierra, sin efecto invernadero', 'Earth’s temperature, no greenhouse effect']
 const GRAVITY_ONLY: L = ['Solo se calcula la gravedad de Newton entre estos cuerpos, sin relatividad ni mareas que frenen. Los tamaños se dibujan ampliados.', 'Only Newton’s gravity between these bodies is computed, with no relativity and no braking tides. Sizes are drawn enlarged.']
 
+/** El creador: sus cuerpos salen del diseño abierto y su encuadre cambia con él. */
+const CREATOR: Scenario = {
+  id: 'creator', name: ['Crea tu sistema solar', 'Create your solar system'], text: ['Pon estrellas, planetas, lunas y cometas, y mira cómo se mueven con la gravedad de todos.', 'Add stars, planets, moons and comets, and watch them move under everyone’s gravity.'],
+  build: () => buildSystem(design.def), focus: 'center',
+  get dist() { return framing(design.def).dist }, get rate() { return framing(design.def).rate }, get trail() { return framing(design.def).trail },
+  facts: (b) => { const z = zoneOf(b); return [{ label: ['Avisos', 'Warnings'], value: same(String(review(design.def).notes.filter((n) => n.level === 'bad').length)) }, ...(z ? [{ label: ['Zona habitable', 'Habitable zone'], value: [`${n2(z.near)[0]}–${n2(z.far)[0]} UA`, `${n2(z.near)[1]}–${n2(z.far)[1]} AU`] } satisfies Fact] : [])] },
+  limits: ['Los tamaños se agrandan para que se vean. El brillo de las estrellas y el radio de los planetas salen de fórmulas generales. La zona habitable supone un planeta con aire como el de la Tierra. La estabilidad se juzga con reglas aproximadas: que un sistema aguante unos años no garantiza que dure millones. El aspecto de los mundos es inventado y no se calcula su clima.', 'Sizes are enlarged so they can be seen. Star brightness and planet radii come from general formulas. The habitable zone assumes a planet with air like Earth’s. Stability is judged with approximate rules: a system lasting some years does not guarantee it will last millions. The look of the worlds is invented and their climate is not computed.'],
+}
 export const SCENARIOS: readonly Scenario[] = [
   { id: 'no-sun', name: ['¿Y si desapareciera el Sol?', 'What if the Sun vanished?'],
     text: ['Sin nada que los sujete, los planetas siguen en línea recta con la velocidad que llevaban. En la Tierra se seguiría viendo el Sol 8 minutos y 20 segundos más: la luz y la gravedad viajan a la misma velocidad. Después llegarían una noche sin fin y el frío.', 'With nothing to hold them, the planets carry on in a straight line at the speed they had. On Earth the Sun would still be seen for another 8 minutes and 20 seconds: light and gravity travel at the same speed. Then would come endless night and cold.'],
@@ -90,5 +99,6 @@ export const SCENARIOS: readonly Scenario[] = [
     facts: (b) => { const s = get(b, 'sun'), e = get(b, 'earth'); if (!s) return []; const z = habitable(s.lum); return [{ label: ['Brillo', 'Brightness'], value: unit(n2(s.lum), SUNS) }, { label: ['Zona habitable', 'Habitable zone'], value: [`${n2(z[0])[0]}–${n2(z[1])[0]} UA`, `${n2(z[0])[1]}–${n2(z[1])[1]} AU`] }, { label: COLD, value: e ? unit(n2(equilibrium([{ lum: s.lum, d: gap(e, s) }]) - 273.15), '°C') : NONE }, ...orbitFacts(b)] },
     limits: ['El brillo, el tamaño y el color salen de fórmulas generales para estrellas. Hoy esa temperatura es de unos −18 °C: el aire la sube a unos 15 °C.', 'Brightness, size and colour come from general formulas for stars. Today that temperature is about −18 °C: the air raises it to about 15 °C.'] },
   ...WORLD_SCENARIOS,
+  CREATOR,
 ]
 export const scenarioOf = (id: string | null | undefined): Scenario | undefined => SCENARIOS.find((s) => s.id === id)

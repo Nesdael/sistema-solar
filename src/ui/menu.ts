@@ -47,6 +47,7 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
     { name: ['Comparador', 'Compare'], note: ['Los tamaños, uno al lado de otro', 'Sizes, side by side'], icon: Scale, run: () => (S.getState().scale === 'compare' ? leaveCompare() : changeScale('compare')), on: (s) => s.scale === 'compare' },
     { name: ['Fechas y sucesos', 'Dates and events'], icon: CalendarDays, run: modal('date') },
     { name: ['¿Qué pasaría si…?', 'What if…?'], note: ['Quita el Sol, acerca la Luna y mira qué ocurre', 'Remove the Sun, bring the Moon closer and see what happens'], icon: FlaskConical, run: () => S.setState({ whatIf: 'no-sun' }) },
+    { name: ['Crea tu sistema solar', 'Create your solar system'], note: ['Estrellas, planetas y lunas a tu gusto', 'Stars, planets and moons your way'], icon: Orbit, run: () => S.setState({ whatIf: 'creator' }) },
     { name: ['Laboratorio', 'Laboratory'], icon: Gauge, open: 'lab' },
     { name: ['Cosmología', 'Cosmology'], note: ['Expansión, horizontes y materia oscura', 'Expansion, horizons and dark matter'], icon: Radar, open: 'cosmology' },
   ] },

@@ -128,7 +128,8 @@ export function removeBody(id: string): void {
 }
 /** Suelta lo elegido o lo mirado si ya no existe. */
 function tidy(): void {
-  useLab.setState((s) => ({ selected: bodyOf(s.selected) ? s.selected : null, focus: bodyOf(s.focus) ? s.focus : 'center' }))
+  // En el creador, lo elegido es una pieza del diseño: sigue ahí aunque su cuerpo haya chocado.
+  useLab.setState((s) => ({ selected: bodyOf(s.selected) || s.id === 'creator' ? s.selected : null, focus: bodyOf(s.focus) ? s.focus : 'center' }))
 }
 
 function store(saved: Saved[]): void {

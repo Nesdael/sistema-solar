@@ -73,3 +73,34 @@ void main(){float r=length(vP.xy),a=ringBand(r,uRing);if(a<.01)discard;
   gl_FragColor=vec4(c*uTone*(l*dark*1.15+.025),a*.92);
   #include <colorspace_fragment>
 }`
+
+/** Mundos inventados: continentes, agua, hielo y nubes a partir de una semilla, o bandas si es un gigante. */
+export const MADE_FRAG = /* glsl */ `
+precision highp float;
+uniform vec3 uBody;uniform vec3 uWater;uniform float uGas;uniform float uIce;uniform float uSeed;uniform float uLevel;uniform float uAir;uniform float uTime;
+uniform vec4 uLight[4];uniform vec3 uTint[4];uniform vec2 uRing;uniform vec3 uSun;uniform vec3 uAxis;uniform vec3 uCamW;uniform vec3 uColor;
+varying vec3 vN;varying vec3 vL;varying vec3 vW;varying vec2 vUv;
+${NOISE}
+${RING}
+void main(){
+  vec3 N=normalize(vN),V=normalize(uCamW-vW),L=normalize(vL),o=vec3(uSeed,uSeed*.7,-uSeed);float m=max(dot(N,V),0.),wet=0.;vec3 c=uBody;
+  if(uGas>.5){
+    float w=snoise(vec3(L.x*2.2,L.y*5.,L.z*2.2)+o),y=L.y*(7.+mod(uSeed,5.))+w*.45,s=snoise(vec3(L.x*5.,L.y*22.,L.z*5.)+o);
+    c*=.78+.3*sin(y*2.3+uSeed)+.12*sin(y*5.9)+.07*s;c=mix(c,vec3(dot(c,vec3(.33)))*1.25,.22*(.5+.5*sin(y*3.1+1.7)));
+    vec3 p=normalize(vec3(cos(uSeed),-.35,sin(uSeed)));float spot=smoothstep(.17,.1,length((L-p)*vec3(1.,1.9,1.)));c=mix(c,uBody*vec3(1.1,.72,.55),spot*.65*step(.5,fract(uSeed*3.7)));
+  }else{
+    float h=snoise(L*1.35+o)*.55+snoise(L*3.1+o)*.27+snoise(L*7.3+o)*.13+snoise(L*17.+o)*.07,d=uLevel-h;wet=smoothstep(-.004,.012,d);
+    vec3 land=uBody*(.72+.75*clamp(h-max(uLevel,-.4),0.,.7)+.22*snoise(L*11.-o));land=mix(land,uBody*vec3(1.25,1.15,.95),smoothstep(.06,.0,-d)*step(-5.,uLevel)*.6);
+    c=mix(land,uWater*mix(1.7,.55,smoothstep(0.,.3,d)),wet);
+    // El hielo baja desde los polos según el frío.
+    float ice=smoothstep(0.,.07,abs(L.y)+snoise(L*6.+o)*.05-(1.02-1.1*uIce))*step(.001,uIce);c=mix(c,vec3(.86,.91,.96),ice*.92);wet*=1.-ice;
+    float k=min(uAir,1.);if(k>.02&&uLevel>-5.||uAir>1.6){vec3 q=L*2.4+o*1.3+vec3(uTime*.006,0.,0.);float n=snoise(q+snoise(q*1.7)*.35)*.6+snoise(q*3.6)*.3,a=smoothstep(.16-.32*max(uAir-1.,0.),.62-.2*max(uAir-1.,0.),n)*k*.85;vec3 cl=uLevel>-5.?vec3(.95):mix(uBody*1.5,vec3(.9),.35);c=mix(c,cl,min(1.,a+smoothstep(1.7,2.9,uAir)*.75));wet*=1.-a;}
+  }
+  float shade=1.;
+  if(uRing.y>0.){float k=dot(uSun,uAxis),t=-dot(N,uAxis)/(abs(k)<1e-4?1e-4:k);if(t>0.)shade=1.-.8*ringBand(length(N+uSun*t),uRing);}
+  vec3 l=vec3(.05,.055,.07),g=vec3(0.);
+  for(int i=0;i<4;i++){float q=dot(N,uLight[i].xyz),w=uLight[i].w*(i==0?shade:1.);l+=uTint[i]*w*smoothstep(-.06,.3,q)*max(q+.06,0.);g+=uTint[i]*w*pow(max(dot(reflect(-uLight[i].xyz,N),V),0.),50.)*step(0.,q);}
+  vec3 o2=c*l*1.45+wet*g*.4;o2+=uColor*pow(1.-m,3.2)*min(uAir,1.8)*(.08+.4*dot(l,vec3(.33)));
+  gl_FragColor=vec4(o2,1.);
+  #include <colorspace_fragment>
+}`

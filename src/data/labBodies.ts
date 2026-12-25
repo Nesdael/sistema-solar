@@ -35,6 +35,8 @@ export interface World {
   air?: number
   /** Colorea la luz que recibe cada latitud. */
   heat?: boolean
+  /** Mundo inventado: todo su aspecto se genera. */
+  made?: { gas: boolean; sea: number; seaColor: string; seed: number; /** Cuánto hielo: 0, nada; 1, entero. */ ice: number }
 }
 export interface Param { name: L; min: number; max: number; step: number; value: number; unit: L; /** Barra logarítmica. */ log?: boolean }
 export interface Fact { label: L; value: L; /** Aviso. */ hot?: boolean }

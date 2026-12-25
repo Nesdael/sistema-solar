@@ -1,6 +1,6 @@
 /** Pantalla del laboratorio «¿Qué pasaría si…?»: lista de escenarios, controles, datos y edición de cuerpos. */
-import { Activity, ArrowLeft, ArrowUpRight, Bookmark, Crosshair, Magnet, Pause, Play, RotateCcw, Spline, Trash2, Undo2, Waypoints } from 'lucide-react'
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { Activity, ArrowLeft, ArrowUpRight, Bookmark, Crosshair, Magnet, Orbit, Pause, Play, RotateCcw, Spline, Trash2, Undo2, Waypoints } from 'lucide-react'
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { AU_KM, type Vec3 } from '@/astronomy/constants'
 import { density, EARTH_SUN, escapeKms, G, hostOf, KMS, orbitOf, surfaceG } from '@/astronomy/gravity'
 import type { L } from '@/data/types'
@@ -9,7 +9,10 @@ import { bodyOf, dropSaved, editBody, lab, LAB_RATES, loadSaved, openScenario, r
 import { useT } from '@/i18n'
 import { labScreen, labTags, LabScene } from '@/scene/LabScene'
 import { useApp } from '@/store/useApp'
+import { approach, CREATOR, useMaker } from '@/engine/maker'
 import { IconButton, useMedia } from './common'
+import { Num, Part, Row } from './labParts'
+import { MakerPanel, PieceCard } from './MakerPanel'
 
 const TEXT = {
   title: ['¿Qué pasaría si…?', 'What if…?'], exit: ['Volver al universo', 'Back to the universe'], list: ['Escenarios', 'Scenarios'], canvas: ['Simulación del laboratorio', 'Laboratory simulation'],
@@ -67,11 +70,11 @@ export default function LabView() {
         </header>
         {wide && (
           <nav aria-label={l(TEXT.list)} className="glass pointer-events-auto absolute top-20 left-4 max-h-[calc(100dvh-190px)] w-[250px] overflow-y-auto rounded-2xl p-1.5">
-            {SCENARIOS.map((x) => <button key={x.id} type="button" aria-current={x.id === id} onClick={() => go(x.id)} className="block w-full rounded-lg px-3 py-2.5 text-left leading-snug transition-colors hover:bg-white/8 aria-[current=true]:bg-electric/20 aria-[current=true]:text-cyan">{l(x.name)}</button>)}
+            {[...SCENARIOS.slice(-1), ...SCENARIOS.slice(0, -1)].map((x) => <button key={x.id} type="button" aria-current={x.id === id} onClick={() => go(x.id)} className="block w-full rounded-lg px-3 py-2.5 text-left leading-snug transition-colors hover:bg-white/8 aria-[current=true]:bg-electric/20 aria-[current=true]:text-cyan">{x.id === CREATOR && <Orbit size={15} className="mr-2 mb-0.5 inline text-cyan" />}{l(x.name)}</button>)}
           </nav>
         )}
         <aside ref={panel} className={`glass pointer-events-auto absolute overflow-y-auto rounded-2xl p-4 ${low ? 'top-16 right-3 bottom-3 w-[40vw]' : roomy ? 'top-20 right-4 max-h-[calc(100dvh-190px)] w-[min(360px,36vw)]' : 'inset-x-3 bottom-[calc(max(12px,env(safe-area-inset-bottom))+64px)] max-h-[42dvh]'}`}>
-          {selected && bodyOf(selected) ? <BodyCard id={selected} /> : (
+          {id === CREATOR ? <><Maker /><h3 className="mt-4 mb-1 text-xs text-mist">{l(TEXT.limits)}</h3><p className="text-xs leading-relaxed text-mist">{l(s.limits)}</p></> : selected && bodyOf(selected) ? <BodyCard id={selected} /> : (
             <>
               <h2 className="font-display text-lg leading-tight font-medium">{l(s.name)}</h2>
               <p className="mt-2 leading-relaxed text-snow/85">{l(s.text)}</p>
@@ -98,6 +101,12 @@ export default function LabView() {
   )
 }
 
+/** El creador: la pieza elegida o, si no hay ninguna, el sistema entero. */
+function Maker() {
+  // Los asteroides de un cinturón se llaman «p5.12»: todos son la misma pieza.
+  const { l } = useT(), id = useLab((s) => s.selected?.split('.')[0]), piece = useMaker((s) => s.def.pieces.find((p) => p.id === id))
+  return piece ? <PieceCard key={piece.id} p={piece} /> : <><MakerPanel /><Impacts /><Part title={l(TEXT.energy)}><Energy /></Part></>
+}
 const go = (id: string): void => useApp.setState({ whatIf: id })
 function leaveLab(): void { useApp.setState({ whatIf: null }) }
 
@@ -106,7 +115,7 @@ function Pad({ children }: { children: React.ReactNode }) {
   const at = useRef(new Map<number, { x: number; y: number }>()), moved = useRef(0), last = useRef({ t: 0, id: '' })
   const down = (e: ReactPointerEvent): void => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); at.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (at.current.size === 1) moved.current = 0 }
   const span = (): number => { const [a, b] = [...at.current.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0 }
-  const zoom = (k: number): void => { const g = lab.cam.goal; g.dist = Math.max(0.00008, Math.min(400, g.dist * k)) }
+  const zoom = (k: number): void => { const g = lab.cam.goal; g.dist = Math.max(1e-6, ((bodyOf(useLab.getState().focus)?.r ?? 8000) / AU_KM) * 1.5, Math.min(400, g.dist * k)) }
   const move = (e: ReactPointerEvent): void => {
     const p = at.current.get(e.pointerId)
     if (!p) return
@@ -149,7 +158,7 @@ function Shows() {
       <IconButton icon={ArrowUpRight} label={l(TEXT.vectors)} on={vectors} onClick={() => set({ vectors: !vectors })} />
       <IconButton icon={Magnet} label={l(TEXT.forces)} on={forces} onClick={() => set({ forces: !forces })} />
       <IconButton icon={Waypoints} label={l(TEXT.predict)} on={predict} onClick={() => set({ predict: !predict })} />
-      <IconButton icon={Crosshair} label={l(TEXT.center)} on={centered} onClick={() => { set({ focus: 'center' }); lab.cam.goal.dist = Math.max(lab.cam.goal.dist, lab.scenario.focus === 'center' ? lab.scenario.dist : 3) }} />
+      <IconButton icon={Crosshair} label={l(TEXT.center)} on={centered} onClick={() => { if (lab.scenario.id === CREATOR) { approach(null); return } set({ focus: 'center' }); lab.cam.goal.dist = Math.max(lab.cam.goal.dist, lab.scenario.focus === 'center' ? lab.scenario.dist : 3) }} />
     </div>
   )
 }
@@ -171,9 +180,6 @@ function TimeBox({ low, roomy }: { low: boolean; roomy: boolean }) {
     </footer>
   )
 }
-
-const Row = ({ label, value, hot }: { label: string; value: string; hot?: boolean | undefined }) => <div className="flex items-baseline justify-between gap-3"><dt className="text-mist">{label}</dt><dd className={`tnum shrink-0 text-right ${hot ? 'text-[#ffb84d]' : ''}`}>{value}</dd></div>
-const Part = ({ title, children }: { title: string; children: React.ReactNode }) => <details className="mt-3 border-t border-white/8 pt-3"><summary className="cursor-pointer text-snow/90">{title}</summary><div className="mt-2">{children}</div></details>
 
 function BodyList() {
   const { l } = useT()
@@ -216,18 +222,6 @@ function SavedList() {
       <button type="button" className="chip" onClick={() => saveLab(`${l(scenarioOf(id)!.name).replace(/^¿(Y si|Qué pasaría si) |^What if /, '').replace(/\?$/, '')} · ${l(time(day))}`)}><Bookmark size={14} />{l(TEXT.save)}</button>
       <ul className="mt-2 space-y-1">{saved.map((s) => <li key={s.id} className="flex items-center gap-1"><button type="button" className="min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-left hover:bg-white/8" onClick={() => { loadSaved(s); useApp.setState({ whatIf: s.from }) }}>{s.name}</button><IconButton icon={Trash2} label={l(TEXT.drop)} onClick={() => dropSaved(s.id)} /></li>)}</ul>
     </>
-  )
-}
-
-/** Campo numérico: se aplica al salir o con Intro, para poder escribir con calma. */
-function Num({ label, value, suffix, onSet, min, max }: { label: string; value: number; suffix: string; onSet: (v: number) => void; min?: number; max?: number }) {
-  const { lang } = useT()
-  const show = String(+value.toPrecision(5)), [text, setText] = useState<string | null>(null)
-  const apply = (): void => { if (text === null) return; const v = Number(text.replace(',', '.')); setText(null); if (text.trim() && Number.isFinite(v)) onSet(Math.max(min ?? -Infinity, Math.min(max ?? Infinity, v))) }
-  return (
-    <label className="flex items-center justify-between gap-2"><span className="min-w-0 text-mist">{label}</span>
-      <span className="flex shrink-0 items-center gap-1.5"><input inputMode="decimal" value={text ?? (lang === 'es' ? show.replace('.', ',') : show)} onFocus={(e) => { setText(e.target.value); e.target.select() }} onChange={(e) => setText(e.target.value)} onBlur={apply} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') { e.stopPropagation(); setText(null) } }} className="tnum w-24 rounded-lg border border-white/15 bg-black/25 px-2 py-1 text-right" /><span className="w-14 text-xs text-mist">{suffix}</span></span>
-    </label>
   )
 }
 
