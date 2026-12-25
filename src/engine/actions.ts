@@ -20,6 +20,7 @@ import { TOUR } from '@/data/tour'
 import { NOSE } from '@/astronomy/regions'
 import { t } from '@/i18n'
 import { useApp, type Travel } from '@/store/useApp'
+import { mark } from './academy'
 import { anglesOf, CENTER, GEO_OUT, MOVE_KEYS, rig, type Face } from './camera'
 import { findBody } from '@/data'
 import type { SpeedId } from '@/data/speeds'
@@ -364,6 +365,7 @@ export function playEncounter(id: EncounterId, moment = 0): void {
 /** Coloca reloj y cámara para ver un suceso del calendario desde el espacio. */
 export function watchSky(kind: SkyKind, jd: number, who: string, spot?: { lat: number; lon: number }): void {
   if (kind === 'asteroid') { playEncounter('apophis'); return }
+  if (kind === 'solar' || kind === 'lunar') mark(`eclipse:${kind}`)
   if (S.getState().free) exitFree(false)
   if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => watchSky(kind, jd, who, spot), 700); return }
   // Se llega un poco antes, para verlo ocurrir.

@@ -1,6 +1,12 @@
 # Registro de cambios
 
-## 2.4.0 (en curso)
+## 2.4.0 (2026-12-25)
+
+### Parte 5. Academia ORBITA (2026-12-25)
+- **«Academia ORBITA»** (menú Aprendizaje o `/academia`): nueve cursos en tres niveles, con un dibujo que se maneja en cada uno y preguntas de elegir, ordenar y estimar.
+- **Doce retos:** una pista acompaña mientras se busca de qué mundo habla.
+- **Seis misiones y 18 logros**, que se cumplen explorando el resto de la aplicación.
+- **Progreso:** experiencia, nueve niveles, estadísticas, favoritos e historial de descubrimientos. Se guarda solo en el dispositivo y se puede borrar.
 
 ### Parte 4. Comparador y experiencias personales (2026-12-25)
 - **«Comparador del universo»** (`/comparador-del-universo`): hasta 9 cosas a la misma escala, de una persona a una galaxia. Se rellena una con otra a su tamaño verdadero, se cruza de lado a lado y se comparan diez medidas.

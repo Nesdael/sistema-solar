@@ -196,6 +196,10 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - El comparador de planetas de la versión 1 (`/comparar`) se mantiene; el nuevo es una pantalla aparte.
   - Revisado en móvil, tableta e inglés. Sin probar en móvil real, Firefox ni Safari.
 
+- **Versión 2.4, parte 5 de 5 (Academia ORBITA): terminada. La 2.4 está completa.** Archivos nuevos: `data/courses.ts`, `data/academy.ts`, `engine/academy.ts` (con pruebas), `engine/academyWatch.ts`, `ui/Academy.tsx`, `ui/AcademyHud.tsx` y `ui/academyArt.ts`. Ruta `/academia/<curso>`, estado `academy` (nulo cerrada, vacío la portada).
+  - Algo cuenta como visto tras 0,9 s; los recorridos automáticos no cuentan.
+  - 604/604 pruebas, 61 FPS. Revisado en móvil, tableta, apaisado e inglés con letra grande. Sin probar en móvil real, Firefox ni Safari.
+
 ## Estado de la versión 1
 
 Completa. Solo quedaron sin probar el sonido al oído, un móvil real y horas seguidas de uso.
@@ -304,6 +308,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.4, parte 5** (Academia ORBITA, §27). Al cerrarla, versión 2.4.0. El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
+**Versión 2.5, asistente ORION** (§28 de `CLAUDE2.md`): base local de preguntas y adaptador para una IA. La IA necesita clave y servidor: consultarlo al final. El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

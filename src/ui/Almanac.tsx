@@ -13,6 +13,7 @@ import type { L } from '@/data/types'
 import { watchSky } from '@/engine/actions'
 import { norm } from '@/engine/geo'
 import { useSpot } from '@/engine/spot'
+import { mark } from '@/engine/academy'
 import { useT } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { IconButton } from './common'
@@ -86,6 +87,7 @@ const until = (d: number, l: (x: L) => string): string => (d < 1 ? l(['En menos 
 function fromGround(e: SkyEvent, local: Local): void {
   const t = local.times.find((x) => (x.name === 'peak' || x.name === 'best') && x.alt > 0) ?? local.times.find((x) => x.alt > 0) ?? local.times[0], s = SHOWERS.find((x) => x.id === e.who[0])
   if (!t) return
+  if (e.kind === 'solar' || e.kind === 'lunar') mark(`eclipse:${e.kind}`)
   const lead = e.kind === 'solar' && local.type === 'total' ? 2 / 1440 : 0
   void import('@/engine/observatory').then(({ obs, useObs }) => {
     obs.jd = t.jd - lead

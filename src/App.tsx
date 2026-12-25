@@ -2,10 +2,12 @@ import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { rig } from '@/engine/camera'
 import { detectQuality, hasWebGL, isLite } from '@/engine/quality'
+import { watchAcademy } from '@/engine/academyWatch'
 import { initialView, openView, syncLinks } from '@/engine/link'
 import { onTextureError, preload } from '@/engine/textures'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
+import { AcademyHud } from '@/ui/AcademyHud'
 import { Explore } from '@/ui/Explore'
 import { Loading, Welcome } from '@/ui/Intro'
 import { Toast } from '@/ui/Modes'
@@ -18,6 +20,7 @@ const Walk = lazy(() => import('@/ui/Walk'))
 const UniverseHistory = lazy(() => import('@/ui/UniverseHistory'))
 const Beyond = lazy(() => import('@/ui/Beyond'))
 const Versus = lazy(() => import('@/ui/Versus'))
+const Academy = lazy(() => import('@/ui/Academy'))
 const StarLife = lazy(() => import('@/ui/StarLife'))
 const Observatory = lazy(() => import('@/ui/Observatory'))
 const InfoView = lazy(() => import('@/ui/InfoView'))
@@ -53,8 +56,8 @@ export function App() {
   const lang = useApp((s) => s.lang)
   const veil = useApp((s) => s.veil)
   const stage = useApp((s) => s.stage)
-  const inSky = useApp((s) => s.observatory), walking = useApp((s) => s.walk !== null), living = useApp((s) => s.life), telling = useApp((s) => s.history), beyond = useApp((s) => s.beyond !== null), versus = useApp((s) => s.versus)
-  const inLab = useApp((s) => s.whatIf !== null) || inSky || walking || living || telling || beyond || versus
+  const inSky = useApp((s) => s.observatory), walking = useApp((s) => s.walk !== null), living = useApp((s) => s.life), telling = useApp((s) => s.history), beyond = useApp((s) => s.beyond !== null), versus = useApp((s) => s.versus), academy = useApp((s) => s.academy !== null)
+  const inLab = useApp((s) => s.whatIf !== null) || inSky || walking || living || telling || beyond || versus || academy
   const [webgl] = useState(hasWebGL)
   const use3d = webgl && !wantsInfo
 
@@ -79,13 +82,16 @@ export function App() {
 
   useEffect(() => (use3d && phase === 'explore' ? syncLinks() : undefined), [use3d, phase])
 
+  useEffect(() => (use3d ? watchAcademy() : undefined), [use3d])
+
   if (!use3d) return <Suspense fallback={null}><InfoView webgl={webgl} /></Suspense>
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       {stage && <div role={phase === 'explore' && !inLab ? 'main' : 'region'} inert={inLab} aria-label="ORBITA 3D" className="fixed inset-0"><Suspense fallback={null}><Universe /></Suspense></div>}
       {phase === 'explore' && !inLab && <Explore />}
-      {phase === 'explore' && inLab && <Suspense fallback={<div className="fixed inset-0 z-30 bg-void" />}>{versus ? <Versus /> : beyond ? <Beyond /> : telling ? <UniverseHistory /> : living ? <StarLife /> : walking ? <Walk /> : inSky ? <Observatory /> : <LabView />}</Suspense>}
+      {phase === 'explore' && inLab && <Suspense fallback={<div className="fixed inset-0 z-30 bg-void" />}>{academy ? <Academy /> : versus ? <Versus /> : beyond ? <Beyond /> : telling ? <UniverseHistory /> : living ? <StarLife /> : walking ? <Walk /> : inSky ? <Observatory /> : <LabView />}</Suspense>}
       <Toast />
+      {phase === 'explore' && <AcademyHud />}
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-40 bg-void transition-opacity duration-300 ${veil ? 'opacity-100' : 'opacity-0'}`} />
       <AnimatePresence>
         {phase === 'loading' && <Loading key="loading" />}
