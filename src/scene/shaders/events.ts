@@ -1,4 +1,6 @@
 /** Eventos cósmicos en volumen. El escenario mide 1,5 de radio; `uS` es el momento, de 0 a 1. Cada `EV` es un programa. */
+import { BIRTH, CROWD, EJECTA, LOBES, PLANETS, QUASAR, STORM, TIDAL } from './events2'
+
 const HEAD = /* glsl */ `
 precision highp float;precision highp samplerCube;
 uniform samplerCube uSky;uniform vec3 uCam;uniform float uS;uniform float uTime;
@@ -195,4 +197,4 @@ void scene(){
   if(end<1e8){tr=0.;}
   float f=exp(-abs(uS-M)*70.);col+=f*vec3(.6,.75,1.)*.8*exp(-miss(vec3(0.))*5.);
 }`
-export const EVENT_FRAG: readonly string[] = [DEATH, DEATH, DEATH, KILONOVA, FIELD, FIELD, WAVES].map((body) => HEAD + body + TAIL)
+export const EVENT_FRAG: readonly string[] = [DEATH, DEATH, DEATH, KILONOVA, FIELD, FIELD, WAVES, QUASAR, QUASAR, LOBES, TIDAL, CROWD, PLANETS, BIRTH, EJECTA, STORM].map((body) => HEAD + body + TAIL)

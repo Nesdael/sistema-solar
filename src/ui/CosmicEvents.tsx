@@ -50,7 +50,7 @@ export function EventCard({ place }: { place: DeepPlace }) {
       <div className="mt-1 flex flex-wrap gap-1.5">{e.views.map((x, i) => <button key={x.name[1]} type="button" className="chip" onClick={() => eventView(i)}><Eye size={14} />{l(x.name)}</button>)}</div>
       <dl className="mt-3 border-t border-white/10 pt-2 text-[0.8125rem]">
         <Row a={l(T.real)} b={l(e.real)} />{e.data.map(([a, b]) => <Row key={a[0]} a={l(a)} b={l(b)} />)}
-        <Row a={l(T.dist)} b={`${e.loose ? '≈ ' : ''}${farDistance(Math.hypot(...place.pos), lang)}`} />
+        <Row a={l(T.dist)} b={e.here ? l(e.here) : `${e.loose ? '≈ ' : ''}${farDistance(Math.hypot(...place.pos), lang)}`} />
       </dl>
       <h3 className="mt-3 text-[0.8125rem] font-medium">{l(T.seen)}</h3>
       <p className="mt-0.5 text-xs leading-relaxed text-snow/85">{l(e.seen)}</p>

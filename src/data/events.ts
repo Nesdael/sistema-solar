@@ -1,7 +1,8 @@
 /** Eventos cósmicos: textos, fases y datos. Fuentes en SCIENTIFIC_SOURCES.md. */
+import { MORE_EVENTS } from './events2'
 import type { L } from './types'
 
-export type EventGroup = 'death' | 'remnant' | 'merger'
+export type EventGroup = 'death' | 'remnant' | 'merger' | 'active' | 'birth' | 'sun'
 export interface Phase { /** Momento de la animación, de 0 a 1. */ at: number; name: L; /** Cuándo pasa de verdad. */ when: L; text: L }
 export interface EventView { name: L; /** Distancia en radios del escenario, inclinación y giro en radianes. */ dist: number; pitch: number; yaw?: number }
 export interface CosmicEvent {
@@ -18,6 +19,8 @@ export interface CosmicEvent {
   dec: number
   pc: number
   loose?: boolean
+  /** En el sistema solar: se dice dónde en vez de dar una distancia. */
+  here?: L
   text: L
   phases: readonly Phase[]
   views: readonly EventView[]
@@ -30,13 +33,13 @@ export interface CosmicEvent {
   /** Otra experiencia de la aplicación que lo completa. */
   more?: { name: L; place: string }
 }
-export const EVENT_GROUP: Record<EventGroup, L> = { death: ['Muerte de estrellas', 'Death of stars'], merger: ['Choques', 'Collisions'], remnant: ['Lo que queda', 'What remains'] }
+export const EVENT_GROUP: Record<EventGroup, L> = { death: ['Muerte de estrellas', 'Death of stars'], merger: ['Choques', 'Collisions'], remnant: ['Lo que queda', 'What remains'], active: ['Agujeros negros en acción', 'Black holes in action'], birth: ['Nacimientos', 'Births'], sun: ['El Sol y la Tierra', 'The Sun and Earth'] }
 
 const WIDE: L = ['Vista general', 'Overview'], CLOSE: L = ['De cerca', 'Close up'], POLE: L = ['Desde el polo', 'From the pole']
 const AXIS: L = ['Con el chorro de frente', 'Down the jet']
 const GAS: L = ['Las formas del gas son generadas. Los tamaños cambian de escala durante la animación: una nube real llega a ser millones de veces mayor que la estrella.', 'The gas shapes are generated. Sizes change scale during the animation: a real cloud grows millions of times larger than the star.']
 
-export const EVENTS: readonly CosmicEvent[] = [
+const FIRST: readonly CosmicEvent[] = [
   { id: 'supernova', name: ['Supernova', 'Supernova'], also: ['SN 1987A', 'explosión de estrella', 'exploding star'], group: 'death', look: 0, seconds: 36, ra: 83.8667, dec: -69.2697, pc: 49000,
     text: ['Una estrella de más de unas ocho masas solares se queda sin combustible. Su centro se hunde en menos de un segundo y el resto sale despedido.', 'A star of more than about eight solar masses runs out of fuel. Its centre collapses in less than a second and the rest is blown away.'],
     phases: [
@@ -123,6 +126,7 @@ export const EVENTS: readonly CosmicEvent[] = [
     data: [[['Campo magnético', 'Magnetic field'], ['1,6 × 10¹¹ teslas', '1.6 × 10¹¹ teslas']], [['Energía de la llamarada', 'Flare energy'], ['Unos 2 × 10³⁹ julios: el Sol tardaría unos 165 000 años', 'About 2 × 10³⁹ joules: the Sun would need some 165,000 years']]],
     seen: ['SGR 1806-20, el 27 de diciembre de 2004. Durante 0,2 segundos brilló más que la Luna llena, aunque en rayos gamma.', 'SGR 1806-20, on 27 December 2004. For 0.2 seconds it outshone the full Moon, though in gamma rays.'], note: ['El campo no se ve: se dibuja para entenderlo. La energía supone una distancia de 15 kpc; con la más aceptada hoy, 8,7 kpc, sería unas tres veces menor.', 'The field is invisible: it is drawn to explain it. The energy assumes a distance of 15 kpc; with today’s preferred 8.7 kpc it would be about three times lower.'], more: { name: ['Ver la estrella', 'See the star'], place: 'star-sgr-1806' } },
 ]
+export const EVENTS: readonly CosmicEvent[] = [...FIRST, ...MORE_EVENTS]
 const BY_PLACE = new Map(EVENTS.map((e) => [`ev-${e.id}`, e]))
 export const eventOf = (place: string | null | undefined): CosmicEvent | undefined => BY_PLACE.get(place ?? '')
 /** Radio del escenario en pársecs. No representa un tamaño real: la escala cambia durante la animación. */

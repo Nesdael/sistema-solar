@@ -143,6 +143,10 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Para añadir un evento: una entrada en `EVENTS` con su `look` y un cuerpo `scene()` en `EVENT_FRAG`. El escenario mide 1,5 de radio.
   - 60 FPS en baja, media y alta, también con batería en alta (tras abaratar los chorros de los agujeros negros).
   - 451/451 pruebas. Cinco tamaños de pantalla e inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 2.1, parte 3 de 3 (eventos cósmicos II): terminada. Con ella se cierra la versión 2.1.** Archivos nuevos: `data/events2.ts`, `scene/shaders/events2.ts`, `engine/galaxyCrash.ts`, `engine/galaxyCrash.worker.ts` y su prueba; cambios en `events.ts`, `cosmos.ts` (`here`), `backdrop.ts` (`extra`), `CosmicEvents.tsx`, `SearchBox` y `Scales`.
+  - En el escenario, `yaw 0` pone la cámara en +x y `yaw -1.5`, de lado. El Sol está hacia -x en la tormenta y la eyección.
+  - El choque de galaxias se calcula en un worker: en el hilo principal bloqueaba varios segundos. La línea temporal espera a que termine.
+  - 454/454 pruebas. 60 FPS con batería en media y alta; en baja se midieron cinco de los nueve, también a 60. Barridos en 5 tamaños. Sin probar en un móvil real, Firefox ni Safari.
 
 ## Estado de la versión 1
 
@@ -252,6 +256,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.1, parte 3: resto de «Eventos cósmicos»** (§13 de `CLAUDE2.md`): cuásares, blázares, chorros relativistas, disrupciones de marea, colisiones de galaxias, formación de sistemas planetarios, nacimiento de estrellas, tormentas solares y eyecciones de masa coronal. Contrastar los datos antes. Con ella se cierra la 2.1 (versión 2.1.0 en `package.json`).
+**Versión 2.2, Laboratorio** (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartirla en partes al empezar.
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

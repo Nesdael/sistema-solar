@@ -1,6 +1,11 @@
 # Registro de cambios
 
-## 2.1.0 (en curso)
+## 2.1.0 (2026-12-24)
+
+### Parte 3. Eventos cósmicos: galaxias, nacimientos y el Sol (2026-12-24)
+- **Nueve eventos más:** cuásar, blázar, chorros relativistas, disrupción de marea, choque de galaxias, nacimiento de una estrella, formación de un sistema planetario, eyección de masa coronal y tormenta solar. Con ellos son dieciséis.
+- **El choque de galaxias es una simulación:** dos masas que se atraen y hasta 32 000 estrellas que las siguen, calculada en otro hilo durante el vuelo.
+- Los eventos del Sol y la Tierra dicen dónde ocurren, en vez de dar una distancia.
 
 ### Parte 2. Eventos cósmicos: estrellas (2026-12-24)
 - **Cajón «Eventos cósmicos»** con siete simulaciones: supernova, hipernova, estallido de rayos gamma, choque de estrellas de neutrones y kilonova, ondas gravitacionales, púlsar y llamarada de un magnetar.

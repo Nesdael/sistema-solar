@@ -164,7 +164,7 @@ export function SearchBox() {
                         <HitIcon hit={h} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{verb === 'travel' && ('body' in h || 'deep' in h) ? `${l(T.travel)}: ` : ''}{l('body' in h ? h.body.name : 'region' in h ? h.region.name : 'deep' in h ? h.deep.name : 'place' in h ? h.place.name : h.cmd.name)}</span>
-                          <span className="block truncate text-xs text-mist">{'body' in h ? l(h.body.subtitle) : 'region' in h ? t('rgKind') : 'deep' in h ? `${l(KIND[h.deep.kind])} · ${farDistance(Math.hypot(...h.deep.pos), lang)}` : 'place' in h ? about(h.place) : h.cmd.on ? l(h.cmd.on() ? T.on : T.off) : null}</span>
+                          <span className="block truncate text-xs text-mist">{'body' in h ? l(h.body.subtitle) : 'region' in h ? t('rgKind') : 'deep' in h ? `${l(KIND[h.deep.kind])} · ${h.deep.here ? l(h.deep.here) : farDistance(Math.hypot(...h.deep.pos), lang)}` : 'place' in h ? about(h.place) : h.cmd.on ? l(h.cmd.on() ? T.on : T.off) : null}</span>
                         </span>
                         {'body' in h && on && !compact ? (
                           <span className="flex shrink-0">

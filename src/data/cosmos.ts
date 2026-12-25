@@ -21,6 +21,8 @@ export interface DeepPlace {
   /** Radio que se encuadra, en pársecs. */
   radius: number
   text?: L
+  /** Dónde está, cuando una distancia no tendría sentido. */
+  here?: L
   /** Distancia mal conocida. */
   loose?: boolean
   spectral?: string
@@ -87,7 +89,8 @@ const clusters: DeepPlace[] = [
 const nebulae: DeepPlace[] = NEBULAE.map((n) => { const d = equatorialDir(n.ra, n.dec); return { id: `neb-${n.id}`, kind: 'nebula', name: n.name, also: n.also, pos: [d[0] * n.pc, d[1] * n.pc, d[2] * n.pc], radius: n.radius, text: n.text, loose: n.loose } })
 const starClusters: DeepPlace[] = STAR_CLUSTERS.map((c) => { const d = equatorialDir(c.ra, c.dec); return { id: `sc-${c.id}`, kind: 'starcluster', name: c.name, also: c.also, pos: [d[0] * c.pc, d[1] * c.pc, d[2] * c.pc], radius: clusterReach(c), text: c.text, loose: c.loose } })
 const holes: DeepPlace[] = BLACK_HOLES.map((h) => { const d = equatorialDir(h.ra, h.dec); return { id: `bh-${h.id}`, kind: 'blackhole', name: h.name, also: h.also, pos: h.id === 'sgr-a' ? [-SUN_GC[0], 0, -SUN_GC[2]] : [d[0] * h.pc, d[1] * h.pc, d[2] * h.pc], radius: rsPc(h.mass), text: h.text, loose: h.loose } })
-const events: DeepPlace[] = EVENTS.map((e) => { const d = equatorialDir(e.ra, e.dec); return { id: `ev-${e.id}`, kind: 'event', name: e.name, also: e.also, pos: [d[0] * e.pc, d[1] * e.pc, d[2] * e.pc], radius: STAGE_PC, text: e.text, loose: e.loose } })
+// Los del Sol y la Tierra se montan aparte, a un pársec: su escenario no cabe entre los planetas.
+const events: DeepPlace[] = EVENTS.map((e) => { const d = equatorialDir(e.ra, e.dec); return { id: `ev-${e.id}`, kind: 'event', name: e.name, also: e.also, pos: [d[0] * (e.pc || 1.1), d[1] * (e.pc || 1.1), d[2] * (e.pc || 1.1)], radius: STAGE_PC, text: e.text, loose: e.loose, here: e.here } })
 /** Centro y radio del vacío de Boötes, en megapársecs. */
 export const BOOTES: { at: Vec3; radius: number } = { at: equatorialDir(222.5, 46).map((x) => x * 215) as unknown as Vec3, radius: 50 }
 const vast: DeepPlace[] = [

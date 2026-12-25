@@ -140,7 +140,7 @@ export function DeepCard() {
       {p?.loose && <p className="mt-1 text-xs leading-relaxed text-[#fcd9a0] short:hidden">{l(T.loose)}</p>}
       {p && Math.hypot(...p.pos) > 3e7 && !galaxyOf(p.id) && <p className="mt-1 text-xs leading-relaxed text-mist max-[899px]:hidden">{l(T.comoving)}</p>}
       </>}
-      {p && <div className="mt-2.5 short:hidden"><PlanButton to={p.id} /></div>}
+      {p && !p.here && <div className="mt-2.5 short:hidden"><PlanButton to={p.id} /></div>}
       <p className="mt-2 flex items-center gap-2 border-t border-white/10 pt-2 text-xs text-mist short:hidden"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />{l(made)}</p>
     </motion.aside>
   )

@@ -45,12 +45,13 @@ export function backdrop(scale: number) {
   copy.renderOrder = 15
   return {
     plane, copy,
-    draw(gl: THREE.WebGLRenderer, dpr: number, m: THREE.ShaderMaterial, fade: number): void {
+    draw(gl: THREE.WebGLRenderer, dpr: number, m: THREE.ShaderMaterial, fade: number, extra?: THREE.Object3D): void {
       const k = scale * dpr, w = Math.max(2, Math.round(rig.width * k)), h = Math.max(2, Math.round(rig.height * k)), back = gl.getRenderTarget()
       if (target.width !== w || target.height !== h) target.setSize(w, h)
       quad.material = m
       gl.setRenderTarget(target)
       gl.render(inner, rig.camera)
+      if (extra) { const auto = gl.autoClear; gl.autoClear = false; gl.render(extra, rig.camera); gl.autoClear = auto }
       gl.setRenderTarget(back)
       copy.material.uniforms.uFade!.value = fade
     },

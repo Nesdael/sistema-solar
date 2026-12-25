@@ -14,7 +14,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | 1.4 | Experiencia de usuario | ✅ |
 | 1.5 | Motor del universo | ✅ |
 | 2.0 | Exploración interestelar | ✅ |
-| 2.1 | Fenómenos extremos | 🟡 |
+| 2.1 | Fenómenos extremos | ✅ |
 | 2.2 | Laboratorio | ⬜ |
 | 2.3 | Exploración inmersiva | ⬜ |
 | 2.4 | Educación | 🟡 Solo peso, luz y comparador de planetas |
@@ -184,7 +184,7 @@ Comprobado en JPL Horizons el 2026-12-23:
 ## 2.1 Fenómenos extremos (§12, §13)
 - ✅ **Parte 1. Agujeros negros** (§12): ocho, trazados rayo a rayo, con caída, sonda, fusión y explicación de cada fenómeno.
 - ✅ **Parte 2. Eventos cósmicos I** (§13): supernova, hipernova, estallido de rayos gamma, choque de estrellas de neutrones y kilonova, ondas gravitacionales, púlsar y magnetar.
-- ⬜ **Parte 3. Eventos cósmicos II** (§13): cuásares, blázares, chorros relativistas, disrupciones de marea, colisiones de galaxias, nacimiento de estrellas y sistemas, tormentas solares.
+- ✅ **Parte 3. Eventos cósmicos II** (§13): cuásar, blázar, chorros relativistas, disrupción de marea, choque de galaxias, nacimiento de una estrella y de un sistema planetario, eyección de masa coronal y tormenta solar.
 
 ## 2.2 Laboratorio (§17, §18)
 - ⬜ Motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON.
