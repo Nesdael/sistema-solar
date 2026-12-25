@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2.2.0 (en curso)
+
+### Parte 1. «¿Qué pasaría si…?» (2026-12-24)
+- **Laboratorio a pantalla completa**, separado de la simulación principal, con ocho escenarios: sin Sol, sin Luna, dos soles, sin Júpiter, el Sol convertido en agujero negro, una estrella que pasa cerca, la Luna más cerca y el Sol con otra masa.
+- **Motor de gravedad propio** para varios cuerpos, con choques, trayectoria prevista, marcha atrás, velocidades, fuerzas, energía y momento.
+- **Cada cuerpo se puede cambiar:** masa, radio, densidad, posición, velocidad, dirección, excentricidad, rotación, inclinación, temperatura y luminosidad.
+- Los momentos se guardan en el navegador, y cada escenario tiene su dirección web.
+
 ## 2.1.0 (2026-12-24)
 
 ### Parte 3. Eventos cósmicos: galaxias, nacimientos y el Sol (2026-12-24)

@@ -4,6 +4,7 @@ import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
 import type { L } from '@/data/types'
+import { SCENARIOS } from '@/data/whatIf'
 import { changeScale, crossRings, enterFree, goOverview, selectBody, startTour, toggleXray, visitLevel } from '@/engine/actions'
 import { LEVELS } from '@/engine/quality'
 import { useApp, type Drawer, type Lab } from '@/store/useApp'
@@ -35,6 +36,7 @@ export const COMMANDS: readonly Command[] = [
   // Los niveles 6 a 8 ya salen entre las regiones.
   ...SCALES.filter((id) => !['kuiper', 'heliosphere', 'oort'].includes(id)).map((id): Command => ({ id: `level-${id}`, group: 'tools', name: LEVEL_INFO[id].name, icon: Expand, run: () => visitLevel(id) })),
   { id: 'regions', group: 'tools', name: ['Regiones del sistema solar', 'Regions of the solar system'], also: ['cinturones', 'belts'], icon: Waves, run: drawer('regions') },
+  ...SCENARIOS.map((s): Command => ({ id: `whatif-${s.id}`, group: 'tools', name: s.name, also: ['qué pasaría si', 'what if', 'laboratorio', 'laboratory', 'simulación', 'simulation'], icon: FlaskConical, run: () => S.setState({ whatIf: s.id }) })),
   { id: 'weight', group: 'tools', name: ['¿Cuánto pesarías?', 'How much would you weigh?'], also: ['peso', 'masa', 'gravedad', 'weight', 'mass', 'gravity'], icon: Gauge, run: lab('weight') },
   { id: 'light', group: 'tools', name: ['Velocidad de la luz', 'Speed of light'], also: ['rayo de luz', 'light ray'], icon: Lightbulb, run: lab('light') },
   { id: 'align', group: 'tools', name: ['Alineaciones de planetas', 'Planet alignments'], also: ['conjunción', 'conjunction'], icon: CircleDot, run: lab('align') },

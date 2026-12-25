@@ -15,7 +15,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | 1.5 | Motor del universo | ✅ |
 | 2.0 | Exploración interestelar | ✅ |
 | 2.1 | Fenómenos extremos | ✅ |
-| 2.2 | Laboratorio | ⬜ |
+| 2.2 | Laboratorio | 🟡 |
 | 2.3 | Exploración inmersiva | ⬜ |
 | 2.4 | Educación | 🟡 Solo peso, luz y comparador de planetas |
 | 2.5 | Asistente ORION | ⬜ |
@@ -187,7 +187,9 @@ Comprobado en JPL Horizons el 2026-12-23:
 - ✅ **Parte 3. Eventos cósmicos II** (§13): cuásar, blázar, chorros relativistas, disrupción de marea, choque de galaxias, nacimiento de una estrella y de un sistema planetario, eyección de masa coronal y tormenta solar.
 
 ## 2.2 Laboratorio (§17, §18)
-- ⬜ Motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON.
+- ✅ **Parte 1. Motor de gravedad y escenarios con órbitas** (§17): pantalla propia, sin Sol, sin Luna, dos soles, sin Júpiter, Sol agujero negro, estrella que pasa, Luna más cerca y Sol con otra masa. Vectores, fuerzas, predicción, energía, edición de cuerpos y guardado.
+- ⬜ **Parte 2. Escenarios sobre mundos** (§17): anillos, Tierra sin rotación, más gravedad, otra inclinación y océanos en Marte.
+- ⬜ **Parte 3. Creador de sistemas** (§18): estrellas, planetas, lunas, cometas, zona habitable, estabilidad, semillas, JSON y enlaces.
 
 ## 2.3 Exploración inmersiva (§19, §20, §23, §24)
 - 🟡 Cámara libre: existe.

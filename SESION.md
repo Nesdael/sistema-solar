@@ -147,6 +147,10 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - En el escenario, `yaw 0` pone la cámara en +x y `yaw -1.5`, de lado. El Sol está hacia -x en la tormenta y la eyección.
   - El choque de galaxias se calcula en un worker: en el hilo principal bloqueaba varios segundos. La línea temporal espera a que termine.
   - 454/454 pruebas. 60 FPS con batería en media y alta; en baja se midieron cinco de los nueve, también a 60. Barridos en 5 tamaños. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 2.2, parte 1 de 3 (motor de gravedad y escenarios con órbitas): terminada.** Archivos nuevos: `astronomy/gravity.ts`, `data/whatIf.ts`, `engine/lab.ts`, `scene/LabScene.tsx`, `ui/LabView.tsx` y dos pruebas; cambios en `App`, `useApp` (`whatIf`), `Warmup` (detiene la escena principal), `routes`, `link`, `menu` y `commands`.
+  - El laboratorio tiene su `Canvas` y su estado (`useLab`; lo que cambia en cada fotograma, en `lab`). La cámara está siempre a una unidad de lo que mira: cambia la escala.
+  - Un escenario nuevo es una entrada en `SCENARIOS`. `event` aplica el cambio a los tantos días.
+  - 470/470 pruebas. 60 FPS. Revisado en seis tamaños e inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
 
 ## Estado de la versión 1
 
@@ -256,6 +260,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.2, Laboratorio** (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartirla en partes al empezar.
+**Versión 2.2, parte 2** (escenarios sobre mundos) y después la parte 3 (creador). Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

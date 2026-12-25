@@ -53,7 +53,7 @@ export function Warmup({ q, composer }: { q: QualityConfig; composer: RefObject<
   useEffect(() => {
     let live = true, ready = false
     const { gl, scene, camera, setFrameloop } = get()
-    const loop = (): void => setFrameloop(ready && !document.hidden ? 'always' : 'never')
+    const loop = (): void => setFrameloop(ready && !document.hidden && !useApp.getState().whatIf ? 'always' : 'never')
 
     const compile = async (): Promise<void> => {
       const t0 = performance.now()
@@ -129,9 +129,12 @@ export function Warmup({ q, composer }: { q: QualityConfig; composer: RefObject<
       return compileLate()
     })
     document.addEventListener('visibilitychange', loop)
+    // En el laboratorio la escena principal se detiene.
+    const stop = useApp.subscribe((s, p) => { if (s.whatIf !== p.whatIf) loop() })
     return () => {
       live = false
       document.removeEventListener('visibilitychange', loop)
+      stop()
     }
   }, [get, q, composer])
   return null

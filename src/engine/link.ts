@@ -20,6 +20,7 @@ export const initialView = (): View | null => (LINKS ? viewOf(inner(), location.
 
 export function currentRoute(): Route {
   const s = S.getState()
+  if (s.whatIf) return { kind: 'whatif', id: s.whatIf }
   if (s.scale === 'compare') return { kind: 'compare', ids: s.compareIds }
   if (s.mission) return { kind: 'mission', id: s.mission, step: s.missionStep }
   if (s.region) return { kind: 'region', id: s.region, step: s.regionStep }
@@ -48,6 +49,8 @@ const frame = (): Promise<void> => new Promise((r) => { requestAnimationFrame(()
 /** Muestra lo que dice una dirección. Desde la bienvenida, entra directamente. */
 export async function openView(v: View): Promise<void> {
   const r = v.route, s = S.getState()
+  if (r.kind === 'whatif') { s.set({ phase: 'explore', whatIf: r.id }); return }
+  if (s.whatIf) s.set({ whatIf: null })
   if (v.orbits !== undefined) s.set({ showOrbits: v.orbits })
   if (v.labels !== undefined) s.set({ showLabels: v.labels })
   if (v.scale && r.kind !== 'compare' && world.mode !== v.scale) { world.mode = v.scale; s.set({ scale: v.scale }) }
