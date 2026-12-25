@@ -2,6 +2,14 @@
 
 ## 2.0.0 (en desarrollo)
 
+### Parte 3. Galaxias (2026-12-24)
+- **Doce galaxias:** la Vía Láctea y once en volumen, de Andrómeda a la Rueda de Carro: espirales, elíptica, lenticular, irregulares, activas, en interacción y de anillo.
+- **«Entrar en ella»:** un vuelo que baja hasta el disco y pasa junto al centro, con miles de estrellas alrededor. En la Vía Láctea sigue hasta el Sol.
+- **«Verla girar»:** 10 millones de años por segundo, con rotación diferencial.
+- La ficha separa lo medido de lo generado: las estrellas de dentro no son objetos reales.
+- Corregidas las edades del Anillo y de la Burbuja, y anotado en `SCIENTIFIC_SOURCES.md` qué cifras de nebulosas y galaxias quedan sin contrastar.
+- Las nebulosas cuestan menos cuando la cámara está dentro.
+
 ### Parte 2. Nebulosas (2026-12-24)
 - **Quince nebulosas en volumen**, de Orión al Ojo de Gato, con gas, polvo que da sombra y estrellas dentro. No son imágenes planas: se rodean y se entra en ellas.
 - **«Atravesarla»:** un vuelo que entra por un lado y sale por el otro.

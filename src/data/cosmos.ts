@@ -1,6 +1,7 @@
 /** Lugares más allá del sistema solar y textos de los dieciséis niveles de escala. Posiciones en pársecs desde el Sol, ejes galácticos. */
 import type { Vec3 } from '@/astronomy/constants'
 import { equatorialDir, galacticDir, LY_PC, SUN_GC, type Level } from '@/astronomy/cosmos'
+import { GALAXIES, galaxyOf } from './galaxies'
 import { NEBULAE } from './nebulae'
 import { EXTRA_STARS } from './stars'
 import type { L } from './types'
@@ -41,13 +42,6 @@ const stars: DeepPlace[] = (raw.stars as [string, string, number, number, number
 
 const extra: DeepPlace[] = EXTRA_STARS.map(({ ra, dec, pc, ...x }) => { const d = equatorialDir(ra, dec); return { ...x, kind: 'star', pos: [d[0] * pc, d[1] * pc, d[2] * pc], radius: 0.6 } })
 
-/** Nombres y textos de las galaxias más conocidas del Grupo Local; las demás usan el del catálogo. */
-const NAMED: Record<string, { name: L; radius?: number; text: L; also?: string[] }> = {
-  Andromeda: { name: ['Andrómeda', 'Andromeda'], radius: 24e3, also: ['M31'], text: ['La mayor galaxia del Grupo Local. Se acerca a la Vía Láctea; los últimos cálculos dan cerca de un 50 % de probabilidad de que se fusionen en los próximos 10 000 millones de años.', 'The largest galaxy in the Local Group. It is approaching the Milky Way; recent calculations give about a 50% chance that they merge within the next 10 billion years.'] },
-  Triangulum: { name: ['Galaxia del Triángulo', 'Triangulum Galaxy'], radius: 9e3, also: ['M33'], text: ['Tercera galaxia del Grupo Local por tamaño, sin apenas bulbo y con mucha formación estelar.', 'Third largest galaxy in the Local Group, almost without a bulge and rich in star formation.'] },
-  LMC: { name: ['Gran Nube de Magallanes', 'Large Magellanic Cloud'], radius: 4.5e3, text: ['Galaxia satélite visible a simple vista desde el hemisferio sur. En ella se vio la supernova de 1987.', 'Satellite galaxy visible to the naked eye from the southern hemisphere. The 1987 supernova was seen in it.'] },
-  SMC: { name: ['Pequeña Nube de Magallanes', 'Small Magellanic Cloud'], radius: 3e3, text: ['Galaxia enana irregular. Sus estrellas variables sirvieron a Henrietta Leavitt para descubrir cómo medir distancias.', 'Irregular dwarf galaxy. Its variable stars let Henrietta Leavitt discover how to measure distances.'] },
-}
 export interface LocalGalaxy { id: string; type: string; pos: Vec3; mv: number; half: number; pa: number; e: number }
 const group = raw.localGroup as [string, string, string, string, number, number, number, number | null, number | null, number | null, number | null][]
 const MV: Record<string, number> = { Andromeda: -21.5 }
@@ -55,8 +49,13 @@ const MV: Record<string, number> = { Andromeda: -21.5 }
 const SHAPE: Record<string, [number, number]> = { Andromeda: [38, 0.78], Triangulum: [23, 0.44] }
 export const LOCAL: readonly LocalGalaxy[] = group.map(([n, , type, , l, b, kpc, mv, half, pa, e]) => ({ id: `gal-${slug(n)}`, type, pos: at(l, b, kpc * 1000), mv: mv ?? MV[n] ?? -8, half: half ?? 300 * 10 ** (-0.12 * ((mv ?? MV[n] ?? -8) + 8)), pa: SHAPE[n]?.[0] ?? pa ?? 0, e: SHAPE[n]?.[1] ?? e ?? 0.2 }))
 const galaxies: DeepPlace[] = group.map(([n, alt, type, sub, , , , mv], i) => {
-  const g = LOCAL[i]!, x = NAMED[n]
-  return { id: g.id, kind: 'galaxy', name: x?.name ?? [n, n], also: [n, ...alt.split(',').filter(Boolean), ...(x?.also ?? [])], pos: g.pos, radius: x?.radius ?? Math.max(400, g.half * 4), text: x?.text, type, abs: mv ?? MV[n], group: sub }
+  const g = LOCAL[i]!, v = galaxyOf(g.id)
+  return { id: g.id, kind: 'galaxy', name: v?.name ?? [n, n], also: [n, ...alt.split(',').filter(Boolean), ...(v?.also ?? [])], pos: g.pos, radius: v?.radius ?? Math.max(400, g.half * 4), text: v?.text, type, abs: mv ?? MV[n], group: sub }
+})
+
+const visits: DeepPlace[] = GALAXIES.filter((g) => g.at || g.id === 'milkyway').map((g) => {
+  const d = g.at ? equatorialDir(g.at[0], g.at[1]) : null, pc = g.at?.[2] ?? 0
+  return { id: g.place, kind: 'galaxy', name: g.name, also: g.also, pos: d ? [d[0] * pc, d[1] * pc, d[2] * pc] : [-SUN_GC[0], 0, -SUN_GC[2]], radius: g.radius, text: g.text, type: g.type, loose: g.loose }
 })
 
 const arm = (id: string, name: L, l: number, b: number, kpc: number, text: L): DeepPlace => ({ id: `arm-${id}`, kind: 'arm', name, also: [], pos: at(l, b, kpc * 1000), radius: 2200, text })
@@ -78,11 +77,11 @@ const clusters: DeepPlace[] = [
   cluster('perseus', ['Cúmulo de Perseo', 'Perseus Cluster'], 150.6, -13.3, 74, 5, ['Uno de los cúmulos más brillantes en rayos X. Pertenece al supercúmulo vecino Perseo-Piscis.', 'One of the brightest clusters in X-rays. It belongs to the neighbouring Perseus–Pisces supercluster.']),
   cluster('coma', ['Cúmulo de Coma', 'Coma Cluster'], 58.1, 88, 100, 6, ['Con él dedujo Fritz Zwicky en 1933 que faltaba materia: la materia oscura.', 'With it, Fritz Zwicky inferred in 1933 that matter was missing: dark matter.']),
   cluster('shapley', ['Supercúmulo de Shapley', 'Shapley Supercluster'], 312, 30.7, 205, 25, ['La mayor concentración de galaxias de nuestro entorno. Atrae también a la Vía Láctea.', 'The largest concentration of galaxies in our surroundings. It also pulls on the Milky Way.']),
-  { id: 'cl-m81', kind: 'cluster', name: ['Grupo de M81', 'M81 Group'], also: ['M81', 'M82', 'Bode'], pos: at(142.1, 40.9, 3.6e6), radius: 0.5e6, text: ['Grupo vecino del nuestro, con la galaxia de Bode y la del Cigarro.', 'A neighbour of our group, with Bode’s Galaxy and the Cigar Galaxy.'] },
-  { id: 'cl-cena', kind: 'cluster', name: ['Grupo de Centaurus A', 'Centaurus A Group'], also: ['Centaurus A', 'M83', 'NGC 5128'], pos: at(309.5, 19.4, 3.7e6), radius: 0.6e6, text: ['Contiene la radiogalaxia más cercana.', 'Home to the nearest radio galaxy.'] },
+  { id: 'cl-m81', kind: 'cluster', name: ['Grupo de M81', 'M81 Group'], also: ['M81', 'Bode'], pos: at(142.1, 40.9, 3.6e6), radius: 0.5e6, text: ['Grupo vecino del nuestro, con la galaxia de Bode y la del Cigarro.', 'A neighbour of our group, with Bode’s Galaxy and the Cigar Galaxy.'] },
+  { id: 'cl-cena', kind: 'cluster', name: ['Grupo de Centaurus A', 'Centaurus A Group'], also: ['M83'], pos: at(309.5, 19.4, 3.7e6), radius: 0.6e6, text: ['Contiene la radiogalaxia más cercana.', 'Home to the nearest radio galaxy.'] },
 ]
 const nebulae: DeepPlace[] = NEBULAE.map((n) => { const d = equatorialDir(n.ra, n.dec); return { id: `neb-${n.id}`, kind: 'nebula', name: n.name, also: n.also, pos: [d[0] * n.pc, d[1] * n.pc, d[2] * n.pc], radius: n.radius, text: n.text, loose: n.loose } })
-export const DEEP_PLACES: readonly DeepPlace[] = [...regions, ...nebulae, ...stars, ...extra, ...galaxies, ...clusters]
+export const DEEP_PLACES: readonly DeepPlace[] = [...regions, ...nebulae, ...stars, ...extra, ...visits, ...galaxies, ...clusters]
 const BY_ID = new Map(DEEP_PLACES.map((p) => [p.id, p]))
 export const deepPlace = (id: string): DeepPlace | undefined => BY_ID.get(id)
 /** Añade los lugares de un catálogo que se descarga aparte. */
@@ -98,6 +97,7 @@ export const DEEP_LABELS: readonly { id: string; name: L; pos: Vec3; from: numbe
   // Las estrellas más brillantes y las más cercanas; el catálogo ya viene ordenado por brillo.
   ...stars.filter((p) => !p.loose && (p.mag! < 1.6 || Math.hypot(...p.pos) < 6)).map((p) => ({ id: p.id, name: p.name, pos: p.pos, from: 0.5, to: Math.max(30, Math.hypot(...p.pos) * 7) })),
   ...galaxies.filter((p) => p.abs !== undefined && p.abs < -13.2).map((p) => ({ id: p.id, name: p.name, pos: p.pos, from: Math.hypot(...p.pos) * 0.3, to: p.abs! < -18 ? 6e6 : 2.6e6 })),
+  ...visits.filter((p) => p.id !== 'gal-milky-way').map((p) => ({ id: p.id, name: p.name, pos: p.pos, from: p.radius * 8, to: Math.hypot(...p.pos) * 1.6 })),
   ...clusters.map((p) => ({ id: p.id, name: p.name, pos: p.pos, from: p.radius * 1.2, to: Math.hypot(...p.pos) * 6 })),
   { id: 'laniakea', name: ['Laniakea', 'Laniakea'], pos: at(307, 9, 62e6), from: 1.1e8, to: 9e8 },
   { id: 'cmb', name: ['Fondo cósmico de microondas', 'Cosmic microwave background'], pos: at(90, 45, 13.87e9), from: 12e9, to: 1e12 },

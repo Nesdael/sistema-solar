@@ -74,7 +74,7 @@ void main(){
 
 /** Galaxias reales: un punto a lo lejos y una mancha con su forma al acercarse. */
 export const GALAXIES_VERT = /* glsl */ `
-attribute vec2 aKind;uniform vec3 uCam;uniform mat3 uToScene;uniform float uPx;uniform float uFade;uniform float uDist;uniform float uFocal;
+attribute vec2 aKind;uniform vec3 uCam;uniform mat3 uToScene;uniform float uPx;uniform float uFade;uniform float uDist;uniform float uFocal;uniform vec4 uHide;
 varying vec3 vC;varying float vS;varying vec3 vE;
 void main(){
   vec3 r=position*SCALE-uCam;float d=max(length(r),1e-3);
@@ -88,6 +88,9 @@ void main(){
   vE=vec3(cos(seed*6.283),sin(seed*6.283),mix(.75,.25+.7*fract(seed*7.3),spiral));
   float bright=clamp(pow(10.,(L-10.6)*.38),.16,1.6)*clamp(pow(uDist/d,1.15),.03,1.5);
   vC=mix(vec3(1.,.76,.5),vec3(.66,.8,1.),spiral*.85)*bright*uFade*mix(.62,.5,vS);
+  // La que se dibuja en volumen no se repite: está en la misma dirección desde aquí, aunque el catálogo le dé otra distancia.
+  float far=length(position)*SCALE,own=length(uHide.xyz);
+  if(uHide.w>0.&&dot(position*SCALE,uHide.xyz)>.99997*far*own&&far>own*.5&&far<own*1.9)vC*=1.-uHide.w;
 }`
 export const GALAXIES_FRAG = /* glsl */ `
 precision highp float;varying vec3 vC;varying float vS;varying vec3 vE;

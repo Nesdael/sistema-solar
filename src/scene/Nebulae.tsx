@@ -13,6 +13,7 @@ import type { QualityConfig } from '@/engine/quality'
 import { t } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { NEB_COPY_FRAG, NEB_COPY_VERT, NEB_FAR_FRAG, NEB_FAR_VERT, NEB_FRAG, NEB_STAR_FRAG, NEB_STAR_VERT, NEB_VERT } from './shaders/nebula'
+import { volume } from './volume'
 import { defer } from './Warmup'
 
 const smooth = (a: number, b: number, x: number): number => THREE.MathUtils.smoothstep(x, a, b)
@@ -32,16 +33,10 @@ function starsOf(n: Nebula): THREE.BufferGeometry {
   geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(size.length ? size : [0]), 1))
   return geo
 }
-function volume(data: Uint8Array<ArrayBuffer>, n: number, format: THREE.PixelFormat, repeat = false): THREE.Data3DTexture {
-  const m = new THREE.Data3DTexture(data, n, n, n), wrap = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping
-  Object.assign(m, { format, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: wrap, wrapT: wrap, wrapR: wrap, unpackAlignment: 1, needsUpdate: true })
-  return m
-}
-
 /** Una nebulosa en volumen, la que se visita o la más cercana, y las demás como manchas en su sitio. */
 export function Nebulae({ q }: { q: QualityConfig }) {
   const v = useMemo(() => {
-    const o = q.noiseOctaves, root = new THREE.Group(), blank = volume(new Uint8Array([0, 0, 0, 255]), 1, THREE.RGBAFormat), flat = volume(new Uint8Array([128]), 1, THREE.RedFormat)
+    const o = q.noiseOctaves, root = new THREE.Group(), blank = volume(new Uint8Array([0, 0, 0, 255]), [1, 1, 1], THREE.RGBAFormat), flat = volume(new Uint8Array([128]), [1, 1, 1], THREE.RedFormat)
     const u = { uVol: { value: blank }, uFine: { value: flat }, uCam: { value: new THREE.Vector3() }, uDust: { value: 1 }, uFade: { value: 0 }, uToLocal: { value: new THREE.Matrix3() }, uInvProj: { value: new THREE.Matrix4() }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uC: { value: new THREE.Color() }, uGain: { value: 1 } }
     const toScene = { value: new THREE.Matrix3() }, px = { value: 1 }, focal = { value: 1000 }, plane = new THREE.PlaneGeometry(2, 2)
     const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false })
@@ -60,7 +55,7 @@ export function Nebulae({ q }: { q: QualityConfig }) {
     // Los Pilares están dentro del Águila: de lejos no se repiten.
     far.setAttribute('aInfo', new THREE.BufferAttribute(new Float32Array(NEBULAE.flatMap((n, i) => [n.id === 'pillars' ? 0 : n.radius, i])), 2))
     const spots = put(new THREE.Points(far, new THREE.ShaderMaterial({ vertexShader: NEB_FAR_VERT, fragmentShader: NEB_FAR_FRAG, uniforms: { uCam: { value: new THREE.Vector3() }, uToScene: { value: GAL_TO_SCENE }, uPx: px, uFocal: focal, uFade: { value: 0 }, uSkip: { value: new THREE.Vector2(-1, 0) } }, ...LIGHT })), -81)
-    return { root, blank, flat, u, toScene, px, focal, target, march, inner, copy, stars, spots, size: [64, 64, 64, 72, 96, 128, 128][o] ?? 96, scale: o <= 3 ? 0.45 : 0.5, shown: null as Nebula | null, asked: '', ready: false, expose: 1, mode: -1, live: true, axes: new THREE.Matrix3(), draw: new THREE.Vector2() }
+    return { root, blank, flat, u, toScene, px, focal, target, march, inner, copy, stars, spots, size: [64, 64, 64, 72, 96, 112, 128][o] ?? 96, scale: o <= 3 ? 0.45 : 0.5, shown: null as Nebula | null, asked: '', ready: false, expose: 1, mode: -1, live: true, axes: new THREE.Matrix3(), draw: new THREE.Vector2() }
   }, [q])
 
   useEffect(() => {
@@ -75,11 +70,11 @@ export function Nebulae({ q }: { q: QualityConfig }) {
 
   const load = (n: Nebula): void => {
     v.asked = n.id
-    if (v.u.uFine.value === v.flat) loadDetail().then((d) => { if (v.live && v.u.uFine.value === v.flat) v.u.uFine.value = volume(d, 48, THREE.RedFormat, true) }).catch(() => undefined)
+    if (v.u.uFine.value === v.flat) loadDetail().then((d) => { if (v.live && v.u.uFine.value === v.flat) v.u.uFine.value = volume(d, [48, 48, 48], THREE.RedFormat, true) }).catch(() => undefined)
     loadNebula(n.id, v.size).then((d) => {
       if (!v.live || v.shown !== n) return
       if (v.u.uVol.value !== v.blank) v.u.uVol.value.dispose()
-      v.u.uVol.value = volume(d.data, v.size, THREE.RGBAFormat)
+      v.u.uVol.value = volume(d.data, [v.size, v.size, v.size], THREE.RGBAFormat)
       v.expose = d.exposure
       v.ready = true
     }).catch(() => { v.asked = ''; useApp.getState().notify(t('textureError')) })
@@ -139,7 +134,8 @@ export function Nebulae({ q }: { q: QualityConfig }) {
     v.spots.visible = f.uniforms.uFade!.value > 0.004
     if (!on) return
     const gl = st.gl, before = gl.getRenderTarget()
-    gl.getDrawingBufferSize(v.draw).multiplyScalar(v.scale).round()
+    // Dentro, la niebla llena la pantalla y cuesta más: es difusa y admite menos resolución.
+    gl.getDrawingBufferSize(v.draw).multiplyScalar(v.scale * (v.u.uCam.value.length() < 1.15 ? 0.7 : 1)).round()
     if (v.target.width !== v.draw.x || v.target.height !== v.draw.y) v.target.setSize(Math.max(1, v.draw.x), Math.max(1, v.draw.y))
     v.u.uInvProj.value.copy(rig.camera.projectionMatrixInverse)
     gl.setRenderTarget(v.target)

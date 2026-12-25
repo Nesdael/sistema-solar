@@ -11,6 +11,8 @@ import { useT } from '@/i18n'
 import { useApp, type Lang } from '@/store/useApp'
 import { IconButton } from './common'
 import { num } from './format'
+import { galaxyOf } from '@/data/galaxies'
+import { GalaxyCard } from './Galaxies'
 import { NebulaCard } from './Nebulae'
 import { PlanetCard, StarCard } from './Stars'
 
@@ -96,7 +98,7 @@ function rowsOf(p: DeepPlace, lang: Lang): [L, string][] {
   const pc = Math.hypot(...p.pos), out: [L, string][] = [[T.dist, `${p.loose ? '≈ ' : ''}${farDistance(pc, lang)}`]]
   // Muy lejos, el tiempo de viaje y la distancia actual dejan de coincidir.
   if (pc > 3e7) out.push([T.light, `${big(lookback(redshiftAt(pc / 1e6)) * 1e9, lang)}${lang === 'es' ? ' de años' : ' years'}`])
-  if (p.type) out.push([T.galType, p.type])
+  if (p.type && !p.type.includes('?')) out.push([T.galType, p.type])
   if (p.group && GROUPS[p.group]) out.push([T.group, GROUPS[p.group]![lang === 'es' ? 0 : 1]])
   return out
 }
@@ -106,7 +108,7 @@ export function DeepCard() {
   const { t, l, lang } = useT()
   const id = useApp((s) => s.deep), level = useApp((s) => s.level)
   const p = id ? deepPlace(id) : undefined, info = LEVEL_INFO[level]
-  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' || p.kind === 'star' || p.kind === 'planet' || p.kind === 'nebula' ? 'mixed' : 'observed') : info.made]
+  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' || p.kind === 'star' || p.kind === 'planet' || p.kind === 'nebula' || galaxyOf(p.id) ? 'mixed' : 'observed') : info.made]
   const rows = p ? rowsOf(p, lang) : ([[T.size, l(info.size)]] as [L, string][]), text = p ? p.text : info.text
   const close = (): void => { if (p) leaveDeep(); else sfx('back'); useApp.setState({ deepCard: false }) }
   return (
@@ -115,14 +117,14 @@ export function DeepCard() {
         <h2 className="min-w-0 flex-1 font-display text-xl leading-tight font-medium max-[899px]:text-base">{l(p?.name ?? info.name)}</h2>
         <button type="button" className="icon-btn -mt-1 -mr-1.5" aria-label={t('close')} onClick={close}><X size={16} /></button>
       </div>
-      {p?.kind === 'star' ? <StarCard place={p} /> : p?.kind === 'planet' ? <PlanetCard place={p} /> : p?.kind === 'nebula' ? <NebulaCard place={p} /> : <>
+      {p?.kind === 'star' ? <StarCard place={p} /> : p?.kind === 'planet' ? <PlanetCard place={p} /> : p?.kind === 'nebula' ? <NebulaCard place={p} /> : p && galaxyOf(p.id) ? <GalaxyCard place={p} /> : <>
       {p && <p className="mt-0.5 text-xs text-mist">{l(KIND[p.kind])}</p>}
       {text && <p className="mt-2 text-[0.8438rem] leading-relaxed text-snow/85 max-[899px]:text-xs">{l(text)}</p>}
       <dl className="mt-2 text-[0.8125rem]">
         {rows.map(([a, b]) => <div key={a[0]} className="flex justify-between gap-4 py-0.5"><dt className="max-w-[52%] shrink-0 text-mist">{l(a)}</dt><dd className="tnum text-right">{b}</dd></div>)}
       </dl>
       {p?.loose && <p className="mt-1 text-xs leading-relaxed text-[#fcd9a0] short:hidden">{l(T.loose)}</p>}
-      {p && Math.hypot(...p.pos) > 3e7 && <p className="mt-1 text-xs leading-relaxed text-mist max-[899px]:hidden">{l(T.comoving)}</p>}
+      {p && Math.hypot(...p.pos) > 3e7 && !galaxyOf(p.id) && <p className="mt-1 text-xs leading-relaxed text-mist max-[899px]:hidden">{l(T.comoving)}</p>}
       </>}
       <p className="mt-2 flex items-center gap-2 border-t border-white/10 pt-2 text-xs text-mist short:hidden"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />{l(made)}</p>
     </motion.aside>

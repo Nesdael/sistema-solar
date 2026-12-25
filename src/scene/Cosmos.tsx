@@ -34,7 +34,7 @@ export function Cosmos({ q }: { q: QualityConfig }) {
     const px = { value: 1 }, focal = { value: 1000 }, toScene = { value: GAL_TO_SCENE }, camGal = { value: new THREE.Vector3() }, camUni = { value: new THREE.Vector3() }, camCmb = { value: new THREE.Vector3() }
     const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1)
     blank.needsUpdate = true
-    const galaxyMap = { value: blank as THREE.Texture }, cmbMap = { value: blank as THREE.Texture }, distGal = { value: 1 }, distUni = { value: 1 }
+    const galaxyMap = { value: blank as THREE.Texture }, cmbMap = { value: blank as THREE.Texture }, distGal = { value: 1 }, distUni = { value: 1 }, hide = { value: new THREE.Vector4() }
     const material = (vertexShader: string, fragmentShader: string, uniforms: Record<string, THREE.IUniform>, defines: Record<string, string | number> = {}, side: THREE.Side = THREE.FrontSide): THREE.ShaderMaterial => new THREE.ShaderMaterial({ vertexShader, fragmentShader, defines, side, uniforms: { uToScene: toScene, uPx: px, uFocal: focal, uFade: { value: 0 }, ...uniforms }, ...BLEND })
     const add = <T extends THREE.Mesh | THREE.Points>(m: T, order: number): T & { material: THREE.ShaderMaterial } => { m.renderOrder = order; m.frustumCulled = false; m.visible = false; root.add(defer(m)); return m as T & { material: THREE.ShaderMaterial } }
     const points = (): THREE.BufferGeometry => new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3))
@@ -46,7 +46,7 @@ export function Cosmos({ q }: { q: QualityConfig }) {
     const webGeo = new THREE.InstancedBufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)).setAttribute('aPt', new THREE.BufferAttribute(new Float32Array(4), 4)).setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(cells), 3)) as THREE.InstancedBufferGeometry
     webGeo.instanceCount = 8
     const web = add(new THREE.Points(webGeo, material(WEB_VERT, DOT_FRAG, { uCam: camUni, uDist: distUni, uInner: { value: 170 } }, { SIDE: float(WEB_L) })), -96)
-    const galaxies = add(new THREE.Points(points(), material(GALAXIES_VERT, GALAXIES_FRAG, { uCam: camUni, uDist: distUni }, { SCALE: '1.' })), -95)
+    const galaxies = add(new THREE.Points(points(), material(GALAXIES_VERT, GALAXIES_FRAG, { uCam: camUni, uDist: distUni, uHide: hide }, { SCALE: '1.' })), -95)
     const c = galacticDir(307, 9)
     const shell = add(new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), material(SHELL_VERT, SHELL_FRAG, { uCam: camUni, uAt: { value: new THREE.Vector3(c[0] * 62, c[1] * 62, c[2] * 62) }, uSize: { value: new THREE.Vector3(82, 78, 62) } }, {}, THREE.DoubleSide)), -94)
 
@@ -57,18 +57,18 @@ export function Cosmos({ q }: { q: QualityConfig }) {
       // Luminosidad y tipo con la misma codificación que el catálogo.
       return g.setAttribute('aKind', new THREE.BufferAttribute(new Float32Array(list.flatMap((x) => [((4.83 - x.mv) / 2.5 - 7) / 6, /Irr|Im|S[bc]/.test(x.type) ? 0.6 : -0.3])), 2))
     }
-    const dwarfs = add(new THREE.Points(local(LOCAL.filter((g) => !big.has(g.id))), material(GALAXIES_VERT, GALAXIES_FRAG, { uCam: camUni, uDist: distUni }, { SCALE: '1.' })), -93)
-    const majors = add(new THREE.Points(local([{ pos: [8178, 0, 0], mv: -21, type: 'Sb' }, ...LOCAL.filter((g) => big.has(g.id))]), material(GALAXIES_VERT, GALAXIES_FRAG, { uCam: camUni, uDist: distUni }, { SCALE: '1.' })), -93)
+    const dwarfs = add(new THREE.Points(local(LOCAL.filter((g) => !big.has(g.id))), material(GALAXIES_VERT, GALAXIES_FRAG, { uCam: camUni, uDist: distUni, uHide: hide }, { SCALE: '1.' })), -93)
+    const majors = add(new THREE.Points(local([{ pos: [8178, 0, 0], mv: -21, type: 'Sb' }, ...LOCAL.filter((g) => big.has(g.id))]), material(GALAXIES_VERT, GALAXIES_FRAG, { uCam: camUni, uDist: distUni, uHide: hide }, { SCALE: '1.' })), -93)
     const plane = new THREE.PlaneGeometry(2, 2)
     const spirals = LOCAL.filter((g) => big.has(g.id)).map((g) => {
       const m31 = g.id === 'gal-andromeda', radius = m31 ? 0.024 : 0.0095, rel = { value: new THREE.Vector3() }
-      return { pos: g.pos, radius, rel, mesh: add(new THREE.Mesh(plane, material(SPIRAL_VERT, SPIRAL_FRAG, { uRel: rel, uAxes: { value: discAxes(g.pos, g.pa, g.e, radius) }, uGalaxy: galaxyMap, uYoung: { value: m31 ? 0.45 : 1 } }, {}, THREE.DoubleSide)), -92) }
+      return { id: g.id, pos: g.pos, radius, rel, mesh: add(new THREE.Mesh(plane, material(SPIRAL_VERT, SPIRAL_FRAG, { uRel: rel, uAxes: { value: discAxes(g.pos, g.pa, g.e, radius) }, uGalaxy: galaxyMap, uYoung: { value: m31 ? 0.45 : 1 } }, {}, THREE.DoubleSide)), -92) }
     })
 
     const invProj = { value: new THREE.Matrix4() }
     const galaxy = add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material(GALAXY_VERT, GALAXY_FRAG, { uToGal: { value: SCENE_TO_GAL }, uInvProj: invProj, uCam: camGal, uGalaxy: galaxyMap, uBar: { value: new THREE.Vector2(...BAR_AXIS) } }, { STEPS: q.stars < 6000 ? 18 : fine ? (rich ? 56 : 40) : 26 })), -91)
     const disc = add(new THREE.Points(points(), material(DISC_STAR_VERT, DOT_FRAG, { uCam: camGal, uDist: distGal }, { UNIT: STAR_UNIT })), -90)
-    return { root, rich, fine, px, focal, camGal, camUni, camCmb, galaxyMap, cmbMap, distGal, distUni, invProj, cmb, quasars, web, galaxies, shell, dwarfs, majors, spirals, galaxy, disc, blank, webLoaded: false, asked: false, askedWeb: false, live: true }
+    return { root, rich, fine, px, focal, camGal, camUni, camCmb, galaxyMap, cmbMap, distGal, distUni, hide, invProj, cmb, quasars, web, galaxies, shell, dwarfs, majors, spirals, galaxy, disc, blank, webLoaded: false, asked: false, askedWeb: false, live: true }
   }, [q])
 
   useEffect(() => {
@@ -133,6 +133,7 @@ export function Cosmos({ q }: { q: QualityConfig }) {
     v.camGal.value.set(...deep.camGal)
     v.camUni.value.set(...deep.camUni)
     v.camCmb.value.copy(v.camUni.value).divideScalar(CMB_MPC)
+    v.hide.value.set(deep.galaxyAt[0] / 1e6, deep.galaxyAt[1] / 1e6, deep.galaxyAt[2] / 1e6, deep.galaxyFade)
     v.distGal.value = deep.pc / 1000
     v.distUni.value = deep.pc / 1e6
     v.invProj.value.copy(rig.camera.projectionMatrixInverse)
@@ -144,7 +145,7 @@ export function Cosmos({ q }: { q: QualityConfig }) {
     show(v.majors, smooth(6.3, 6.9, x) * (1 - smooth(8, 8.6, x)))
     for (const s of v.spirals) {
       s.rel.value.set(s.pos[0] / 1e6 - deep.camUni[0], s.pos[1] / 1e6 - deep.camUni[1], s.pos[2] / 1e6 - deep.camUni[2])
-      show(s.mesh, deep.ready ? smooth(4.3, 5.2, x) * gone * (0.8 + 2.6 * smooth(5.8, 6.4, x)) : 0)
+      show(s.mesh, deep.ready ? smooth(4.3, 5.2, x) * gone * (0.8 + 2.6 * smooth(5.8, 6.4, x)) * (s.id === deep.galaxy ? 1 - deep.galaxyFade : 1) : 0)
     }
     show(v.galaxies, smooth(4.8, 6, x) * (1 + 1.1 * smooth(6.4, 7.3, x) * (1 - smooth(7.7, 8.3, x))) * (1 - 0.72 * smooth(8.2, 8.9, x)) * (1 - smooth(9.2, 9.8, x)))
     show(v.shell, 0.45 * smooth(7.7, 8.1, x) * (1 - smooth(8.7, 9.1, x)))

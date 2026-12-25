@@ -80,6 +80,10 @@ export const deep = {
   near: false,
   /** Cuánto llena la vista una nebulosa, de 0 a 1: el fondo se atenúa para que resalte. */
   veil: 0,
+  /** Galaxia dibujada en volumen y cuánto, de 0 a 1: su punto y su disco sencillo se apagan. */
+  galaxy: '',
+  galaxyFade: 0,
+  galaxyAt: [0, 0, 0] as Vec3,
   /** El dibujo de la galaxia ya está listo. */
   ready: false,
 }
