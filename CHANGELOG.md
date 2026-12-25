@@ -1,6 +1,13 @@
 # Registro de cambios
 
-## 2.3.0 (en curso)
+## 2.3.0 (2026-12-25)
+
+### Parte 4. Astronauta y nave (2026-12-25)
+- **«Pilota tu nave»** (menú Experiencias o `/nave`): cabina con velocímetro, radar y horizonte, y vista desde fuera. Vuelo asistido o con inercia, potencia regulable y freno.
+- **Piloto automático:** elige un destino y la nave va sola, rodea lo que haya en medio y se queda en órbita. La ficha dice la velocidad y la duración de una órbita real a esa altura.
+- **«Paseo espacial»** (`/astronauta`): sal por la escotilla y flota con inercia, propulsores, propelente limitado y casco opcional. Si te alejas o te quedas sin propelente, vuelves solo a la nave.
+- **Controles:** W, A, S, D, Espacio, C, Q, E, Mayús, Ctrl y F, además de V (vista), I (inercia), G (piloto), O (órbita), X (parar) y T (salir y volver). No se activan al escribir.
+- **Sonido opcional** del motor y de la respiración dentro del casco.
 
 ### Parte 3. Superficies (2026-12-25)
 - **«Pisar otros mundos»** (menú Ciencia, ficha de cada mundo o `/superficie/marte`): paseo en primera persona por la Tierra, la Luna, Marte, Mercurio, Venus, Plutón, Titán, Europa, Encélado e Ío, con 32 lugares.

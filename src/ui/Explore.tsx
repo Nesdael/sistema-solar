@@ -26,6 +26,7 @@ import { Tutorial } from './Tutorial'
 import { ArrivalCard, TravelHud } from './Trips'
 import { useKeys } from './useKeys'
 
+const Pilot = lazy(() => import('./Pilot'))
 const Diagnostics = lazy(() => import('./Diagnostics'))
 
 /** Interfaz de exploración: decide qué se muestra en cada modo. */
@@ -38,7 +39,7 @@ export function Explore() {
   const textSize = useApp((s) => s.textSize), narrow = useMedia(`(max-width: ${Math.round(1179 * (0.4 + 0.6 * textSize))}px)`)
   const diagnostics = useApp((s) => s.diagnostics)
   const drawer = useApp((s) => s.drawer)
-  const free = useApp((s) => s.free)
+  const free = useApp((s) => s.free), flying = useApp((s) => s.pilot)
   const travelling = useApp((s) => s.travel !== null)
   const touring = useApp((s) => s.tour !== null)
   const comparing = useApp((s) => s.scale === 'compare')
@@ -87,10 +88,10 @@ export function Explore() {
       {/* Los lectores de pantalla no ven el vuelo de la cámara: se anuncia el destino. */}
       <p role="status" className="sr-only">{sky ? `${t('marsSky')}: ${l(sky.name)}` : place ? l(place.name) : selected ? l(getBody(selected).name) : t('overview')}</p>
       <motion.div style={{ right: short && panel && base ? '42vw' : 0 }} className="pointer-events-none fixed inset-0 z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.3 }}>
-        {!travelling && !bare && (
+        {!travelling && !bare && !(flying && compact) && (
           <header className="absolute inset-x-3 top-3 z-30 min-[900px]:inset-x-4 min-[900px]:top-4">
             <div className="flex items-start justify-between gap-4">
-              <Brand />
+              {flying ? <span /> : <Brand />}
               {base && !compact && <div className="min-w-0 max-w-[660px] flex-1"><div className="flex gap-2"><SearchBox /><ScaleSwitch /></div><ScaleNote /></div>}
               <TopActions />
             </div>
@@ -125,13 +126,14 @@ export function Explore() {
           </footer>
         ))}
         {base && comparing && <footer className="absolute inset-x-3 min-[900px]:inset-x-20 bottom-[max(12px,env(safe-area-inset-bottom))]"><CompareBar /></footer>}
-        {free && !clean && <FreeHud />}
+        {free && !clean && !flying && <FreeHud />}
         {travelling && <TravelHud />}
         {base && <ArrivalCard />}
         {touring && !clean && <TourHud />}
         {clean ? <CleanHud /> : cine ? <CineHud /> : photo && <PhotoHud />}
         {sky && !clean && <footer className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 min-[900px]:inset-x-4 min-[900px]:bottom-4 min-[1300px]:grid min-[1300px]:grid-cols-[1fr_minmax(0,576px)_1fr] min-[1300px]:items-end"><div className="max-[1299px]:order-1 min-[1300px]:justify-self-start"><TimeBar /></div><SkyHud /></footer>}
       </motion.div>
+      {flying && <Suspense fallback={null}><Pilot /></Suspense>}
       {base && <InfoPanel />}
       {base && !comparing && !compact && !panel && placed && <div className={`pointer-events-none fixed ${mission ? 'top-21' : 'top-33'} right-4 z-20 w-[clamp(280px,22vw,340px)]`}>{far ? <DeepCard /> : mission ? <MissionCard /> : region ? <RegionCard /> : event ? <EncounterCard /> : <PlaceCard />}</div>}
       {base && !comparing && <SatCard />}

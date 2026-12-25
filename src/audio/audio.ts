@@ -179,6 +179,30 @@ export function sfx(name: Sfx): void {
   else whoosh(6.5, 0.9)
 }
 
+let engine: { low: GainNode; air: GainNode; tone: BiquadFilterNode; osc: OscillatorNode; depth: GainNode; stop: () => void } | null = null
+/** Motor de la nave, o respiración dentro del casco. Nulo lo apaga. */
+export function hum(craft: 'ship' | 'suit' | null, level: number): void {
+  if (!craft || !g || !useApp.getState().audio) { engine?.stop(); engine = null; return }
+  const now = g.ctx.currentTime
+  if (!engine) {
+    const { ctx, fx } = g, osc = ctx.createOscillator(), low = ctx.createGain(), air = ctx.createGain(), tone = ctx.createBiquadFilter(), n = ctx.createBufferSource(), lfo = ctx.createOscillator(), breath = ctx.createGain(), hiss = ctx.createBiquadFilter(), depth = ctx.createGain()
+    osc.type = 'sawtooth'; osc.frequency.value = 42; tone.type = 'lowpass'; tone.frequency.value = 160
+    n.buffer = noiseBuffer(ctx, 4); n.loop = true
+    low.gain.value = air.gain.value = breath.gain.value = depth.gain.value = 0
+    hiss.type = 'bandpass'; hiss.frequency.value = 700; hiss.Q.value = 0.7; lfo.frequency.value = 0.24
+    osc.connect(low).connect(tone); n.connect(air).connect(tone); tone.connect(fx)
+    n.connect(hiss).connect(breath).connect(fx); lfo.connect(depth).connect(breath.gain)
+    osc.start(); n.start(); lfo.start()
+    engine = { low, air, tone, osc, depth, stop: () => { for (const x of [low, air, depth]) x.gain.setTargetAtTime(0, ctx.currentTime, 0.15); setTimeout(() => { osc.stop(); n.stop(); lfo.stop(); tone.disconnect(); breath.disconnect() }, 900) } }
+  }
+  const ship = craft === 'ship'
+  engine.low.gain.setTargetAtTime(ship ? 0.035 + level * 0.07 : 0, now, 0.2)
+  engine.air.gain.setTargetAtTime(ship ? 0.05 + level * 0.4 : level * 0.25, now, 0.12)
+  engine.tone.frequency.setTargetAtTime(ship ? 130 + level * 520 : 900, now, 0.25)
+  engine.osc.frequency.setTargetAtTime(40 + level * 26, now, 0.4)
+  engine.depth.gain.setTargetAtTime(ship ? 0 : 0.35, now, 0.5)
+}
+
 /** Llamar siempre desde un gesto del usuario. */
 export function setAudio(on: boolean): void {
   if (on && !g) g = build()

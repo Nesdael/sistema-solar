@@ -1,11 +1,11 @@
 /** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
-import { Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
 import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
 import type { L } from '@/data/types'
 import { SCENARIOS } from '@/data/whatIf'
-import { changeScale, crossRings, enterFree, goOverview, selectBody, startTour, toggleXray, visitLevel } from '@/engine/actions'
+import { changeScale, crossRings, enterFree, enterPilot, goOverview, selectBody, startTour, toggleXray, visitLevel } from '@/engine/actions'
 import { LEVELS } from '@/engine/quality'
 import { useApp, type Drawer, type Lab } from '@/store/useApp'
 
@@ -21,6 +21,8 @@ export const COMMANDS: readonly Command[] = [
   { id: 'overview', group: 'tools', name: ['Vista general', 'Overview'], also: ['inicio', 'home', 'sistema solar', 'solar system'], icon: Home, run: goOverview },
   { id: 'compare', group: 'tools', name: ['Comparar planetas', 'Compare planets'], also: ['comparador', 'tamaños', 'sizes'], icon: Scale, run: () => changeScale('compare') },
   { id: 'tour', group: 'tools', name: ['Recorrido guiado', 'Guided tour'], also: ['visita', 'narración', 'narration'], icon: Route, run: startTour },
+  { id: 'ship', group: 'tools', name: ['Pilota tu nave', 'Pilot your ship'], also: ['nave espacial', 'spaceship', 'cabina', 'cockpit', 'volar', 'piloto automático', 'autopilot'], icon: Rocket, run: () => enterPilot('ship') },
+  { id: 'suit', group: 'tools', name: ['Paseo espacial', 'Spacewalk'], also: ['astronauta', 'astronaut', 'EVA', 'microgravedad', 'microgravity', 'traje', 'suit'], icon: PersonStanding, run: () => enterPilot('suit') },
   { id: 'free', group: 'tools', name: ['Cámara libre', 'Free camera'], also: ['volar', 'primera persona', 'first person', 'WASD'], icon: Navigation, run: enterFree },
   { id: 'missions', group: 'tools', name: ['Misiones espaciales', 'Space missions'], also: ['sondas', 'naves', 'probes', 'spacecraft'], icon: Rocket, run: drawer('missions') },
   { id: 'scales', group: 'tools', name: ['Escalas del universo', 'Scales of the universe'], also: ['niveles', 'zoom', 'levels', 'cosmos', 'fuera del sistema solar'], icon: Expand, run: drawer('scales') },

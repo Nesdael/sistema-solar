@@ -47,6 +47,9 @@ export function useKeys(): void {
       if (s.modal || s.searchOpen) return
       if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target as HTMLElement).closest('input,select,textarea')) { s.set({ clean: !s.clean }); return }
       if (s.free) {
+        const el = e.target as HTMLElement
+        // En los mandos de la nave hay listas y botones: conservan sus teclas.
+        if (el.closest('input,select,textarea') || (e.code === 'Space' && el.closest('button') && el.matches(':focus-visible'))) return
         const m = MOVES[e.code]
         if (m) { MOVE_KEYS[m] = true; e.preventDefault() }
         return

@@ -4,6 +4,7 @@ import { AU_KM } from '@/astronomy/constants'
 import { BODIES, getBody, type BodyData } from '@/data'
 import { goToPlace, selectBody } from '@/engine/actions'
 import { project, projectPoint, rig } from '@/engine/camera'
+import { usePilot } from '@/engine/pilot'
 import { clock } from '@/engine/clock'
 import { depthScale, GROUP_OF, inside, overlaps, placeLabel, SLOT, type Anchor, type Box, type Disc, type Slot, type Spot } from '@/engine/labelLayout'
 import { localDirection } from '@/engine/cyclones'
@@ -151,7 +152,7 @@ export function Labels() {
       const list: { b: BodyData; a: Anchor; px: number; dist: number }[] = []
       for (const b of ORDER) {
         const w = world.get(b.id)
-        let show = on && !low && deep.solar && w.visible && !view.off.includes(GROUP_OF[b.kind]) && !view.hidden.includes(b.id)
+        let show = on && !low && deep.solar && w.visible && !view.off.includes(GROUP_OF[b.kind]) && !view.hidden.includes(b.id) && !(s.pilot && (b.id === usePilot.getState().dest || !['star', 'planet', 'dwarf', 'moon'].includes(b.kind)))
         const sat = b.parent !== undefined && b.parent !== 'sun'
         if (show && b.id === focus) show = w.px < H * 0.3
         else if (show && sat && world.mode !== 'compare') {

@@ -118,6 +118,8 @@ class CameraRig {
   get deepTarget(): DeepTarget | null { const f = this.deepFlight; return f ? (f.s > 0.5 ? f.to : f.from) : deep.target }
   /** Avisa de que la cámara ha soltado el cuerpo que seguía. */
   onLeave: (() => void) | null = null
+  /** Con la nave o fuera de ella, quien decide la posición y la mirada en lugar de la cámara libre. */
+  pilot: { step: (dt: number, clearance: number) => void; turn: (dx: number, dy: number) => void; pos: () => Vec3; put: (p: Vec3) => void; hit: () => void; eye: THREE.Quaternion; frame: () => string } | null = null
   private flight: Flight | null = null
   private freePos: Vec3 = [0, 0, 0]
   private freeVel = V()
@@ -545,6 +547,7 @@ class CameraRig {
 
   rotate(dx: number, dy: number): void {
     if (this.mode === 'free') {
+      if (this.pilot) { this.pilot.turn(dx, dy); return }
       this.freeYaw -= dx
       this.freePitch = THREE.MathUtils.clamp(this.freePitch - dy, -1.5, 1.5)
       return
@@ -871,6 +874,17 @@ class CameraRig {
   }
 
   private updateFree(dt: number): void {
+    if (this.pilot) {
+      this.pilot.step(dt, this.clearance)
+      const at = this.pilot.pos(), off = this.b.set(0, 0, 0)
+      world.origin = [...at]
+      this.avoid(off, this.pilot.frame())
+      if (off.lengthSq() > 0) { this.pilot.hit(); world.origin = [at[0] + off.x, at[1] + off.y, at[2] + off.z]; this.pilot.put([...world.origin]) }
+      this.freePos = [...world.origin]
+      this.camera.position.set(0, 0, 0)
+      this.camera.quaternion.copy(this.pilot.eye)
+      return
+    }
     const K = MOVE_KEYS
     this.e.set(this.freePitch, this.freeYaw, 0)
     const q = this.camera.quaternion.setFromEuler(this.e)

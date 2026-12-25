@@ -2,10 +2,11 @@
 import { LEVELS } from '@/astronomy/cosmos'
 import { clampJd } from '@/astronomy/time'
 import { useApp } from '@/store/useApp'
-import { beyond, beginExploration, changeScale, goOverview, playMission, selectBody, visitDeep, visitExo, visitLevel, visitRegion } from './actions'
+import { beyond, beginExploration, changeScale, enterPilot, exitFree, goOverview, playMission, selectBody, visitDeep, visitExo, visitLevel, visitRegion } from './actions'
 import { CENTER, rig } from './camera'
 import { clock } from './clock'
 import { readyOrbits } from './missionPlayer'
+import { usePilot } from './pilot'
 import { pathOf, queryOf, routeName, routeOf, viewOf, type Route, type View } from './routes'
 import { surfaceOf } from './surfaces'
 import { world } from './world'
@@ -22,6 +23,7 @@ export function currentRoute(): Route {
   const s = S.getState()
   if (s.walk) return { kind: 'walk', id: s.walk }
   if (s.observatory) return { kind: 'observatory' }
+  if (s.pilot) return { kind: usePilot.getState().craft }
   if (s.whatIf) return { kind: 'whatif', id: s.whatIf }
   if (s.scale === 'compare') return { kind: 'compare', ids: s.compareIds }
   if (s.mission) return { kind: 'mission', id: s.mission, step: s.missionStep }
@@ -57,6 +59,8 @@ export async function openView(v: View): Promise<void> {
   if (s.observatory) s.set({ observatory: false })
   if (r.kind === 'whatif') { s.set({ phase: 'explore', whatIf: r.id }); if (v.system) { const { openPacked } = await import('./maker'); openPacked(v.system) } return }
   if (s.whatIf) s.set({ whatIf: null })
+  if (r.kind === 'ship' || r.kind === 'suit') { s.set({ phase: 'explore' }); world.update(0); enterPilot(r.kind); return }
+  if (s.pilot) exitFree(false)
   if (v.orbits !== undefined) s.set({ showOrbits: v.orbits })
   if (v.labels !== undefined) s.set({ showLabels: v.labels })
   if (v.scale && r.kind !== 'compare' && world.mode !== v.scale) { world.mode = v.scale; s.set({ scale: v.scale }) }
@@ -92,7 +96,7 @@ export function syncLinks(): () => void {
   }
   const stop = S.subscribe((s) => {
     // En los tránsitos la selección se vacía un momento.
-    if (s.phase !== 'explore' || s.travel || s.tour || s.cine || s.free || s.veil) return
+    if (s.phase !== 'explore' || s.travel || s.tour || s.cine || (s.free && !s.pilot) || s.veil) return
     const r = currentRoute(), p = pathOf(r, s.lang)
     if (p === last) return
     const old = routeOf(last)

@@ -175,6 +175,10 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Estado `walk` (mundo abierto). Lienzo propio y escena principal detenida, como el observatorio. El cielo va en una escena aparte, que se dibuja antes que el suelo.
   - Terreno en trozos por distancia (12 m a 12 km), con sombras del relieve sobre dos mapas de alturas y un mapa de sombras solo para las piedras.
   - 523/523 pruebas y 60 FPS en este equipo. El mando táctil no se ha probado con el dedo.
+- **Versión 2.3, parte 4 de 4 (astronauta y nave): terminada. La 2.3 está completa.** Archivos nuevos: `astronomy/flight.ts` (órbitas y rodeos), `engine/pilot.ts` (vuelo y paseo), `scene/shipParts.ts` (modelos), `scene/ship.ts` (lienzo propio y esferas), `ui/Pilot.tsx` y dos pruebas.
+  - Estado `pilot` junto a `free`: es una cámara libre cuya posición decide `rig.pilot`. La escena principal sigue en marcha; la nave se dibuja en metros en un lienzo transparente encima.
+  - No hay gravedad en el vuelo. La nave acompaña al cuerpo más cercano en su órbita.
+  - 542/542 pruebas y 60 FPS. El mando táctil no se ha probado con el dedo; los sonidos no se han escuchado.
 
 ## Estado de la versión 1
 
@@ -284,6 +288,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.3, parte 4 de 4** (astronauta y nave, §20). El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
+**Versión 2.4** (educación, §8, §15, §16, §25–27): repartirla en partes en `ROADMAP.md`. El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

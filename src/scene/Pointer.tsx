@@ -69,6 +69,10 @@ export function Pointer() {
       const tap = active.size === 1 && moved < 6 && e.type === 'pointerup' && e.button === 0
       active.delete(e.pointerId)
       pinch = 0
+      if (tap && useApp.getState().pilot && e.pointerType === 'mouse' && document.pointerLockElement !== el) {
+        try { void Promise.resolve(el.requestPointerLock()).catch(() => undefined) } catch { /* se gira arrastrando */ }
+        return
+      }
       if (!tap || !idle()) return
       const p = at(e)
       const now = performance.now()
@@ -99,7 +103,8 @@ export function Pointer() {
     let wasLocked = false
     const lock = (): void => {
       const locked = document.pointerLockElement === el
-      if (wasLocked && !locked && useApp.getState().free) exitFree()
+      // En la nave, soltar el ratón solo devuelve el cursor para usar los mandos.
+      if (wasLocked && !locked && useApp.getState().free && !useApp.getState().pilot) exitFree()
       wasLocked = locked
     }
     el.style.touchAction = 'none'

@@ -1,7 +1,8 @@
 /** Acciones de alto nivel: coordinan estado, cámara y sonido. */
 import gsap from 'gsap'
+import * as THREE from 'three'
 import { Quaternion, Vector3 } from 'three'
-import { AU_KM, LIGHT_KM_S } from '@/astronomy/constants'
+import { AU_KM, LIGHT_KM_S, type Vec3 } from '@/astronomy/constants'
 import type { SkyKind } from '@/astronomy/almanac'
 import { localDirection } from './cyclones'
 import { moonPhase } from '@/astronomy/phases'
@@ -40,6 +41,7 @@ import { DIVE, divePoint, diveView, GALAXY_FIT, galaxyView } from './galaxy'
 import { startShow, stopShow, type HoleShow } from './hole'
 import { crossingPoint, NEBULA_FIT, nebulaView } from './nebula'
 import { readyOrbits, showMoment } from './missionPlayer'
+import { boardShip, enterShip, leaveShip, pilot, stepPilot, turn, usePilot, type Craft } from './pilot'
 import { satLayer } from './satLayer'
 import { heliocentricToScene, REAL_AU, squeeze, toScene, type ScaleMode } from './scale'
 import { surfaceOf } from './surfaces'
@@ -188,10 +190,29 @@ export function enterFree(): void {
     void Promise.resolve(document.querySelector('canvas')?.requestPointerLock()).catch(() => undefined)
   } catch { /* sin captura de puntero: se mira arrastrando */ }
 }
+/** Sube a la nave, o sale de ella al espacio, junto a lo que se esté viendo. */
+export function enterPilot(craft: Craft): void {
+  const s = S.getState()
+  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => enterPilot(craft), 900); return }
+  if (s.pilot) { if (craft !== usePilot.getState().craft) (craft === 'suit' ? leaveShip : enterShip)(); return }
+  const near = rig.target !== CENTER && rig.mode !== 'deep' && world.get(rig.target).exists ? rig.target : 'earth', b = world.get(near), at = rig.camera.position, d = at.length()
+  // Se sale cerca del mundo que se mira, del lado iluminado; si no se miraba ninguno, junto a la Tierra.
+  const close = near === rig.target && rig.mode === 'orbit' && !rig.flying && d < b.radius * 12
+  const dir = close ? at.clone().normalize() : b.sunDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.9).setY(0.22).normalize()
+  const dist = b.radius * b.reach * Math.max(1.6, close ? Math.min(d / b.radius, 3.2) : 2.6), pos: Vec3 = [b.pos[0] + dir.x * dist, b.pos[1] + dir.y * dist, b.pos[2] + dir.z * dist]
+  const aim = new THREE.Vector3(-dir.x, -dir.y, -dir.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), craft === 'ship' ? 0.32 : 0)
+  const view = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), aim, new THREE.Vector3(0, 1, 0)))
+  S.setState({ ...clearModes, free: true, pilot: true, selected: null, tour: null, hovered: null, drawer: null, searchOpen: false, modal: null, menuOpen: false, arrival: null })
+  rig.enterFree()
+  boardShip(craft, pos, view)
+  rig.pilot = { step: stepPilot, turn, pos: () => pilot.pos, put: (p) => { pilot.pos = p }, hit: () => { if (!usePilot.getState().auto) pilot.vel.multiplyScalar(0.2) }, eye: pilot.eye, frame: () => pilot.frame }
+  sfx('open')
+}
 export function exitFree(fly = true): void {
   if (!S.getState().free) return
+  rig.pilot = null
   for (const k of Object.keys(MOVE_KEYS) as (keyof typeof MOVE_KEYS)[]) MOVE_KEYS[k] = false
-  S.setState({ free: false })
+  S.setState({ free: false, pilot: false })
   if (document.pointerLockElement) document.exitPointerLock()
   if (!fly) return
   // Vuelve a orbitar el cuerpo más próximo.

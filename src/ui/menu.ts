@@ -1,7 +1,7 @@
 /** Menú lateral: categorías y lo que contiene cada una. */
-import { Zap, Expand, Aperture, CalendarDays, Camera, CircleDashed, CircleDot, Clapperboard, Cloud, Compass, Earth, FlaskConical, Footprints, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Network, Radar, Orbit, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, Tornado, User, Waves, type LucideIcon } from 'lucide-react'
+import { Zap, Expand, Aperture, CalendarDays, Camera, CircleDashed, CircleDot, Clapperboard, Cloud, Compass, Earth, FlaskConical, Footprints, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, Tornado, User, Waves, type LucideIcon } from 'lucide-react'
 import type { L } from '@/data/types'
-import { changeScale, crossRings, enterFree, enterSky, leaveCompare, playEncounter, selectBody, startTour } from '@/engine/actions'
+import { changeScale, crossRings, enterFree, enterPilot, enterSky, leaveCompare, playEncounter, selectBody, startTour } from '@/engine/actions'
 import { useApp, type Drawer, type MenuCategory } from '@/store/useApp'
 import { SKY_PLACE } from './WorldPanel'
 
@@ -36,6 +36,8 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
     { name: ['Recorrido guiado', 'Guided tour'], note: ['Del Sol a los límites del sistema solar', 'From the Sun to the edge of the solar system'], icon: Route, run: startTour },
     { name: ['Modo cinematográfico', 'Cinematic mode'], note: ['Recorridos propios y protector de pantalla', 'Your own tours and a screensaver'], icon: Clapperboard, open: 'cine' },
     { name: ['Modo foto', 'Photo mode'], note: ['Fotos en 4K y vídeo', '4K photos and video'], icon: Camera, run: () => S.setState({ photo: true, drawer: null }) },
+    { name: ['Pilota tu nave', 'Pilot your ship'], note: ['Cabina, radar y piloto automático', 'Cockpit, radar and autopilot'], icon: Rocket, run: () => enterPilot('ship') },
+    { name: ['Paseo espacial', 'Spacewalk'], note: ['Flota fuera de la nave', 'Float outside the ship'], icon: PersonStanding, run: () => enterPilot('suit') },
     { name: ['Cámara libre', 'Free camera'], note: ['Vuela en primera persona', 'Fly in first person'], icon: Navigation, run: enterFree },
     { name: ['Un atardecer en Marte', 'A sunset on Mars'], icon: Sunrise, run: () => enterSky(SKY_PLACE) },
     { name: ['Cruzar los anillos de Saturno', "Cross Saturn's rings"], icon: Orbit, run: crossRings },
