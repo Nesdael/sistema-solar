@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2.4.0 (en curso)
+
+### Parte 1. Vida de una estrella (2026-12-25)
+- **«Vida de una estrella»** (menú Aprendizaje o `/vida-de-una-estrella`): elige una masa entre 0,05 y 60 soles y mira cómo nace, crece y acaba.
+- **Finales distintos según la masa:** enana marrón, enana blanca, estrella de neutrones o agujero negro, con nube, disco, gigante, nebulosa planetaria y supernova en 3D.
+- **Línea temporal** con la edad real de cada momento, y diagrama de temperatura y brillo con el camino de la estrella.
+- **«El futuro de nuestro Sol»:** desde hoy hasta enana blanca, con las órbitas de los planetas a escala y cuáles acaban dentro del Sol.
+
 ## 2.3.0 (2026-12-25)
 
 ### Parte 4. Astronauta y nave (2026-12-25)

@@ -50,6 +50,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Sucesos:** el paso de Apofis junto a la Tierra en 2029, el impacto de DART contra Dimorphos en 2022 y los pasos de los cometas y objetos interestelares, con su brillo.
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Calendario del cielo:** eclipses, lluvias de meteoros, conjunciones y más, de 1600 a 2400, y si se ven desde tu ciudad.
+- **Vida de una estrella:** elige su masa y sigue su vida, de la nube al resto final, o mira el futuro del Sol.
 - **Nave y paseo espacial:** pilota desde la cabina, deja el viaje al piloto automático o sal a flotar.
 - **Pisar otros mundos:** paseo en primera persona por diez mundos, con su gravedad, su horizonte y su cielo, y descenso por las nubes de los cuatro gigantes.
 - **Observatorio:** el cielo de cualquier lugar y hora, con binoculares, telescopio, fotos reales y otros espectros.

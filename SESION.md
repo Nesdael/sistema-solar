@@ -1,6 +1,6 @@
 # SESION.md: estado de ORBITA
 
-Última actualización: 2026-12-24
+Última actualización: 2026-12-25
 
 ## Objetivo
 
@@ -180,6 +180,11 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - No hay gravedad en el vuelo. La nave acompaña al cuerpo más cercano en su órbita.
   - 542/542 pruebas y 60 FPS. El mando táctil no se ha probado con el dedo; los sonidos no se han escuchado.
 
+- **Versión 2.4, parte 1 de 5 (vida de una estrella): terminada.** Archivos nuevos: `astronomy/stellarLife.ts` (con pruebas), `data/stellarLife.ts`, `engine/life.ts`, `scene/life.ts`, `scene/shaders/life.ts` y `ui/StarLife.tsx`. Ruta `/vida-de-una-estrella`, estado `life`.
+  - Los tamaños en pantalla se comprimen, salvo con «Ver sus órbitas», donde Sol y planetas van a la misma escala.
+  - El límite para que el Sol se trague un planeta es 1,15 UA de hoy (`TIDE`).
+  - 571/571 pruebas. Revisado en 6 tamaños y en inglés. Sin probar en móvil real, Firefox ni Safari.
+
 ## Estado de la versión 1
 
 Completa. Solo quedaron sin probar el sonido al oído, un móvil real y horas seguidas de uso.
@@ -288,6 +293,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.4** (educación, §8, §15, §16, §25–27): repartirla en partes en `ROADMAP.md`. El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
+**Versión 2.4, parte 2** (historia del universo, §15). El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.
