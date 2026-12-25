@@ -1,5 +1,5 @@
 /** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
-import { Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
 import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
@@ -32,6 +32,7 @@ export const COMMANDS: readonly Command[] = [
   { id: 'holes', group: 'tools', name: ['Agujeros negros', 'Black holes'], also: ['horizonte de sucesos', 'event horizon', 'disco de acreción', 'accretion disc', 'lente gravitacional', 'gravitational lens', 'relatividad', 'relativity'], icon: CircleDashed, run: drawer('holes') },
   { id: 'events', group: 'tools', name: ['Eventos cósmicos', 'Cosmic events'], also: ['fenómenos extremos', 'extreme phenomena', 'explosiones', 'explosions', 'simulaciones', 'simulations'], icon: Zap, run: drawer('events') },
   { id: 'observatory', group: 'tools', name: ['Observatorio', 'Observatory'], also: ['telescopio', 'telescope', 'constelaciones', 'constellations', 'cielo', 'sky', 'estrellas esta noche', 'binoculares', 'planetario', 'planetarium', 'infrarrojo', 'rayos X', 'radio'], icon: Telescope, run: () => S.setState({ observatory: true }) },
+  { id: 'walk', group: 'tools', name: ['Pisar otros mundos', 'Walk on other worlds'], also: ['superficie', 'surface', 'caminar', 'aterrizar', 'land', 'primera persona', 'first person', 'terreno', 'terrain', 'saltar', 'jump', 'atmósfera de Júpiter'], icon: Footprints, run: () => S.setState({ walk: 'moon' }) },
   { id: 'almanac', group: 'tools', name: ['Calendario del cielo', 'Sky calendar'], also: ['eclipse', 'eclipses', 'lluvia de meteoros', 'meteor shower', 'perseidas', 'conjunción', 'oposición', 'opposition', 'equinoccio', 'solsticio', 'tránsito'], icon: CalendarDays, run: drawer('almanac') },
   { id: 'cosmology', group: 'tools', name: ['Cosmología', 'Cosmology'], also: ['expansión', 'expansion', 'corrimiento al rojo', 'redshift', 'materia oscura', 'dark matter', 'energía oscura', 'dark energy', 'horizonte', 'horizon', 'comóvil', 'comoving'], icon: Radar, run: drawer('cosmology') },
   { id: 'exo', group: 'tools', name: ['Exoplanetas', 'Exoplanets'], also: ['otros mundos', 'zona habitable', 'habitable zone', 'NASA'], icon: Earth, run: drawer('exo') },

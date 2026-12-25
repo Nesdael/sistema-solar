@@ -2,6 +2,14 @@
 
 ## 2.3.0 (en curso)
 
+### Parte 3. Superficies (2026-12-25)
+- **«Pisar otros mundos»** (menú Ciencia, ficha de cada mundo o `/superficie/marte`): paseo en primera persona por la Tierra, la Luna, Marte, Mercurio, Venus, Plutón, Titán, Europa, Encélado e Ío, con 32 lugares.
+- **Terreno 3D generado** con montañas, cráteres, dunas, grietas, piedras, hielo, lava y mares de metano, con la curvatura y el horizonte de cada mundo.
+- **La gravedad se nota:** en Encélado un salto dura casi un minuto. Se puede correr, volar y encender una linterna.
+- **El cielo real de cada lugar:** la Tierra desde la Luna, Júpiter desde Ío y Europa, Saturno desde Encélado y Titán, Fobos y Deimos desde Marte. Amaneceres, atardeceres, noches y eclipses.
+- **Dentro de los gigantes:** se baja por las capas de nubes de Júpiter, Saturno, Urano y Neptuno, con su presión y temperatura.
+- Se indica siempre qué es real y qué es inventado.
+
 ### Parte 2. Observatorio virtual (2026-12-25)
 - **«Observatorio»** (menú Ciencia, `/observatorio`): el cielo real de cualquier lugar y hora entre 1600 y 2400, con 50 000 estrellas, las 88 constelaciones, planetas, Vía Láctea y los 110 objetos de Messier.
 - **A simple vista, binoculares y telescopio.** Al acercarse se ven los cráteres de la Luna, los anillos de Saturno, las lunas de Júpiter y fotos reales del cielo.

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudOff, Layers, MapPin, Rocket, Scale, ScanLine, Star, Sunrise, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudOff, Footprints, Layers, MapPin, Rocket, Scale, ScanLine, Star, Sunrise, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { apsides } from '@/astronomy/apsides'
@@ -14,7 +14,7 @@ import { missionOf } from '@/data/missions'
 import { childrenOf, getBody, isWorld, meanSpeed, physical, type BodyData } from '@/data'
 import { changeScale, enterSky, goOverview, selectBody, toggleXray, travelTo } from '@/engine/actions'
 import { RELIEF } from '@/engine/relief'
-import { canVisit } from '@/engine/surfaces'
+import { canVisit, landable, WALK_GAS } from '@/engine/surfaces'
 import { world } from '@/engine/world'
 import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
@@ -114,6 +114,7 @@ function Content({ b }: { b: BodyData }) {
           {b.id !== 'earth' && canVisit(b.id) && <button type="button" className="chip" aria-pressed={drawer === 'world'} onClick={() => { sfx('open'); set({ drawer: drawer === 'world' ? null : 'world', menuOpen: true }) }}><MapPin size={15} />{t('places')}</button>}
           {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => { sfx('click'); set({ venusRadar: !venusRadar }) }}>{venusRadar ? <CloudOff size={15} /> : <Cloud size={15} />}{t('noAir')}</button>}
           {b.id === 'titan' && <button type="button" className="chip" aria-pressed={titanClear} onClick={() => { sfx('click'); set({ titanClear: !titanClear }) }}>{titanClear ? <CloudOff size={15} /> : <Cloud size={15} />}{t('titanAir')}</button>}
+          {landable(b.id) && <button type="button" className="chip" onClick={() => set({ walk: b.id })}><Footprints size={15} />{l(WALK_GAS.includes(b.id) ? ['Entrar en sus nubes', 'Dive into its clouds'] : ['Pisar la superficie', 'Walk on the surface'])}</button>}
           <WorldActions id={b.id} />
           <MissionButton id={b.id} /><EncounterButton id={b.id} /><RegionButton id={b.id} />
           {b.id === 'mars' && <button type="button" className="chip" onClick={() => enterSky(SKY_PLACE)}><Sunrise size={15} />{t('marsSky')}</button>}

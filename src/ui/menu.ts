@@ -1,5 +1,5 @@
 /** Menú lateral: categorías y lo que contiene cada una. */
-import { Zap, Expand, Aperture, CalendarDays, Camera, CircleDashed, CircleDot, Clapperboard, Cloud, Compass, Earth, FlaskConical, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Network, Radar, Orbit, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, Tornado, User, Waves, type LucideIcon } from 'lucide-react'
+import { Zap, Expand, Aperture, CalendarDays, Camera, CircleDashed, CircleDot, Clapperboard, Cloud, Compass, Earth, FlaskConical, Footprints, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Network, Radar, Orbit, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, Tornado, User, Waves, type LucideIcon } from 'lucide-react'
 import type { L } from '@/data/types'
 import { changeScale, crossRings, enterFree, enterSky, leaveCompare, playEncounter, selectBody, startTour } from '@/engine/actions'
 import { useApp, type Drawer, type MenuCategory } from '@/store/useApp'
@@ -45,6 +45,7 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
   { id: 'science', name: ['Ciencia', 'Science'], icon: FlaskConical, items: [
     { name: ['Misiones espaciales', 'Space missions'], note: ['Revive sus viajes', 'Relive their journeys'], icon: Rocket, open: 'missions' },
     { name: ['Comparador', 'Compare'], note: ['Los tamaños, uno al lado de otro', 'Sizes, side by side'], icon: Scale, run: () => (S.getState().scale === 'compare' ? leaveCompare() : changeScale('compare')), on: (s) => s.scale === 'compare' },
+    { name: ['Pisar otros mundos', 'Walk on other worlds'], note: ['Pasea por la Luna, Marte o Titán', 'Stroll on the Moon, Mars or Titan'], icon: Footprints, run: () => useApp.setState({ walk: 'moon' }) },
     { name: ['Observatorio', 'Observatory'], note: ['El cielo de tu ciudad, con telescopio', 'The sky from your city, with a telescope'], icon: Telescope, run: () => useApp.setState({ observatory: true }) },
     { name: ['Calendario del cielo', 'Sky calendar'], note: ['Eclipses, lluvias de meteoros y planetas', 'Eclipses, meteor showers and planets'], icon: CalendarDays, open: 'almanac' },
     { name: ['Fechas y sucesos', 'Dates and events'], icon: CalendarDays, run: modal('date') },

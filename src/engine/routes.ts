@@ -1,4 +1,5 @@
 /** Direcciones de la aplicación: qué se está viendo, escrito en la URL. Cálculo puro. */
+import { landable } from './surfaces'
 import { BODIES, findBody, getBody } from '@/data'
 import type { L } from '@/data/types'
 import { LEVELS, type Level } from '@/astronomy/cosmos'
@@ -18,6 +19,7 @@ export type Route =
   | { kind: 'lab' }
   | { kind: 'whatif'; id: string }
   | { kind: 'observatory' }
+  | { kind: 'walk'; id: string }
   /** Un nivel de escala o un lugar más allá del sistema solar. */
   | { kind: 'level'; id: Level }
   | { kind: 'deep'; id: string }
@@ -38,7 +40,7 @@ export interface View {
 type Lang = 'es' | 'en'
 
 export const slug = (s: string): string => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-const PATHS = { body: ['explorar', 'explore'], region: ['regiones', 'regions'], mission: ['misiones', 'missions'], compare: ['comparar', 'compare'], lab: ['laboratorio', 'laboratory'], observatory: ['observatorio', 'observatory'], whatif: ['que-pasaria-si', 'what-if'], level: ['escalas', 'scales'], deep: ['cosmos', 'cosmos'], exo: ['exoplanetas', 'exoplanets'] } as const satisfies Record<Exclude<Route['kind'], 'home'>, L>
+const PATHS = { body: ['explorar', 'explore'], region: ['regiones', 'regions'], mission: ['misiones', 'missions'], compare: ['comparar', 'compare'], lab: ['laboratorio', 'laboratory'], observatory: ['observatorio', 'observatory'], walk: ['superficie', 'surface'], whatif: ['que-pasaria-si', 'what-if'], level: ['escalas', 'scales'], deep: ['cosmos', 'cosmos'], exo: ['exoplanetas', 'exoplanets'] } as const satisfies Record<Exclude<Route['kind'], 'home'>, L>
 
 /** Todos los nombres con los que se llega a cada cuerpo: su id y su nombre en los dos idiomas. */
 function indexOf<T extends string>(list: readonly { id: T; name: L }[]): Map<string, T> {
@@ -61,6 +63,7 @@ export function pathOf(r: Route, l: Lang = 'es'): string {
   if (r.kind === 'deep') { const s = slug(deepPlace(r.id)!.name[i]); return `${PATHS.deep[i]}/${DEEP_SLUGS.get(s) === r.id ? s : slug(r.id)}` }
   if (r.kind === 'whatif') return `${PATHS.whatif[i]}/${slug(r.id)}`
   if (r.kind === 'exo') return `${PATHS.exo[i]}/${r.id}`
+  if (r.kind === 'walk') return `${PATHS.walk[i]}/${slug(getBody(r.id).name[i])}`
   if (r.kind === 'body') return `${PATHS.body[i]}/${slug(getBody(r.id).name[i])}`
   const name = r.kind === 'region' ? REGIONS[r.id].name[i] : getBody(r.id).name[i]
   return `${PATHS[r.kind][i]}/${slug(name)}${r.step ? `/${r.step + 1}` : ''}`
@@ -90,6 +93,7 @@ export function routeOf(path: string): Route | null {
   }
   const id = BODY_SLUGS.get(slug(name))
   if (!id) return null
+  if (kind === 'walk') return landable(id) ? { kind, id } : null
   if (kind === 'mission') return id in MISSIONS ? { kind, id: id as MissionId, step: Math.min(step, MISSIONS[id as MissionId].moments.length - 1) } : null
   return { kind: 'body', id }
 }
@@ -136,4 +140,4 @@ export function viewOf(path: string, search: string): View | null {
   return v
 }
 
-export const routeName = (r: Route): L | null => (r.kind === 'whatif' ? (scenarioOf(r.id)?.name ?? null) : r.kind === 'body' || r.kind === 'mission' ? (findBody(r.id)?.name ?? null) : r.kind === 'region' ? REGIONS[r.id].name : r.kind === 'level' ? LEVEL_INFO[r.id].name : r.kind === 'deep' || r.kind === 'exo' ? (deepPlace(r.kind === 'exo' ? `exo-${r.id}` : r.id)?.name ?? null) : r.kind === 'compare' ? ['Comparador', 'Compare'] : r.kind === 'observatory' ? ['Observatorio', 'Observatory'] : r.kind === 'lab' ? ['Laboratorio', 'Laboratory'] : null)
+export const routeName = (r: Route): L | null => (r.kind === 'whatif' ? (scenarioOf(r.id)?.name ?? null) : r.kind === 'body' || r.kind === 'mission' || r.kind === 'walk' ? (findBody(r.id)?.name ?? null) : r.kind === 'region' ? REGIONS[r.id].name : r.kind === 'level' ? LEVEL_INFO[r.id].name : r.kind === 'deep' || r.kind === 'exo' ? (deepPlace(r.kind === 'exo' ? `exo-${r.id}` : r.id)?.name ?? null) : r.kind === 'compare' ? ['Comparador', 'Compare'] : r.kind === 'observatory' ? ['Observatorio', 'Observatory'] : r.kind === 'lab' ? ['Laboratorio', 'Laboratory'] : null)

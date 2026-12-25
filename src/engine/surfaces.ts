@@ -59,6 +59,9 @@ export const surfaceOf = (id: string): Surface => SURFACES[id]!
 /** Achatamiento de los gigantes por su giro: radios ecuatorial y polar respecto al medio. */
 const SHAPE: Record<string, [number, number]> = { jupiter: [1.0226, 0.9563], saturn: [1.035, 0.9336], uranus: [1.0078, 0.9847], neptune: [1.0058, 0.9886] }
 export const shapeOf = (id: string): [equator: number, polar: number] => SHAPE[id] ?? [1, 1]
+/** Mundos que se exploran a pie y gigantes en cuyas nubes se entra; sus datos se cargan aparte. */
+export const WALK_SOLID: readonly string[] = ['earth', 'moon', 'mars', 'mercury', 'venus', 'pluto', 'titan', 'europa', 'enceladus', 'io'], WALK_GAS: readonly string[] = ['jupiter', 'saturn', 'uranus', 'neptune']
+export const landable = (id: string): boolean => WALK_SOLID.includes(id) || WALK_GAS.includes(id)
 export const canVisit = (id: string): boolean => id in SURFACES
 /** Al acercarse mucho, la cámara baja sola hacia las imágenes de cerca. */
 export const autoLand = (id: string): boolean => !!SURFACES[id]?.url

@@ -171,6 +171,10 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Las fotos del telescopio se piden a hips2fits (CDS). Solo se envía la dirección del cielo, nunca el lugar. Si falla, queda el mapa general.
   - Sin lugar elegido se usa la ciudad de la zona horaria, y se dice.
   - 509/509 pruebas y 60 FPS. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 2.3, parte 3 de 4 (superficies): terminada.** Archivos nuevos: `astronomy/ground.ts` (cielo desde el suelo), `data/grounds.ts` (lugares, materiales, gigantes), `engine/terrain.ts` (alturas), `engine/walk.ts` (movimiento y reloj), `scene/walk.ts`, `scene/shaders/walk.ts`, `ui/Walk.tsx` y dos pruebas. Ojo: `engine/ground.ts` y `scene/shaders/ground.ts` son otra cosa (las capas de los mundos vistos desde arriba).
+  - Estado `walk` (mundo abierto). Lienzo propio y escena principal detenida, como el observatorio. El cielo va en una escena aparte, que se dibuja antes que el suelo.
+  - Terreno en trozos por distancia (12 m a 12 km), con sombras del relieve sobre dos mapas de alturas y un mapa de sombras solo para las piedras.
+  - 523/523 pruebas y 60 FPS en este equipo. El mando táctil no se ha probado con el dedo.
 
 ## Estado de la versión 1
 
@@ -280,6 +284,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.3, parte 3 de 4** (superficies, §19). El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
+**Versión 2.3, parte 4 de 4** (astronauta y nave, §20). El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.
