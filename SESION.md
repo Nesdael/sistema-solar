@@ -200,6 +200,11 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Algo cuenta como visto tras 0,9 s; los recorridos automáticos no cuentan.
   - 604/604 pruebas, 61 FPS. Revisado en móvil, tableta, apaisado e inglés con letra grande. Sin probar en móvil real, Firefox ni Safari.
 
+- **Versión 2.5, asistente ORION: terminada, sin IA.** Archivos nuevos: `data/orion.ts`, `engine/orion.ts` (con pruebas) y `ui/Orion.tsx`. Cajón `orion` del menú. `span()` en `ui/format.ts` escribe cualquier distancia.
+  - La prueba comprueba que cada pregunta propuesta lleva a su propio texto: al añadir una, revisar que no choque con otra.
+  - Adaptador para una IA con `VITE_ORION_URL`, apagado y probado solo con un servidor simulado. Falta preguntar al usuario si quiere clave y servidor.
+  - Revisado en móvil, tableta, apaisado e inglés. La voz no se ha oído.
+
 ## Estado de la versión 1
 
 Completa. Solo quedaron sin probar el sonido al oído, un móvil real y horas seguidas de uso.
@@ -308,6 +313,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.5, asistente ORION** (§28 de `CLAUDE2.md`): base local de preguntas y adaptador para una IA. La IA necesita clave y servidor: consultarlo al final. El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
+**Versión 3.0, experiencias avanzadas** (§38 de `CLAUDE2.md`): mandos y PWA, que no necesitan nada de fuera. Quedan por consultar la IA de ORION, el multijugador y la realidad virtual. El reparto está en `ROADMAP.md`. Antes, la 2.2: Laboratorio (§17 y §18 de `CLAUDE2.md`): motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON, y escenarios en los enlaces. Repartida en tres partes en `ROADMAP.md`. Decidido: pantalla a pantalla completa con su propio `Canvas` y reloj, y el simulador principal parado; motor puro en `astronomy/gravity.ts` (UA, días, masas solares).
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

@@ -18,7 +18,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | 2.2 | Laboratorio | ✅ |
 | 2.3 | Exploración inmersiva | ✅ |
 | 2.4 | Educación | ✅ |
-| 2.5 | Asistente ORION | ⬜ |
+| 2.5 | Asistente ORION | ✅ Sin IA |
 | 3.0 | Multijugador, VR, AR, mandos y PWA | ⬜ |
 
 ## 1.1 Estabilización
@@ -207,7 +207,9 @@ Comprobado en JPL Horizons el 2026-12-23:
 - ✅ **Parte 5. Academia ORBITA** (§27): 9 cursos en tres niveles, 12 retos, 6 misiones, 18 logros, niveles, estadísticas e historial.
 
 ## 2.5 Asistente ORION (§28)
-- ⬜ Base local de preguntas y adaptador para una IA. La IA necesita clave y servidor. **Consultar al usuario.**
+- ✅ Base local: respuestas escritas, datos de la aplicación, contexto, dos niveles, enlaces y narración.
+- ✅ Adaptador para una IA (`VITE_ORION_URL`), apagado.
+- ⬜ La IA en sí: necesita clave y servidor. **Consultar al usuario.**
 
 ## 3.0 Experiencias avanzadas (§38)
 - ⬜ Mandos y PWA.

@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2.5.0 (2026-12-25)
+
+- **ORION, el asistente** (menú, botón «Preguntar» de cada ficha o buscador): responde sobre lo que se tiene delante, con explicaciones sencillas o avanzadas, enlaces a los lugares que nombra y lectura en voz alta.
+- **No es una IA y lo dice:** usa más de 50 respuestas escritas y los datos de todos los mundos y lugares. Cada respuesta indica de dónde sale, y si no sabe algo lo reconoce.
+- Calcula viajes, distancias y comparaciones, busca «el planeta más caliente» y recomienda lugares. Nada de lo que se escribe sale del dispositivo.
+- Preparado para conectar una IA a través de un servidor propio; no está activada.
+
 ## 2.4.0 (2026-12-25)
 
 ### Parte 5. Academia ORBITA (2026-12-25)

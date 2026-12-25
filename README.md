@@ -50,6 +50,7 @@ Abre `http://localhost:5173`. No hacen falta claves ni variables de entorno, y l
 - **Sucesos:** el paso de Apofis junto a la Tierra en 2029, el impacto de DART contra Dimorphos en 2022 y los pasos de los cometas y objetos interestelares, con su brillo.
 - **Modos:** viaje espacial, recorrido guiado, rayos X, comparador, cámara libre, peso en otros mundos, velocidad de la luz y alineaciones.
 - **Calendario del cielo:** eclipses, lluvias de meteoros, conjunciones y más, de 1600 a 2400, y si se ven desde tu ciudad.
+- **ORION:** un asistente que responde sobre lo que ves con respuestas escritas y los datos de la aplicación, sin enviar nada fuera. No es una IA.
 - **Academia ORBITA:** nueve cursos con dibujos interactivos y preguntas, retos, misiones, logros y tu progreso, guardado solo en tu dispositivo.
 - **Comparador del universo:** de una persona a una galaxia, a la misma escala y con diez medidas.
 - **Tú en el universo:** tu peso, tu edad y tus saltos en otros mundos, y el cielo del día en que naciste.

@@ -1,5 +1,5 @@
 /** Herramientas y ajustes que también se pueden buscar y ejecutar desde el buscador. */
-import { GraduationCap, Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, HelpCircle, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
+import { Bot, GraduationCap, Footprints, Zap, CircleDashed, Cloud, Earth, Expand, Sparkle, CalendarDays, Telescope, Camera, Clapperboard, CircleDot, Compass, Eye, FlaskConical, Gauge, HelpCircle, History, Home, Languages, Lightbulb, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Scale, Settings, Share2, Star, Tag, Tornado, Volume2, Waves, type LucideIcon } from 'lucide-react'
 import { setAudio } from '@/audio/audio'
 import { LEVELS as SCALES } from '@/astronomy/cosmos'
 import { LEVEL_INFO } from '@/data/cosmos'
@@ -21,6 +21,7 @@ const QUALITY: Record<(typeof LEVELS)[number], L> = { minimal: ['mínima', 'mini
 export const COMMANDS: readonly Command[] = [
   { id: 'overview', group: 'tools', name: ['Vista general', 'Overview'], also: ['inicio', 'home', 'sistema solar', 'solar system'], icon: Home, run: goOverview },
   { id: 'compare', group: 'tools', name: ['Comparar planetas', 'Compare planets'], also: ['comparador', 'tamaños', 'sizes'], icon: Scale, run: () => changeScale('compare') },
+  { id: 'orion', group: 'tools', name: ['Preguntar a ORION', 'Ask ORION'], also: ['asistente', 'assistant', 'pregunta', 'question', 'duda', 'chat', 'ayudante', 'helper', 'explicación', 'explanation'], icon: Bot, run: drawer('orion') },
   { id: 'academy', group: 'tools', name: ['Academia ORBITA', 'ORBITA Academy'], also: ['cursos', 'courses', 'lecciones', 'lessons', 'preguntas', 'quiz', 'retos', 'challenges', 'logros', 'badges', 'insignias', 'achievements', 'progreso', 'progress', 'aprender', 'learn', 'nivel', 'level'], icon: GraduationCap, run: () => S.setState({ academy: '' }) },
   { id: 'versus', group: 'tools', name: ['Comparador del universo', 'Universe comparison'], also: ['comparar estrellas', 'compare stars', 'comparar galaxias', 'compare galaxies', 'cuántas Tierras caben en el Sol', 'how many Earths fit in the Sun', 'tamaños', 'sizes', 'escala', 'scale'], icon: Scale, run: () => S.setState({ versus: true }) },
   { id: 'tour', group: 'tools', name: ['Recorrido guiado', 'Guided tour'], also: ['visita', 'narración', 'narration'], icon: Route, run: startTour },

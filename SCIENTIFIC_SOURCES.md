@@ -211,6 +211,10 @@ Pendientes de comprobar: licencia, formato y tamaño, antes de usar cada una.
 
 Los cursos no usan cifras propias: son las de los apartados anteriores, redondeadas. El cañón de Newton integra la gravedad de una masa puntual con una montaña exagerada; la curva de tránsito usa la proporción de áreas, sin oscurecimiento del borde.
 
+## ORION
+
+Las respuestas con datos salen de los mismos catálogos que las fichas. Los textos escritos de `data/orion.ts` usan las cifras de los apartados anteriores. Los que hablan de temas abiertos (edad de los anillos, choque con Andrómeda, energía oscura) dicen que no están resueltos. No se han contrastado de nuevo una a una sus cifras secundarias.
+
 ## Reglas
 
 1. Ningún dato sin fuente. Si no hay valor fiable, se indica «desconocido».

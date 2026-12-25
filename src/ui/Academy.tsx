@@ -13,11 +13,11 @@ import { openView } from '@/engine/link'
 import { routeName, type Route } from '@/engine/routes'
 import { sfx } from '@/audio/audio'
 import { useT } from '@/i18n'
-import { useApp, type Lang } from '@/store/useApp'
+import { useApp } from '@/store/useApp'
 import { ART, paint } from './academyArt'
 import { BADGE_ICON } from './AcademyHud'
 import { BodyIcon, IconButton, Toggle } from './common'
-import { km, num } from './format'
+import { num, span } from './format'
 
 type Tab = 'courses' | 'riddles' | 'quests' | 'badges' | 'progress'
 const TABS: readonly { id: Tab; name: L }[] = [{ id: 'courses', name: ['Cursos', 'Courses'] }, { id: 'riddles', name: ['Retos', 'Challenges'] }, { id: 'quests', name: ['Misiones', 'Missions'] }, { id: 'badges', name: ['Logros', 'Badges'] }, { id: 'progress', name: ['Progreso', 'Progress'] }]
@@ -159,7 +159,7 @@ function Progress() {
   const finds = Object.entries(s.marks).filter(([k]) => isFind(k)).sort((a, b) => b[1] - a[1]), bodies = finds.filter(([k]) => k.startsWith('body:')).length, deep = finds.filter(([k]) => k.startsWith('deep:')).length, ended = Object.values(s.runs).filter((r) => r.best !== undefined).length, h = s.seconds / 3600
   const rows: [L, string][] = [
     [['Descubrimientos', 'Discoveries'], num(finds.length, lang)], [['Mundos del sistema solar', 'Solar system worlds'], num(bodies, lang)], [['Lugares más lejanos', 'Places farther out'], num(deep, lang)], [['Cursos terminados', 'Courses finished'], `${ended} / ${COURSES.length}`],
-    [['Preguntas acertadas', 'Questions right'], s.answers ? `${s.right} / ${s.answers}` : '–'], [['Viajes', 'Trips'], num(s.trips, lang)], [['Distancia viajada', 'Distance travelled'], s.km ? far(s.km, lang) : '–'], [['Tiempo explorando', 'Time exploring'], h < 1 ? `${Math.round(h * 60)} min` : `${num(+h.toFixed(1), lang)} h`],
+    [['Preguntas acertadas', 'Questions right'], s.answers ? `${s.right} / ${s.answers}` : '–'], [['Viajes', 'Trips'], num(s.trips, lang)], [['Distancia viajada', 'Distance travelled'], s.km ? span(s.km, lang) : '–'], [['Tiempo explorando', 'Time exploring'], h < 1 ? `${Math.round(h * 60)} min` : `${num(+h.toFixed(1), lang)} h`],
   ]
   return (
     <div className="grid gap-x-10 gap-y-7 min-[820px]:grid-cols-2">
@@ -184,8 +184,6 @@ function Progress() {
     </div>
   )
 }
-/** Distancias acumuladas: en años luz cuando los kilómetros dejan de decir algo. */
-const far = (v: number, lang: Lang): string => { const ly = v / 9.4607e12; return ly < 0.1 ? km(v, lang) : ly < 1e6 ? `${num(+ly.toPrecision(3), lang)} ${lang === 'es' ? 'años luz' : 'light-years'}` : `${num(+(ly / 1e6).toPrecision(3), lang)} ${lang === 'es' ? 'millones de años luz' : 'million light-years'}` }
 
 /* ---------- Lecciones ---------- */
 function Lesson({ course }: { course: Course }) {

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudOff, Footprints, Layers, MapPin, Rocket, Scale, ScanLine, Star, Sunrise, X } from 'lucide-react'
+import { ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudOff, Footprints, Layers, MapPin, Rocket, Scale, ScanLine, Star, Sunrise, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { apsides } from '@/astronomy/apsides'
@@ -115,6 +115,7 @@ function Content({ b }: { b: BodyData }) {
           {b.id === 'venus' && <button type="button" className="chip" aria-pressed={venusRadar} onClick={() => { sfx('click'); set({ venusRadar: !venusRadar }) }}>{venusRadar ? <CloudOff size={15} /> : <Cloud size={15} />}{t('noAir')}</button>}
           {b.id === 'titan' && <button type="button" className="chip" aria-pressed={titanClear} onClick={() => { sfx('click'); set({ titanClear: !titanClear }) }}>{titanClear ? <CloudOff size={15} /> : <Cloud size={15} />}{t('titanAir')}</button>}
           {landable(b.id) && <button type="button" className="chip" onClick={() => set({ walk: b.id })}><Footprints size={15} />{l(WALK_GAS.includes(b.id) ? ['Entrar en sus nubes', 'Dive into its clouds'] : ['Pisar la superficie', 'Walk on the surface'])}</button>}
+          <button type="button" className="chip" aria-pressed={drawer === 'orion'} onClick={() => { sfx('open'); set({ drawer: drawer === 'orion' ? null : 'orion', menuOpen: true }) }}><Bot size={15} />{l(['Preguntar', 'Ask'])}</button>
           <WorldActions id={b.id} />
           <MissionButton id={b.id} /><EncounterButton id={b.id} /><RegionButton id={b.id} />
           {b.id === 'mars' && <button type="button" className="chip" onClick={() => enterSky(SKY_PLACE)}><Sunrise size={15} />{t('marsSky')}</button>}

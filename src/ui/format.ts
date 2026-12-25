@@ -15,6 +15,13 @@ export function km(v: number, l: Lang): string {
   if (a >= 1e6) return `${num(v / 1e6, l)} ${l === 'es' ? (a < 2e6 ? 'millón de km' : 'millones de km') : 'million km'}`
   return `${num(v, l)} km`
 }
+/** Cualquier distancia: en años luz cuando los kilómetros dejan de decir algo. */
+export function span(v: number, l: Lang): string {
+  const y = v / 9.4607e12, es = l === 'es', t = (x: number): string => num(+x.toPrecision(3), l)
+  if (y < 0.1) return km(v, l)
+  if (y < 1e6) return `${t(y)} ${es ? 'años luz' : 'light-years'}`
+  return es || y < 1e9 ? `${t(y / 1e6)} ${es ? 'millones de años luz' : 'million light-years'}` : `${t(y / 1e9)} billion light-years`
+}
 export const au = (v: number, l: Lang): string => `${num(v, l)} ${l === 'es' ? 'UA' : 'AU'}`
 
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
@@ -27,7 +34,7 @@ export function duration(days: number, l: Lang): string {
   const h = days * 24
   if (h < 1) return `${num(h * 60, l)} min`
   if (h < 48) return `${num(h, l)} ${es ? 'horas' : 'hours'}`
-  if (days < 730) return `${num(days, l)} ${es ? 'días' : 'days'}`
+  if (days < 730) return `${num(days, l)} ${num(days, l) === '1' ? (es ? 'día' : 'day') : es ? 'días' : 'days'}`
   return `${num(days / 365.25, l)} ${es ? 'años' : 'years'}`
 }
 export function clockTime(sec: number): string {

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Home, Menu, X } from 'lucide-react'
+import { Bot, ChevronLeft, ChevronRight, Home, Menu, X } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { sfx } from '@/audio/audio'
@@ -29,7 +29,8 @@ import { WorldPanel } from './WorldPanel'
 
 /** Cajones con texto, más anchos que las listas. */
 const AlmanacPanel = lazy(() => import('./Almanac'))
-export const WIDE: Drawer[] = ['almanac', 'lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'scales', 'stars', 'exo', 'nebulae', 'galaxies', 'structures', 'cosmology', 'trips', 'holes', 'events', 'missions', 'cine', 'cameras', 'photos']
+const OrionPanel = lazy(() => import('./Orion').then((m) => ({ default: m.OrionPanel })))
+export const WIDE: Drawer[] = ['orion', 'almanac', 'lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'scales', 'stars', 'exo', 'nebulae', 'galaxies', 'structures', 'cosmology', 'trips', 'holes', 'events', 'missions', 'cine', 'cameras', 'photos']
 /** Títulos de los cajones que son una lista. */
 const TITLES: Partial<Record<Exclude<Drawer, null>, Key>> = { planets: 'planets', moons: 'moons', asteroids: 'asteroids', missions: 'missions', favorites: 'favorites' }
 
@@ -49,13 +50,14 @@ export function SideMenu() {
                 const on = drawer === c.id || from?.id === c.id
                 return <IconButton key={c.id} icon={c.icon} label={l(c.name)} side="right" on={on} onClick={() => { sfx('open'); set({ drawer: on ? null : c.id }) }} />
               })}
+              <IconButton icon={Bot} label={l(['Preguntar a ORION', 'Ask ORION'])} side="right" on={drawer === 'orion'} onClick={() => { sfx('open'); set({ drawer: drawer === 'orion' ? null : 'orion' }) }} />
             </motion.div>
           )}
         </AnimatePresence>
       </nav>
       <AnimatePresence mode="wait">
         {drawer && (
-          <motion.aside key={drawer} aria-label={categoryOf(drawer) ? l(categoryOf(drawer)!.name) : undefined} className={`glass flex flex-col rounded-2xl ${WIDE.includes(drawer) && drawer !== 'lab' ? 'max-h-[min(100dvh-84px-11.4rem,620px)] max-[899px]:max-h-[calc(100dvh-325px)] short:max-h-[calc(100dvh-180px)]' : 'max-h-[min(66dvh,560px,100dvh-84px-11.4rem)] max-[899px]:max-h-[min(62dvh,560px,calc(100dvh-325px))] short:max-h-[calc(100dvh-180px)]'} ${WIDE.includes(drawer) ? 'w-[min(20.6rem,calc(100vw-84px))]' : 'w-[min(17.5rem,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.16 }}>
+          <motion.aside key={drawer} aria-label={drawer === 'orion' ? 'ORION' : categoryOf(drawer) ? l(categoryOf(drawer)!.name) : undefined} className={`glass flex flex-col rounded-2xl ${WIDE.includes(drawer) && drawer !== 'lab' ? 'max-h-[min(100dvh-84px-11.4rem,620px)] max-[899px]:max-h-[calc(100dvh-325px)] short:max-h-[calc(100dvh-180px)]' : 'max-h-[min(66dvh,560px,100dvh-84px-11.4rem)] max-[899px]:max-h-[min(62dvh,560px,calc(100dvh-325px))] short:max-h-[calc(100dvh-180px)]'} ${WIDE.includes(drawer) ? 'w-[min(20.6rem,calc(100vw-84px))]' : 'w-[min(17.5rem,calc(100vw-84px))]'}`} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.16 }}>
             {from && <button type="button" className="flex shrink-0 items-center gap-1.5 self-start px-3.5 pt-3 text-xs text-mist transition-colors hover:text-snow" onClick={() => { sfx('back'); set({ drawer: from.id }) }}><ChevronLeft size={14} />{l(from.name)}</button>}
             <DrawerBody drawer={drawer} />
           </motion.aside>
@@ -129,6 +131,7 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   if (drawer === 'exo') return <ExoPanel />
   if (drawer === 'structures') return <StructurePanel />
   if (drawer === 'almanac') return <Suspense fallback={null}><AlmanacPanel /></Suspense>
+  if (drawer === 'orion') return <Suspense fallback={null}><OrionPanel /></Suspense>
   if (drawer === 'events') return <EventPanel />
   if (drawer === 'holes') return <HolePanel />
   if (drawer === 'trips') return <TripPanel />

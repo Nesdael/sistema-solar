@@ -1,5 +1,5 @@
 /** Menú lateral: categorías y lo que contiene cada una. */
-import { Zap, Expand, Aperture, CalendarDays, Camera, CircleDashed, CircleDot, Clapperboard, Cloud, Compass, Earth, FlaskConical, Footprints, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, Tornado, User, Waves, type LucideIcon } from 'lucide-react'
+import { Bot, Zap, Expand, Aperture, CalendarDays, Camera, CircleDashed, CircleDot, Clapperboard, Cloud, Compass, Earth, FlaskConical, Footprints, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Network, Radar, Orbit, PersonStanding, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, Tornado, User, Waves, type LucideIcon } from 'lucide-react'
 import type { L } from '@/data/types'
 import { changeScale, crossRings, enterFree, enterPilot, enterSky, leaveCompare, playEncounter, selectBody, startTour } from '@/engine/actions'
 import { useApp, type Drawer, type MenuCategory } from '@/store/useApp'
@@ -59,6 +59,7 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
   ] },
   { id: 'learning', name: ['Aprendizaje', 'Learning'], icon: GraduationCap, items: [
     { name: ['Academia ORBITA', 'ORBITA Academy'], note: ['Cursos, retos, misiones y logros', 'Courses, challenges, missions and badges'], icon: GraduationCap, run: () => S.setState({ academy: '' }) },
+    { name: ['Preguntar a ORION', 'Ask ORION'], note: ['Dudas sobre lo que ves, con respuesta', 'Questions about what you see, answered'], icon: Bot, run: () => S.setState({ drawer: 'orion', menuOpen: true }) },
     { name: ['Historia del universo', 'History of the universe'], note: ['Desde el Big Bang hasta la actualidad, y más allá', 'From the Big Bang to today, and beyond'], icon: History, run: () => S.setState({ history: true }) },
     { name: ['Más allá de lo conocido', 'Beyond the known'], note: ['Materia oscura, agujeros de gusano, vida inteligente y el final de todo', 'Dark matter, wormholes, intelligent life and the end of everything'], icon: HelpCircle, run: () => S.setState({ beyond: 'dark-matter' }) },
     { name: ['Vida de una estrella', 'Life of a star'], note: ['Del polvo a un agujero negro, y el futuro del Sol', 'From dust to a black hole, and the Sun’s future'], icon: Sparkle, run: () => S.setState({ life: true }) },
