@@ -12,6 +12,7 @@ import { t } from '@/i18n'
 import { Asteroids } from './Asteroids'
 import { Beacons } from './Beacons'
 import { Belts } from './Belts'
+import { BlackHoles } from './BlackHoles'
 import { Bodies } from './Bodies'
 import { EarthLayers } from './EarthLayers'
 import { Effects } from './Effects'
@@ -92,6 +93,7 @@ export default function Universe() {
       <XRay />
       </Solar>
       <Systems q={q} />
+      <BlackHoles q={q} />
       <Effects q={q} composer={composer} />
       <Capture q={q} />
       <Warmup q={q} composer={composer} />

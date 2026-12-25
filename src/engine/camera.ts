@@ -253,7 +253,7 @@ class CameraRig {
         this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + this.glide.pitch * dt, -1.2, 1.2)
         this.pcGoal *= Math.exp(-this.glide.zoom * dt)
       }
-      this.pcGoal = THREE.MathUtils.clamp(this.pcGoal, deep.target ? deep.target.radius * 1.25 : LEAVE_PC * 0.5, FAR_PC)
+      this.pcGoal = THREE.MathUtils.clamp(this.pcGoal, deep.target ? deep.target.radius * (deep.target.close ?? 1.25) : LEAVE_PC * 0.5, FAR_PC)
       this.cur.yaw += (this.goal.yaw - this.cur.yaw) * k
       this.cur.pitch += (this.goal.pitch - this.cur.pitch) * k
       deep.pc *= Math.pow(this.pcGoal / deep.pc, k)

@@ -51,7 +51,8 @@ export function pathOf(r: Route, l: Lang = 'es'): string {
   if (r.kind === 'lab') return PATHS.lab[i]
   if (r.kind === 'compare') return `${PATHS.compare[i]}/${r.ids.map((id) => slug(getBody(id).name[i])).join('+')}`
   if (r.kind === 'level') return `${PATHS.level[i]}/${slug(LEVEL_INFO[r.id].name[i])}`
-  if (r.kind === 'deep') return `${PATHS.deep[i]}/${slug(deepPlace(r.id)!.name[i])}`
+  // M87 es una galaxia y también su agujero negro: el segundo usa su identificador.
+  if (r.kind === 'deep') { const s = slug(deepPlace(r.id)!.name[i]); return `${PATHS.deep[i]}/${DEEP_SLUGS.get(s) === r.id ? s : slug(r.id)}` }
   if (r.kind === 'exo') return `${PATHS.exo[i]}/${r.id}`
   if (r.kind === 'body') return `${PATHS.body[i]}/${slug(getBody(r.id).name[i])}`
   const name = r.kind === 'region' ? REGIONS[r.id].name[i] : getBody(r.id).name[i]

@@ -13,6 +13,9 @@ import { IconButton } from './common'
 import { num } from './format'
 import { galaxyOf } from '@/data/galaxies'
 import { GalaxyCard } from './Galaxies'
+import { rsPc } from '@/astronomy/blackHole'
+import { holeOf } from '@/data/blackHoles'
+import { HoleCard } from './BlackHoles'
 import { ClusterCard } from './StarClusters'
 import { PlanButton } from './Trips'
 import { NebulaCard } from './Nebulae'
@@ -28,7 +31,7 @@ const T = {
   loose: ['Distancia poco segura: la medida tiene mucho margen de error.', 'Uncertain distance: the measurement has a large margin of error.'],
   comoving: ['Es la distancia actual: el espacio se ha estirado mientras la luz viajaba.', 'This is the distance today: space has stretched while the light was travelling.'],
 } as const satisfies Record<string, L>
-export const KIND: Record<DeepKind, L> = { star: ['Estrella', 'Star'], planet: ['Exoplaneta', 'Exoplanet'], arm: ['Brazo de la Vía Láctea', 'Arm of the Milky Way'], centre: ['Centro de la Vía Láctea', 'Centre of the Milky Way'], galaxy: ['Galaxia del Grupo Local', 'Local Group galaxy'], nebula: ['Nebulosa', 'Nebula'], cluster: ['Grupo o cúmulo de galaxias', 'Galaxy group or cluster'], starcluster: ['Cúmulo de estrellas', 'Star cluster'], void: ['Vacío cósmico', 'Cosmic void'] }
+export const KIND: Record<DeepKind, L> = { star: ['Estrella', 'Star'], planet: ['Exoplaneta', 'Exoplanet'], arm: ['Brazo de la Vía Láctea', 'Arm of the Milky Way'], centre: ['Centro de la Vía Láctea', 'Centre of the Milky Way'], galaxy: ['Galaxia del Grupo Local', 'Local Group galaxy'], nebula: ['Nebulosa', 'Nebula'], cluster: ['Grupo o cúmulo de galaxias', 'Galaxy group or cluster'], starcluster: ['Cúmulo de estrellas', 'Star cluster'], blackhole: ['Agujero negro', 'Black hole'], void: ['Vacío cósmico', 'Cosmic void'] }
 const MADE: Record<Provenance, readonly [L, string]> = { observed: [['A partir de observaciones', 'From observations'], '#22d3ee'], mixed: [['Datos reales y recreación', 'Real data and recreation'], '#fbbf24'], artistic: [['Recreación', 'Recreation'], '#a78bfa'] }
 const UNITS: Record<Unit, L> = { m: ['m', 'm'], km: ['km', 'km'], AU: ['UA', 'AU'], ly: ['años luz', 'light-years'], pc: ['pc', 'pc'], kpc: ['kpc', 'kpc'], Mpc: ['Mpc', 'Mpc'], Gpc: ['Gpc', 'Gpc'] }
 /** Cantidades muy grandes, con palabras. */
@@ -58,11 +61,14 @@ export function ScaleRuler() {
   const focal = rig.height / 2 / Math.tan((rig.camera.fov * Math.PI) / 360), r = pc > 0 && focal > 0 ? roundLength((pc / focal) * 96) : null
   // En las escalas mayores la unidad astronómica es el pársec: se añade la equivalencia.
   const light = r && r.pc >= 1000 ? ` (${big(ly(r.pc) < 1e4 ? Math.round(ly(r.pc) / 100) * 100 : +ly(r.pc).toPrecision(2), lang)}${lang === 'es' && ly(r.pc) >= 1e6 ? ' de' : ''} ${l(UNITS.ly)})` : ''
+  // Junto a un agujero negro, su nombre dice más que el del nivel. Al caer, la distancia la da la ficha.
+  const hole = useApp((s) => holeOf(s.deep)), falling = useApp((s) => s.deep !== null && s.holeShow === 'fall')
+  const near = hole && pc < 3000 * rsPc(hole.mass) ? hole.name : null
   if (covered) return null
   return (
     <button type="button" data-cover title={l(T.open)} aria-expanded={open} onClick={() => { sfx('open'); useApp.setState((s) => ({ drawer: open ? null : 'scales', menuOpen: true, panelOpen: innerWidth < 900 ? false : s.panelOpen })) }} className="pointer-events-auto mx-auto mt-1.5 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-lg px-2 py-0.5 text-xs text-snow/90 transition-colors [text-shadow:0_0_6px_#000,0_1px_3px_#000] hover:bg-white/8">
-      <span className="font-medium">{l(LEVEL_INFO[level].name)}</span>
-      {honest && r && (
+      <span className="font-medium">{l(near ?? LEVEL_INFO[level].name)}</span>
+      {honest && r && !falling && (
         <span className="flex items-center gap-2" role="img" aria-label={`${l(T.ruler)}: ${num(r.value, lang)} ${l(UNITS[r.unit])}`}>
           <span aria-hidden className="h-1.5 border-x border-b border-cyan" style={{ width: (r.pc / pc) * focal }} />
           <span className="tnum whitespace-nowrap">{num(r.value, lang)} {r.unit === 'ly' && r.value === 1 ? l(['año luz', 'light-year']) : l(UNITS[r.unit])}<span className="text-mist max-[599px]:hidden">{light}</span></span>
@@ -113,7 +119,7 @@ export function DeepCard() {
   const { t, l, lang } = useT()
   const id = useApp((s) => s.deep), level = useApp((s) => s.level)
   const p = id ? deepPlace(id) : undefined, info = LEVEL_INFO[level]
-  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' || p.kind === 'star' || p.kind === 'planet' || p.kind === 'nebula' || p.kind === 'starcluster' || p.kind === 'void' || galaxyOf(p.id) ? 'mixed' : 'observed') : info.made]
+  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' || p.kind === 'star' || p.kind === 'planet' || p.kind === 'nebula' || p.kind === 'starcluster' || p.kind === 'void' || p.kind === 'blackhole' || galaxyOf(p.id) ? 'mixed' : 'observed') : info.made]
   const rows = p ? rowsOf(p, lang) : ([[T.size, l(info.size)]] as [L, string][]), text = p ? p.text : info.text
   const close = (): void => { if (p) leaveDeep(); else sfx('back'); useApp.setState({ deepCard: false }) }
   return (
@@ -122,7 +128,7 @@ export function DeepCard() {
         <h2 className="min-w-0 flex-1 font-display text-xl leading-tight font-medium max-[899px]:text-base">{l(p?.name ?? info.name)}</h2>
         <button type="button" className="icon-btn -mt-1 -mr-1.5" aria-label={t('close')} onClick={close}><X size={16} /></button>
       </div>
-      {p?.kind === 'star' ? <StarCard place={p} /> : p?.kind === 'planet' ? <PlanetCard place={p} /> : p?.kind === 'nebula' ? <NebulaCard place={p} /> : p?.kind === 'starcluster' ? <ClusterCard place={p} /> : p && galaxyOf(p.id) ? <GalaxyCard place={p} /> : <>
+      {p?.kind === 'star' ? <StarCard place={p} /> : p?.kind === 'planet' ? <PlanetCard place={p} /> : p?.kind === 'nebula' ? <NebulaCard place={p} /> : p?.kind === 'blackhole' ? <HoleCard place={p} /> : p?.kind === 'starcluster' ? <ClusterCard place={p} /> : p && galaxyOf(p.id) ? <GalaxyCard place={p} /> : <>
       {p && <p className="mt-0.5 text-xs text-mist">{l(KIND[p.kind])}</p>}
       {text && <p className="mt-2 text-[0.8438rem] leading-relaxed text-snow/85 max-[899px]:text-xs">{l(text)}</p>}
       <dl className="mt-2 text-[0.8125rem]">

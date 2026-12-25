@@ -84,7 +84,7 @@ export function Galaxies({ q }: { q: QualityConfig }) {
 
   useFrame((st, dt) => {
     const out = rig.mode === 'deep', at = Math.hypot(...deep.cam)
-    v.root.visible = out && at > 2.4e4 && at < 1e9
+    v.root.visible = out && at > 2.4e4 && at < 1e9 && deep.hole < 0.995
     if (!v.root.visible) deep.galaxyFade = 0
     if (!out) return
     const next = pick(rig.deepHeading?.id)

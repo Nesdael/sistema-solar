@@ -126,7 +126,7 @@ export function Cosmos({ q }: { q: QualityConfig }) {
 
   useFrame((st) => {
     const out = rig.mode === 'deep', far = Math.hypot(...deep.cam)
-    v.root.visible = out && far > 100
+    v.root.visible = out && far > 100 && deep.hole < 0.995
     if (out && !v.asked) load()
     if (out && !v.askedWeb && deep.pc > 2e7) loadFar()
     if (!v.root.visible) return

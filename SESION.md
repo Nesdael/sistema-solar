@@ -135,6 +135,10 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - 60 FPS en baja, media y alta. 424/424 pruebas. Cinco tamaños de pantalla e inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
 - **Versión 2.0, parte 5 de 5 (viajes): terminada. Con ella se cierra la versión 2.0.** Archivos nuevos: `data/speeds.ts`, `engine/trips.ts` (con pruebas) y `ui/Trips.tsx`. El viaje antiguo de `Modes.tsx` se ha sustituido.
   - 60 FPS en alta en reposo. 433/433 pruebas. Cinco tamaños de pantalla e inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
+- **Versión 2.1, parte 1 de 3 (agujeros negros): terminada.** Archivos nuevos: `astronomy/blackHole.ts`, `data/blackHoles.ts`, `engine/hole.ts`, `scene/BlackHoles.tsx`, `scene/shaders/blackHole.ts`, `ui/BlackHoles.tsx` y `engine/__tests__/blackHoles.test.ts`.
+  - Unidades del sombreador: radios de Schwarzschild. `hole` guarda la experiencia en marcha y `holeShow` la que enseña la ficha; las termina la escena al irse, no la ficha.
+  - Si dos lugares comparten nombre (M87), el segundo usa su identificador en la dirección web.
+  - 60 FPS en baja, media y alta en reposo. 447/447 pruebas. Cinco tamaños de pantalla e inglés con texto grande. Sin probar en un móvil real, Firefox ni Safari.
 
 ## Estado de la versión 1
 
@@ -244,6 +248,6 @@ Solar System Scope (CC BY 4.0), NASA/JPL/USGS, NASA 3D Resources, JPL Horizons y
 
 ## Por dónde seguir
 
-**Versión 2.1: fenómenos extremos** (§12 y §13 de `CLAUDE2.md`): agujeros negros con lente gravitacional y «Eventos cósmicos». Se apoya en el modo `deep` de la 1.5.
+**Versión 2.1, parte 2: «Eventos cósmicos»** (§13 de `CLAUDE2.md`), muerte de estrellas y remanentes. Cada evento lleva animación, explicación, línea temporal, perspectivas, cámara lenta, repetir, datos, escala temporal real y observaciones. Después, la parte 3. Reparto en `ROADMAP.md`.
 
 El usuario pidió seguir de corrido, sin preguntar entre versiones (24-12-2026). Lo que necesite pagos, claves o servidores se deja para el final.

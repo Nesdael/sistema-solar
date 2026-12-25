@@ -1,5 +1,5 @@
 /** Menú lateral: categorías y lo que contiene cada una. */
-import { Expand, Aperture, CalendarDays, Camera, CircleDot, Clapperboard, Cloud, Compass, Earth, FlaskConical, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Network, Radar, Orbit, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, Tornado, User, Waves, type LucideIcon } from 'lucide-react'
+import { Expand, Aperture, CalendarDays, Camera, CircleDashed, CircleDot, Clapperboard, Cloud, Compass, Earth, FlaskConical, Gauge, Globe, GraduationCap, HelpCircle, History, Image, Layers, Lightbulb, MapPin, Moon, Mountain, Navigation, Network, Radar, Orbit, Rocket, Route, Satellite, Scale, Settings, Share2, Sparkle, Sparkles, Star, Sunrise, Tag, Telescope, Tornado, User, Waves, type LucideIcon } from 'lucide-react'
 import type { L } from '@/data/types'
 import { changeScale, crossRings, enterFree, enterSky, leaveCompare, playEncounter, selectBody, startTour } from '@/engine/actions'
 import { useApp, type Drawer, type MenuCategory } from '@/store/useApp'
@@ -20,6 +20,7 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
     { name: ['Exoplanetas', 'Exoplanets'], note: ['Miles de mundos de otras estrellas', 'Thousands of worlds around other stars'], icon: Earth, open: 'exo' },
     { name: ['Nebulosas', 'Nebulae'], note: ['Quince nubes para atravesar', 'Fifteen clouds to fly through'], icon: Cloud, open: 'nebulae' },
     { name: ['Galaxias', 'Galaxies'], note: ['Doce islas de estrellas', 'Twelve islands of stars'], icon: Tornado, open: 'galaxies' },
+    { name: ['Agujeros negros', 'Black holes'], note: ['Orbita, cae y mira cómo se curva la luz', 'Orbit, fall in and watch light bend'], icon: CircleDashed, open: 'holes' },
     { name: ['Grandes estructuras', 'Large structures'], note: ['Cúmulos, vacíos y la red cósmica', 'Clusters, voids and the cosmic web'], icon: Network, open: 'structures' },
     { name: ['Planetas', 'Planets'], note: ['Con el Sol y los planetas enanos', 'With the Sun and dwarf planets'], icon: Globe, open: 'planets' },
     { name: ['Satélites naturales', 'Natural satellites'], icon: Moon, open: 'moons' },

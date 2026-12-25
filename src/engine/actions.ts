@@ -24,6 +24,7 @@ import { LEVEL_PC, type Level } from '@/astronomy/cosmos'
 import { PC_AU } from '@/astronomy/cosmos'
 import { RSUN_PC } from '@/astronomy/starPhysics'
 import { deepPlace } from '@/data/cosmos'
+import { holeOf } from '@/data/blackHoles'
 import { galaxyOf } from '@/data/galaxies'
 import { clusterReach, starClusterOf } from '@/data/starClusters'
 import { nebulaOf } from '@/data/nebulae'
@@ -33,6 +34,7 @@ import { deferred } from './deferred'
 import { loadExo, planetAt, starBody, systemOf } from './exo'
 import { altitudeFor, loadAtlas, type Place } from './geo'
 import { DIVE, divePoint, diveView, GALAXY_FIT, galaxyView } from './galaxy'
+import { startShow, stopShow, type HoleShow } from './hole'
 import { crossingPoint, NEBULA_FIT, nebulaView } from './nebula'
 import { readyOrbits, showMoment } from './missionPlayer'
 import { satLayer } from './satLayer'
@@ -372,6 +374,7 @@ function goDeep(target: DeepTarget | null, pc: number, id: string | null, pitch?
 }
 /** Viaja a una estrella, una galaxia o un cúmulo. */
 export function visitDeep(id: string): void {
+  if (S.getState().holeShow) { stopShow(); S.setState({ holeShow: null }) }
   const p = deepPlace(id)
   if (p?.kind === 'star') { const r = starBody(p).radius * RSUN_PC; goDeep({ id, pos: p.pos, radius: r }, r * 6.5, id, 0.16); return }
   const n = nebulaOf(id)
@@ -380,6 +383,7 @@ export function visitDeep(id: string): void {
   const c = starClusterOf(id)
   if (p && c) { const fit = clusterReach(c) * CLUSTER_FIT; goDeep({ id, pos: p.pos, radius: c.half * 0.05, fit }, fit, id, 0.12); return }
   if (p?.kind === 'void') { goDeep({ id, pos: p.pos, radius: p.radius * 0.1 }, p.radius * 3.6, id); return }
+  if (p?.kind === 'blackhole') { goDeep({ id, pos: p.pos, radius: p.radius, fit: p.radius * HOLE_FIT, close: 1.6 }, p.radius * (holeOf(id)?.merger ? 13 : HOLE_FIT), id, 0.14); return }
   const g = galaxyOf(id)
   if (p && g?.id === 'milkyway') { goDeep({ id, pos: p.pos, radius: 800 }, 42e3, id, 0.62); return }
   if (p && g) { const { yaw, pitch } = galaxyView(g), fit = g.radius * GALAXY_FIT; goDeep({ id, pos: p.pos, radius: g.radius * 0.02, fit }, fit, id, pitch, yaw); return }
@@ -390,6 +394,28 @@ export function visitDeep(id: string): void {
     return
   }
   if (p) goDeep({ id, pos: p.pos, radius: p.kind === 'arm' ? 400 : p.radius * 0.4 }, p.radius * 2.9, id)
+}
+/** Distancia segura a un agujero negro, en radios del horizonte: cabe el disco entero. */
+const HOLE_FIT = 34
+/** Cambia la forma de mirar un agujero negro. */
+export function holeView(how: 'orbit' | 'near' | 'safe'): void {
+  const id = S.getState().deep, p = id ? deepPlace(id) : undefined
+  if (!p || p.kind !== 'blackhole') return
+  stopShow()
+  S.setState({ holeShow: null })
+  sfx('select')
+  if (how === 'orbit') { rig.glide = rig.reduced ? null : { yaw: 0.13, pitch: 0, zoom: 0 }; return }
+  rig.flyDeep({ id: p.id, pos: p.pos, radius: p.radius, fit: p.radius * HOLE_FIT, close: 1.6 }, p.radius * (how === 'near' ? 7 : holeOf(p.id)?.merger ? 13 : HOLE_FIT) * rig.aspectFit, { duration: how === 'near' ? 9 : 5, pitch: how === 'near' ? 0.2 : 0.14 })
+}
+/** Pone en marcha una caída, una sonda o una fusión. */
+export function playHole(show: HoleShow): void {
+  const p = deepPlace(S.getState().deep ?? '')
+  if (!p || p.kind !== 'blackhole') return
+  sfx('warp')
+  // La sonda y la fusión se miran desde una distancia fija.
+  if (show !== 'fall') rig.flyDeep({ id: p.id, pos: p.pos, radius: p.radius, fit: p.radius * HOLE_FIT, close: 1.6 }, p.radius * (show === 'merge' ? 11 : 24) * rig.aspectFit, { duration: 1.6, pitch: show === 'merge' ? 0.5 : 0.2 })
+  startShow(show)
+  S.setState({ holeShow: show })
 }
 /** Entra en una nebulosa por un lado y sale por el otro. Mientras tanto se puede mirar alrededor. */
 export function crossNebula(id: string): void {

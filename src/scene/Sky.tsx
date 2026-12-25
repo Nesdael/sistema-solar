@@ -23,6 +23,10 @@ function starColor(bv: number, out: THREE.Color): THREE.Color {
   return out.setRGB(r, g, b).lerp(new THREE.Color(1, 1, 1), 0.12)
 }
 
+type Shaded<T extends THREE.Object3D> = T & { material: THREE.ShaderMaterial; geometry: THREE.BufferGeometry }
+/** El cielo que está montado, para que un agujero negro pueda deformar una copia. */
+export const skyParts: { current: { sky: Shaded<THREE.Mesh>; stars: Shaded<THREE.Points> } | null } = { current: null }
+
 export function Sky({ q }: { q: QualityConfig }) {
   const v = useMemo(() => {
     const root = new THREE.Group()
@@ -102,6 +106,7 @@ export function Sky({ q }: { q: QualityConfig }) {
     }
   }, [v, q])
 
+  skyParts.current = v
   useFrame((st) => {
     const p = rig.camera.position, o = world.origin
     v.time.value = clock.elapsed
@@ -132,6 +137,7 @@ export function Sky({ q }: { q: QualityConfig }) {
     v.stars.visible = v.fade.value > 0
     v.pano.value = v.dim.value * (1 - 0.6 * deep.veil) * (1 - (deep.ready ? 1 : 0) * step(Math.log10(Math.max(far, 1e-9)), 2.5, 3.3))
     v.sky.visible = v.pano.value > 0
+    if (deep.hole > 0.995) v.sky.visible = v.stars.visible = false
   })
   return <primitive object={v.root} />
 }

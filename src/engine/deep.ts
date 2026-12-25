@@ -8,7 +8,7 @@ import { convert, eclipticToGalactic, galacticDir, PC_AU, SUN_GC, type Level } f
 import { REAL_AU, visualDistance, type ScaleMode } from './scale'
 
 /** Lugar fuera del sistema solar: posición en pársecs respecto al Sol, en ejes galácticos, y tamaño. */
-export interface DeepTarget { id: string; /** Puede moverse: un planeta sigue su órbita. */ readonly pos: Vec3; /** Radio en pársecs. */ radius: number; /** Distancia desde la que se ve entero, si no son cinco radios. */ fit?: number }
+export interface DeepTarget { id: string; /** Puede moverse: un planeta sigue su órbita. */ readonly pos: Vec3; /** Radio en pársecs. */ radius: number; /** Distancia desde la que se ve entero, si no son cinco radios. */ fit?: number; /** Lo más cerca que se puede llegar, en radios. */ close?: number }
 
 const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const at = (l: number, b: number, pc: number): Vec3 => { const d = galacticDir(l, b); return [d[0] * pc, d[1] * pc, d[2] * pc] }
@@ -83,6 +83,8 @@ export const deep = {
   /** Galaxia dibujada en volumen y cuánto, de 0 a 1: su punto y su disco sencillo se apagan. */
   galaxy: '',
   galaxyFade: 0,
+  /** Cuánto cubre la vista un agujero negro, de 0 a 1: con 1 no hace falta dibujar nada más. */
+  hole: 0,
   galaxyAt: [0, 0, 0] as Vec3,
   /** El dibujo de la galaxia ya está listo. */
   ready: false,

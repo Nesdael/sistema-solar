@@ -13,8 +13,8 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | 1.3 | Expansión del sistema solar | ✅ |
 | 1.4 | Experiencia de usuario | ✅ |
 | 1.5 | Motor del universo | ✅ |
-| 2.0 | Exploración interestelar | 🟡 |
-| 2.1 | Fenómenos extremos | ⬜ |
+| 2.0 | Exploración interestelar | ✅ |
+| 2.1 | Fenómenos extremos | 🟡 |
 | 2.2 | Laboratorio | ⬜ |
 | 2.3 | Exploración inmersiva | ⬜ |
 | 2.4 | Educación | 🟡 Solo peso, luz y comparador de planetas |
@@ -182,7 +182,9 @@ Comprobado en JPL Horizons el 2026-12-23:
 - ✅ **Parte 5. Viajes** (§21): cualquier origen y destino, trece velocidades, y los recorridos guiados que faltaban.
 
 ## 2.1 Fenómenos extremos (§12, §13)
-- ⬜ Agujeros negros con lente gravitacional y sección «Eventos cósmicos».
+- ✅ **Parte 1. Agujeros negros** (§12): ocho, trazados rayo a rayo, con caída, sonda, fusión y explicación de cada fenómeno.
+- ⬜ **Parte 2. Eventos cósmicos I** (§13): muerte de estrellas y remanentes (supernovas, hipernovas, kilonovas, estallidos de rayos gamma, púlsares, magnetares).
+- ⬜ **Parte 3. Eventos cósmicos II** (§13): cuásares, blázares, disrupciones de marea, colisiones de galaxias, nacimiento de estrellas y sistemas, tormentas solares.
 
 ## 2.2 Laboratorio (§17, §18)
 - ⬜ Motor de gravedad, escenarios «¿Qué pasaría si…?», creador de sistemas, importar y exportar JSON.
