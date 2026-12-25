@@ -8,10 +8,10 @@ import { useT, type Key } from '@/i18n'
 import { useApp } from '@/store/useApp'
 import { num, simDate, simTime } from './format'
 
-const NAME: Record<PhaseName, Key> = { new: 'phNew', waxingCrescent: 'phWaxCres', firstQuarter: 'phFirst', waxingGibbous: 'phWaxGib', full: 'phFull', waningGibbous: 'phWanGib', lastQuarter: 'phLast', waningCrescent: 'phWanCres' }
+export const PHASE_NAME: Record<PhaseName, Key> = { new: 'phNew', waxingCrescent: 'phWaxCres', firstQuarter: 'phFirst', waxingGibbous: 'phWaxGib', full: 'phFull', waningGibbous: 'phWanGib', lastQuarter: 'phLast', waningCrescent: 'phWanCres' }
 
 /** La Luna como se ve desde el hemisferio norte: la parte en sombra se dibuja sobre su imagen. */
-function Disc({ angle, size }: { angle: number; size: number }) {
+export function MoonDisc({ angle, size }: { angle: number; size: number }) {
   const c = Math.cos((angle * Math.PI) / 180), r = 50
   const dark = `M0 ${-r}A${r} ${r} 0 0 0 0 ${r}A${Math.abs(c) * r} ${r} 0 0 ${c > 0 ? 0 : 1} 0 ${-r}Z`
   return (
@@ -34,9 +34,9 @@ export function MoonPhase() {
   return (
     <section className="mb-5 border-b border-white/10 pb-5" aria-label={t('phase')}>
       <div className="flex items-center gap-4">
-        <Disc angle={p.angle} size={76} />
+        <MoonDisc angle={p.angle} size={76} />
         <div className="min-w-0">
-          <div className="font-display text-lg leading-tight font-medium">{t(NAME[p.name])}</div>
+          <div className="font-display text-lg leading-tight font-medium">{t(PHASE_NAME[p.name])}</div>
           <div className="tnum mt-1 text-[0.8125rem] text-mist">{num(Math.round(p.lit * 100), lang)} % {t('phLit')}</div>
           <div className="tnum text-[0.8125rem] text-mist">{num(Math.round(p.age * 10) / 10, lang)} {t('phAge')}</div>
         </div>
@@ -52,8 +52,8 @@ export function MoonPhase() {
           return (
             <li key={n.name}>
               <button type="button" title={t('phGo')} onClick={() => { jumpTo(n.jd); viewMoon('near') }} className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/8">
-                <Disc angle={{ new: 0, firstQuarter: 90, full: 180, lastQuarter: 270 }[n.name as 'new']} size={18} />
-                <span className="flex-1">{t(NAME[n.name])}</span>
+                <MoonDisc angle={{ new: 0, firstQuarter: 90, full: 180, lastQuarter: 270 }[n.name as 'new']} size={18} />
+                <span className="flex-1">{t(PHASE_NAME[n.name])}</span>
                 <span className="tnum text-xs whitespace-nowrap text-mist">{simDate(d, lang)}, {simTime(d).slice(0, 5)}</span>
               </button>
             </li>

@@ -264,10 +264,15 @@ export function toggleXray(id: string): void {
   sfx(on ? 'back' : 'open')
 }
 
-export function fireLight(target: string, speed: number): void {
+/** Aparta la cámara para ver la Tierra y la Luna, y entonces lanza el rayo de una a otra. */
+export function fireNear(from: string, target: string, speed: number): void {
+  S.setState({ ...clearModes, tour: null, light: null, selected: 'earth', panelOpen: false, hovered: null })
+  rig.flyToPair('earth', 'moon', () => fireLight(from, target, speed))
+}
+export function fireLight(from: string, target: string, speed: number): void {
   if (world.mode === 'compare') return
-  const total = (Math.hypot(...world.get(target).au) * AU_KM) / LIGHT_KM_S
-  S.setState({ light: { target, speed, startedAt: clock.elapsed, seconds: 0, total } })
+  const a = world.get(from).au, b = world.get(target).au, total = (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * AU_KM) / LIGHT_KM_S
+  S.setState({ light: { from, target, speed, startedAt: clock.elapsed, seconds: 0, total } })
   sfx('warp')
 }
 

@@ -14,7 +14,7 @@ const PV = 'uniform float uPx;void main(){gl_Position=projectionMatrix*modelView
 const PF = 'precision highp float;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.93,.7)*(exp(-r*r*9.)*3.+exp(-r*3.)*.35)*smoothstep(1.,.6,r),1.);}'
 const N = 128
 
-/** Rayo de luz del Sol a un cuerpo: el avance es proporcional a la distancia REAL. */
+/** Rayo de luz de un cuerpo a otro: el avance es proporcional a la distancia REAL. */
 export function LightRay() {
   const v = useMemo(() => {
     const g = new THREE.BufferGeometry()
@@ -38,8 +38,10 @@ export function LightRay() {
     v.root.visible = run !== null && world.mode !== 'compare'
     if (!run || !v.root.visible) return
     const p = Math.min(1, ((clock.elapsed - run.startedAt) * run.speed) / run.total)
-    const au = world.get(run.target).au
-    const at = (f: number): Vec3 => heliocentricToScene([au[0] * f, au[1] * f, au[2] * f], world.mode)
+    const from = world.get(run.from), to = world.get(run.target), a = from.au, b = to.au, near = run.from === 'moon' || run.target === 'moon'
+    // Las lunas se dibujan más separadas de su planeta de lo que están: con ellas, la línea une los dibujos.
+    const mix = (p: Vec3, q: Vec3, f: number): Vec3 => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f]
+    const at = (f: number): Vec3 => (near ? mix(from.pos, to.pos, f) : heliocentricToScene(mix(a, b, f), world.mode))
     const pos = v.line.geometry.getAttribute('position') as THREE.BufferAttribute
     for (let i = 0; i <= N; i++) {
       const q = at(Math.max(i / N, 1e-7))

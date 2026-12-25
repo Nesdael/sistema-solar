@@ -17,7 +17,7 @@ La versión 1 está en la rama `v1`. La versión 2 se desarrolla en `main`.
 | 2.1 | Fenómenos extremos | ✅ |
 | 2.2 | Laboratorio | ✅ |
 | 2.3 | Exploración inmersiva | ✅ |
-| 2.4 | Educación | 🟡 Partes 1 a 3 de 5 |
+| 2.4 | Educación | 🟡 Partes 1 a 4 de 5 |
 | 2.5 | Asistente ORION | ⬜ |
 | 3.0 | Multijugador, VR, AR, mandos y PWA | ⬜ |
 
@@ -203,7 +203,7 @@ Comprobado en JPL Horizons el 2026-12-23:
 - ✅ **Parte 1. Vida de una estrella** (§8): 17 etapas según la masa, línea temporal, diagrama de temperatura y brillo, y el futuro del Sol y sus planetas.
 - ✅ **Parte 2. Historia del universo** (§15): 21 etapas animadas, del Big Bang al futuro, con narración, subtítulos y tres escalas de tiempo.
 - ✅ **Parte 3. Más allá de lo conocido** (§16): 18 temas con su grado de certeza y un dibujo que se maneja.
-- ⬜ **Parte 4. Comparador ampliado y experiencias personales** (§25, §26): edad, saltos, «cuando naciste», luz.
+- ✅ **Parte 4. Comparador y experiencias personales** (§25, §26): comparador del universo, edad, nacimiento, saltos y luz entre dos mundos.
 - ⬜ **Parte 5. Academia ORBITA** (§27): cursos, retos, niveles, insignias e historial.
 
 ## 2.5 Asistente ORION (§28)

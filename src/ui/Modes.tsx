@@ -105,6 +105,7 @@ export function CompareBar() {
         <div className="flex items-center gap-2 px-2 pb-1.5">
           <h2 className="font-display font-medium">{t('compareTitle')}</h2><span className="text-xs text-mist max-sm:hidden">{t('compareHint')}</span><span className="flex-1" />
           <button type="button" className="chip h-8 px-2.5" aria-pressed={data} onClick={() => set({ compareData: !data })}><Table2 size={15} />{t(data ? 'hideData' : 'compareData')}</button>
+          <button type="button" className="chip h-8 px-2.5 max-sm:hidden" onClick={() => { leaveCompare(); set({ versus: true }) }}>{l(['Más cosas', 'More things'])}</button>
           <IconButton side="top" icon={X} label={t('exitCompare')} onClick={leaveCompare} />
         </div>
         <div className="flex overflow-x-auto [scrollbar-width:none]">

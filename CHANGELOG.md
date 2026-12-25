@@ -2,6 +2,12 @@
 
 ## 2.4.0 (en curso)
 
+### Parte 4. Comparador y experiencias personales (2026-12-25)
+- **«Comparador del universo»** (`/comparador-del-universo`): hasta 9 cosas a la misma escala, de una persona a una galaxia. Se rellena una con otra a su tamaño verdadero, se cruza de lado a lado y se comparan diez medidas.
+- **Seis preguntas preparadas**, como cuántas Tierras caben en el Sol o cómo somos frente a un agujero negro.
+- **Laboratorio:** edad y cumpleaños en otros planetas, el universo cuando naciste (planetas, Luna, cielo y misiones) y saltos en once mundos. La fecha de nacimiento se guarda solo en el dispositivo.
+- **Velocidad de la luz:** ahora se elige también de dónde sale, y entre la Tierra y la Luna se ve de cerca.
+
 ### Parte 3. Más allá de lo conocido (2026-12-25)
 - **«Más allá de lo conocido»** (menú Aprendizaje o `/mas-alla/agujeros-de-gusano`): 18 temas, de la materia oscura al rebote cosmológico.
 - **Cada tema lleva su clasificación visible:** observación confirmada, modelo respaldado, hipótesis, concepto especulativo o ciencia ficción, y separa lo que sabemos de lo que no.

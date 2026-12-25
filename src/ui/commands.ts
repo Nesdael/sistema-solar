@@ -21,6 +21,7 @@ const QUALITY: Record<(typeof LEVELS)[number], L> = { minimal: ['mínima', 'mini
 export const COMMANDS: readonly Command[] = [
   { id: 'overview', group: 'tools', name: ['Vista general', 'Overview'], also: ['inicio', 'home', 'sistema solar', 'solar system'], icon: Home, run: goOverview },
   { id: 'compare', group: 'tools', name: ['Comparar planetas', 'Compare planets'], also: ['comparador', 'tamaños', 'sizes'], icon: Scale, run: () => changeScale('compare') },
+  { id: 'versus', group: 'tools', name: ['Comparador del universo', 'Universe comparison'], also: ['comparar estrellas', 'compare stars', 'comparar galaxias', 'compare galaxies', 'cuántas Tierras caben en el Sol', 'how many Earths fit in the Sun', 'tamaños', 'sizes', 'escala', 'scale'], icon: Scale, run: () => S.setState({ versus: true }) },
   { id: 'tour', group: 'tools', name: ['Recorrido guiado', 'Guided tour'], also: ['visita', 'narración', 'narration'], icon: Route, run: startTour },
   { id: 'ship', group: 'tools', name: ['Pilota tu nave', 'Pilot your ship'], also: ['nave espacial', 'spaceship', 'cabina', 'cockpit', 'volar', 'piloto automático', 'autopilot'], icon: Rocket, run: () => enterPilot('ship') },
   { id: 'suit', group: 'tools', name: ['Paseo espacial', 'Spacewalk'], also: ['astronauta', 'astronaut', 'EVA', 'microgravedad', 'microgravity', 'traje', 'suit'], icon: PersonStanding, run: () => enterPilot('suit') },
@@ -48,6 +49,9 @@ export const COMMANDS: readonly Command[] = [
   { id: 'regions', group: 'tools', name: ['Regiones del sistema solar', 'Regions of the solar system'], also: ['cinturones', 'belts'], icon: Waves, run: drawer('regions') },
   ...SCENARIOS.map((s): Command => ({ id: `whatif-${s.id}`, group: 'tools', name: s.name, also: ['qué pasaría si', 'what if', 'laboratorio', 'laboratory', 'simulación', 'simulation'], icon: FlaskConical, run: () => S.setState({ whatIf: s.id }) })),
   { id: 'weight', group: 'tools', name: ['¿Cuánto pesarías?', 'How much would you weigh?'], also: ['peso', 'masa', 'gravedad', 'weight', 'mass', 'gravity'], icon: Gauge, run: lab('weight') },
+  { id: 'age', group: 'tools', name: ['¿Qué edad tendrías?', 'How old would you be?'], also: ['edad', 'age', 'cumpleaños', 'birthday', 'años'], icon: CalendarDays, run: lab('age') },
+  { id: 'birth', group: 'tools', name: ['El universo cuando naciste', 'The universe when you were born'], also: ['nacimiento', 'birth', 'cumpleaños', 'birthday', 'cielo de mi nacimiento', 'fase lunar'], icon: Sparkle, run: lab('birth') },
+  { id: 'jump', group: 'tools', name: ['¿Cuánto saltarías?', 'How high would you jump?'], also: ['salto', 'jump', 'gravedad', 'gravity'], icon: Gauge, run: lab('jump') },
   { id: 'light', group: 'tools', name: ['Velocidad de la luz', 'Speed of light'], also: ['rayo de luz', 'light ray'], icon: Lightbulb, run: lab('light') },
   { id: 'align', group: 'tools', name: ['Alineaciones de planetas', 'Planet alignments'], also: ['conjunción', 'conjunction'], icon: CircleDot, run: lab('align') },
   { id: 'xray', group: 'tools', name: ['Interior de la Tierra (rayos X)', 'Inside the Earth (X-ray)'], also: ['núcleo', 'manto', 'capas', 'core', 'mantle', 'layers'], icon: FlaskConical, run: () => { if (S.getState().xray) return; selectBody('earth'); toggleXray('earth') } },

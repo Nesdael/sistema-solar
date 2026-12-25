@@ -47,6 +47,7 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
   { id: 'science', name: ['Ciencia', 'Science'], icon: FlaskConical, items: [
     { name: ['Misiones espaciales', 'Space missions'], note: ['Revive sus viajes', 'Relive their journeys'], icon: Rocket, open: 'missions' },
     { name: ['Comparador', 'Compare'], note: ['Los tamaños, uno al lado de otro', 'Sizes, side by side'], icon: Scale, run: () => (S.getState().scale === 'compare' ? leaveCompare() : changeScale('compare')), on: (s) => s.scale === 'compare' },
+    { name: ['Comparador del universo', 'Universe comparison'], note: ['De una persona a una galaxia, a la misma escala', 'From a person to a galaxy, to the same scale'], icon: Scale, run: () => S.setState({ versus: true }) },
     { name: ['Pisar otros mundos', 'Walk on other worlds'], note: ['Pasea por la Luna, Marte o Titán', 'Stroll on the Moon, Mars or Titan'], icon: Footprints, run: () => useApp.setState({ walk: 'moon' }) },
     { name: ['Observatorio', 'Observatory'], note: ['El cielo de tu ciudad, con telescopio', 'The sky from your city, with a telescope'], icon: Telescope, run: () => useApp.setState({ observatory: true }) },
     { name: ['Calendario del cielo', 'Sky calendar'], note: ['Eclipses, lluvias de meteoros y planetas', 'Eclipses, meteor showers and planets'], icon: CalendarDays, open: 'almanac' },
@@ -61,6 +62,9 @@ export const CATEGORIES: readonly { id: MenuCategory; name: L; icon: LucideIcon;
     { name: ['Más allá de lo conocido', 'Beyond the known'], note: ['Materia oscura, agujeros de gusano, vida inteligente y el final de todo', 'Dark matter, wormholes, intelligent life and the end of everything'], icon: HelpCircle, run: () => S.setState({ beyond: 'dark-matter' }) },
     { name: ['Vida de una estrella', 'Life of a star'], note: ['Del polvo a un agujero negro, y el futuro del Sol', 'From dust to a black hole, and the Sun’s future'], icon: Sparkle, run: () => S.setState({ life: true }) },
     { name: ['¿Cuánto pesarías?', 'How much would you weigh?'], icon: Gauge, run: () => S.setState({ drawer: 'lab', lab: 'weight' }) },
+    { name: ['¿Qué edad tendrías?', 'How old would you be?'], note: ['Tus años y cumpleaños en otros planetas', 'Your years and birthdays on other planets'], icon: CalendarDays, run: () => S.setState({ drawer: 'lab', lab: 'age' }) },
+    { name: ['El universo cuando naciste', 'The universe when you were born'], note: ['Los planetas, la Luna y el cielo de ese día', 'The planets, the Moon and the sky of that day'], icon: Sparkle, run: () => S.setState({ drawer: 'lab', lab: 'birth' }) },
+    { name: ['¿Cuánto saltarías?', 'How high would you jump?'], icon: Footprints, run: () => S.setState({ drawer: 'lab', lab: 'jump' }) },
     { name: ['Velocidad de la luz', 'Speed of light'], icon: Lightbulb, run: () => S.setState({ drawer: 'lab', lab: 'light' }) },
     { name: ['Alineaciones de planetas', 'Planet alignments'], icon: CircleDot, run: () => S.setState({ drawer: 'lab', lab: 'align' }) },
     { name: ['Cómo se usa ORBITA', 'How to use ORBITA'], icon: Compass, run: () => S.setState({ tutorial: 0, drawer: null }) },

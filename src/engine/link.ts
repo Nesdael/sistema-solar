@@ -21,6 +21,7 @@ export const initialView = (): View | null => (LINKS ? viewOf(inner(), location.
 
 export function currentRoute(): Route {
   const s = S.getState()
+  if (s.versus) return { kind: 'versus' }
   if (s.beyond) return { kind: 'beyond', id: s.beyond }
   if (s.history) return { kind: 'history' }
   if (s.life) return { kind: 'life' }
@@ -56,7 +57,9 @@ const frame = (): Promise<void> => new Promise((r) => { requestAnimationFrame(()
 /** Muestra lo que dice una dirección. Desde la bienvenida, entra directamente. */
 export async function openView(v: View): Promise<void> {
   const r = v.route, s = S.getState()
-  if (r.kind === 'beyond') { s.set({ phase: 'explore', whatIf: null, observatory: false, walk: null, life: false, history: false, beyond: r.id }); return }
+  if (r.kind === 'beyond') { s.set({ phase: 'explore', whatIf: null, observatory: false, walk: null, life: false, history: false, versus: false, beyond: r.id }); return }
+  if (r.kind === 'versus') { s.set({ phase: 'explore', whatIf: null, observatory: false, walk: null, life: false, history: false, beyond: null, versus: true }); return }
+  if (s.versus) s.set({ versus: false })
   if (s.beyond) s.set({ beyond: null })
   if (r.kind === 'history') { s.set({ phase: 'explore', whatIf: null, observatory: false, walk: null, life: false, history: true }); return }
   if (s.history) s.set({ history: false })

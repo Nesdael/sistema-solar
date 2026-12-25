@@ -20,7 +20,7 @@ export type Lang = 'es' | 'en'
 export type MenuCategory = 'explore' | 'experiences' | 'science' | 'learning' | 'personal' | 'view'
 export type Drawer = MenuCategory | 'history' | 'cine' | 'cameras' | 'photos' | 'planets' | 'moons' | 'asteroids' | 'missions' | 'favorites' | 'lab' | 'orbits' | 'labels' | 'earth' | 'world' | 'regions' | 'scales' | 'stars' | 'exo' | 'nebulae' | 'galaxies' | 'structures' | 'cosmology' | 'trips' | 'holes' | 'events' | 'almanac' | null
 export type Modal = 'settings' | 'help' | 'date' | 'credits' | 'share' | null
-export type Lab = 'weight' | 'light' | 'align'
+export type Lab = 'weight' | 'age' | 'birth' | 'jump' | 'light' | 'align'
 
 /** Qué se dibuja sobre las órbitas. `span`: días de los tramos anterior y futuro; 0 es una órbita completa. */
 export interface OrbitView { direction: boolean; incline: boolean; apsides: boolean; past: boolean; future: boolean; span: number }
@@ -31,7 +31,7 @@ export interface GeoView { borders: boolean; cities: boolean; grid: boolean; sat
 /** Rótulos de los demás mundos: aterrizajes y nombres del terreno. */
 export interface WorldView { sites: boolean; names: boolean; grid: boolean }
 export interface Travel { from: string; to: string; km: number; progress: number; speed: SpeedId; /** Lo que duraría a esa velocidad; nulo si no se llegaría. */ seconds: number | null }
-export interface LightRun { target: string; speed: number; startedAt: number; seconds: number; total: number }
+export interface LightRun { from: string; target: string; speed: number; startedAt: number; seconds: number; total: number }
 export interface AudioPrefs { enabled: boolean; music: number; fx: number; voice: number }
 
 /** Lo último elegido en el buscador; los lugares se guardan enteros. */
@@ -128,6 +128,8 @@ export interface AppState extends Persisted {
   history: boolean
   /** Tema abierto de «Más allá de lo conocido». */
   beyond: string | null
+  /** Comparador del universo a pantalla completa. */
+  versus: boolean
   /** Región que se está visitando y vista elegida. */
   region: RegionId | null
   regionStep: number
@@ -185,7 +187,7 @@ export const useApp = create<AppState>()((set, get) => ({
   compareIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   compareData: false,
   selected: null, hovered: null, trail: [], tutorial: null, clean: false, photo: false, cine: null, panelOpen: true, drawer: null, lab: 'weight', menuOpen: typeof innerWidth === 'number' ? innerWidth > 900 : true, modal: null, searchOpen: false,
-  free: false, pilot: false, whatIf: null, observatory: false, walk: null, life: false, history: false, beyond: null, veil: false, travel: null, arrival: null, tripPlan: { from: 'earth', to: 'mars' }, tripSpeed: 'light', holeView: { lens: true, disc: true, doppler: true, shift: true, jets: true, grid: false }, holeShow: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, crossing: false, galaxySpin: false, region: null, regionStep: 0, deep: null, deepCard: true, level: 'outer', camPc: 1e-3, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
+  free: false, pilot: false, whatIf: null, observatory: false, walk: null, life: false, history: false, beyond: null, versus: false, veil: false, travel: null, arrival: null, tripPlan: { from: 'earth', to: 'mars' }, tripSpeed: 'light', holeView: { lens: true, disc: true, doppler: true, shift: true, jets: true, grid: false }, holeShow: null, tour: null, narration: false, xray: null, venusRadar: false, titanClear: false, venusBolts: false, exosphere: false, sky: null, light: null, event: null, crossing: false, galaxySpin: false, region: null, regionStep: 0, deep: null, deepCard: true, level: 'outer', camPc: 1e-3, mission: null, missionStep: 0, missionPlay: false, orbits: false, closeUp: false,
   rateIndex: 0, reverse: false, paused: false, jd: clock.jd, live: true, limited: false, camDistKm: null, geo: null, place: null, sat: null, satHover: null, satStatus: 'idle', audio: false, toast: null,
   alignIds: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'],
 

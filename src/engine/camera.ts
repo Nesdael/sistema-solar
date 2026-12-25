@@ -371,6 +371,15 @@ class CameraRig {
     this.hold = true
   }
 
+  /** Se aparta de un cuerpo hasta que se ve también otro cercano, de lado y con luz. */
+  flyToPair(id: string, other: string, done?: () => void): void {
+    const a = world.get(id), b = world.get(other), d = V(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1], b.pos[2] - a.pos[2]), far = d.length(), side = V().crossVectors(d.normalize(), Y).normalize()
+    // El otro queda siempre a la derecha, donde no lo tapan los menús; si el Sol está detrás, se mira más desde arriba.
+    const back = side.dot(a.sunDir) < 0
+    this.flyTo(id, { from: { dir: side.addScaledVector(Y, back ? 1.5 : 0.3).normalize(), dist: (far * 2.3 * this.aspectFit) / a.radius }, ...(done ? { done } : {}) })
+    this.hold = true
+  }
+
   /** Vuela a un cuerpo mirándolo desde una dirección fija; `dist` en radios. */
   flyToView(id: string, dir: THREE.Vector3, dist: number): void {
     this.flyTo(id, { from: { dir, dist: dist * this.aspectFit } })
