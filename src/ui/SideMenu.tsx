@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Home, Menu, X } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { sfx } from '@/audio/audio'
 import { BODIES, byKind, childrenOf, findBody, getBody, WORLD_KINDS } from '@/data'
@@ -27,7 +28,8 @@ import { OrbitPanel } from './OrbitPanel'
 import { WorldPanel } from './WorldPanel'
 
 /** Cajones con texto, más anchos que las listas. */
-export const WIDE: Drawer[] = ['lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'scales', 'stars', 'exo', 'nebulae', 'galaxies', 'structures', 'cosmology', 'trips', 'holes', 'events', 'missions', 'cine', 'cameras', 'photos']
+const AlmanacPanel = lazy(() => import('./Almanac'))
+export const WIDE: Drawer[] = ['almanac', 'lab', 'orbits', 'labels', 'earth', 'world', 'regions', 'scales', 'stars', 'exo', 'nebulae', 'galaxies', 'structures', 'cosmology', 'trips', 'holes', 'events', 'missions', 'cine', 'cameras', 'photos']
 /** Títulos de los cajones que son una lista. */
 const TITLES: Partial<Record<Exclude<Drawer, null>, Key>> = { planets: 'planets', moons: 'moons', asteroids: 'asteroids', missions: 'missions', favorites: 'favorites' }
 
@@ -126,6 +128,7 @@ function DrawerBody({ drawer }: { drawer: Exclude<Drawer, null> }) {
   if (drawer === 'stars') return <StarPanel />
   if (drawer === 'exo') return <ExoPanel />
   if (drawer === 'structures') return <StructurePanel />
+  if (drawer === 'almanac') return <Suspense fallback={null}><AlmanacPanel /></Suspense>
   if (drawer === 'events') return <EventPanel />
   if (drawer === 'holes') return <HolePanel />
   if (drawer === 'trips') return <TripPanel />

@@ -226,6 +226,8 @@ void main(){
   float d=mix(m0,m0/(m0+nv+.05)*1.5,.45);
   vec3 lit=col*d*sh;
 #ifdef SHINE
+  // Eclipse total: solo llega la luz rojiza que dobla la atmósfera de la Tierra.
+  lit+=col*vec3(.5,.13,.045)*max(nl,0.)*pow(1.-sh,8.);
   lit+=col*vec3(.78,.9,1.12)*max(dot(N,uShine.xyz),0.)*uShine.w*(1.-smoothstep(-.02,.12,g)*.6);
 #endif
 #ifdef DARK

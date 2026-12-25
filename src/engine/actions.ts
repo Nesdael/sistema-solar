@@ -2,6 +2,8 @@
 import gsap from 'gsap'
 import { Quaternion, Vector3 } from 'three'
 import { AU_KM, LIGHT_KM_S } from '@/astronomy/constants'
+import type { SkyKind } from '@/astronomy/almanac'
+import { localDirection } from './cyclones'
 import { moonPhase } from '@/astronomy/phases'
 import { nextCrossing, subsolar } from '@/astronomy/sunlight'
 import { sfx } from '@/audio/audio'
@@ -332,6 +334,25 @@ export function playEncounter(id: EncounterId, moment = 0): void {
       rig.flyToView('dimorphos', side.addScaledVector(pole, side.dot(pole) < 0 ? -0.9 : 0.9).addScaledVector(u, 0.25), 9)
     }
   }
+}
+/** Coloca reloj y cámara para ver un suceso del calendario desde el espacio. */
+export function watchSky(kind: SkyKind, jd: number, who: string, spot?: { lat: number; lon: number }): void {
+  if (kind === 'asteroid') { playEncounter('apophis'); return }
+  if (S.getState().free) exitFree(false)
+  if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => watchSky(kind, jd, who, spot), 700); return }
+  // Se llega un poco antes, para verlo ocurrir.
+  const lead = kind === 'solar' ? 0.06 : kind === 'lunar' ? 0.08 : 0
+  const id = kind === 'solar' || kind === 'season' || kind === 'meteors' ? 'earth' : kind === 'lunar' || kind === 'phase' ? 'moon' : kind === 'comet' ? who : null
+  // Hacia dónde queda la sombra de la Luna en el máximo.
+  const dir = world.get(id ?? 'earth').sunDir.clone()
+  if (spot) { jumpTo(jd); dir.copy(new Vector3(...localDirection(spot.lon, spot.lat)).applyQuaternion(world.get('earth').quat)).addScaledVector(world.get('earth').sunDir, 0.35) }
+  jumpTo(jd - lead)
+  if (!spot) dir.copy(world.get(id ?? 'earth').sunDir)
+  if (!id) { goOverview(); return }
+  selectBody(id)
+  S.setState({ panelOpen: false })
+  if (id === 'earth' || kind === 'lunar') rig.flyToView(id, dir.add(new Vector3(0, 0.1, 0)).normalize(), 4.6)
+  if (lead) S.getState().setRate(2, false)
 }
 export function leaveEncounter(): void {
   const id = S.getState().event

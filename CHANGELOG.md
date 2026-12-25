@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 2.3.0 (en curso)
+
+### Parte 1. Calendario del cielo (2026-12-25)
+- **«Calendario del cielo»** (menú Ciencia): eclipses de Sol y de Luna, tránsitos, conjunciones, oposiciones, lluvias de meteoros, cometas, asteroides, estaciones, fases y planetas reunidos, de 1600 a 2400.
+- **Buscador, filtros y diez hechos históricos**, del eclipse de Colón a la gran conjunción de 2020.
+- **Desde tu lugar:** elige una ciudad, unas coordenadas o tu ubicación, y verás si el suceso se ve desde ahí, a qué hora y a qué altura.
+- **«Ver desde el espacio»** coloca el reloj y la cámara. En los eclipses se ve pasar la sombra.
+- La Luna se vuelve rojiza en los eclipses totales.
+
 ## 2.2.0 (2026-12-25)
 
 ### Parte 3. Creador de sistemas
