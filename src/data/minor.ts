@@ -10,7 +10,7 @@ export const moon = (
   subtitle: ['Satélite natural', 'Natural satellite'], discovery, desc, facts, ...extra,
 })
 
-const UNSEEN: L = ['Voyager 2 solo fotografió parte de esta luna; el resto se rellena con un color medio. Desde entonces el Sol ha ido pasando a iluminar la mitad sin fotografiar.', 'Voyager 2 imaged only part of this moon; the rest is filled with an average color. Since then sunlight has been moving to the half never photographed.']
+const UNSEEN: L = ['Voyager 2 solo fotografió parte de esta luna; el relieve del resto es inventado, con el mismo tono. Desde entonces el Sol ha ido pasando a iluminar la mitad sin fotografiar.', 'Voyager 2 imaged only part of this moon; the relief of the rest is invented, in the same tone. Since then sunlight has been moving to the half never photographed.']
 const SEEN_PART: L = ['Voyager 2 solo fotografió parte de esta luna; el resto se rellena con un color medio.', 'Voyager 2 imaged only part of this moon; the rest is filled with an average color.']
 
 export const MOONS: readonly BodyData[] = [

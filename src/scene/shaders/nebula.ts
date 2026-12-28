@@ -12,23 +12,27 @@ void main(){
   gl_FragColor=vec4(0.,0.,0.,1.);
   if(b<=a)return;
   // El punto de partida cambia de un píxel a otro para que no se vean los cortes.
-  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),base=3.3/float(STEPS),t=a+j*base*.8;
+  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),base=3.3/float(STEPS),t=a+j*mix(.02,base*.8,step(.001,a));
   vec3 sum=vec3(0.),T=vec3(1.);
   for(int i=0;i<STEPS;i++){
     vec3 p=o+d*t;
     // El ruido fino retuerce el gas: da hilos y bordes que no caben en el cubo.
     float f1=textureLod(uFine,p*1.7,0.).r-.5,f2=textureLod(uFine,p.yzx*4.3,0.).r-.5;
     vec4 v=textureLod(uVol,(p+vec3(f1*.05+f2*.025,f2*.035-f1*.05,f1*.03+f2*.03))*.5+.5,0.);v*=v;
+    // El gas se apaga antes de las caras del cubo: si no, desde dentro se vería la arista.
+    vec3 e=abs(p);v.rgb*=smoothstep(1.,.74,max(e.x,max(e.y,e.z)));
     float dense=max(v.r+v.g*.6,v.b);
     // Pasos cortos donde hay materia y cerca de la cámara; largos en el vacío.
-    float dt=min(base*mix(1.7,.62,smoothstep(.004,.16,dense)),.012+(t-a*step(.001,a))*.35+a);
+    float dt=min(base*mix(1.7,.62+.45*min(t,2.)*(1.-step(.001,a)),smoothstep(.004,.16,dense)),.016+(t-a*step(.001,a))*mix(.22,.35,step(.001,a))+a);
     if(dense>.002){
       float f=.5+(f1+f2)*.5;
       // De cerca se añade detalle más pequeño.
       f=mix(f,textureLod(uFine,p.zxy*11.,0.).r,.4*smoothstep(1.1,.25,t));
-      vec3 g=v.rgb*(.7+.6*smoothstep(.25,.8,f));g.b=smoothstep(.05,.75,g.b);
+      // Desde dentro el gas cercano se separa en jirones, con huecos entre ellos.
+      float in1=(1.-step(.001,a))*smoothstep(1.5,.3,t);
+      vec3 g=v.rgb*mix(.7+.6*smoothstep(.25,.8,f),.16+1.5*smoothstep(.36,.7,f),in1);g.b=smoothstep(.05,.75,g.b);
       // Lo que rodea a la cámara se aclara: si no, dentro solo se vería un color liso.
-      g*=max(step(.001,a),smoothstep(.0,.3,t)*.85+.03);
+      g*=max(step(.001,a),smoothstep(.0,.42,t)*.9+.02);
       float light=.07+.93*v.a;
       vec3 s=g.b*uDust*vec3(.72,1.,1.4)+g.r*.25,k=exp(-s*dt);
       vec3 em=(uA*g.r+uB*g.g+uC*g.b*.9)*light*uGain;
@@ -44,7 +48,11 @@ void main(){
 
 /** Lleva a la pantalla lo calculado a menor resolución. El canal alfa dice cuánto se ve de lo de detrás. */
 export const NEB_COPY_VERT = /* glsl */ `varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,1.,1.);}`
-export const NEB_COPY_FRAG = /* glsl */ `precision highp float;uniform sampler2D uMap;varying vec2 vUv;void main(){gl_FragColor=texture2D(uMap,vUv);}`
+export const NEB_COPY_FRAG = /* glsl */ `precision highp float;uniform sampler2D uMap;varying vec2 vUv;void main(){
+  // Media de cuatro muestras vecinas: borra la trama que deja el punto de partida de cada píxel.
+  vec2 o=.8/vec2(textureSize(uMap,0));
+  gl_FragColor=.25*(texture2D(uMap,vUv+o)+texture2D(uMap,vUv-o)+texture2D(uMap,vUv+vec2(o.x,-o.y))+texture2D(uMap,vUv+vec2(-o.x,o.y)));
+}`
 
 /** Estrellas de dentro, apagadas por el polvo que tienen delante. */
 export const NEB_STAR_VERT = /* glsl */ `

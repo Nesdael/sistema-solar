@@ -6,10 +6,11 @@ import { AU_KM, LIGHT_KM_S, type Vec3 } from '@/astronomy/constants'
 import type { SkyKind } from '@/astronomy/almanac'
 import { localDirection } from './cyclones'
 import { moonPhase } from '@/astronomy/phases'
+import { nowJd } from '@/astronomy/time'
 import { nextCrossing, subsolar } from '@/astronomy/sunlight'
 import { sfx } from '@/audio/audio'
 import { apophisFromEarth } from '@/astronomy/flyby'
-import { orbitsReady, probeEnd } from '@/astronomy/probes'
+import { orbitsReady, probeEnd, probeLaunch } from '@/astronomy/probes'
 import { DART_VELOCITY, impactSite } from '@/astronomy/dart'
 import { activity, COMET_MODELS, motion } from '@/astronomy/comets'
 import { APOPHIS_CLOSEST, ENCOUNTERS, type EncounterId } from '@/data/encounters'
@@ -27,7 +28,7 @@ import type { SpeedId } from '@/data/speeds'
 import { LEVEL_PC, type Level } from '@/astronomy/cosmos'
 import { PC_AU } from '@/astronomy/cosmos'
 import { RSUN_PC } from '@/astronomy/starPhysics'
-import { deepPlace } from '@/data/cosmos'
+import { deepPlace, swarmOf } from '@/data/cosmos'
 import { holeOf } from '@/data/blackHoles'
 import { eventOf } from '@/data/events'
 import { galaxyOf } from '@/data/galaxies'
@@ -50,7 +51,7 @@ import { planTrip, spotExists } from './trips'
 import { world } from './world'
 
 const S = useApp
-const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null, region: null, deep: null, mission: null, missionPlay: false, cine: null } as const
+const clearModes = { xray: null, travel: null, place: null, sat: null, sky: null, event: null, region: null, deep: null, mission: null, missionPlay: false, cine: null, arrival: null } as const
 const isCompact = (): boolean => innerWidth < 900
 
 function ensureExists(id: string): boolean {
@@ -59,8 +60,25 @@ function ensureExists(id: string): boolean {
   return false
 }
 
+/** Una misión o un encuentro mueve el reloj a su época. Al salir hacia otra cosa se vuelve a hoy, si se venía de hoy. */
+let fromNow = false
+function backToNow(): void {
+  clock.goLive()
+  S.getState().setRate(0, false)
+  clock.live = true
+  world.update(0)
+  S.setState({ jd: clock.jd, live: true })
+}
+function leaveEpoch(): void {
+  const s = S.getState()
+  if ((s.mission || s.event) && fromNow) backToNow()
+}
 export function selectBody(id: string, opts: { zoom?: number } = {}): void {
   const s = S.getState(), mission = missionOf(id)
+  if (s.mission !== id) leaveEpoch()
+  // En una fecha en la que aún no existe pero hoy sí: se vuelve a hoy.
+  const today = nowJd()
+  if (mission && !world.get(id).exists && today > probeLaunch(id) && today < probeEnd(id)) backToNow()
   // Una misión terminada o aún sin lanzar no está en esta fecha: se enseña su historia.
   if (mission && !world.get(id).exists) {
     playMission(mission.id, clock.jd > probeEnd(id) ? mission.moments.length - 1 : 0, false)
@@ -89,6 +107,7 @@ export function release(): void {
   S.getState().notify(S.getState().lang === 'es' ? `${findBody(id)?.name[0] ?? ''}: cámara suelta` : `${findBody(id)?.name[1] ?? ''}: camera released`)
 }
 export function goOverview(): void {
+  leaveEpoch()
   if (S.getState().free) exitFree(false)
   S.setState({ ...clearModes, tour: null, selected: null, hovered: null })
   sfx('back')
@@ -247,6 +266,7 @@ export function beginExploration(): void {
 export function startTour(): void {
   const go = (): void => {
     if (S.getState().free) exitFree(false)
+    leaveEpoch()
     S.setState({ phase: 'explore', drawer: null, light: null, tour: { step: 0, playing: true } })
     goTourStep(0)
   }
@@ -320,6 +340,9 @@ export function viewPlumes(id: string): void {
   const p = PLUME_VIEW[id]
   if (!p) return
   if (world.mode === 'compare') { changeScale(returnScale, id); setTimeout(() => viewPlumes(id), 700); return }
+  leaveEpoch()
+  // Con el tiempo acelerado el mundo gira y el chorro se sale de la vista.
+  if (S.getState().rateIndex > 0) S.getState().setRate(0, false)
   S.setState({ ...clearModes, tour: null, selected: id, panelOpen: !isCompact(), hovered: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
   sfx('warp')
   rig.flyToLimb(id, p.lon, p.lat, p.dist, p.above)
@@ -328,6 +351,7 @@ export function viewPlumes(id: string): void {
 /** Atraviesa el plano de los anillos de Saturno, entre sus fragmentos. */
 export function crossRings(): void {
   if (world.mode === 'compare') { changeScale(returnScale, 'saturn'); setTimeout(crossRings, 700); return }
+  leaveEpoch()
   S.setState({ ...clearModes, tour: null, selected: 'saturn', panelOpen: false, hovered: null, drawer: null, ...(isCompact() ? { menuOpen: false } : {}) })
   sfx('warp')
   rig.crossRings()
@@ -347,6 +371,7 @@ export function playEncounter(id: EncounterId, moment = 0): void {
   if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => playEncounter(id, moment), 700); return }
   const e = ENCOUNTERS[id], m = e.moments[moment] ?? e.moments[0], again = S.getState().event === id
   const last = S.getState().closeUp
+  if (!S.getState().mission && !S.getState().event) fromNow = clock.live
   S.setState({ ...clearModes, tour: null, light: null, event: id, closeUp: m.crater === true, selected: id === 'apophis' ? 'earth' : e.body, panelOpen: false, hovered: null, searchOpen: false, modal: null, drawer: null, ...(isCompact() ? { menuOpen: false } : {}) })
   sfx('warp')
   jumpTo(m.crater ? craterNoon(m.jd) : m.jd)
@@ -406,6 +431,7 @@ export function leaveEncounter(): void {
 export function visitRegion(id: RegionId, step = 0): void {
   if (S.getState().free) exitFree(false)
   if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => visitRegion(id, step), 700); return }
+  leaveEpoch()
   const v = REGIONS[id].views[step] ?? REGIONS[id].views[0], again = S.getState().region === id
   S.setState({ ...clearModes, tour: null, light: null, region: id, regionStep: step, selected: v.body ?? null, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
   sfx(again ? 'select' : 'warp')
@@ -433,6 +459,7 @@ function goDeep(target: DeepTarget | null, pc: number, id: string | null, pitch?
   stopCrossing()
   if (S.getState().free) exitFree(false)
   if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => goDeep(target, pc, id, pitch, yaw), 700); return }
+  leaveEpoch()
   S.setState({ ...clearModes, ...(r?.travel ? { travel: S.getState().travel } : {}), tour: null, light: null, deep: id, deepCard: true, selected: null, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
   if (!r) sfx('warp')
   rig.flyDeep(target, pc * rig.aspectFit, { pitch, yaw, ...r })
@@ -440,8 +467,9 @@ function goDeep(target: DeepTarget | null, pc: number, id: string | null, pitch?
 /** Viaja a una estrella, una galaxia o un cúmulo. */
 export function visitDeep(id: string): void {
   if (S.getState().holeShow) { stopShow(); S.setState({ holeShow: null }) }
-  const p = deepPlace(id)
-  if (p?.kind === 'star') { const r = starBody(p).radius * RSUN_PC; goDeep({ id, pos: p.pos, radius: r }, r * 6.5, id, 0.16); return }
+  const p = deepPlace(id), dwarf = p?.kind === 'galaxy' ? swarmOf(id) : undefined
+  if (p && dwarf) { const fit = clusterReach(dwarf) * 1.25; goDeep({ id, pos: p.pos, radius: dwarf.half * 0.05, fit }, fit, id, 0.3); return }
+  if (p?.kind === 'star') { const r = starBody(p).radius * RSUN_PC; goDeep({ id, pos: p.pos, radius: r }, r * 6.5, id, id === 'star-hl-tauri' ? 0.62 : 0.16); return }
   const n = nebulaOf(id)
   // Se llega por el lado de la Tierra, como en las fotos, y se puede entrar hasta el centro.
   if (p && n) { const { yaw, pitch } = nebulaView(n), fit = n.radius * NEBULA_FIT; goDeep({ id, pos: p.pos, radius: n.radius * 0.03, fit }, fit, id, pitch, yaw); return }
@@ -460,7 +488,7 @@ export function visitDeep(id: string): void {
     goDeep({ id, get pos() { return p.pos }, radius: p.radius }, p.radius * 4.4, id, 0.2, x.lengthSq() > 0 ? anglesOf(x.negate().normalize()).yaw + 0.85 : undefined)
     return
   }
-  if (p) goDeep({ id, pos: p.pos, radius: p.kind === 'arm' ? 400 : p.radius * 0.4 }, p.radius * 2.9, id)
+  if (p) goDeep({ id, pos: p.pos, radius: p.kind === 'arm' ? 400 : p.radius * (p.kind === 'cluster' ? 0.05 : 0.4) }, p.radius * (p.kind === 'cluster' && id !== 'great-attractor' ? 1.7 : 2.9), id)
 }
 /** Distancia segura a un agujero negro, en radios del horizonte: cabe el disco entero. */
 const HOLE_FIT = 34
@@ -570,6 +598,7 @@ export function playMission(id: MissionId, step = 0, play = S.getState().mission
   if (S.getState().free) exitFree(false)
   if (!orbitsReady()) { readyOrbits().then(() => playMission(id, step, play)).catch(() => S.getState().notify(t('msError'))); return }
   if (world.mode === 'compare') { changeScale(returnScale); setTimeout(() => playMission(id, step, play), 700); return }
+  if (!S.getState().mission && !S.getState().event) fromNow = clock.live
   const again = S.getState().mission === id, k = Math.max(0, Math.min(MISSIONS[id].moments.length - 1, step))
   S.setState({ ...clearModes, tour: null, light: null, mission: id, missionStep: k, missionPlay: play, selected: id, panelOpen: false, hovered: null, searchOpen: false, modal: null, ...(isCompact() ? { drawer: null, menuOpen: false } : {}) })
   sfx(again ? 'select' : 'warp')
@@ -584,8 +613,7 @@ export function toggleMission(): void {
 }
 export function leaveMission(): void {
   const id = S.getState().mission
-  S.setState({ mission: null, missionPlay: false })
-  if (id && world.get(id).exists) selectBody(id)
+  if (id && world.get(id).exists) { S.setState({ mission: null, missionPlay: false }); selectBody(id) }
   else goOverview()
 }
 

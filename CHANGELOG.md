@@ -1,5 +1,21 @@
 # Registro de cambios
 
+## 3.0.3 (2026-12-28)
+
+Revisión en pantalla de todos los destinos y de las animaciones.
+
+- **Vuelos sin latigazos:** la cámara gira a un ritmo suave y con un tope de velocidad, también en los viajes entre galaxias.
+- **Cúmulos de galaxias:** antes solo se veía un punto con su nombre. Ahora se ven sus galaxias, representativas y ampliadas. La ficha lo dice.
+- **Galaxias enanas:** se dibujan como enjambres de estrellas en vez de una mancha.
+- Atravesar una nebulosa ya no es una niebla lisa: el gas se separa en jirones. Fuera la raya recta que cruzaba el fondo cerca del plano de la Vía Láctea.
+- Los rayos X esperan a que la cámara llegue: a veces el corte quedaba abierto hacia el otro lado.
+- Al salir de una misión o de un encuentro se vuelve a la fecha de hoy, si se venía de ella. Los géiseres y volcanes ya no se salen de la vista con el tiempo acelerado.
+- La nube de la tormenta solar llega curvada, no como un muro.
+- Las naves se preparan antes de mostrarse: acaba el tirón de casi un segundo al acercarse a Marte.
+- Ariel, Miranda, Oberón, Titania y Umbriel: relieve inventado, y señalado como tal, en la mitad que ninguna nave fotografió.
+- Cometas dormidos, naves y rovers, mejor encuadrados e iluminados.
+- El aviso «Has llegado» ya no aparece fuera de lugar, y la escala nombra la galaxia o el cúmulo en el que se está.
+
 ## 3.0.2 (2026-12-25)
 
 - **El cielo de Marte se veía negro a cualquier hora.** La dirección de cada píxel se calculaba con el plano lejano de la cámara, demasiado distante desde que existen las galaxias. Ahora usa el próximo.

@@ -128,6 +128,17 @@ export function Warmup({ q, composer }: { q: QualityConfig; composer: RefObject<
       deferred.ready = true
     }
 
+    deferred.warm = async (o) => {
+      const known = new Set(gl.info.programs), before = gl.getRenderTarget()
+      gl.setRenderTarget(composer.current?.inputBuffer ?? null)
+      gl.compile(o, camera, scene)
+      gl.setRenderTarget(before)
+      const added = (gl.info.programs ?? []).filter((p) => !known.has(p)) as unknown as { isReady(): boolean }[], t0 = performance.now()
+      while (live && added.some((p) => !p.isReady()) && performance.now() - t0 < LIMIT) await wait(30)
+      const maps = new Set<THREE.Texture>()
+      o.traverse((m) => { if (m instanceof THREE.Mesh) for (const x of [m.material].flat()) for (const v of Object.values(x as object)) if (v instanceof THREE.Texture && v.image) maps.add(v) })
+      for (const t of maps) { if (!live) return; gl.initTexture(t); await wait(16) }
+    }
     deferred.ready = false
     deferred.done.clear()
     loop()
@@ -143,6 +154,7 @@ export function Warmup({ q, composer }: { q: QualityConfig; composer: RefObject<
     const stop = useApp.subscribe((s, p) => { if (s.whatIf !== p.whatIf || s.observatory !== p.observatory || s.walk !== p.walk || s.life !== p.life || s.history !== p.history || s.beyond !== p.beyond || s.versus !== p.versus || (s.academy === null) !== (p.academy === null)) loop() })
     return () => {
       live = false
+      deferred.warm = null
       document.removeEventListener('visibilitychange', loop)
       stop()
     }

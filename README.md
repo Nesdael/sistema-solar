@@ -116,7 +116,7 @@ Las pruebas comparan los resultados con JPL Horizons. ORBITA es una herramienta 
 - Los satélites artificiales son una selección y solo se muestran a menos de 15 días de la fecha de sus datos.
 - El grosor de las atmósferas, la densidad de los cinturones, las auroras y las nubes son aproximaciones.
 - La trayectoria futura es una predicción sin los tirones de otros planetas. Las fechas aproximadas llevan «≈».
-- Las zonas nunca fotografiadas (partes de Tritón, Plutón y las lunas de Urano) se rellenan con el color medio de su entorno.
+- Las zonas nunca fotografiadas (partes de Tritón y Plutón) se rellenan con el color medio de su entorno. En las lunas de Urano, su relieve es inventado y la ficha lo dice.
 - Eris, Haumea, Makemake, Sedna y sus lunas nunca se han visto de cerca: su superficie es inventada. Cada ficha indica, en «Fuentes y certeza», qué es real y qué no.
 - Se han calibrado los colores de Marte, Neptuno, Titán, Tritón, Plutón y otras lunas.
 - El mapa de Ceres se usa como equirectangular, aunque su proyección original es Mercator.

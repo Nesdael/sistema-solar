@@ -1,6 +1,7 @@
 /**
  * Descarga y procesa los recursos de ORBITA.
  *   node scripts/build-assets.mjs [carpeta-de-originales]
+ *   ONLY=ariel,miranda node scripts/build-assets.mjs   solo esos mapas y sus miniaturas
  * Los originales se guardan en `.assets-raw/` (ignorado por git) y los
  * resultados optimizados en `public/`. Fuentes y licencias: ver CREDITS.md.
  */
@@ -9,6 +10,7 @@ import { execSync } from 'node:child_process'
 import path from 'node:path'
 import sharp from 'sharp'
 import { paintGlb, slimGlb } from './glb.mjs'
+import { inventTerrain } from './invent.mjs'
 import { thumb } from './thumb.mjs'
 
 sharp.concurrency(4)
@@ -84,6 +86,8 @@ const maps = {
 /** Mapas con zonas nunca fotografiadas (negras): se rellenan con el color medio
  *  del terreno vecino, sin detalle inventado (algoritmo push-pull). */
 const GAPS = new Set(['ariel', 'miranda', 'oberon', 'titania', 'umbriel', 'triton', 'pluto', 'io'])
+/** Voyager 2 solo vio el sur de estas lunas y hoy el Sol ilumina el norte: ahí se inventa el relieve. */
+const INVENT = ['ariel', 'miranda', 'oberon', 'titania', 'umbriel']
 async function fillGaps(src, name) {
   const W = 2048, H = 1024
   const { data } = await sharp(src).resize(W, H, { fit: 'fill' }).removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true })
@@ -125,13 +129,27 @@ async function fillGaps(src, name) {
   }
   const out = Buffer.alloc(W * H * 3)
   for (let i = 0; i < W * H; i++) for (let k = 0; k < 3; k++) out[i * 3 + k] = levels[0].c[i * 4 + k]
+  if (INVENT.includes(name)) {
+    // Se descarta el borde de las fotos, con píxeles sueltos, y se funde con lo inventado.
+    // El hueco es lo negro unido al polo norte; una sombra dentro de las fotos es real y se respeta.
+    const gap = Buffer.alloc(W * H), todo = []
+    for (let x = 0; x < W; x++) if (!ok[x]) { gap[x] = 255; todo.push(x) }
+    while (todo.length) { const i = todo.pop(), x = i % W, y = (i - x) / W; for (const j of [y * W + ((x + 1) % W), y * W + ((x + W - 1) % W), i + W, i - W]) if (j >= 0 && j < W * H && !ok[j] && !gap[j]) { gap[j] = 255; todo.push(j) } }
+    const { data: rim } = await sharp(gap, { raw: { width: W, height: H, channels: 1 } }).blur(9).extractChannel(0).raw().toBuffer({ resolveWithObject: true })
+    const real = Buffer.alloc(W * H)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let all = 1; for (let b = -4; b <= 4 && all; b++) for (let a = -4; a <= 4 && all; a++) { const j = (y + b) * W + ((x + a + W) % W); all = y + b < 0 || y + b >= H ? 1 : ok[j] || (!gap[j] && rim[j] < 12) ? 1 : 0 }; real[y * W + x] = all * 255 }
+    const { data: soft } = await sharp(real, { raw: { width: W, height: H, channels: 1 } }).blur(12).extractChannel(0).raw().toBuffer({ resolveWithObject: true })
+    inventTerrain(out, Float32Array.from(soft, (v) => Math.max(0, Math.min(1, (v / 255 - 0.72) / 0.26))), W, H, 11 + INVENT.indexOf(name) * 37)
+  }
   const file = path.join(RAW, `${name}_filled.png`)
   await sharp(out, { raw: { width: W, height: H, channels: 3 } }).png().toFile(file)
   return file
 }
 
+const ONLY = process.env.ONLY?.split(',')
 const files = {}
 for (const [id, [file, url, tiers, tweak]] of Object.entries(maps)) {
+  if (ONLY && !ONLY.includes(id)) continue
   const original = await raw(file, url === SSS ? SSS + file : url)
   const src = GAPS.has(id) ? await fillGaps(original, id) : original
   files[id] = src
@@ -145,6 +163,8 @@ for (const [id, [file, url, tiers, tweak]] of Object.entries(maps)) {
   }
   console.log(id, `${meta.width}x${meta.height}`)
 }
+
+if (ONLY) { for (const id of ONLY) await thumb(id, `${OUT}/textures/${id}_1k.webp`, { lon: 0 }); process.exit() }
 
 // Perfil radial de los anillos de Saturno (color + alfa).
 const ring = await raw('8k_saturn_ring_alpha.png', SSS + '8k_saturn_ring_alpha.png')

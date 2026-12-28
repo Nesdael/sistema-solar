@@ -1,6 +1,6 @@
 # SESION.md: estado de ORBITA
 
-Última actualización: 2026-12-25
+Última actualización: 2026-12-28
 
 ## Objetivo
 
@@ -200,7 +200,12 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - Algo cuenta como visto tras 0,9 s; los recorridos automáticos no cuentan.
   - 604/604 pruebas, 61 FPS. Revisado en móvil, tableta, apaisado e inglés con letra grande. Sin probar en móvil real, Firefox ni Safari.
 
-- **Retoques 3.0.2:** cielo de Marte en negro, noches y atardeceres del paseo. Los sombreadores a pantalla completa deben sacar la dirección del plano próximo (`z = -1`), nunca del lejano. En curso: revisión visual de todos los destinos y animaciones.
+- **Retoques 3.0.2:** cielo de Marte en negro, noches y atardeceres del paseo. Los sombreadores a pantalla completa deben sacar la dirección del plano próximo (`z = -1`), nunca del lejano. 
+- **Retoques 3.0.3:** revisión visual terminada (82 cuerpos, unos 490 lugares lejanos, 16 eventos, agujeros negros, regiones, misiones, encuentros, viaje, recorrido, rayos X, comparador, laboratorio, academia e inicio).
+  - Vuelos: la vista parte de su desviación inicial respecto al destino y la reduce con el tiempo del vuelo (`updateFlight`), con tope de 2,6 rad/s. No mezclar dos orientaciones que cambian: puede invertir el giro.
+  - `clusterMembers` (`cosmosGen.ts`) genera las galaxias de un cúmulo. `leaveEpoch()` (`actions.ts`) devuelve el reloj a hoy.
+  - `deferred.warm(modelo)` prepara un modelo descargado antes de mostrarlo.
+  - Pendiente menor: 'Oumuamua tiene manchas algo sintéticas; en móvil se corta un texto en «Vida de una estrella». Sin probar en móvil real, Firefox ni Safari.
 - **Retoques 3.0.1:** soltar lo elegido (`release` en `actions.ts`, `rig.loose` en `camera.ts`), buscador y modelo de la estación. Revisadas unas 45 pantallas en escritorio, 25 en móvil. El usuario ha dejado para otro momento la IA, el multijugador y la realidad virtual.
 - **Versión 3.0, parte 1 (PWA y mandos): terminada.** Carpeta `src/pwa`, `engine/padMap.ts` (con pruebas), `engine/gamepad.ts`, `ui/DeviceSettings.tsx`, `ui/PwaNotes.tsx`. Iconos con `scripts/build-icons.mjs`.
   - Comprobado con el servidor apagado: recarga, Marte y Saturno. También la descarga completa y el paso a una versión nueva.

@@ -12,6 +12,10 @@ export interface StarCluster {
   /** Radio que contiene la mitad de las estrellas, aproximado, en pársecs. */
   half: number
   globular: boolean
+  /** Estrellas viejas aunque no sea globular, achatamiento y sitio propio: así se dibujan también las galaxias enanas. */
+  old?: boolean
+  flat?: number
+  place?: string
   loose?: boolean
   stars: L
   age: L

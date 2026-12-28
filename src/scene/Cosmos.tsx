@@ -3,10 +3,10 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import type { Vec3 } from '@/astronomy/constants'
 import { CMB_MPC, equatorialDir, galacticDir } from '@/astronomy/cosmos'
-import { BOOTES, LOCAL } from '@/data/cosmos'
+import { BOOTES, deepPlace, LOCAL } from '@/data/cosmos'
 import { rig } from '@/engine/camera'
 import { loadCatalogue, loadGalaxy, loadWeb } from '@/engine/cosmosData'
-import { BAR_AXIS, STAR_UNIT, WEB_L } from '@/engine/cosmosGen'
+import { BAR_AXIS, clusterMembers, STAR_UNIT, WEB_L } from '@/engine/cosmosGen'
 import { deep, GAL_TO_SCENE, SCENE_TO_GAL } from '@/engine/deep'
 import type { QualityConfig } from '@/engine/quality'
 import { loadTexture } from '@/engine/textures'
@@ -61,6 +61,8 @@ export function Cosmos({ q }: { q: QualityConfig }) {
     }
     const dwarfs = add(new THREE.Points(local(LOCAL.filter((g) => !big.has(g.id))), material(GALAXIES_VERT, GALAXIES_FRAG, { uCam: camUni, uDist: distUni, uHide: hide, uVoid: hole, uClear: clear }, { SCALE: '1.' })), -93)
     const majors = add(new THREE.Points(local([{ pos: [8178, 0, 0], mv: -21, type: 'Sb' }, ...LOCAL.filter((g) => big.has(g.id))]), material(GALAXIES_VERT, GALAXIES_FRAG, { uCam: camUni, uDist: distUni, uHide: hide, uVoid: hole, uClear: clear }, { SCALE: '1.' })), -93)
+    // Galaxias del cúmulo que se visita, ampliadas para que se distingan.
+    const members = add(new THREE.Points(points(), material(GALAXIES_VERT, GALAXIES_FRAG, { uCam: camUni, uDist: distUni, uHide: { value: new THREE.Vector4() }, uVoid: hole, uClear: { value: 0 }, uGrow: { value: 1 } }, { SCALE: '1.', GROW: '' })), -92)
     const plane = new THREE.PlaneGeometry(2, 2)
     const spirals = LOCAL.filter((g) => big.has(g.id)).map((g) => {
       const m31 = g.id === 'gal-andromeda', radius = m31 ? 0.024 : 0.0095, rel = { value: new THREE.Vector3() }
@@ -70,7 +72,7 @@ export function Cosmos({ q }: { q: QualityConfig }) {
     const invProj = { value: new THREE.Matrix4() }
     const galaxy = add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material(GALAXY_VERT, GALAXY_FRAG, { uToGal: { value: SCENE_TO_GAL }, uInvProj: invProj, uCam: camGal, uGalaxy: galaxyMap, uBar: { value: new THREE.Vector2(...BAR_AXIS) } }, { STEPS: q.stars < 6000 ? 18 : fine ? (rich ? 56 : 40) : 26 })), -91)
     const disc = add(new THREE.Points(points(), material(DISC_STAR_VERT, DOT_FRAG, { uCam: camGal, uDist: distGal }, { UNIT: STAR_UNIT })), -90)
-    return { root, rich, fine, px, focal, camGal, camUni, camCmb, galaxyMap, cmbMap, distGal, distUni, hide, clear, invProj, cmb, quasars, web, galaxies, shell, hollow, dwarfs, majors, spirals, galaxy, disc, blank, webLoaded: false, asked: false, askedWeb: false, live: true }
+    return { root, rich, fine, px, focal, camGal, camUni, camCmb, galaxyMap, cmbMap, distGal, distUni, hide, clear, invProj, cmb, quasars, web, galaxies, shell, hollow, dwarfs, majors, members, cluster: { id: '', at: new THREE.Vector3(), radius: 1, k: 0 }, spirals, galaxy, disc, blank, webLoaded: false, asked: false, askedWeb: false, live: true }
   }, [q])
 
   useEffect(() => {
@@ -143,7 +145,8 @@ export function Cosmos({ q }: { q: QualityConfig }) {
     const x = Math.log10(far), show = (m: { visible: boolean; material: THREE.ShaderMaterial }, k: number): void => { m.visible = k > 0.002; m.material.uniforms.uFade!.value = k }
     const gone = 1 - smooth(6.3, 6.9, x)
     show(v.galaxy, deep.ready ? (1 - 0.72 * deep.veil) * smooth(2.5, 3.3, x) * gone * (0.3 + 0.25 * smooth(3.8, 4.4, x) + 0.5 * smooth(5.4, 6.2, x)) : 0)
-    show(v.disc, deep.ready ? smooth(3, 3.8, x) * (1 - smooth(5.4, 6.1, x)) * 0.7 : 0)
+    // Dentro del plano, un disco plano se vería como una raya recta.
+    show(v.disc, deep.ready ? smooth(80, 900, Math.abs(deep.camGal[2])) * smooth(3, 3.8, x) * (1 - smooth(5.4, 6.1, x)) * 0.7 : 0)
     show(v.dwarfs, 4 * smooth(4.6, 5.5, x) * (1 - smooth(7.4, 8, x)))
     show(v.majors, smooth(6.3, 6.9, x) * (1 - smooth(8, 8.6, x)))
     for (const s of v.spirals) {
@@ -151,6 +154,17 @@ export function Cosmos({ q }: { q: QualityConfig }) {
       show(s.mesh, deep.ready ? smooth(4.3, 5.2, x) * gone * (0.8 + 2.6 * smooth(5.8, 6.4, x)) * (s.id === deep.galaxy ? 1 - deep.galaxyFade : 1) : 0)
     }
     show(v.galaxies, smooth(4.8, 6, x) * (1 + 1.1 * smooth(6.4, 7.3, x) * (1 - smooth(7.7, 8.3, x))) * (1 - 0.72 * smooth(8.2, 8.9, x)) * (1 - smooth(9.2, 9.8, x)))
+    const place = deepPlace(rig.deepHeading?.id ?? '')
+    if (place?.kind === 'cluster' && place.id !== 'great-attractor' && v.cluster.id !== place.id) {
+      const group = place.radius < 1e6, m = clusterMembers(place.radius / 1e6, group ? 26 : 420, Math.round(Math.abs(place.pos[0]) / 1e4)), c = place.pos.map((p) => p / 1e6)
+      for (let i = 0; i < m.pos.length; i++) m.pos[i]! += c[i % 3]!
+      v.members.geometry.dispose()
+      v.members.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(m.pos, 3)).setAttribute('aKind', new THREE.BufferAttribute(m.kind, 2))
+      v.members.material.uniforms.uGrow!.value = Math.min(14, (group ? 5 : 1.9) * (place.radius / 1e6))
+      v.cluster = { id: place.id, at: new THREE.Vector3(c[0], c[1], c[2]), radius: place.radius / 1e6, k: 0 }
+    }
+    v.cluster.k += ((v.cluster.id !== '' && v.cluster.id === place?.id ? 1 : 0) - v.cluster.k) * 0.04
+    show(v.members, v.cluster.id ? 2.4 * v.cluster.k * (1 - smooth(6, 16, v.cluster.at.distanceTo(v.camUni.value) / v.cluster.radius)) : 0)
     show(v.shell, (rig.deepTarget?.id === 'void-bootes' ? 0.1 : 0.45) * smooth(7.7, 8.1, x) * (1 - smooth(8.7, 9.1, x)))
     show(v.hollow, 0.8 * smooth(8, 8.3, x) * (1 - smooth(9, 9.4, x)) * (rig.deepTarget?.id === 'void-bootes' ? 0.55 : 0.2))
     show(v.web, v.webLoaded ? (v.rich ? 4.6 : 6.5) * smooth(8, 8.7, x) * (1 - smooth(9.9, 10.4, x)) : 0)

@@ -4,6 +4,7 @@
  */
 import gsap from 'gsap'
 import * as THREE from 'three'
+import { activity, COMET_MODELS } from '@/astronomy/comets'
 import type { Vec3 } from '@/astronomy/constants'
 import { localDirection } from './cyclones'
 import { clearestYaw, fitOverview, ringDrop, type Fit } from './framing'
@@ -22,7 +23,8 @@ interface Flight {
   s: number
   fromDir: THREE.Vector3
   fromDist: number
-  fromQuat: THREE.Quaternion
+  /** Lo que se desvía la vista del destino al salir; se calcula en el primer fotograma. */
+  off: THREE.Quaternion | null
   to: Spherical
   travel: boolean
   /** Tramo del viaje que cubre este vuelo, de 0 a 1. */
@@ -62,11 +64,17 @@ const lowest = (id: string): number => surfaceOf(id).minKm / surfaceOf(id).km
 const MAX_LAT = 89
 /** Altura sobre los anillos, en radianes, a la que empieza y termina el paso, y lo que dura en segundos. */
 const CROSS = 0.2, CROSS_S = 24
+/** Un cometa activo se mira de lejos, para que quepa la cabellera; dormido, de cerca: solo queda el núcleo. */
+const cometFocus = (id: string, au: number): number => 5.5 + 20.5 * THREE.MathUtils.smoothstep(COMET_MODELS[id] ? activity(id, au) : 0, 0, 0.05)
+/** El mismo rumbo por el lado corto: nunca más de media vuelta. */
+export const nearTurn = (from: number, to: number): number => from + Math.atan2(Math.sin(to - from), Math.cos(to - from))
 const FOCUS_K = { star: 4.4, planet: 3.7, dwarf: 3.7, tno: 3.7, moon: 3.9, asteroid: 4.2, comet: 26, interstellar: 26, probe: 5, station: 5 } as const
 
 class CameraRig {
   camera = new THREE.PerspectiveCamera(45, 1, 0.05, 6000)
   mode: RigMode = 'intro'
+  private readonly level = new THREE.Quaternion()
+  private readonly turnTo = new THREE.Quaternion()
   private aim = 'earth'
   /** Cuerpo de referencia de la cámara. Al cambiarlo, vuelve a seguirse. */
   get target(): string { return this.aim }
@@ -196,7 +204,7 @@ class CameraRig {
     const s = world.get(id)
     // Sin coma ni cola no hay nada que encuadrar alrededor.
     if (id === 'oumuamua') return this.targetRadius(id) * 8
-    const k = id === 'saturn' ? 6.4 : id === 'uranus' ? 5.2 : id === 'haumea' ? 7.4 : FOCUS_K[s.data.kind] * s.reach
+    const k = id === 'saturn' ? 6.4 : id === 'uranus' ? 5.2 : id === 'haumea' ? 7.4 : (s.data.kind === 'comet' || s.data.kind === 'interstellar' ? cometFocus(id, Math.hypot(...s.au)) : FOCUS_K[s.data.kind]) * s.reach
     return s.radius * k * this.aspectFit
   }
 
@@ -238,13 +246,14 @@ class CameraRig {
       } else this.rebase()
       deep.target = null
       deep.pc = pcOf(this.cur.dist, world.mode)
+      deepFrame(deep.pc, this.level)
       this.mode = 'deep'
     }
     this.framed = false
     this.panGoal.set(0, 0, 0)
     const from = deep.target, a = focusAt(from, deep.pc), b = focusAt(to, pc), gap = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
     const peak = Math.max(deep.pc, pc, gap * 0.9), span = Math.log10(peak / deep.pc) + Math.log10(peak / pc)
-    const f: DeepFlight = { s: 0, pc: [deep.pc, pc], peak, from, to, yaw: [this.cur.yaw, opts.yaw ?? this.cur.yaw + 0.35 * Math.min(2, span)], pitch: [this.cur.pitch, opts.pitch ?? THREE.MathUtils.clamp(this.cur.pitch, 0.18, 0.62)], travel: !!opts.travel && !this.reduced, part: opts.part ?? WHOLE, tween: null, done: opts.done }
+    const f: DeepFlight = { s: 0, pc: [deep.pc, pc], peak, from, to, yaw: [this.cur.yaw, opts.yaw === undefined ? this.cur.yaw + 0.35 * Math.min(2, span) : nearTurn(this.cur.yaw, opts.yaw)], pitch: [this.cur.pitch, opts.pitch ?? THREE.MathUtils.clamp(this.cur.pitch, 0.18, 0.62)], travel: !!opts.travel && !this.reduced, part: opts.part ?? WHOLE, tween: null, done: opts.done }
     this.deepFlight = f
     f.tween = gsap.to(f, { s: 1, duration: this.reduced ? 0.01 : (opts.duration ?? THREE.MathUtils.clamp(2.2 + Math.min(span, 9) * 0.75 + Math.max(0, span - 9) * 0.15, 2.4, 11)), ease: 'sine.inOut', onComplete: () => {
       if (this.deepFlight !== f) return
@@ -284,7 +293,8 @@ class CameraRig {
     // Junto a otra estrella, la escala real no aporta nada y resta precisión.
     this.cur.dist = this.goal.dist = sceneDist(deep.pc, Math.hypot(...focus) > 0.5 ? 'visual' : world.mode)
     world.origin = [0, 0, 0]
-    const frame = deepFrame(deep.pc, this.qf)
+    // El plano de referencia cambia con la escala: se sigue con calma para que el horizonte no gire de golpe.
+    const frame = this.qf.copy(this.level.slerp(deepFrame(deep.pc, this.q), this.reduced ? 1 : 1 - Math.exp(-dt * 2.6)))
     dirOf(this.cur.yaw, this.cur.pitch, this.a).applyQuaternion(frame)
     setDeep(focus, deep.pc, this.a)
     this.camera.position.copy(this.a).multiplyScalar(this.cur.dist).add(this.pan)
@@ -361,11 +371,11 @@ class CameraRig {
     this.pan.set(0, 0, 0)
     this.panGoal.set(0, 0, 0)
     this.drift = 0
-    const span = Math.abs(Math.log(fromDist / to.dist))
-    const duration = this.reduced ? 0.01 : (opts.duration ?? (opts.travel ? 8.5 : THREE.MathUtils.clamp(1.8 + span * 0.35, 2, 4.2)))
-    const f: Flight = { s: 0, fromDir, fromDist, fromQuat: this.camera.quaternion.clone(), to, travel: !!opts.travel && !this.reduced, part: opts.part ?? WHOLE, done: opts.done, tween: null }
+    const span = Math.abs(Math.log(fromDist / to.dist)), turn = Math.acos(THREE.MathUtils.clamp(-fromDir.dot(V(0, 0, -1).applyQuaternion(this.camera.quaternion)), -1, 1))
+    const duration = this.reduced ? 0.01 : (opts.duration ?? (opts.travel ? 8.5 : THREE.MathUtils.clamp(1.9 + span * 0.35 + turn * 0.5, 2, 5)))
+    const f: Flight = { s: 0, fromDir, fromDist, off: null, to, travel: !!opts.travel && !this.reduced, part: opts.part ?? WHOLE, done: opts.done, tween: null }
     this.flight = f
-    f.tween = gsap.to(f, { s: 1, duration, ease: opts.travel ? 'power2.inOut' : 'power3.inOut', onComplete: () => this.land(f) })
+    f.tween = gsap.to(f, { s: 1, duration, ease: 'power2.inOut', onComplete: () => this.land(f) })
   }
 
   /**
@@ -703,7 +713,7 @@ class CameraRig {
     else if (this.mode === 'geo') this.updateGeo(dt)
     else if (this.mode === 'sky') this.updateSky()
     else if (this.mode === 'deep') this.updateDeep(dt)
-    else if (this.mode === 'flight' && this.flight) this.updateFlight(this.flight)
+    else if (this.mode === 'flight' && this.flight) this.updateFlight(this.flight, dt)
     else this.updateOrbit(dt)
 
     deep.solar = this.mode !== 'deep' || (deep.pc < SOLAR_PC && deep.off < 0.01)
@@ -879,7 +889,7 @@ class CameraRig {
     this.camera.quaternion.setFromRotationMatrix(this.skyFrame).multiply(this.q.setFromEuler(this.e.set(pitch * THREE.MathUtils.DEG2RAD, -yaw * THREE.MathUtils.DEG2RAD, 0)))
   }
 
-  private updateFlight(f: Flight): void {
+  private updateFlight(f: Flight, dt: number): void {
     world.origin = [...this.targetPos()]
     const s = f.s
     if (this.framed && this.wide && s < 0.4) {
@@ -901,7 +911,12 @@ class CameraRig {
     this.camera.position.copy(dir).multiplyScalar(dist)
     this.avoid(this.camera.position, this.target)
     this.look(this.a.set(0, 0, 0), this.q, this.b.set(0, 1, 0).applyQuaternion(frame))
-    this.camera.quaternion.copy(f.fromQuat).slerp(this.q, smooth(0, 0.5, s))
+    // El giro va con el tiempo, no con el avance: el recorrido se acelera mucho a mitad y sería un latigazo.
+    // La desviación inicial se reduce poco a poco y con el tiempo. Mezclar dos orientaciones que cambian podría invertir el giro de golpe.
+    f.off ??= this.q.clone().invert().multiply(this.camera.quaternion)
+    const t = f.tween?.progress() ?? 1, want = this.q.multiply(this.turnTo.identity().slerp(f.off, 1 - smooth(0, 0.85, t)))
+    // Al esquivar un cuerpo el destino cambia de lado muy deprisa: la vista lo sigue con un tope de velocidad.
+    this.camera.quaternion.rotateTowards(want, Math.min(dt, 0.05) * 2.6).slerp(want, smooth(0.88, 1, t))
   }
 
   private updateFree(dt: number): void {

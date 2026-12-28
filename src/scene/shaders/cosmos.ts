@@ -23,7 +23,7 @@ void main(){
   // Los pasos se juntan cerca del plano, donde está casi todo.
   float mid=clamp(-o.z/dz,a,b);
   // Casi en el mismo plano, el cruce salta de un extremo al otro: se reparte desde el principio para que no se vea una raya.
-  mid=mix(mid,a,smoothstep(3.,8.,mid-a));
+  mid=mix(mid,a,max(smoothstep(3.,8.,mid-a),smoothstep(.3,.08,abs(o.z))));
   float prev=a;
   for(int i=0;i<STEPS;i++){
     float x=(float(i)+j)/n,s=x*2.-1.;
@@ -75,13 +75,18 @@ void main(){
 /** Galaxias reales: un punto a lo lejos y una mancha con su forma al acercarse. */
 export const GALAXIES_VERT = /* glsl */ `
 attribute vec2 aKind;uniform vec3 uCam;uniform mat3 uToScene;uniform float uPx;uniform float uFade;uniform float uDist;uniform float uFocal;uniform vec4 uHide;uniform vec4 uVoid;uniform float uClear;
+#ifdef GROW
+uniform float uGrow;
+#else
+#define uGrow 1.
+#endif
 varying vec3 vC;varying float vS;varying vec3 vE;
 void main(){
   vec3 r=position*SCALE-uCam;float d=max(length(r),1e-3);
   vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*(uToScene*(r/d)),1.);gl_Position=p.xyww;
   // Luminosidad y tipo morfológico del catálogo; tamaño según la luminosidad.
   float L=aKind.x*6.+7.,T=aKind.y*12.7,spiral=smoothstep(-1.,2.,T);
-  float size=.006*pow(10.,(L-10.)*.42),px=size/d*uFocal;
+  float size=uGrow*.006*pow(10.,(L-10.)*.42),px=size/d*uFocal;
   float seed=fract(sin(dot(position.xy,vec2(12.9,78.2)))*43758.5);
   vS=smoothstep(3.,9.,px);
   gl_PointSize=uPx*clamp(px*2.4,1.35+.9*smoothstep(10.,11.4,L),110.);

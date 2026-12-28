@@ -2,7 +2,7 @@
 import type { Vec3 } from '@/astronomy/constants'
 import { equatorialDir, galacticDir, LY_PC, SUN_GC, type Level } from '@/astronomy/cosmos'
 import { GALAXIES, galaxyOf } from './galaxies'
-import { clusterReach, STAR_CLUSTERS } from './starClusters'
+import { clusterReach, STAR_CLUSTERS, starClusterOf, type StarCluster } from './starClusters'
 import { rsPc } from '@/astronomy/blackHole'
 import { BLACK_HOLES } from './blackHoles'
 import { EVENTS, STAGE_PC } from './events'
@@ -59,6 +59,15 @@ const galaxies: DeepPlace[] = group.map(([n, alt, type, sub, , , , mv], i) => {
   return { id: g.id, kind: 'galaxy', name: v?.name ?? [n, n], also: [n, ...alt.split(',').filter(Boolean), ...(v?.also ?? [])], pos: g.pos, radius: v?.radius ?? Math.max(400, g.half * 4), text: v?.text, type, abs: mv ?? MV[n], group: sub }
 })
 
+/** Las galaxias enanas, sin dibujo propio, se muestran como un enjambre de estrellas con su tamaño, su brillo y su achatamiento medidos. */
+const DWARFS = new Map<string, StarCluster>(LOCAL.flatMap((g, i) => {
+  if (galaxyOf(g.id)) return []
+  const young = /I/.test(g.type), none: L = ['', '']
+  return [[g.id, { id: g.id, place: g.id, name: none, also: [], ra: i + 3, dec: 0, pc: 0, half: g.half, globular: false, old: !young, flat: Math.min(0.65, g.e), stars: none, age: none, hot: young ? 13000 : 7200, n: Math.round(Math.max(420, Math.min(6500, 420 * 10 ** (-0.1 * (g.mv + 2))))), text: none } as unknown as StarCluster] as const]
+}))
+/** Cúmulo o galaxia enana de un lugar. */
+export const swarmOf = (place: string | null): StarCluster | undefined => starClusterOf(place) ?? (place ? DWARFS.get(place) : undefined)
+
 const visits: DeepPlace[] = GALAXIES.filter((g) => g.at || g.id === 'milkyway').map((g) => {
   const d = g.at ? equatorialDir(g.at[0], g.at[1]) : null, pc = g.at?.[2] ?? 0
   return { id: g.place, kind: 'galaxy', name: g.name, also: g.also, pos: d ? [d[0] * pc, d[1] * pc, d[2] * pc] : [-SUN_GC[0], 0, -SUN_GC[2]], radius: g.radius, text: g.text, type: g.type, loose: g.loose }
@@ -73,7 +82,8 @@ const regions: DeepPlace[] = [
   arm('scutum', ['Brazo de Escudo-Centauro', 'Scutum–Centaurus Arm'], 318, 0, 4.6, ['Brazo principal que nace en un extremo de la barra.', 'Main arm that starts at one end of the bar.']),
   arm('norma', ['Brazo de Norma', 'Norma Arm'], 338, 0, 6, ['Brazo interior, oculto en luz visible por el polvo; se estudia en radio e infrarrojo.', 'Inner arm, hidden in visible light by dust; it is studied in radio and infrared.']),
 ]
-const cluster = (id: string, name: L, l: number, b: number, mpc: number, r: number, text: L): DeepPlace => ({ id: `cl-${id}`, kind: 'cluster', name, also: [], pos: at(l, b, mpc * 1e6), radius: r * 1e6, text })
+const SHOWN: L = ['Las galaxias que ves son representativas y se dibujan ampliadas.', 'The galaxies shown are representative and drawn enlarged.']
+const cluster = (id: string, name: L, l: number, b: number, mpc: number, r: number, text: L): DeepPlace => ({ id: `cl-${id}`, kind: 'cluster', name, also: [], pos: at(l, b, mpc * 1e6), radius: r * 1e6, text: [`${text[0]} ${SHOWN[0]}`, `${text[1]} ${SHOWN[1]}`] })
 const clusters: DeepPlace[] = [
   cluster('virgo', ['Cúmulo de Virgo', 'Virgo Cluster'], 283.8, 74.5, 16.5, 2.5, ['El cúmulo grande más cercano, con más de mil galaxias. En su centro está M87, la del primer agujero negro fotografiado.', 'The nearest large cluster, with more than a thousand galaxies. At its centre is M87, home of the first black hole ever imaged.']),
   cluster('fornax', ['Cúmulo de Fornax', 'Fornax Cluster'], 236.7, -53.6, 20, 1.6, ['Segundo cúmulo más rico en nuestro entorno, después de Virgo.', 'Second richest cluster in our neighbourhood, after Virgo.']),
@@ -83,8 +93,8 @@ const clusters: DeepPlace[] = [
   cluster('perseus', ['Cúmulo de Perseo', 'Perseus Cluster'], 150.6, -13.3, 74, 5, ['Uno de los cúmulos más brillantes en rayos X. Pertenece al supercúmulo vecino Perseo-Piscis.', 'One of the brightest clusters in X-rays. It belongs to the neighbouring Perseus–Pisces supercluster.']),
   cluster('coma', ['Cúmulo de Coma', 'Coma Cluster'], 58.1, 88, 100, 6, ['Con él dedujo Fritz Zwicky en 1933 que faltaba materia: la materia oscura.', 'With it, Fritz Zwicky inferred in 1933 that matter was missing: dark matter.']),
   cluster('shapley', ['Supercúmulo de Shapley', 'Shapley Supercluster'], 312, 30.7, 205, 25, ['La mayor concentración de galaxias de nuestro entorno. Atrae también a la Vía Láctea.', 'The largest concentration of galaxies in our surroundings. It also pulls on the Milky Way.']),
-  { id: 'cl-m81', kind: 'cluster', name: ['Grupo de M81', 'M81 Group'], also: ['M81', 'Bode'], pos: at(142.1, 40.9, 3.6e6), radius: 0.5e6, text: ['Grupo vecino del nuestro, con la galaxia de Bode y la del Cigarro.', 'A neighbour of our group, with Bode’s Galaxy and the Cigar Galaxy.'] },
-  { id: 'cl-cena', kind: 'cluster', name: ['Grupo de Centaurus A', 'Centaurus A Group'], also: ['M83'], pos: at(309.5, 19.4, 3.7e6), radius: 0.6e6, text: ['Contiene la radiogalaxia más cercana.', 'Home to the nearest radio galaxy.'] },
+  { id: 'cl-m81', kind: 'cluster', name: ['Grupo de M81', 'M81 Group'], also: ['M81', 'Bode'], pos: at(142.1, 40.9, 3.6e6), radius: 0.5e6, text: ['Grupo vecino del nuestro, con la galaxia de Bode y la del Cigarro. ' + SHOWN[0], 'A neighbour of our group, with Bode’s Galaxy and the Cigar Galaxy. ' + SHOWN[1]] },
+  { id: 'cl-cena', kind: 'cluster', name: ['Grupo de Centaurus A', 'Centaurus A Group'], also: ['M83'], pos: at(309.5, 19.4, 3.7e6), radius: 0.6e6, text: ['Contiene la radiogalaxia más cercana. ' + SHOWN[0], 'Home to the nearest radio galaxy. ' + SHOWN[1]] },
 ]
 const nebulae: DeepPlace[] = NEBULAE.map((n) => { const d = equatorialDir(n.ra, n.dec); return { id: `neb-${n.id}`, kind: 'nebula', name: n.name, also: n.also, pos: [d[0] * n.pc, d[1] * n.pc, d[2] * n.pc], radius: n.radius, text: n.text, loose: n.loose } })
 const starClusters: DeepPlace[] = STAR_CLUSTERS.map((c) => { const d = equatorialDir(c.ra, c.dec); return { id: `sc-${c.id}`, kind: 'starcluster', name: c.name, also: c.also, pos: [d[0] * c.pc, d[1] * c.pc, d[2] * c.pc], radius: clusterReach(c), text: c.text, loose: c.loose } })

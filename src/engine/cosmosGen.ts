@@ -174,3 +174,19 @@ export function cosmicWeb(n: number, seed = 1090): Uint16Array<ArrayBuffer> {
   for (let o = 0; o < N3; o++) out[o * 4 + 3] = Math.min(65535, (count[cell(o)]! / 48) * 65535)
   return out
 }
+
+/** Galaxias representativas de un cúmulo: en Mpc desde su centro, con luminosidad y tipo codificados como en el catálogo. */
+export function clusterMembers(radius: number, count: number, seed: number): { pos: Float32Array<ArrayBuffer>; kind: Float32Array<ArrayBuffer> } {
+  const r = rng(seed), pos = new Float32Array(count * 3), kind = new Float32Array(count * 2)
+  for (let i = 0; i < count; i++) {
+    let d = Infinity
+    while (d > radius) d = (radius * 0.24) / Math.sqrt((r() * 0.999 + 1e-4) ** (-2 / 3) - 1)
+    // Las más brillantes, en el centro; las espirales, sobre todo en las afueras.
+    if (i < 3) d *= 0.12 * i
+    const u = r() * 2 - 1, f = r() * 2 * Math.PI, q = Math.sqrt(1 - u * u), out = d / radius
+    pos.set([d * q * Math.cos(f), d * q * Math.sin(f) * 0.8, d * u], i * 3)
+    const L = i === 0 ? 11.5 : i < 3 ? 11.1 : 9.2 + 1.7 * r() ** 2.2, spiral = r() < 0.12 + 0.75 * out
+    kind.set([(L - 7) / 6, spiral ? 0.2 + 0.3 * r() : -0.35 + 0.15 * r()], i * 2)
+  }
+  return { pos, kind }
+}

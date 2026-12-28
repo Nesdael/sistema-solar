@@ -32,7 +32,7 @@ const LOOKS: Record<string, Look> = {
   dysnomia: { light: '#55504b', dark: '#37332f', craters: 1, rough: 0.7 },
   hiiaka: { light: '#e8ecf0', dark: '#c2c8ce', craters: 0.8 },
   namaka: { light: '#e4e8ec', dark: '#bcc2c8', craters: 0.8, rock: 0.16 },
-  mk2: { light: '#38332f', dark: '#231f1d', craters: 1, rock: 0.1 },
+  mk2: { light: '#6b625b', dark: '#463f3a', craters: 1, rock: 0.1 },
   styx: { light: '#bdb9b3', dark: '#938e87', craters: 0.7, rock: 0.22 },
   nix: { light: '#c2bdb5', dark: '#9b958c', spot: ['#8f5f4c', 0.5, 0.25, 0.83, 0.5], craters: 1, rock: 0.16 },
   kerberos: { light: '#b3aea7', dark: '#8a857e', craters: 0.7, rock: 0.16, waist: 0.4 },

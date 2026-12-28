@@ -14,7 +14,8 @@ export const cutUniforms = (): CutUniforms => ({ uCut: { value: 0 }, uCutX: { va
 
 /** Orienta la cuña hacia la cámara al activarse y anima su apertura. */
 export function stepCut(xray: AppState['xray'], dt: number): void {
-  if (xray && cutFrame.body !== xray.body) {
+  // Si la cámara aún está llegando, se espera: si no, la cuña quedaría abierta hacia otro lado.
+  if (xray && (cutFrame.body !== xray.body || (rig.flying && cutFrame.open < 0.02))) {
     cutFrame.body = xray.body
     cutFrame.open = 0
     const c = world.relative(world.get(xray.body).pos, new THREE.Vector3())
@@ -23,7 +24,7 @@ export function stepCut(xray: AppState['xray'], dt: number): void {
     cutFrame.x.copy(d.normalize()).applyAxisAngle(Y, -0.35)
     cutFrame.z.crossVectors(cutFrame.x, Y).normalize()
   }
-  const want = xray ? xray.angle : 0
+  const want = !xray ? 0 : rig.flying && cutFrame.open < 0.02 ? 0 : xray.angle
   cutFrame.open += (want - cutFrame.open) * Math.min(1, dt * 3.5)
   if (!xray && cutFrame.open < 0.01) {
     cutFrame.open = 0

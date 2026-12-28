@@ -105,7 +105,7 @@ const LOOK: Record<string, Part> = Object.fromEntries([
   ...byMap('usgs', ['io', 'europa', 'ganymede', 'callisto', 'mimas', 'tethys', 'dione', 'rhea', 'iapetus']),
   ...byMap('usgs', ['triton'], FILLED),
   ...byMap('models', ['phobos', 'deimos', 'titan', 'charon']),
-  ...byMap('models', ['miranda', 'ariel', 'umbriel', 'titania', 'oberon'], FILLED),
+  ...byMap('models', ['miranda', 'ariel', 'umbriel', 'titania', 'oberon'], ['mapa real en el sur; en el norte, nunca fotografiado, el relieve es inventado', 'real map in the south; in the never-photographed north, the relief is invented']),
   ...byMap('pluto', ['pluto'], FILLED), ...byMap('ceres', ['ceres']), ...byMap('enceladus', ['enceladus']),
   ['sun', p('procedural', ['nasa'], ['manchas y erupciones generadas: no son las de esta fecha', 'generated spots and eruptions: not those of this date'])],
 ])

@@ -240,7 +240,9 @@ void scene(){
         for(int j=0;j<3;j++){float Lj=j==0?.24:j==1?.34:.5,wd=.03*Lj+dt*.3;f+=exp(-pow((L-Lj)/wd,2.))*(.02/wd);}
         vec3 u=normalize(cross(mg,vec3(0.,0.,1.))),v=cross(mg,u);float ph=atan(dot(w,u),dot(w,v));col+=dt*f*(.12+pow(.5+.5*cos(ph*8.),6.))*mix(vec3(.25,.5,1.),vec3(.75,.45,1.),hit)*1.9;}
       // Nube de plasma que envuelve el campo sin entrar.
-      float lead=exp(-pow((p.x-front)/.09,2.)),body=S(front,front-.12,p.x)*S(front-1.5,front-.6,p.x);
+      // El frente llega curvado y deshilachado, y se aparta un poco al chocar con el campo.
+      float fx=p.x+dot(p.yz,p.yz)*.34+(fbm(vec3(p.x*1.6-front,p.y*2.6,p.z*2.6))-.5)*.62;
+      float lead=exp(-pow((fx-front)/.13,2.)),body=S(front,front-.3,fx)*S(front-1.5,front-.6,fx)*.72;
       float out1=S(.02,-.05,sd)*S(1.55,1.,length(p));
       if(out1*(lead+body)>.004){float n=fbm(vec3(p.x*3.4-uTime*.25-uS*6.,p.yz*4.)),D=(lead*1.5+body*n*n*2.2)*out1;
       col+=dt*D*mix(vec3(1.,.5,.22),vec3(1.,.72,.45),n)*(.3+1.4*n*n)*.5;}

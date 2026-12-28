@@ -65,8 +65,10 @@ export function ScaleRuler() {
   const light = r && r.pc >= 1000 ? ` (${big(ly(r.pc) < 1e4 ? Math.round(ly(r.pc) / 100) * 100 : +ly(r.pc).toPrecision(2), lang)}${lang === 'es' && ly(r.pc) >= 1e6 ? ' de' : ''} ${l(UNITS.ly)})` : ''
   // Junto a un agujero negro, su nombre dice más que el del nivel. Al caer, la distancia la da la ficha.
   const hole = useApp((s) => holeOf(s.deep)), falling = useApp((s) => s.deep !== null && s.holeShow === 'fall')
+  // Dentro de otra galaxia o de un cúmulo, el nivel nombraría nuestro propio barrio.
+  const place = useApp((s) => (s.deep ? deepPlace(s.deep) : undefined))
   // Un evento cambia de escala durante la animación: no se le puede poner una regla.
-  const show = useApp((s) => eventOf(s.deep)), near = hole && pc < 3000 * rsPc(hole.mass) ? hole.name : show && pc < 1 ? show.name : null
+  const show = useApp((s) => eventOf(s.deep)), near = hole && pc < 3000 * rsPc(hole.mass) ? hole.name : show && pc < 1 ? show.name : place && (place.kind === 'galaxy' || place.kind === 'cluster') && pc < place.radius * 6 ? place.name : null
   if (covered) return null
   return (
     <button type="button" data-cover title={l(T.open)} aria-expanded={open} onClick={() => { sfx('open'); useApp.setState((s) => ({ drawer: open ? null : 'scales', menuOpen: true, panelOpen: innerWidth < 900 ? false : s.panelOpen })) }} className="pointer-events-auto mx-auto mt-1.5 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-lg px-2 py-0.5 text-xs text-snow/90 transition-colors [text-shadow:0_0_6px_#000,0_1px_3px_#000] hover:bg-white/8">
@@ -122,7 +124,7 @@ export function DeepCard() {
   const { t, l, lang } = useT()
   const id = useApp((s) => s.deep), level = useApp((s) => s.level)
   const p = id ? deepPlace(id) : undefined, info = LEVEL_INFO[level]
-  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' || p.kind === 'star' || p.kind === 'planet' || p.kind === 'nebula' || p.kind === 'starcluster' || p.kind === 'void' || p.kind === 'blackhole' || p.kind === 'event' || galaxyOf(p.id) ? 'mixed' : 'observed') : info.made]
+  const [made, color] = MADE[p ? (p.kind === 'arm' || p.kind === 'centre' || p.kind === 'star' || p.kind === 'planet' || p.kind === 'nebula' || p.kind === 'starcluster' || p.kind === 'void' || p.kind === 'blackhole' || p.kind === 'event' || p.kind === 'galaxy' || (p.kind === 'cluster' && p.id !== 'great-attractor') ? 'mixed' : 'observed') : info.made]
   const rows = p ? rowsOf(p, lang) : ([[T.size, l(info.size)]] as [L, string][]), text = p ? p.text : info.text
   const close = (): void => { if (p) leaveDeep(); else sfx('back'); useApp.setState({ deepCard: false }) }
   return (

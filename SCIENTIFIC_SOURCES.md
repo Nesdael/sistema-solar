@@ -155,7 +155,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - Los huracanes son inventados. Su número, su temporada y su zona son aproximados a partir de medias climáticas. Una misma fecha da siempre los mismos.
 - El aire de la Tierra usa opacidades reales, pero una altura unas cinco veces mayor.
 - Las zonas de Venus sin altimetría se rellenan con una superficie lisa.
-- Las zonas nunca fotografiadas se rellenan con el color medio.
+- Las zonas nunca fotografiadas se rellenan con el color medio, salvo en las lunas de Urano.
 - La superficie de Eris, Haumea, Makemake, Sedna y sus lunas es inventada. La inclinación del eje de Makemake y de Sedna, también.
 - Pallas y Ryugu usan una órbita fija tomada en fechas actuales: en el año 2000 se desvían unos 6° y 12°.
 - Didymos y Dimorphos se amplían juntos, sin alterar la proporción entre sus tamaños y su distancia.
@@ -178,7 +178,7 @@ Qué fuente respalda cada dato y con qué certeza. Las licencias y los créditos
 - Las auroras de Júpiter y Saturno brillan sobre todo en ultravioleta e infrarrojo: su color y su altura son artificiales.
 - La Gran Mancha Oscura de Neptuno es la de 1989 y ya no existe.
 - Los penachos de Ío y Encélado son mucho más visibles que los reales. Los de Tritón, además, unas diez veces más altos.
-- Voyager 2 fotografió solo el sur de las lunas de Urano. El Sol ilumina ahora sobre todo el norte, que se rellena con un color medio.
+- Voyager 2 fotografió solo el sur de las lunas de Urano. El Sol ilumina ahora sobre todo el norte, cuyo relieve es inventado, con el tono y el contraste de la parte real (`scripts/invent.mjs`).
 - Los satélites artificiales se dibujan como puntos mucho mayores que su tamaño real. En escala visual, la Luna queda más cerca de lo debido respecto a ellos.
 - La hora de cada lugar es solar, no la oficial.
 - La trayectoria futura es una predicción con la órbita del momento, sin perturbaciones de otros planetas.

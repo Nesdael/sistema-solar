@@ -1,10 +1,11 @@
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { Suspense, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { rig } from '@/engine/camera'
 import { clock } from '@/engine/clock'
+import { deferred } from '@/engine/deferred'
 import { world, type BodyState } from '@/engine/world'
 import { csm, orion, sputnik, vostok } from './handmade'
 
@@ -122,7 +123,14 @@ function Model(p: One & { scene?: THREE.Object3D }) {
     if (turn) w.rotation.set(...turn)
     return w
   }, [scene, make, boost, turn])
-  const ref = usePlacement(id, 1.5, (g) => { g.visible = inDate(p) })
+  const ready = useRef(false)
+  useEffect(() => {
+    let live = true
+    ready.current = false
+    void Promise.resolve(deferred.warm?.(model)).catch(() => undefined).then(() => { if (live) ready.current = true })
+    return () => { live = false }
+  }, [model])
+  const ref = usePlacement(id, 1.5, (g) => { g.visible = ready.current && inDate(p) })
   return <group ref={ref}><primitive object={model} /></group>
 }
 
@@ -143,7 +151,7 @@ export function SmallBodies() {
       // De espaldas al Sol no se vería la nave: una luz muy tenue desde la cámara.
       fill.current.position.copy(rig.camera.position).normalize()
       // El espejo del Webb nunca recibe el Sol: sin más luz, su oro sería negro.
-      fill.current.intensity = t?.data.id === 'webb' ? 1.8 : t?.host ? 0.45 + 0.7 * (1 - THREE.MathUtils.smoothstep(at.set(0, 1, 0).applyQuaternion(t.quat).dot(t.sunDir), -0.04, 0.12)) : t?.data.kind === 'probe' || t?.data.kind === 'station' ? 0.45 : 0
+      fill.current.intensity = t?.data.id === 'webb' ? 1.8 : t?.host ? 1 + 0.7 * (1 - THREE.MathUtils.smoothstep(at.set(0, 1, 0).applyQuaternion(t.quat).dot(t.sunDir), -0.04, 0.12)) : t?.data.kind === 'probe' || t?.data.kind === 'station' ? 1.1 : 0
     }
     // En el suelo, de noche no le da el Sol.
     const high = t?.host ? THREE.MathUtils.smoothstep(at.set(0, 1, 0).applyQuaternion(t.quat).dot(t.sunDir), -0.04, 0.12) : 1
