@@ -31,7 +31,7 @@ const tempText = (k: number, lang: Lang): string => `${num(Math.round(k - 273.15
 
 export default function Walk() {
   const id = useApp((s) => s.walk)!, { l } = useT(), low = useMedia('(max-height: 500px)'), roomy = useMedia('(min-width: 760px) and (min-height: 501px)'), touch = useMedia('(pointer: coarse)')
-  const gl = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), view = useRef<WalkView | null>(null), ready = useGround((s) => s.ready), [open, setOpen] = useState(true), giant = id in GIANTS
+  const gl = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), view = useRef<WalkView | null>(null), ready = useGround((s) => s.ready), [open, setOpen] = useState(true), giant = id in GIANTS, here = useGround((s) => s.body) === id
 
   useEffect(() => { if (gr.body !== useApp.getState().walk) land(useApp.getState().walk!) }, [id])
   useEffect(() => {
@@ -88,11 +88,11 @@ export default function Walk() {
           <div className="glass pointer-events-auto flex min-w-0 items-center gap-1 rounded-xl p-0.5 pr-3"><IconButton icon={ArrowLeft} label={l(['Volver al universo', 'Back to the universe'])} onClick={leave} /><h1 className="truncate font-display text-base font-medium">{l(getBody(id).name)}</h1></div>
           <div className="flex-1" />
           <Switches giant={giant} body={id} />
-          <div className="flex w-full"><div className="min-[760px]:max-w-[calc(100%-360px)]"><Gauges giant={giant} /></div></div>
+          <div className="flex w-full"><div className="min-[760px]:max-w-[calc(100%-360px)]">{here && <Gauges giant={giant} />}</div></div>
         </header>
         <aside className={`glass pointer-events-auto absolute overflow-y-auto rounded-2xl p-4 text-[0.8125rem] ${low ? 'top-16 right-3 bottom-3 w-[36vw]' : roomy ? 'top-20 right-4 max-h-[calc(100dvh-100px)] w-[min(320px,34vw)]' : `inset-x-3 bottom-[calc(max(12px,env(safe-area-inset-bottom))+64px)] ${open ? 'max-h-[40dvh]' : 'max-h-14 overflow-hidden'}`} ${!open && (roomy || low) ? 'hidden' : ''}`}>
           {!roomy && !low && <button type="button" className="chip float-right ml-2 h-8" aria-expanded={open} onClick={() => setOpen(!open)}>{l(open ? ['Plegar', 'Collapse'] : ['Abrir', 'Open'])}</button>}
-          <Panel id={id} giant={giant} />
+          {here && <Panel id={id} giant={giant} />}
         </aside>
         <Clock low={low} roomy={roomy} />
         {touch && <Stick raised={!roomy && !low} open={open} giant={giant} />}

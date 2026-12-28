@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 3.0.4 (2026-12-28)
+
+- **Nubes de Júpiter, Saturno, Urano y Neptuno:** al entrar en ellas con la aplicación recién abierta salía «Algo interrumpió la vista 3D». El panel pedía la presión del aire antes de llegar. Ahora espera a la llegada.
+
 ## 3.0.3 (2026-12-28)
 
 Revisión en pantalla de todos los destinos y de las animaciones.

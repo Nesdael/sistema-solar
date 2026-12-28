@@ -201,6 +201,7 @@ Convertir ORBITA en un simulador del universo, según `CLAUDE2.md`. La versión 
   - 604/604 pruebas, 61 FPS. Revisado en móvil, tableta, apaisado e inglés con letra grande. Sin probar en móvil real, Firefox ni Safari.
 
 - **Retoques 3.0.2:** cielo de Marte en negro, noches y atardeceres del paseo. Los sombreadores a pantalla completa deben sacar la dirección del plano próximo (`z = -1`), nunca del lejano. 
+- **Arreglo 3.0.4:** entrar en las nubes de un gigante como primer mundo de la sesión hacía caer la vista (`airNow` antes de `land`). `useGround.body` dice a qué mundo se ha llegado, y el panel espera. Las pantallas completas hay que probarlas con la aplicación recién abierta, no una tras otra: así se escapó este fallo.
 - **Retoques 3.0.3:** revisión visual terminada (82 cuerpos, unos 490 lugares lejanos, 16 eventos, agujeros negros, regiones, misiones, encuentros, viaje, recorrido, rayos X, comparador, laboratorio, academia e inicio).
   - Vuelos: la vista parte de su desviación inicial respecto al destino y la reduce con el tiempo del vuelo (`updateFlight`), con tope de 2,6 rad/s. No mezclar dos orientaciones que cambian: puede invertir el giro.
   - `clusterMembers` (`cosmosGen.ts`) genera las galaxias de un cúmulo. `leaveEpoch()` (`actions.ts`) devuelve el reloj a hoy.

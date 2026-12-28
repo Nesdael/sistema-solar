@@ -13,6 +13,8 @@ export const EYES = 1.7
 export const FLY_TOP = 2500
 
 export interface GroundState {
+  /** Mundo al que ya se ha llegado: hasta entonces no hay medidas que enseñar. */
+  body: string
   site: string
   jd: number
   rate: number
@@ -32,7 +34,7 @@ export interface GroundState {
   /** Preparación del terreno, de 0 a 1. */
   ready: number
 }
-export const useGround = create<GroundState>()(() => ({ site: '', jd: 0, rate: 1, playing: true, sky: null, names: true, lamp: false, fly: false, clear: false, above: 0, lon: 0, lat: 0, walked: 0, jump: null, ready: 0 }))
+export const useGround = create<GroundState>()(() => ({ body: '', site: '', jd: 0, rate: 1, playing: true, sky: null, names: true, lamp: false, fly: false, clear: false, above: 0, lon: 0, lat: 0, walked: 0, jump: null, ready: 0 }))
 
 export interface Mover { forward: number; right: number; up: number; fast: boolean; slow: boolean }
 /** Lo que cambia en cada cuadro, fuera de React. */
@@ -95,7 +97,7 @@ export function land(id: string, site?: string, keepTime = false): void {
   Object.assign(gr.keys, { forward: 0, right: 0, up: 0, fast: false, slow: false })
   const lon = spot?.lon ?? giant!.lon, lat = spot?.lat ?? giant!.lat
   if (!keepTime || !gr.jd) gr.jd = nowJd()
-  useGround.setState({ site: spot?.id ?? '', lon, lat, walked: 0, jump: null, fly: false, clear, ready: giant ? 1 : 0, rate: 1, playing: true, above: 0 })
+  useGround.setState({ body: id, site: spot?.id ?? '', lon, lat, walked: 0, jump: null, fly: false, clear, ready: giant ? 1 : 0, rate: 1, playing: true, above: 0 })
   refresh()
   const face = spot?.face
   if (!keepTime && face && face !== 'plume') {
